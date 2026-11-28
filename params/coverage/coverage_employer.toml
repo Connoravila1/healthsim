@@ -542,10 +542,20 @@ note = "Alternative-specific constant of the employer offer decision. Fitted und
 
 [[param]]
 key = "coverage.esi.offer_constant_mid"
-value = 0
+value = 800
 low = -1500
 high = 1500
 unit = "USD per worker per year"
-source = "calibrated: set so the annual offer decision holds the KFF EHBS 2019 offer rate of the band (coverage.esi.initial_offer_rate_mid) from one year to the next under 2019 policy"
+source = "fitted on the pre-ACA years: set so the offer decision of firms with 50-199 workers holds the KFF EHBS offer rate (about 93%) without the employer mandate (ACA backtest calibration window, 2012-2013); the 2019 fit gave 0 because the mandate penalty held these firms up"
 evidence = "estimated"
 note = "Alternative-specific constant of the employer offer decision. Fitted under current US policy and held fixed in every other scenario."
+[[param]]
+key = "coverage.esi.offer_constant_large"
+value = 1000
+low = -1500
+high = 3000
+unit = "USD per worker per year"
+source = "fitted on the pre-ACA years: set so the offer decision of firms with 200 or more workers holds the KFF EHBS offer rate (98-99%) without the employer mandate (ACA backtest calibration window, 2012-2013)"
+evidence = "estimated"
+note = "Alternative-specific constant of the employer offer decision for SizeBand::Large and Jumbo. Under the 2015+ employer mandate the penalty alone holds large firms near 99%, which hid a missing preference for offering; it is identified only where there is no mandate. Held fixed in every scenario."
+

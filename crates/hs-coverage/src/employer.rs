@@ -449,7 +449,7 @@ impl Coverage {
             SizeBand::Micro => self.p.esi_offer_constant_micro,
             SizeBand::Small => self.p.esi_offer_constant_small,
             SizeBand::Mid => self.p.esi_offer_constant_mid,
-            SizeBand::Large | SizeBand::Jumbo => 0.0,
+            SizeBand::Large | SizeBand::Jumbo => self.p.esi_offer_constant_large,
         };
         let gain = benefit - net_cost + taste + bias + constant;
         let draw = u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER);
