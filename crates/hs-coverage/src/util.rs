@@ -108,4 +108,5 @@ pub mod salt {
     pub const SHOCK: u32 = 0x171;
     pub const AFFINITY: u32 = 0x172;
     pub const JOB: u32 = 0x173;
+    pub const SPOUSE_PLAN: u32 = 0x174;
 }

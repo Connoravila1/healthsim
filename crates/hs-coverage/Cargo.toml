@@ -12,3 +12,6 @@ publish.workspace = true
 hs-core.workspace = true
 hs-market-api.workspace = true
 smallvec.workspace = true
+
+[dev-dependencies]
+hs-sim.workspace = true

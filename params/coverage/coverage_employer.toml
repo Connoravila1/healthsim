@@ -439,3 +439,13 @@ unit = "USD per year, single coverage"
 source = "KFF Employer Health Benefits Survey: employers that fund savings accounts of high-deductible plans contribute several hundred to about a thousand dollars a year toward single coverage; the figures are recalled, not checked against the report, and the value sits at the low end"
 evidence = "assumption"
 note = "The employer's yearly seed contribution to the savings account of a high-deductible plan, in 2019 dollars."
+
+[[param]]
+key = "coverage.esi.spouse_on_partner_plan"
+value = 0.6
+low = 0.0
+high = 1.0
+unit = "share of dual-offer couples"
+source = "Unverified, cited from memory: Dual-earner couples in which both spouses are offered employer coverage often put the lower earner on the higher earner's plan (Cutler and Gruber 1996; KFF finds about one in ten eligible workers is covered through a spouse); the share is a judgment"
+evidence = "assumption"
+note = "Share of households with two employed adults, both offered coverage, in which the lower-paid adult is covered as a dependent on the higher-paid adult's policy instead of enrolling alone (a stable household draw)."

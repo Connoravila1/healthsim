@@ -118,7 +118,9 @@ impl Coverage {
             }
             // 1. employment changes
             let (lost, gained) = self.employment_change(people, id);
+            let was_offered = people.offered_esi[i];
             people.offered_esi[i] = self.has_current_offer(people, id) && !self.in_waiting_period(people, id);
+            let became_eligible = people.offered_esi[i] && !was_offered && people.age_years(id, now) >= 18;
             if let Some(e) = lost {
                 self.job_loss(ctx, people, ents, id, e);
             }
@@ -140,7 +142,7 @@ impl Coverage {
             }
             // 4. dependents whose policyholder is gone or who aged out
             if let Source::Dependent(h) = self.pc.source[i] {
-                let gone = !people.is_alive(h) || self.pc.prem[h.idx()].product.is_none() || people.age_years(id, now) >= 26 && people.age_years(id, now) < 65 && people.employment[i].is_employed();
+                let gone = !people.is_alive(h) || self.pc.prem[h.idx()].product.is_none() || !self.can_be_dependent(people, h, id, now);
                 if gone {
                     for hld in people.coverage[i].iter_mut().filter(|x| x.holder_role == HolderRole::Dependent) {
                         if hld.paid_through > now {
@@ -157,6 +159,13 @@ impl Coverage {
             }
             self.collect_addons(ctx, people, id);
             self.part_b(people, id, now);
+            // 6a. the offer began (waiting period over, or hours reached): the plan's enrollment window opens
+            if became_eligible && self.eligibility_window_applies(people, id, now) {
+                self.choose_for(ctx, people, ents, id, Occasion::Eligible);
+                if self.pc.prem[i].product.is_some() {
+                    self.pc.sep_until[i] = Month::ZERO;
+                }
+            }
             // 6. special enrollment
             if self.pc.sep_until[i] > now && !matches!(self.pc.source[i], Source::Dependent(_)) && people.age_years(id, now) >= 18 {
                 let uncovered = self.pc.prem[i].product.is_none() && !people.active_holdings(id, now).any(|h| self.products[h.product.idx()].segment == Segment::Public);
@@ -191,6 +200,19 @@ impl Coverage {
         ctx.sink.add_money(keys::ESI_WORKER_PREMIUMS, worker_prem);
         ctx.sink.set_gauge(keys::UNDERINSURED, underinsured as f64);
         let _ = uninsured;
+    }
+
+    /// Does a worker whose employer offer just began get to enroll now? Not if already on the employer's plan, covered
+    /// as someone's dependent, or in a public program they do not shop around.
+    fn eligibility_window_applies(&self, people: &People, id: PersonId, now: Month) -> bool {
+        let i = id.idx();
+        if matches!(self.pc.source[i], Source::Employer(_)) {
+            return false;
+        }
+        if matches!(self.pc.source[i], Source::Dependent(h) if people.is_alive(h) && self.pc.prem[h.idx()].product.is_some()) {
+            return false;
+        }
+        !(self.holds_public_primary(people, id, now) && self.primary_program(people, id, now).is_none())
     }
 
     fn init_newborns(&mut self, people: &mut People, now: Month) {

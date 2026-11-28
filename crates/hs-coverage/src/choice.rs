@@ -41,6 +41,9 @@ pub enum Occasion {
     Special,
     /// Just lost a job with employer coverage.
     JobLoss,
+    /// A worker's employer offer just began (new hire past the waiting period, or newly eligible hours): the
+    /// plan's enrollment window, in which the employer menu and the individual market are both open.
+    Eligible,
 }
 
 /// One option for a decision unit.
@@ -106,8 +109,7 @@ impl Coverage {
         best.map_or(head, |(m, _)| m)
     }
 
-    /// Dependents a household head can put on a policy: children under 26 who are not employed, and a spouse
-    /// (another adult) who is not employed with an offer of coverage.
+    /// Dependents a household head can put on a policy (see [`Coverage::can_be_dependent`]).
     pub(crate) fn dependents_of(&self, people: &People, head: PersonId, now: Month) -> SmallVec<[PersonId; 5]> {
         let h = people.household[head.idx()];
         let mut v = SmallVec::new();
@@ -115,13 +117,44 @@ impl Coverage {
             return v;
         }
         for m in people.living_members(h).filter(|m| *m != head) {
-            let age = people.age_years(m, now);
-            let employed_with_offer = people.employment[m.idx()].is_employed() && people.offered_esi[m.idx()];
-            if age < 19 || (age < 26 && !employed_with_offer) || (age >= 19 && !employed_with_offer && people.employment[m.idx()] != hs_core::people::EmploymentStatus::Retired && age < 65) {
+            if self.can_be_dependent(people, head, m, now) {
                 v.push(m);
             }
         }
         v
+    }
+
+    /// May `m` be covered on the household head's policy? Children under 19; people under 26 without an offer of
+    /// their own; a spouse-like adult (within 15 years of the head's age) who is under 65 and has no job offer of their
+    /// own, or whose own offer they leave for the head's plan (a stable household draw against
+    /// `coverage.esi.spouse_on_partner_plan`, lower earners only); other non-working adults under 65.
+    pub(crate) fn can_be_dependent(&self, people: &People, head: PersonId, m: PersonId, now: Month) -> bool {
+        use hs_core::people::EmploymentStatus::Retired;
+        let age = people.age_years(m, now);
+        if age < 19 {
+            return true;
+        }
+        let employed = people.employment[m.idx()].is_employed();
+        let own_offer = employed && people.offered_esi[m.idx()];
+        if age < 26 && !own_offer {
+            return true;
+        }
+        if people.employment[m.idx()] == Retired || age >= 65 {
+            return false;
+        }
+        let spouse_like = (age as i64 - people.age_years(head, now) as i64).abs() <= 15;
+        if !spouse_like {
+            return !employed;
+        }
+        if !own_offer {
+            return true;
+        }
+        let hh = people.household[head.idx()];
+        let draw = match self.seeds {
+            Some(s) => u01(&s, StreamKind::Decision, hh.raw(), 0, salt::SPOUSE_PLAN),
+            None => 1.0,
+        };
+        draw < self.p.esi_spouse_on_partner_plan && people.wage_annual[m.idx()] <= people.wage_annual[head.idx()]
     }
 
     /// Build the decision unit of an adult (or of the household head with the dependents).

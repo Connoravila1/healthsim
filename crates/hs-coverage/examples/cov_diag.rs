@@ -1,0 +1,212 @@
+//! Diagnostics of who holds what after a run, for calibration work.
+//! `HS_PARAMS=<dir> cargo run --release -p hs-coverage --example cov_diag -- [scenario.toml] [people] [report: esi|senior]`
+use hs_core::ids::PersonId;
+use hs_core::people::{DeclineReason, EmploymentStatus, EsiStatus};
+use hs_core::scenario::Scenario;
+use hs_sim::*;
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let path = args.get(1).cloned().unwrap_or_else(|| "scenarios/history/us_2019_2023.toml".into());
+    let n: u32 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(20000);
+    let what = args.get(3).cloned().unwrap_or_else(|| "esi".into());
+    let mut sc = Scenario::load(&path).unwrap();
+    sc.population_size = n;
+    let dir = std::env::var("HS_PARAMS").map(std::path::PathBuf::from).unwrap_or_else(|_| default_params_dir());
+    let params = load_params(dir).unwrap();
+    let mut w = World::new(&sc, &params, 0, &SimOptions::default()).unwrap();
+    let warm = sc.warmup_years * 12;
+    let steps: u32 = std::env::var("STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(warm + 12);
+    for _ in 0..steps {
+        w.step_month();
+    }
+    let now = hs_core::units::Month(w.ctx.month.0.saturating_sub(1));
+    let people = &w.people;
+    let cov = &w.market.coverage;
+    let prods = cov.products();
+    let band = |r: f64| match r {
+        r if r < 1.38 => 0,
+        r if r < 2.0 => 1,
+        r if r < 3.0 => 2,
+        r if r < 4.0 => 3,
+        _ => 4,
+    };
+    let names = ["<138", "138-199", "200-299", "300-399", "400+"];
+    if what == "esi" {
+        // [offered, enrolled, decl_other, decl_exp, decl_wait, decl_notneeded, decl_notenrolled, notoffered_state]
+        let mut t = [[0u64; 9]; 5];
+        let mut unins = [[0u64; 6]; 5]; // adults 19-64: n, uninsured, employed, employed+offered, employed+nooffer, notemployed
+        for id in people.alive_ids() {
+            let i = id.idx();
+            let age = people.age_years(id, now);
+            let h = people.household[i];
+            let ratio = people.household_income(h).dollars().max(0.0) / cov.fpl(people.living_members(h).count().max(1));
+            let b = band(ratio);
+            if age >= 19 && age < 65 {
+                unins[b][0] += 1;
+                if !people.is_insured(id, now) {
+                    unins[b][1] += 1;
+                    if people.employment[i].is_employed() {
+                        unins[b][2] += 1;
+                        if people.offered_esi[i] { unins[b][3] += 1 } else { unins[b][4] += 1 }
+                    } else {
+                        unins[b][5] += 1;
+                    }
+                }
+            }
+            if people.employment[i].is_employed() && people.offered_esi[i] {
+                t[b][0] += 1;
+                match people.esi_takeup[i] {
+                    EsiStatus::EnrolledSelf | EsiStatus::EnrolledFamily => t[b][1] += 1,
+                    EsiStatus::Declined { reason: DeclineReason::OtherCoverage } => t[b][2] += 1,
+                    EsiStatus::Declined { reason: DeclineReason::TooExpensive } => t[b][3] += 1,
+                    EsiStatus::Declined { reason: DeclineReason::WaitingPeriod } => t[b][4] += 1,
+                    EsiStatus::Declined { reason: DeclineReason::NotNeeded } => t[b][5] += 1,
+                    EsiStatus::Declined { reason: DeclineReason::NotEnrolled } => t[b][6] += 1,
+                    EsiStatus::NotOffered => t[b][7] += 1,
+                    EsiStatus::CoveredAsDependent { .. } => t[b][8] += 1,
+                }
+            }
+        }
+        println!("offered workers by FPL band: offered | enrolled other-cov too-exp waiting not-needed not-enrolled stale-notoffered as-dependent | takeup");
+        let mut tot = [0u64; 9];
+        for b in 0..5 {
+            let r = t[b];
+            for k in 0..9 { tot[k] += r[k]; }
+            println!("{:>8}: {:>6} | {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} | {:.3}", names[b], r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[1] as f64 / r[0].max(1) as f64);
+        }
+        println!("     all: {:>6} | {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} | {:.3}", tot[0], tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[7], tot[8], tot[1] as f64 / tot[0].max(1) as f64);
+        println!("adults 19-64 by FPL: n | uninsured (rate) | of which employed-offered, employed-no-offer, not-employed");
+        for b in 0..5 {
+            let u = unins[b];
+            println!("{:>8}: {:>6} | {:>5} ({:.3}) | {:>5} {:>5} {:>5}", names[b], u[0], u[1], u[1] as f64 / u[0].max(1) as f64, u[3], u[4], u[5]);
+        }
+    }
+    if what == "matrix" {
+        // under-65 coverage by FPL band: n, employed share, offered share of employed, ESI, individual, Medicaid, uninsured
+        let mut m = [[0u64; 8]; 5];
+        for id in people.alive_ids() {
+            let i = id.idx();
+            if people.age_years(id, now) >= 65 {
+                continue;
+            }
+            let h = people.household[i];
+            let ratio = people.household_income(h).dollars().max(0.0) / cov.fpl(people.living_members(h).count().max(1));
+            let b = band(ratio);
+            m[b][0] += 1;
+            let emp = people.employment[i].is_employed();
+            m[b][1] += emp as u64;
+            m[b][2] += (emp && people.offered_esi[i]) as u64;
+            let (mut e, mut d, mut mc) = (false, false, false);
+            for hd in people.active_holdings(id, now) {
+                let p = &prods[hd.product.idx()];
+                match p.segment {
+                    hs_coverage::product::Segment::Group => e = true,
+                    hs_coverage::product::Segment::Individual => d = true,
+                    _ => mc |= p.program() == Some(hs_market_api::PublicProgram::Medicaid),
+                }
+            }
+            m[b][3] += e as u64;
+            m[b][4] += (d && !e) as u64;
+            m[b][5] += (mc && !e && !d) as u64;
+            m[b][6] += !people.is_insured(id, now) as u64;
+        }
+        println!("under 65 by FPL: n | employed% | offered%of-employed | ESI% | individual% | Medicaid-only% | uninsured%");
+        for b in 0..5 {
+            let r = m[b];
+            let f = |x: u64, d: u64| x as f64 / d.max(1) as f64 * 100.0;
+            println!("{:>8}: {:>6} | {:5.1} | {:5.1} | {:5.1} | {:5.1} | {:5.1} | {:5.1}", names[b], r[0], f(r[1], r[0]), f(r[2], r[1]), f(r[3], r[0]), f(r[4], r[0]), f(r[5], r[0]), f(r[6], r[0]));
+        }
+    }
+    if what == "offers" {
+        // employed workers by employer size band: n | firm offers | worker offered | hours below min | in waiting period
+        let mut m = [[0u64; 6]; 5];
+        let mut hrs = [0u64; 3];
+        for id in people.alive_ids() {
+            let i = id.idx();
+            let Some(e) = people.employer(id) else { continue };
+            let Some(rec) = cov.employers().nth(e.idx()) else { continue };
+            let b = rec.size_band.index();
+            m[b][0] += 1;
+            let offers = rec.offers_coverage();
+            m[b][1] += offers as u64;
+            m[b][2] += people.offered_esi[i] as u64;
+            if offers && !people.offered_esi[i] {
+                if people.hours_per_week[i] < rec.eligibility.min_hours {
+                    m[b][3] += 1;
+                } else {
+                    m[b][4] += 1;
+                }
+            }
+            hrs[(people.hours_per_week[i] >= 30) as usize + (people.hours_per_week[i] >= 20) as usize] += 1;
+        }
+        println!("by size band: employed | at offering firm | offered | offering-firm but short hours | offering-firm other (waiting etc.); hours <20/20-29/30+: {hrs:?}");
+        for b in 0..5 {
+            println!("{b}: {:?}", &m[b][..5]);
+        }
+    }
+    if what == "indiv" {
+        use std::collections::BTreeMap;
+        let mut by: BTreeMap<String, [u64; 6]> = BTreeMap::new();
+        let mut n_u65 = 0u64;
+        for id in people.alive_ids() {
+            let i = id.idx();
+            if people.age_years(id, now) >= 65 {
+                continue;
+            }
+            n_u65 += 1;
+            let h = people.household[i];
+            let ratio = people.household_income(h).dollars().max(0.0) / cov.fpl(people.living_members(h).count().max(1));
+            for hd in people.active_holdings(id, now) {
+                let p = &prods[hd.product.idx()];
+                if p.segment != hs_coverage::product::Segment::Individual {
+                    continue;
+                }
+                let e = by.entry(format!("{:?} exch={} role={:?}", p.kind, p.on_exchange, hd.holder_role)).or_default();
+                e[0] += 1;
+                e[1] += people.offered_esi[i] as u64;
+                e[2] += people.employment[i].is_employed() as u64;
+                e[3] += (cov.premium_flow(id).subsidy.cents() > 0) as u64;
+                e[4] += (ratio >= 4.0) as u64;
+                e[5] += (ratio < 1.38) as u64;
+            }
+        }
+        println!("under-65 pop {n_u65}; individual-segment holdings: n | offered-esi | employed | subsidised(head) | >=400fpl | <138fpl");
+        for (k, v) in by {
+            println!("{k:50} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6}", v[0], v[1], v[2], v[3], v[4], v[5]);
+        }
+    }
+    if what == "senior" {
+        let (mut n, mut trad, mut medigap, mut ma, mut retiree, mut mcd, mut other, mut drugs) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+        for id in people.alive_ids() {
+            if people.age_years(id, now) < 65 {
+                continue;
+            }
+            let _ = (PersonId(0), EmploymentStatus::Retired);
+            n += 1;
+            let (mut gap, mut mc, mut mcr, mut ret, mut o, mut ma_) = (false, false, false, false, false, false);
+            for h in people.active_holdings(id, now) {
+                let p = &prods[h.product.idx()];
+                match (p.segment, p.kind) {
+                    (_, hs_coverage::product::ProductKind::Wraparound) => gap = true,
+                    (hs_coverage::product::Segment::Group, _) => ret = true,
+                    (hs_coverage::product::Segment::Public, _) => match p.program() {
+                        Some(hs_market_api::PublicProgram::Medicare) => mcr = true,
+                        Some(hs_market_api::PublicProgram::Medicaid) => mc = true,
+                        _ => {}
+                    },
+                    _ => o = true,
+                }
+                let _ = &mut ma_;
+            }
+            trad += mcr as u64;
+            medigap += gap as u64;
+            retiree += ret as u64;
+            mcd += mc as u64;
+            other += o as u64;
+            ma += ma_ as u64;
+            drugs += 0;
+        }
+        println!("65+: n {n}; Medicare {trad}, Medigap {medigap} ({:.3} of Medicare), retiree/group {retiree}, Medicaid {mcd}, other private {other}, MA {ma}, drugs {drugs}", medigap as f64 / trad.max(1) as f64);
+    }
+}

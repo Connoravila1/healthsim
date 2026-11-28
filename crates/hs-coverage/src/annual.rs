@@ -220,7 +220,7 @@ impl Coverage {
     }
 
     /// Does the person hold Medicaid, the single payer or a backstop (coverage they do not shop around)?
-    fn holds_public_primary(&self, people: &People, id: PersonId, now: hs_core::units::Month) -> bool {
+    pub(crate) fn holds_public_primary(&self, people: &People, id: PersonId, now: hs_core::units::Month) -> bool {
         people.active_holdings(id, now).any(|h| {
             matches!(
                 self.products[h.product.idx()].program(),

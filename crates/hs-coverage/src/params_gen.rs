@@ -296,6 +296,7 @@ pub struct CovParams {
     pub adj_overhead_share: f64,
     pub fin_median_income: f64,
     pub adj_pa_services: f64,
+    pub esi_spouse_on_partner_plan: f64,
     pub sched_medicare: [f64; 22],
     pub sched_share: [f64; 22],
     pub rating_age_curve: [f64; 8],
@@ -597,6 +598,7 @@ impl CovParams {
             adj_overhead_share: p.get("coverage.adj.overhead_share"),
             fin_median_income: p.get("coverage.fin.median_income"),
             adj_pa_services: p.get("coverage.adj.pa_services"),
+            esi_spouse_on_partner_plan: p.get("coverage.esi.spouse_on_partner_plan"),
             sched_medicare: [p.get("coverage.sched_medicare.primary_care"), p.get("coverage.sched_medicare.urgent_care"), p.get("coverage.sched_medicare.emergency"), p.get("coverage.sched_medicare.inpatient_medical"), p.get("coverage.sched_medicare.inpatient_surgical"), p.get("coverage.sched_medicare.outpatient_surgery"), p.get("coverage.sched_medicare.imaging"), p.get("coverage.sched_medicare.lab"), p.get("coverage.sched_medicare.specialist_visit"), p.get("coverage.sched_medicare.oncology_chemo"), p.get("coverage.sched_medicare.oncology_radiation"), p.get("coverage.sched_medicare.dialysis"), p.get("coverage.sched_medicare.mental_health"), p.get("coverage.sched_medicare.substance_use"), p.get("coverage.sched_medicare.maternity"), p.get("coverage.sched_medicare.neonatal"), p.get("coverage.sched_medicare.rehab"), p.get("coverage.sched_medicare.long_term_care"), p.get("coverage.sched_medicare.pharmacy_generic"), p.get("coverage.sched_medicare.pharmacy_brand"), p.get("coverage.sched_medicare.pharmacy_specialty"), p.get("coverage.sched_medicare.telehealth")],
             sched_share: [p.get("coverage.sched_share.primary_care"), p.get("coverage.sched_share.urgent_care"), p.get("coverage.sched_share.emergency"), p.get("coverage.sched_share.inpatient_medical"), p.get("coverage.sched_share.inpatient_surgical"), p.get("coverage.sched_share.outpatient_surgery"), p.get("coverage.sched_share.imaging"), p.get("coverage.sched_share.lab"), p.get("coverage.sched_share.specialist_visit"), p.get("coverage.sched_share.oncology_chemo"), p.get("coverage.sched_share.oncology_radiation"), p.get("coverage.sched_share.dialysis"), p.get("coverage.sched_share.mental_health"), p.get("coverage.sched_share.substance_use"), p.get("coverage.sched_share.maternity"), p.get("coverage.sched_share.neonatal"), p.get("coverage.sched_share.rehab"), p.get("coverage.sched_share.long_term_care"), p.get("coverage.sched_share.pharmacy_generic"), p.get("coverage.sched_share.pharmacy_brand"), p.get("coverage.sched_share.pharmacy_specialty"), p.get("coverage.sched_share.telehealth")],
             rating_age_curve: [p.get("coverage.rating.age_curve_0"), p.get("coverage.rating.age_curve_14"), p.get("coverage.rating.age_curve_21"), p.get("coverage.rating.age_curve_30"), p.get("coverage.rating.age_curve_40"), p.get("coverage.rating.age_curve_50"), p.get("coverage.rating.age_curve_60"), p.get("coverage.rating.age_curve_64")],
@@ -977,5 +979,6 @@ impl CovParams {
         "coverage.adj.overhead_share",
         "coverage.fin.median_income",
         "coverage.adj.pa_services",
+        "coverage.esi.spouse_on_partner_plan",
     ];
 }

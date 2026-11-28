@@ -1017,3 +1017,71 @@ fn a_worker_who_is_eligible_is_flagged_as_offered_only_while_the_employer_offers
     w.month();
     assert!(!w.people.offered_esi[some.idx()], "the flag follows the employer's current arrangement");
 }
+
+#[test]
+fn a_new_hire_enrolls_when_the_waiting_period_ends() {
+    let mut w = employer_world(0, 0, 2, 0, 23);
+    for _ in 0..2 {
+        w.year();
+    }
+    w.refresh();
+    let e = w.people.alive_ids().find(|i| w.people.offered_esi[i.idx()]).and_then(|i| w.people.employer(i)).expect("an offering employer");
+    w.cov.employers[e.idx()].e.waiting_period_days = 90;
+    let hires: Vec<PersonId> = (0..8)
+        .map(|_| {
+            let id = adult(&mut w.people, 30, 60_000, Some(e), 1.0, 3, 6_000);
+            w.people.job_tenure_months[id.idx()] = 0;
+            id
+        })
+        .collect();
+    w.month();
+    for id in &hires {
+        assert!(!w.people.offered_esi[id.idx()], "inside the waiting period nobody is offered yet");
+    }
+    for _ in 0..5 {
+        // The population crate ages tenure; here the test does.
+        for id in &hires {
+            w.people.job_tenure_months[id.idx()] += 1;
+        }
+        w.month();
+    }
+    assert!(hires.iter().all(|id| w.people.offered_esi[id.idx()]), "the offer began after the waiting period");
+    // Each hire made a decision when eligibility began; without the enrollment window they would still show the
+    // waiting-period status until the next open enrollment.
+    for id in &hires {
+        let st = w.people.esi_takeup[id.idx()];
+        assert!(!matches!(st, hs_core::people::EsiStatus::NotOffered | hs_core::people::EsiStatus::Declined { reason: hs_core::people::DeclineReason::WaitingPeriod }), "{st:?}");
+    }
+}
+
+#[test]
+fn a_lower_paid_spouse_with_an_offer_can_join_the_partner_plan() {
+    let build = |share: f64| {
+        let mut people = People::new();
+        let e = EmployerId(0);
+        let head = adult(&mut people, 42, 90_000, Some(e), 1.0, 3, 5_000);
+        let hh = people.household[head.idx()];
+        let mut np = NewPerson::new(-12 * 40, Sex::Female, RegionId(0));
+        np.household = Some(hh);
+        np.income = Money::from_whole_dollars(45_000);
+        np.employment = EmploymentStatus::Employed { employer: e };
+        np.job = JobInfo { wage_annual: Money::from_whole_dollars(45_000), hours_per_week: 40, tenure_months: 60, occupation_class: 2, union_member: false, marginal_tax_rate: 0.22 };
+        np.traits = traits();
+        let spouse = people.add_person(np);
+        for _ in 0..60 {
+            adult(&mut people, 35, 60_000, Some(e), 1.0, 3, 5_000);
+        }
+        let mut w = world(Policy::default(), params_with(&[("coverage.esi.spouse_on_partner_plan", share)]), people, Enterprises::default(), 5);
+        for _ in 0..2 {
+            w.year();
+        }
+        w.refresh();
+        (w, head, spouse)
+    };
+    let (w, head, spouse) = build(1.0);
+    assert!(w.people.offered_esi[spouse.idx()]);
+    assert!(w.cov.can_be_dependent(&w.people, head, spouse, w.ctx.month), "the lower earner may ride on the higher earner's plan");
+    assert!(!w.cov.can_be_dependent(&w.people, spouse, head, w.ctx.month), "never the higher earner on the lower earner's plan");
+    let (w, head, spouse) = build(0.0);
+    assert!(!w.cov.can_be_dependent(&w.people, head, spouse, w.ctx.month), "with no such couples both enroll on their own");
+}
