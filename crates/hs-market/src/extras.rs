@@ -256,6 +256,24 @@ impl YearAcc {
             put("ssi.recipients_share", ssi as f64 / n);
             put("cov.medicare_under65", u65_mcr as f64 / n);
         }
+        // Employment-population ratios (all employment, as the CPS counts it).
+        {
+            let mut c = [[0u64; 2]; 2];
+            for p in people.alive_ids() {
+                let age = people.age_years(p, now);
+                let emp = matches!(people.employment[p.idx()], hs_core::people::EmploymentStatus::Employed { .. }) as u64;
+                if age >= 16 {
+                    c[0][0] += 1;
+                    c[0][1] += emp;
+                }
+                if (25..55).contains(&age) {
+                    c[1][0] += 1;
+                    c[1][1] += emp;
+                }
+            }
+            put("emp.epop_16plus", c[0][1] as f64 / c[0][0].max(1) as f64);
+            put("emp.epop_25_54", c[1][1] as f64 / c[1][0].max(1) as f64);
+        }
 
         // Spending by public program and concentration of person-level spending (dollars).
         for (k, c) in ["medicare", "medicaid", "other_public"].iter().zip(self.pay_public) {

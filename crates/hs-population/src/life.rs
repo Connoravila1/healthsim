@@ -198,6 +198,12 @@ pub struct LifeCourse {
     offers: Vec<JobOffer>,
     changes: Vec<EmploymentChange>,
     stats: MonthStats,
+    /// Smoothed monthly rate at which labour-force members of each labour band and sex leave for reasons other than
+    /// health or retirement (from work, and from unemployment), measured in the simulation; negative until measured.
+    lf_out: [[f64; 2]; crate::config::LABOR_BANDS],
+    /// Smoothed ratio of labour-force members to people who may re-enter (out of the labour force, not students, not
+    /// work-limited, not after a health exit), by labour band and sex; negative until measured.
+    lf_ratio: [[f64; 2]; crate::config::LABOR_BANDS],
     pending_seekers: Vec<u32>,
     /// Sampled workers currently attached to each employer.
     sampled: Vec<u32>,
@@ -281,6 +287,8 @@ impl LifeCourse {
             offers: Vec::new(),
             changes: Vec::new(),
             stats: MonthStats::default(),
+            lf_out: [[-1.0; 2]; crate::config::LABOR_BANDS],
+            lf_ratio: [[-1.0; 2]; crate::config::LABOR_BANDS],
             pending_seekers: Vec::new(),
             sampled: synth.sampled.clone(),
             base_true: synth.employers.iter().map(|e| e.workforce.headcount).collect(),
@@ -375,6 +383,15 @@ impl LifeCourse {
     /// native rates for their age and sex; arrivals at 65 or more are retired with no pension income (new arrivals do
     /// not qualify for Social Security). Children keep the child status and are handled at 18 like native children.
     /// `u` is four uniforms: education, participation, wage, student.
+    /// Job capacity, for diagnostics: (active firm agents, free agent slots, summed target headcount of the active
+    /// agents in sampled workers, sampled workers employed at them).
+    pub fn capacity(&self) -> (usize, usize, f64, u64) {
+        let act = self.active.iter().filter(|a| **a).count();
+        let tgt: f64 = self.target.iter().zip(&self.active).filter(|(_, a)| **a).map(|(t, _)| t.round() as f64).sum();
+        let samp: u64 = self.sampled.iter().zip(&self.active).filter(|(_, a)| **a).map(|(s, _)| *s as u64).sum();
+        (act, self.active.len() - act, tgt, samp)
+    }
+
     pub fn admit_arrival(&mut self, people: &mut People, id: PersonId, now: Month, u: [f64; 4]) {
         self.ensure_len(people);
         let i = id.idx();
@@ -676,6 +693,21 @@ impl LifeCourse {
         let cfg = self.cfg.clone();
         let cfg = &cfg;
         let l = &cfg.life;
+        // Reference unemployment rate of each labour band (the economy-wide reference scaled by the band's relative
+        // unemployment, normalised over the labour force as at synthesis), for the participation balance below.
+        let u_band: [f64; crate::config::LABOR_BANDS] = {
+            let (mut lf, mut ue) = (0.0, 0.0);
+            for age in 16..95u32 {
+                let b5 = ((age / 5) as usize).min(crate::config::AGE_BANDS - 1);
+                let share = cfg.age_share[b5] / if b5 == crate::config::AGE_BANDS - 1 { 10.0 } else { 5.0 };
+                let lb = labor_band(age);
+                let lfpr = 0.5 * (cfg.labor.lfpr_male[lb] + cfg.labor.lfpr_female[lb]);
+                lf += share * lfpr;
+                ue += share * lfpr * cfg.labor.unemp_mult[lb];
+            }
+            let norm = if lf > 0.0 { ue / lf } else { 1.0 };
+            std::array::from_fn(|b| (l.u_ref * cfg.labor.unemp_mult[b] / norm).clamp(0.0, 0.6))
+        };
         let money = &cfg.money;
         let ne = employers.len();
         // Live headcounts, targets and cumulative openings for hiring.
@@ -695,6 +727,8 @@ impl LifeCourse {
         let house_m = mac.house_price_return / 12.0;
         let start = if n > 0 { (hash_combine(ctx.seed(), now.0 as u64) % n as u64) as usize } else { 0 };
         let mut seekers: Vec<u32> = Vec::new();
+        // Labour-force members and their non-health, non-retirement exits this month, by labour band and sex.
+        let mut lf_tally = [[[0u64; 3]; 2]; crate::config::LABOR_BANDS];
 
         // Picks an employer with openings from a uniform; None if there is none.
         let pick_employer = |u: f64, head: &[i64], tgt: &[i64]| -> Option<usize> {
@@ -722,6 +756,16 @@ impl LifeCourse {
             }
             let lb = labor_band(age);
             let lfpr = if sex == Sex::Male { cfg.labor.lfpr_male[lb] } else { cfg.labor.lfpr_female[lb] };
+            let si = (sex == Sex::Female) as usize;
+            if matches!(people.employment[i], EmploymentStatus::Employed { .. } | EmploymentStatus::Unemployed) && age >= 16 {
+                lf_tally[lb][si][0] += 1;
+            } else if people.employment[i] == EmploymentStatus::NotInLaborForce
+                && (16..62).contains(&age)
+                && !people.flags[i].contains(PersonFlags::WORK_LIMITED)
+                && self.health_exit[i] == 0
+            {
+                lf_tally[lb][si][2] += 1;
+            }
             let region_income = self.regions[people.region[i].idx()].income_index;
             let region_state = self.regions[people.region[i].idx()].state_tax_rate;
 
@@ -958,6 +1002,7 @@ impl LifeCourse {
                                 ChangeKind::LeftLaborForce => {
                                     people.employment[i] = EmploymentStatus::NotInLaborForce;
                                     self.stats.labor_exits += 1;
+                                    lf_tally[lb][si][1] += 1;
                                 }
                                 ChangeKind::Layoff | ChangeKind::FirmClosed | ChangeKind::QuitToSearch => {
                                     people.employment[i] = EmploymentStatus::Unemployed;
@@ -1014,6 +1059,7 @@ impl LifeCourse {
                         ctx.sink.life_event(pid, now, LifeEventKind::EmploymentChange, "hired", None);
                     } else if u[2] < l.unemp_to_nilf {
                         self.stats.labor_exits += 1;
+                        lf_tally[lb][si][1] += 1;
                         people.employment[i] = EmploymentStatus::NotInLaborForce;
                         other = (other - self.transient_income[i]).non_negative();
                         self.transient_income[i] = Money::ZERO;
@@ -1049,8 +1095,21 @@ impl LifeCourse {
                     } else if (16..62).contains(&age) && !people.flags[i].contains(PersonFlags::WORK_LIMITED) {
                         let out = if age < 25 { l.emp_to_nilf[0] } else if age < 55 { l.emp_to_nilf[1] } else { l.emp_to_nilf[2] };
                         let out = out * if sex == Sex::Female { l.emp_to_nilf_female } else { 1.0 };
-                        // Balance: inflow = outflow x lfpr / (1 - lfpr) keeps participation near the synthesised rates.
-                        let inflow = out * lfpr / (1.0 - lfpr).max(0.05);
+                        // Balance: inflow = outflow x lfpr / (1 - lfpr) keeps participation near the synthesised rates. The
+                        // outflow is the rate at which this band's labour force actually leaves (from work and from
+                        // unemployment; not for health or retirement, which stay emergent), as measured in the simulation
+                        // and smoothed; before the first measurement, the structural rate at the band's reference
+                        // unemployment. Balancing an assumed exit rate from work alone left a steady leak through
+                        // unemployment that took prime-age participation from 89% to about 75% in a few years.
+                        let ub = u_band[lb];
+                        let measured = self.lf_out[lb][si];
+                        let out_lf = if measured >= 0.0 { measured } else { (1.0 - ub) * out + ub * l.unemp_to_nilf };
+                        // Entries must replace the exits of the whole labour force, but only part of those out of it may
+                        // re-enter (students, the work-limited and people after a health exit are excluded), so the rate
+                        // is scaled by the measured ratio of the labour force to that pool; before it is measured, by the
+                        // synthesised lfpr / (1 - lfpr).
+                        let ratio = if self.lf_ratio[lb][si] >= 0.0 { self.lf_ratio[lb][si] } else { lfpr / (1.0 - lfpr).max(0.05) };
+                        let inflow = (out_lf * ratio).min(0.5);
                         if u[2] < inflow {
                             self.stats.labor_entries += 1;
                             people.employment[i] = EmploymentStatus::Unemployed;
@@ -1153,6 +1212,21 @@ impl LifeCourse {
                     let h = annual_hazard(if age < 35 { l.divorce[0] } else if age < 55 { l.divorce[1] } else { l.divorce[2] });
                     if u[13] < h {
                         self.divorce(ctx, people, i, pt as usize, u[14]);
+                    }
+                }
+            }
+        }
+        // Smoothed labour-force exit rates (a 12-month exponential average; cells with too few members keep the last value).
+        for (b, cells) in lf_tally.iter().enumerate() {
+            for (si, c) in cells.iter().enumerate() {
+                if c[0] >= 20 {
+                    let x = c[1] as f64 / c[0] as f64;
+                    let o = &mut self.lf_out[b][si];
+                    *o = if *o < 0.0 { x } else { *o + (x - *o) / 12.0 };
+                    if c[2] >= 5 {
+                        let r = c[0] as f64 / c[2] as f64;
+                        let o = &mut self.lf_ratio[b][si];
+                        *o = if *o < 0.0 { r } else { *o + (r - *o) / 12.0 };
                     }
                 }
             }

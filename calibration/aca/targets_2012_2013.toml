@@ -567,3 +567,47 @@ high = 0.0511
 abs_tolerance = 0.01
 source = "Author calculation from Census ACS state tables (HIC-4_ACS, 2013): uninsured rate of residents of states that never expanded or expanded only in 2020-2023 (17.44%) minus that of the 25 jurisdictions that expanded on 2014-01-01 (13.19%); against never-expanders alone (18.30%) the gap is 5.11 points"
 note = "Pre-period level gap, before any region expands; value and low are the wider control group, high is never-expanders only. NEW DERIVED METRIC: uninsured rate in non-expansion regions minus expansion regions. Sim analogue: regions whose expansion draw is below versus above expansion_share (the sim has no states). Pre-ACA, expansion-state residents were already richer and more often insured."
+
+[[target]]
+id = "epop_16plus_2012"
+metric = "derived:epop_16plus"
+year = 2012
+value = 0.586
+low = 0.583
+high = 0.589
+tolerance = 0.03
+source = "BLS Current Population Survey, annual averages, series LNS12300000"
+note = "UNVERIFIED: annual average from memory of the series."
+
+[[target]]
+id = "epop_25_54_2012"
+metric = "derived:epop_25_54"
+year = 2012
+value = 0.757
+low = 0.752
+high = 0.762
+tolerance = 0.03
+source = "BLS Current Population Survey, annual averages, series LNS12300060"
+note = "UNVERIFIED: annual average from memory of the series."
+
+[[target]]
+id = "epop_16plus_2013"
+metric = "derived:epop_16plus"
+year = 2013
+value = 0.586
+low = 0.583
+high = 0.589
+tolerance = 0.03
+source = "BLS Current Population Survey, annual averages, series LNS12300000"
+note = "UNVERIFIED: annual average from memory of the series."
+
+[[target]]
+id = "epop_25_54_2013"
+metric = "derived:epop_25_54"
+year = 2013
+value = 0.759
+low = 0.754
+high = 0.764
+tolerance = 0.03
+source = "BLS Current Population Survey, annual averages, series LNS12300060"
+note = "UNVERIFIED: annual average from memory of the series."

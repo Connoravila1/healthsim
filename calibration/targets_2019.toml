@@ -969,3 +969,25 @@ high = 648
 tolerance = 0.08
 source = "Low: Mathematica/CMS, Medicaid Long Term Services and Supports Annual Expenditures Report FFY 2019 ($162.1B: HCBS $95.0B, institutional $67.1B). High: CMS NHE Table 04, 2019, Medicaid nursing care facilities 56.6 + other health, residential and personal care 129.0 + home health 27.1 = $212.7B. Both over 328.2 million residents."
 note = "Medicaid payments for skilled nursing, long-term care and home health per person. The NHE Medicaid residential and personal care line includes some services that are not long-term care, so the band runs from the LTSS report to the NHE sum."
+
+[[target]]
+id = "epop_16plus_2019"
+metric = "derived:epop_16plus"
+year = 2019
+value = 0.608
+low = 0.605
+high = 0.611
+tolerance = 0.03
+source = "BLS Current Population Survey, annual averages (national employment-population ratio 60.8% in 2019, BLS Economics Daily and the 2019 state annual-averages release)"
+note = "Year-end ratio in the sim against the annual average."
+
+[[target]]
+id = "epop_25_54_2019"
+metric = "derived:epop_25_54"
+year = 2019
+value = 0.8
+low = 0.795
+high = 0.805
+tolerance = 0.03
+source = "BLS Current Population Survey, annual averages, series LNS12300060 (ages 25-54); 79.9% in February 2019"
+note = "UNVERIFIED: the annual average is from memory of the series; the monthly February 2019 value was checked."

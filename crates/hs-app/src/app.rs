@@ -20,9 +20,9 @@ use std::path::PathBuf;
 
 /// How many of the calibration targets the 2019 check currently meets, and how many there are
 /// (`healthsim-cli calibrate`). Update these two numbers when the check is re-run.
-pub const CALIBRATION_PASSED: u32 = 34;
+pub const CALIBRATION_PASSED: u32 = 29;
 /// Number of calibration targets in the 2019 check.
-pub const CALIBRATION_TARGETS: u32 = 82;
+pub const CALIBRATION_TARGETS: u32 = 84;
 const _: () = assert!(CALIBRATION_PASSED <= CALIBRATION_TARGETS);
 
 /// The one quiet line about how far to trust the numbers, shown in the header.
