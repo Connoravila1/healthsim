@@ -347,6 +347,41 @@ impl LifeCourse {
         }
     }
 
+    /// Set up an adult who was added to `people` after the start rather than born into it (an immigrant): draws
+    /// education, a full-time wage for the person's age and region, and the labour-market state. Arrivals under 65 who
+    /// take part in the labour force start as job seekers (hired by firms with openings like anyone else, so an
+    /// arrival does not conjure jobs); students under 25 and people outside the labour force are drawn with the
+    /// native rates for their age and sex; arrivals at 65 or more are retired with no pension income (new arrivals do
+    /// not qualify for Social Security). Children keep the child status and are handled at 18 like native children.
+    /// `u` is four uniforms: education, participation, wage, student.
+    pub fn admit_arrival(&mut self, people: &mut People, id: PersonId, now: Month, u: [f64; 4]) {
+        self.ensure_len(people);
+        let i = id.idx();
+        let age = people.age_years(id, now);
+        if age < 18 {
+            return;
+        }
+        let cfg = &self.cfg;
+        let money = &cfg.money;
+        let edu = weighted_u(u[0], &money.education[0]);
+        self.education[i] = edu as u8;
+        let lb = labor_band(age);
+        let lfpr = if people.sex[i] == Sex::Male { cfg.labor.lfpr_male[lb] } else { cfg.labor.lfpr_female[lb] };
+        let region_income = self.regions[people.region[i].idx()].income_index;
+        let w = money.median_ft[edu] * age_curve(cfg, age as f64) * region_income.powf(money.region_elasticity) * (money.wage_sigma * u_to_z(u[2])).exp();
+        self.full_wage[i] = Money::from_dollars(w);
+        people.employment[i] = if age >= 65 {
+            EmploymentStatus::Retired
+        } else if u[1] < lfpr {
+            self.unemp_months[i] = 0;
+            EmploymentStatus::Unemployed
+        } else if age < 25 && u[3] < (cfg.labor.student_share[0] / (1.0 - lfpr).max(1e-9)).min(1.0) {
+            EmploymentStatus::Student
+        } else {
+            EmploymentStatus::NotInLaborForce
+        };
+    }
+
     /// Apply an accepted outside offer: the worker moves to the offer's employer at its wage and hours,
     /// tenure restarts and the job-lock counter is reset. ESI fields on `People` are left for the
     /// coverage crate to reconcile (it can compare the old and new employer). Returns `false` (and

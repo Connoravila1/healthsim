@@ -449,3 +449,13 @@ unit = "share of dual-offer couples"
 source = "Unverified, cited from memory: Dual-earner couples in which both spouses are offered employer coverage often put the lower earner on the higher earner's plan (Cutler and Gruber 1996; KFF finds about one in ten eligible workers is covered through a spouse); the share is a judgment"
 evidence = "assumption"
 note = "Share of households with two employed adults, both offered coverage, in which the lower-paid adult is covered as a dependent on the higher-paid adult's policy instead of enrolling alone (a stable household draw)."
+
+[[param]]
+key = "coverage.esi.carrier_price_scale"
+value = 0.1
+low = 0.02
+high = 0.5
+unit = "relative price gap"
+source = "none; guess"
+evidence = "assumption"
+note = "Employers choose a carrier with probability proportional to exp(-gap / scale), where gap is the carrier's price per unit of actuarial value over the cheapest carrier's, as a fraction. A small scale means everyone takes the cheapest carrier at once; a larger one spreads employers across carriers the way broker relationships and network fit do."

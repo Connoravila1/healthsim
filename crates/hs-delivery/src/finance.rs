@@ -133,7 +133,7 @@ pub(crate) fn on_policy_change(d: &mut Delivery, ctx: &mut Ctx) {
         }
     }
     for r in 0..d.regions.len() {
-        crate::pricing::update_list_prices_region(d, ctx, r);
+        crate::pricing::update_list_prices_region(d, ctx, r, false);
     }
     crate::pricing::apply_price_rules(d, ctx);
     crate::pricing::refresh_price_levels(d);

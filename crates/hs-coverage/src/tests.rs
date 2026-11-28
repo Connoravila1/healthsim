@@ -1252,3 +1252,66 @@ fn unpaid_small_balances_are_written_off_and_old_medical_debt_ages_off() {
     w.cov.debt_month(&mut w.ctx, &mut w.people);
     assert_eq!(w.people.debt_medical[id.idx()], Money::ZERO, "debt past the statute of limitations is dropped");
 }
+
+#[test]
+fn employers_of_a_failed_carrier_move_to_another_at_once() {
+    use hs_core::employer::Funding;
+    use hs_core::enterprise::ExitReason;
+    let mut w = employer_world(30, 20, 0, 0, 11);
+    for _ in 0..2 {
+        w.year();
+    }
+    let insured_by = |w: &World| -> Vec<(usize, EnterpriseId)> {
+        w.cov.employers().filter(|e| e.workforce.headcount > 0).enumerate().filter_map(|(k, e)| if let Funding::FullyInsured { carrier } = e.funding { Some((k, carrier)) } else { None }).collect()
+    };
+    let before = insured_by(&w);
+    assert!(before.len() > 10, "small employers buy group insurance: {}", before.len());
+    let mut by_carrier: BTreeMap<EnterpriseId, usize> = BTreeMap::new();
+    for (_, c) in &before {
+        *by_carrier.entry(*c).or_default() += 1;
+    }
+    let (&victim, _) = by_carrier.iter().max_by_key(|(_, n)| **n).unwrap();
+    let insured_now = |w: &World| w.people.alive_ids().filter(|i| w.people.is_insured(*i, w.ctx.month)).count();
+    let covered_before = insured_now(&w);
+    w.cov.fail_bearer(&mut w.ctx, &mut w.ents, &mut w.people, victim, ExitReason::Insolvent);
+    let after = insured_by(&w);
+    assert!(after.iter().all(|(_, c)| *c != victim && w.ents.get(*c).is_active()), "no employer is left with the failed carrier");
+    assert!(after.len() >= before.len() - 2, "the carrier's groups are placed, not dropped: {} -> {}", before.len(), after.len());
+    let covered_after = insured_now(&w);
+    assert!(covered_after as f64 >= 0.9 * covered_before as f64, "members choose again the day the plan ends instead of waiting a month: {covered_before} -> {covered_after}");
+}
+
+#[test]
+fn a_carrier_keeps_its_last_group_product_while_it_has_members() {
+    // Guaranteed renewability: repeated losses do not let an insurer drop the only group product it sells in a region.
+    let mut w = employer_world(40, 20, 0, 0, 3);
+    for _ in 0..2 {
+        w.year();
+    }
+    let group_live = |w: &World, b: EnterpriseId| w.cov.live_products(b).filter(|p| p.segment == crate::product::Segment::Group && p.members > 0).count();
+    let b = *w.cov.bearers.keys().find(|b| group_live(&w, **b) > 0).expect("a carrier with group members");
+    let pids: Vec<ProductId> = w.cov.live_products(b).filter(|p| p.segment == crate::product::Segment::Group).map(|p| p.id).collect();
+    for pid in pids {
+        w.cov.products[pid.idx()].exp.loss_years = 99;
+    }
+    w.cov.retire_losers(&mut w.ctx, &mut w.people, &w.ents, b);
+    assert!(w.cov.live_products(b).any(|p| p.segment == crate::product::Segment::Group), "the last group product stays on sale");
+}
+
+#[test]
+fn employers_spread_across_carriers_instead_of_all_taking_the_cheapest() {
+    use hs_core::employer::Funding;
+    let mut w = employer_world(60, 40, 0, 0, 23);
+    for _ in 0..3 {
+        w.year();
+    }
+    let mut n: BTreeMap<EnterpriseId, usize> = BTreeMap::new();
+    for e in w.cov.employers() {
+        if let Funding::FullyInsured { carrier } = e.funding {
+            *n.entry(carrier).or_default() += 1;
+        }
+    }
+    let total: usize = n.values().sum();
+    let top = n.values().copied().max().unwrap_or(0);
+    assert!(total > 30 && n.len() >= 2 && (top as f64) < 0.9 * total as f64, "carrier shares {n:?}");
+}

@@ -3,7 +3,8 @@
 //!
 //! # List and cash prices
 //! * Chargemaster = `max(chargemaster_mult x average cost, over_max x highest negotiated rate,
-//!   last year's chargemaster x (1 + ratchet x medical inflation))`.
+//!   last year's chargemaster x (1 + ratchet x medical inflation))`. The ratchet applies once per annual round
+//!   (see `update_list_prices_region`); other refreshes of list prices do not ratchet.
 //! * Self-pay (cash) price: `chargemaster x (1 - cash_discount)`. Where posted prices are
 //!   required, it is pulled toward the competitive cost-plus price
 //!   `ac x (1 + cash_markup_base + market_power_markup x system_share)` with weight `posted_discipline`.
@@ -82,9 +83,14 @@ fn ratchet_floor(old: Money, infl: f64, ratchet: f64) -> Money {
 }
 
 /// Chargemaster and cash prices for the providers homed in region `r`.
-pub(crate) fn update_list_prices_region(d: &mut Delivery, ctx: &Ctx, r: usize) {
+///
+/// `annual_step` is `true` for exactly one call per annual round (the one before bargaining): only that call applies
+/// the inflation ratchet. Other refreshes (after bargaining, an entrant opening, a policy change) re-derive prices
+/// from costs and contracts but must not ratchet again; every extra ratchet is another year of inflation, and with
+/// an entrant or two per region each year the chargemasters compounded at about 50% a year.
+pub(crate) fn update_list_prices_region(d: &mut Delivery, ctx: &Ctx, r: usize, annual_step: bool) {
     let policy = ctx.policy();
-    let infl = ctx.macro_state().medical_price_inflation;
+    let infl = if annual_step { ctx.macro_state().medical_price_inflation } else { 0.0 };
     let ids: Vec<_> = d.active.iter().copied().filter(|id| d.providers[id.idx()].as_ref().is_some_and(|p| p.home.idx() == r)).collect();
     // Posting rivals per service (all providers visible in the region).
     let mut posters = [0usize; N];

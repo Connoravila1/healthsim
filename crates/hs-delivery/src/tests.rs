@@ -704,3 +704,26 @@ fn agents_represent_real_facilities_at_any_sample_size() {
     assert!(small.d.provider_count() < big.d.provider_count());
     assert!(small.d.market_population() > 0.0);
 }
+
+#[test]
+fn chargemaster_ratchet_applies_once_per_annual_round() {
+    // Every extra refresh of list prices (after bargaining, an entrant opening, a policy change) used to ratchet again,
+    // so chargemasters compounded at several times the inflation rate.
+    let mut w = world(Policy::default());
+    run_months(&mut w, 2);
+    let cm = |w: &World| w.d.providers_iter().map(|p| p.services.iter().map(|s| s.chargemaster.cents() as f64).sum::<f64>()).sum::<f64>();
+    let before = cm(&w);
+    for _ in 0..5 {
+        for r in 0..w.d.regions.len() {
+            crate::pricing::update_list_prices_region(&mut w.d, &w.ctx, r, false);
+        }
+    }
+    let after_plain = cm(&w);
+    assert!((after_plain / before - 1.0).abs() < 1e-9, "refreshes without the annual step leave chargemasters alone: {before} -> {after_plain}");
+    for r in 0..w.d.regions.len() {
+        crate::pricing::update_list_prices_region(&mut w.d, &w.ctx, r, true);
+    }
+    let infl = w.ctx.macro_state().medical_price_inflation;
+    let grown = cm(&w) / after_plain - 1.0;
+    assert!(grown > 0.0 && grown <= infl * 1.01 + 1e-6, "one annual step raises chargemasters by at most the inflation rate: {grown} vs {infl}");
+}

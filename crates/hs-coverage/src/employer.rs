@@ -333,40 +333,52 @@ impl Coverage {
         self.live_products(carrier).filter(|p| p.segment == Segment::Group && p.sold_in_region(region) && !matches!(p.kind, ProductKind::Capitated | ProductKind::RetireeSupplement)).map(|p| p.id).take(4).collect()
     }
 
-    /// Cheapest carrier for the employer by the PPO-like product's manual rate; sticky to the current carrier.
+    /// The carrier an employer buys from. Carriers are ranked by the price of their first group product per unit of
+    /// actuarial value (a bronze-level plan is not "cheaper" than a gold one), and the employer draws among them with
+    /// weights `exp(-gap / scale)` where `gap` is the relative distance from the cheapest, so that one underpriced
+    /// carrier does not take every employer in a single January (brokers, networks and relationships spread groups
+    /// across carriers). Sticky to the current carrier. Returns the carrier and its first product's manual rate.
     fn pick_carrier(&self, ctx: &Ctx, ents: &Enterprises, rec: &EmployerRec) -> Option<(EnterpriseId, f64)> {
         let current = match rec.e.funding {
             Funding::FullyInsured { carrier } if ents.get(carrier).is_active() => Some(carrier),
             _ => None,
         };
-        let mut best: Option<(EnterpriseId, f64)> = None;
-        let mut cur_price = None;
-        for (b, bear) in self.bearers.iter() {
+        // (carrier, manual rate, price per unit of actuarial value)
+        let mut cands: Vec<(EnterpriseId, f64, f64)> = Vec::new();
+        for b in self.bearers.keys() {
             if !ents.get(*b).is_active() {
                 continue;
             }
             let menu = self.carrier_menu(*b, rec.region);
             let Some(first) = menu.first() else { continue };
-            let price = self.products[first.idx()].manual;
-            let _ = bear;
+            let prod = &self.products[first.idx()];
             // Brokers and relationships add noise to which carrier an employer ends up with.
             let tweak = 1.0 + 0.04 * (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw() ^ b.raw() << 20, ctx.month.year().0, salt::DECIDE_EMPLOYER + 1) - 0.5);
-            let p = price * tweak;
-            if Some(*b) == current {
-                cur_price = Some(p);
-            }
-            if best.is_none_or(|(_, bp)| p < bp) {
-                best = Some((*b, p));
+            cands.push((*b, prod.manual, prod.manual * tweak / prod.av.max(0.3)));
+        }
+        let cheapest = cands.iter().map(|c| c.2).fold(f64::INFINITY, f64::min);
+        if !cheapest.is_finite() {
+            return None;
+        }
+        let scale = self.p.esi_carrier_price_scale.max(1e-3);
+        let weight = |c: &(EnterpriseId, f64, f64)| (-(c.2 / cheapest - 1.0) / scale).exp();
+        let mut pick = u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), ctx.month.year().0, salt::DECIDE_EMPLOYER + 7) * cands.iter().map(weight).sum::<f64>();
+        let mut chosen = cands[0];
+        for c in &cands {
+            chosen = *c;
+            pick -= weight(c);
+            if pick <= 0.0 {
+                break;
             }
         }
-        match (best, current, cur_price) {
-            (Some((b, p)), Some(c), Some(cp)) if b != c => {
-                // Switching carriers has a friction.
-                let sw = 0.05 + self.p.esi_status_quo_bias / 3000.0;
-                if p < cp * (1.0 - sw) { Some((b, p)) } else { Some((c, cp)) }
+        // Switching carriers has a friction: stay unless the gap to the draw is worth the move.
+        if let Some(cur) = current.and_then(|cur| cands.iter().find(|c| c.0 == cur)) {
+            let sw = 0.05 + self.p.esi_status_quo_bias / 3000.0;
+            if chosen.0 != cur.0 && chosen.2 >= cur.2 * (1.0 - sw) {
+                chosen = *cur;
             }
-            (b, _, _) => b,
         }
+        Some((chosen.0, chosen.1))
     }
 
     fn self_funded_products(&self) -> SmallVec<[ProductId; 4]> {
@@ -387,11 +399,19 @@ impl Coverage {
         let nf = n as f64;
         let wage = (rec.e.workforce.median_wage.dollars()).max(1.0);
         let mtr = 0.25;
-        // Cost of insurance per covered life at the best carrier.
-        let Some((carrier, base_manual)) = self.pick_carrier(ctx, ents, &rec) else {
-            self.employers[k].e.funding = Funding::None;
-            self.employers[k].e.plan_menu.clear();
-            return;
+        // Cost of insurance per covered life at the best carrier. With no carrier selling group coverage in the region a
+        // large employer can still self-fund (ERISA plans need no insurer; administrators and stop-loss are separate
+        // businesses); anyone else is left without an offer until a carrier returns.
+        let (carrier, base_manual) = match self.pick_carrier(ctx, ents, &rec) {
+            Some((c, m)) => (Some(c), m),
+            None => match self.self_funded_products().first() {
+                Some(first) if nf >= self.p.esi_selffund_min_headcount => (None, self.products[first.idx()].manual),
+                _ => {
+                    self.employers[k].e.funding = Funding::None;
+                    self.employers[k].e.plan_menu.clear();
+                    return;
+                }
+            },
         };
         let age_rel = 1.0;
         let per_life = base_manual * rec.risk_factor * self.region_factor(rec.region) * age_rel * self.size_load(rec.e.size_band);
@@ -426,8 +446,8 @@ impl Coverage {
         let _ = enrolled;
         let mut offer = draw < logistic(gain / self.p.esi_decision_scale);
         let mut funding;
-        let mut menu: SmallVec<[ProductId; 4]> = self.carrier_menu(carrier, rec.region);
-        funding = Funding::FullyInsured { carrier };
+        let mut menu: SmallVec<[ProductId; 4]> = carrier.map(|c| self.carrier_menu(c, rec.region)).unwrap_or_default();
+        funding = carrier.map_or(Funding::None, |carrier| Funding::FullyInsured { carrier });
         // Funding choice.
         if offer && nf >= self.p.esi_selffund_min_headcount && !self.self_funded_products().is_empty() {
             let fi_total = per_life * take * nf;
@@ -446,10 +466,10 @@ impl Coverage {
             let risk = self.p.esi_selffund_risk_cost * sd * (self.p.esi_stop_loss_load / 1.25);
             let bias_sf = if matches!(rec.e.funding, Funding::SelfFunded { .. }) { self.p.esi_status_quo_bias * nf * 0.2 } else { 0.0 };
             let taste_sf = (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER + 2) - 0.5) * self.p.esi_decision_scale * nf * 0.2;
-            if saving - tpa - risk + bias_sf + taste_sf > 0.0 {
+            if carrier.is_none() || saving - tpa - risk + bias_sf + taste_sf > 0.0 {
                 let attach = rec.attachment;
                 let sl = self.reinsurers.first().copied();
-                let tpa_e = self.bearers.keys().copied().find(|b| *b == carrier);
+                let tpa_e = carrier.filter(|c| self.bearers.contains_key(c));
                 funding = Funding::SelfFunded { tpa: tpa_e, pbm: tpa_e, stop_loss: sl, attachment_point: attach };
                 menu = self.self_funded_products();
             } else if nf >= self.p.esi_direct_contract_min_headcount && rec.e.broker.is_some() {
@@ -545,6 +565,38 @@ impl Coverage {
         }
         self.price_menus(people, now);
         self.wage_pass_through(ctx, people);
+    }
+
+    /// Employers whose insurer has failed move to another carrier at once instead of waiting for the next annual round.
+    /// Real group markets do not leave an employer without coverage for the rest of the year: a failed insurer's groups
+    /// are placed (state regulators and guaranty associations arrange transfers; carriers must sell to any employer that
+    /// applies, PHSA section 2702 guaranteed availability) and workers whose plan ended get a special enrollment period
+    /// (set when the products retire). With no carrier selling group coverage in the region the employer self-funds when
+    /// it is large enough, and otherwise stays without a plan until one returns.
+    pub(crate) fn rehome_employers(&mut self, ctx: &mut Ctx, people: &People, ents: &Enterprises) {
+        for k in 0..self.employers.len() {
+            let rec = &self.employers[k];
+            let Funding::FullyInsured { carrier } = rec.e.funding else { continue };
+            if rec.e.workforce.headcount == 0 || ents.get(carrier).is_active() {
+                continue;
+            }
+            let nf = rec.e.workforce.headcount as f64;
+            let rec = rec.clone();
+            let (funding, menu) = match self.pick_carrier(&*ctx, ents, &rec) {
+                Some((c, _)) => (Funding::FullyInsured { carrier: c }, self.carrier_menu(c, rec.region)),
+                None if nf >= self.p.esi_selffund_min_headcount && !self.self_funded_products().is_empty() => {
+                    let sl = self.reinsurers.first().copied();
+                    (Funding::SelfFunded { tpa: None, pbm: None, stop_loss: sl, attachment_point: rec.attachment }, self.self_funded_products())
+                }
+                None => continue,
+            };
+            let plans = self.plans_for(&menu, true);
+            let r = &mut self.employers[k];
+            r.e.funding = funding;
+            r.e.plan_menu = plans;
+            ctx.sink.incr("coverage.esi.rehomed_employers");
+        }
+        self.price_menus(people, ctx.month);
     }
 
     /// The plan menu for a list of products, with the employer's seed contribution to the savings account of a

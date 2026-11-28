@@ -75,13 +75,14 @@ impl Coverage {
     }
 
     /// Retire a bearer's products that have lost money for too long or have too few members.
-    fn retire_losers(&mut self, ctx: &mut Ctx, people: &mut People, ents: &Enterprises, b: EnterpriseId) {
+    pub(crate) fn retire_losers(&mut self, ctx: &mut Ctx, people: &mut People, ents: &Enterprises, b: EnterpriseId) {
         let now = ctx.month;
         let live: Vec<ProductId> = self.live_products(b).map(|p| p.id).collect();
         if live.len() <= 1 {
             return;
         }
         let _ = ents;
+        let has_group_members = live.iter().any(|q| self.products[q.idx()].segment == Segment::Group && self.products[q.idx()].members > 0);
         for pid in live {
             let (loss, small) = {
                 let p = &self.products[pid.idx()];
@@ -90,7 +91,17 @@ impl Coverage {
             // An insurer on the exchange must keep a silver plan on sale: the benchmark that fixes the tax credit
             // is the silver premium, so dropping it ends the subsidy for the whole market.
             let required_silver = self.aca_on() && self.is_exchange_silver(&self.products[pid.idx()]) && self.live_products(b).filter(|q| self.is_exchange_silver(q)).count() <= 1;
-            if (loss || small) && !required_silver {
+            // Guaranteed renewability (PHSA section 2703): an insurer with group members cannot drop the last group product it
+            // sells in a region; leaving the group market takes 180 days' notice and a five-year bar on re-entry.
+            let required_group = {
+                let p = &self.products[pid.idx()];
+                p.segment == Segment::Group
+                    && has_group_members
+                    && (0..p.sold_in.len()).any(|r| {
+                        p.sold_in_region(r) && !self.live_products(b).any(|q| q.id != pid && q.segment == Segment::Group && q.sold_in_region(r) && !matches!(q.kind, ProductKind::Capitated | ProductKind::RetireeSupplement))
+                    })
+            };
+            if (loss || small) && !required_silver && !required_group {
                 let why = if loss { "retired after repeated losses" } else { "retired for lack of members" };
                 self.retire_product(ctx, people, pid, now, why);
             }

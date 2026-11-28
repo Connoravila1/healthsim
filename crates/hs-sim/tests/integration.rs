@@ -280,3 +280,27 @@ fn year_end_extras_are_consistent() {
         assert!(e("mkt.benchmark_monthly") >= 0.0);
     }
 }
+
+#[test]
+fn immigration_adds_people_at_the_set_rate_in_every_scenario() {
+    let p = params();
+    let arrived = |name: &str, policy: Policy, ps: &hs_core::params::ParamSet| {
+        let mut sc = small(name, policy);
+        sc.population_size = 4000;
+        sc.years = 3;
+        let mut w = World::new(&sc, ps, 0, &SimOptions::default()).unwrap();
+        let n0 = w.people.alive_count();
+        w.run_to_end();
+        (w.immigration.arrived, n0, w.people.alive_count(), w.finish())
+    };
+    let (a, n0, alive, r) = arrived("imm_a", Policy::current_us(), &p);
+    let (b, ..) = arrived("imm_b", Policy::single_payer(), &p);
+    assert_eq!(a, b, "arrivals come from scenario-invariant streams");
+    let years = 4.0; // one warm-up year and three measured
+    let expected = 0.0027 * n0 as f64 * years;
+    assert!((a as f64 - expected).abs() < 5.0 * expected.sqrt() + 3.0, "{a} arrivals, expected about {expected:.0}");
+    assert!(alive > 0 && r.years.iter().map(|y| y.extras["pop.immigrants"]).sum::<f64>() > 0.0, "arrivals are reported in the year extras");
+    let none = p.with_overrides(&std::collections::BTreeMap::from([("population.immigration.annual_rate".to_string(), 0.0)])).unwrap();
+    let (z, ..) = arrived("imm_z", Policy::current_us(), &none);
+    assert_eq!(z, 0, "a zero rate closes the population");
+}

@@ -375,7 +375,7 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
         finalize_provider(d, ctx, ents, id, None);
     }
     for r in 0..nreg {
-        crate::pricing::update_list_prices_region(d, ctx, r);
+        crate::pricing::update_list_prices_region(d, ctx, r, false);
     }
     crate::pricing::refresh_public_rates(d, ctx, None, None);
     crate::pricing::set_default_rates(d);

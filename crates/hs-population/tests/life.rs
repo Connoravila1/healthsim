@@ -514,3 +514,35 @@ fn liquid_savings_track_wages_in_expansions_and_fall_in_recessions() {
     assert!(mb < 0.85 * m4);
     assert!(zb > z4 + 0.03);
 }
+
+#[test]
+fn arrivals_added_after_the_start_work_like_anyone_else() {
+    use hs_core::ids::RegionId;
+    use hs_core::people::{NewPerson, Sex};
+    let mut w = world("arrivals", 3000, 77, MacroState::default());
+    let now = w.ctx.month;
+    let mut ids = Vec::new();
+    for k in 0..60 {
+        let age = 20 + (k % 30);
+        let np = NewPerson::new(now.0 as i32 - 12 * age, if k % 2 == 0 { Sex::Female } else { Sex::Male }, RegionId(0));
+        let id = w.people.add_person(np);
+        w.life.admit_arrival(&mut w.people, id, now, [0.5, (k as f64) / 60.0, 0.5, 0.5]);
+        ids.push(id);
+    }
+    let seekers = ids.iter().filter(|i| w.people.employment[i.idx()] == EmploymentStatus::Unemployed).count();
+    assert!(seekers > 20 && seekers < 60, "most working-age arrivals look for work, some stay out: {seekers}");
+    assert!(ids.iter().all(|i| w.life.education_of(*i).is_some()), "adults arrive with an education");
+    // A 70-year-old arrives retired with no pension; a child keeps the child status.
+    let old = w.people.add_person(NewPerson::new(now.0 as i32 - 12 * 70, Sex::Male, RegionId(0)));
+    w.life.admit_arrival(&mut w.people, old, now, [0.5; 4]);
+    assert_eq!(w.people.employment[old.idx()], EmploymentStatus::Retired);
+    assert_eq!(w.people.income[old.idx()].cents(), 0);
+    let kid = w.people.add_person(NewPerson::new(now.0 as i32 - 12 * 6, Sex::Female, RegionId(0)));
+    w.life.admit_arrival(&mut w.people, kid, now, [0.5; 4]);
+    assert_eq!(w.people.employment[kid.idx()], EmploymentStatus::Child);
+    // Some of the job seekers are hired within two years, and the invariants hold throughout.
+    run(&mut w, 24, &full);
+    let hired = ids.iter().filter(|i| w.people.employment[i.idx()].is_employed()).count();
+    assert!(hired >= seekers / 3, "arrivals find jobs in openings: {hired} of {seekers}");
+    check_invariants(&w);
+}

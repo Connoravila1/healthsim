@@ -144,14 +144,14 @@ pub(crate) fn annual(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &mu
         restaff_region(d, ctx, r);
     }
     for r in 0..d.regions.len() {
-        crate::pricing::update_list_prices_region(d, ctx, r);
+        crate::pricing::update_list_prices_region(d, ctx, r, true);
     }
     let (ok, failed) = crate::pricing::negotiate(d, ctx, ents, coverage);
     ctx.sink.add(crate::metrics::NEGOTIATIONS, ok as f64);
     ctx.sink.add(crate::metrics::NEGOTIATIONS_FAILED, failed as f64);
     crate::pricing::apply_price_rules(d, ctx);
     for r in 0..d.regions.len() {
-        crate::pricing::update_list_prices_region(d, ctx, r);
+        crate::pricing::update_list_prices_region(d, ctx, r, false);
     }
     crate::pricing::refresh_price_levels(d);
     flush_all(d, ents);
@@ -562,7 +562,7 @@ pub(crate) fn add_provider(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterpris
     restaff_region(d, ctx, r);
     finalize_provider(d, ctx, ents, id, spec.capital);
     crate::pricing::refresh_public_rates(d, ctx, None, Some(&[id]));
-    crate::pricing::update_list_prices_region(d, ctx, r);
+    crate::pricing::update_list_prices_region(d, ctx, r, false);
     if let Some(pv) = d.provider_mut(id) {
         for s in 0..N {
             if pv.services[s].offered {

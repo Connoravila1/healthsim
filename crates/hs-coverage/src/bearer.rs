@@ -320,17 +320,38 @@ impl Coverage {
         ents.get_mut(id).status = EnterpriseStatus::Exited { month: now, reason };
         ctx.sink.enterprise_exited(now, id, reason, &desc);
         let pids: Vec<ProductId> = self.bearers.get(&id).map(|b| b.products.to_vec()).unwrap_or_default();
+        let mut lost: Vec<PersonId> = Vec::new();
         for pid in pids {
-            self.retire_product(ctx, people, pid, now, &format!("{} closed with its insurer", self.products[pid.idx()].spec.name));
+            lost.extend(self.retire_product(ctx, people, pid, now, &format!("{} closed with its insurer", self.products[pid.idx()].spec.name)));
         }
         if let Some(pool) = self.pools.get(&id).and_then(|p| p.product) {
-            self.retire_product(ctx, people, pool, now, "sharing ministry closed");
+            lost.extend(self.retire_product(ctx, people, pool, now, "sharing ministry closed"));
         }
         self.pending_capital.remove(&id);
+        self.rehome_employers(ctx, &*people, &*ents);
+        // Coverage does not lapse for a month while people wait for the next monthly step: regulators place an insolvent
+        // insurer's members (a special enrollment period opens on the day the plan ends), so those who lost a plan choose
+        // again now, among the products still on sale and their employer's new menu.
+        lost.sort_unstable();
+        lost.dedup();
+        for p in lost {
+            let i = p.idx();
+            if !people.alive[i] || people.age_years(p, now) < 18 || matches!(self.pc.source[i], crate::state::Source::Dependent(_)) {
+                continue;
+            }
+            let uncovered = self.pc.prem[i].product.is_none() && !people.active_holdings(p, now).any(|h| self.products[h.product.idx()].segment == Segment::Public);
+            if uncovered {
+                self.choose_for(ctx, people, ents, p, crate::choice::Occasion::Special);
+                if self.pc.prem[i].product.is_some() {
+                    self.pc.sep_until[i] = Month::ZERO;
+                }
+            }
+        }
     }
 
     /// Stop selling a product and end every holding of it; holders get a special enrollment period.
-    pub(crate) fn retire_product(&mut self, ctx: &mut Ctx, people: &mut People, pid: ProductId, now: Month, why: &str) {
+    /// Returns the people whose holding ended.
+    pub(crate) fn retire_product(&mut self, ctx: &mut Ctx, people: &mut People, pid: ProductId, now: Month, why: &str) -> Vec<PersonId> {
         let (was_active, firm, spec) = {
             let p = &mut self.products[pid.idx()];
             let was = p.active;
@@ -338,13 +359,15 @@ impl Coverage {
             (was, p.risk_bearer(), p.spec.clone())
         };
         if !was_active {
-            return;
+            return Vec::new();
         }
         self.pc.ensure(people.len());
         let sep = self.p.choice_special_enrollment_days / 30.0;
+        let mut lost = Vec::new();
         for id in people.alive_id_vec() {
             let i = id.idx();
             if people.coverage[i].iter().any(|h| h.product == pid && h.covers(now)) {
+                lost.push(id);
                 self.revoke(people, id, pid, now);
                 if self.pc.prem[i].product == Some(pid) || matches!(self.pc.source[i], crate::state::Source::Dependent(_)) {
                     self.pc.source[i] = crate::state::Source::None;
@@ -367,6 +390,7 @@ impl Coverage {
             description: format!("retired {}", spec.describe()),
             spec: Some(spec),
         });
+        lost
     }
 
     /// Month-end solvency: bearers whose capital is negative (or below the solvency ratio at year end) fail.

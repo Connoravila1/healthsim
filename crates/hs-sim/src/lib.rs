@@ -16,6 +16,7 @@
 
 pub mod bundle;
 pub mod collect;
+pub mod immigration;
 pub mod macro_path;
 pub mod montecarlo;
 pub mod noteworthy;

@@ -16,6 +16,7 @@
 //! [`World::set_policy_timeline`] changes the rules of a branch.
 
 use crate::collect::Collector;
+use crate::immigration::Immigration;
 use crate::macro_path;
 use hs_core::care::{CareSystem, HealthModel};
 use hs_core::ctx::Ctx;
@@ -96,6 +97,9 @@ pub struct World {
     param_events: Vec<(Month, BTreeMap<String, f64>)>,
     /// Optional per-service tallies of needs and outcomes (set to `Some(Default::default())` to record).
     pub diag: Option<Diag>,
+    /// Net international migration (see [`crate::immigration`]).
+    pub immigration: Immigration,
+    arrived_prev: u64,
 }
 
 /// Tallies of needs and their outcomes by service line and by whether the patient was insured.
@@ -206,6 +210,7 @@ impl World {
         health.on_start(&mut ctx, &mut people);
         market.on_start(&mut ctx, &mut people);
         people.snapshot_baseline();
+        let immigration = Immigration::new(&params, &people);
         let mut w = World {
             ctx,
             people,
@@ -220,6 +225,8 @@ impl World {
             flows: Vec::new(),
             param_events,
             diag: None,
+            immigration,
+            arrived_prev: 0,
         };
         w.times.add("build", t0.elapsed());
         Ok(w)
@@ -302,6 +309,9 @@ impl World {
             self.ctx.params = Arc::new(p);
             self.market.params_changed(&mut self.ctx, &self.people);
         }
+        self.time("immigration", |w| {
+            w.immigration.step(&mut w.ctx, &mut w.people, &mut w.market.life);
+        });
         if self.ctx.is_annual_month() {
             self.time("annual", |w| w.market.annual(&mut w.ctx, &mut w.people));
         }
@@ -357,6 +367,8 @@ impl World {
                 let mut ex = w.extra.finish(&w.market, &w.people, now);
                 let st = w.health.stats().clone();
                 health_extras(&st, &w.health_prev, &mut ex);
+                ex.insert("pop.immigrants".into(), (w.immigration.arrived - w.arrived_prev) as f64);
+                w.arrived_prev = w.immigration.arrived;
                 w.health_prev = st;
                 if let Some(y) = w.collector.years.last_mut().filter(|_| measuring) {
                     y.extras = ex;

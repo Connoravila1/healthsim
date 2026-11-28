@@ -17,8 +17,25 @@ results wrong, the rest are deliberate simplifications.
   and the units per need are in the right range (see the decomposition in the integration report).
 * **(defect) Capacity scales badly with the sample size.** At 3,000 people spending per person is a third of the
   20,000-person figure because a region of 150 people holds one or two provider agents.
-* **Price index.** The index is now chained (same providers, month to month) so openings and closures do not
-  move it. What is left is real: list prices of overloaded service lines rise 10-25% a year.
+* **Price index.** The index is chained (same providers, month to month) so openings and closures do not
+  move it. Over a 20-year run it still reports about 7% a year on average (primary care 10%, specialist visits 8%),
+  while the capacity-weighted mean private rate of all providers grows 2-3% a year for most lines and 6% for
+  primary care and telehealth (clinician wage scarcity). The providers that stay in the sample grow their rates
+  about 10% a year in the annual pairs but only about 6% over their whole life, which points at fast-rising
+  providers that later close and are replaced by new ones at lower rates. Not resolved; the index is a reported
+  series and does not feed spending.
+
+## Long-run behaviour (checked by `crates/hs-sim/tests/long_run.rs`)
+
+* **Mortality is too high.** Deaths run about 1.2% of the population in year 0 (the US had 0.87% in 2019) and
+  age-adjusted rates are about 30% above NCHS 2019 (929 against 715 per 100,000), most of it at ages 35 to 74.
+  With net immigration at 0.27% a year and births at about 1.0%, the 20-year population still falls about 0.2% a
+  year instead of growing 0.5%. Mortality needs its own calibration pass in hs-health.
+* **Insurers consolidate to one or two firms in a 20,000-person sample** (six at the start). Failures are
+  endogenous (underpriced products, thin capital); entry of start-up insurers does not keep up. Coverage stays
+  stable because employers are re-homed on a failure and carriers must keep their last group product.
+* **Clinician wage scarcity** drives primary care and telehealth unit costs up 5-6% a year for 20 years
+  (`delivery.workforce.wage_scarcity_response`, cap 12%); entrants respond slowly. Other lines grow 2-3%.
 
 ## Model simplifications reported by the component crates
 
