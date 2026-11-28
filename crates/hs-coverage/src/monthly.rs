@@ -159,6 +159,10 @@ impl Coverage {
             }
             self.collect_addons(ctx, people, id);
             self.part_b(people, id, now);
+            self.part_d_premium(people, id, now);
+            if !self.pc.senior_decided[i] && self.holds_medicare(people, id, now) {
+                self.senior_choose(ctx, people, id, Occasion::Special);
+            }
             // 6a. the offer began (waiting period over, or hours reached): the plan's enrollment window opens
             if became_eligible && self.eligibility_window_applies(people, id, now) {
                 self.choose_for(ctx, people, ents, id, Occasion::Eligible);
@@ -407,6 +411,25 @@ impl Coverage {
             self.ledger.premiums_from_households += monthly;
             ctx.sink.add_money(keys::PREMIUMS_COLLECTED, monthly);
             let owner = self.products[pid.idx()].owner;
+            // Retiree coverage: the former employer (outside the modelled employers) pays most of the premium.
+            let employer_part = if self.products[pid.idx()].kind == ProductKind::RetireeSupplement {
+                let share = self.p.seniors_retiree_employer_share;
+                monthly.mul_f64(share / (1.0 - share).max(0.05))
+            } else {
+                Money::ZERO
+            };
+            if employer_part > Money::ZERO {
+                self.ledger.external_in += employer_part;
+                self.ledger.premiums_from_employers += employer_part;
+                self.ledger.premiums_received += employer_part;
+                if let Owner::Bearer(b) = owner {
+                    self.credit_ent(b, employer_part);
+                    if let Some(bear) = self.bearers.get_mut(&b) {
+                        bear.premium_ytd += employer_part;
+                    }
+                }
+                self.products[pid.idx()].exp.premium += employer_part.dollars();
+            }
             if let Owner::Bearer(b) = owner {
                 self.credit_ent(b, monthly);
                 let ov = monthly.mul_f64(self.overhead_load(&self.products[pid.idx()]));
@@ -569,6 +592,7 @@ impl Coverage {
             self.bearer_month(ctx, ents, b, 0.0);
         }
         self.capitation_month(ctx, people, now);
+        self.ma_month(people, now);
         // Taxes fund what programs spent beyond their premiums.
         self.collect_taxes(ctx, people);
         // Apply pending capital changes.

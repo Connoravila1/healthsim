@@ -330,7 +330,7 @@ impl Coverage {
 
     /// Group products of a carrier that are on sale (PPO, HDHP, HMO designs).
     pub(crate) fn carrier_menu(&self, carrier: EnterpriseId, region: usize) -> SmallVec<[ProductId; 4]> {
-        self.live_products(carrier).filter(|p| p.segment == Segment::Group && p.sold_in_region(region) && p.kind != ProductKind::Capitated).map(|p| p.id).take(4).collect()
+        self.live_products(carrier).filter(|p| p.segment == Segment::Group && p.sold_in_region(region) && !matches!(p.kind, ProductKind::Capitated | ProductKind::RetireeSupplement)).map(|p| p.id).take(4).collect()
     }
 
     /// Cheapest carrier for the employer by the PPO-like product's manual rate; sticky to the current carrier.

@@ -479,3 +479,43 @@ unit = "ratio of debt to annual household income"
 source = "Unverified, cited from memory: Sullivan, Warren and Westbrook, As We Forgive Our Debtors (1989) and later Consumer Bankruptcy Project waves: debt-to-income of filers is typically around one, a year of income"
 evidence = "assumption"
 note = "Households whose debt is below this multiple of their income repay instead of filing (they can borrow or cut spending); households with no income are judgment-proof and never gain from filing."
+
+[[param]]
+key = "coverage.fin.writeoff_share"
+value = 0.5
+low = 0.0
+high = 0.6
+unit = "share of unpaid balance"
+source = "Unverified, cited from memory: Nonprofit hospitals write off much of unpaid patient balances as charity or bad debt before any billing reaches the patient (IRS 501(r) rules, uncompensated-care reports)"
+evidence = "assumption"
+note = "Share of the unpaid balance the provider writes off at billing (presumptive eligibility under the financial assistance policy and bad-debt write-off); it never becomes patient debt."
+
+[[param]]
+key = "coverage.fin.aging_off_months"
+value = 72
+low = 36
+high = 120
+unit = "months"
+source = "Unverified, cited from memory: Statutes of limitations on medical debt run roughly 3 to 10 years by state"
+evidence = "assumption"
+note = "Medical debt that has been outstanding this long is no longer collectible and drops off the person's books."
+
+[[param]]
+key = "coverage.fin.report_min_2023"
+value = 500
+low = 0
+high = 2000
+unit = "dollars"
+source = "Unverified, cited from memory: In 2022-2023 the three credit bureaus stopped reporting paid medical collections and collections under 500 dollars, and added a one-year wait"
+evidence = "assumption"
+note = "From 2023 a collection under this amount no longer bars the person from credit."
+
+[[param]]
+key = "coverage.fin.min_pursued"
+value = 250
+low = 0
+high = 1000
+unit = "dollars"
+source = "Unverified, cited from memory: Providers and collectors seldom pursue very small balances because collection costs exceed the amount"
+evidence = "assumption"
+note = "Unpaid balances under this amount are written off at billing and never become patient debt."

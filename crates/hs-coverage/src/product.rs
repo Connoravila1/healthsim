@@ -69,6 +69,10 @@ pub enum ProductKind {
     Wraparound,
     /// A sharing ministry membership.
     Sharing,
+    /// A Medicare Advantage plan: a private bearer paid a capitation by Medicare, paying claims at Medicare's prices.
+    MedicareAdvantage,
+    /// Employer retiree coverage that wraps Medicare (medical and drugs); the former employer pays most of the premium.
+    RetireeSupplement,
     /// A public program.
     Public(PublicProgram),
 }
@@ -216,6 +220,8 @@ pub fn pays_bills(kind: ProductKind) -> bool {
             | ProductKind::ReferencePriced
             | ProductKind::ShortTerm
             | ProductKind::Wraparound
+            | ProductKind::MedicareAdvantage
+            | ProductKind::RetireeSupplement
             | ProductKind::Public(_)
             | ProductKind::Sharing
             | ProductKind::Lmo
@@ -319,6 +325,16 @@ pub fn group_templates(tag: &str) -> Vec<ProductSpec> {
         base(&format!("{tag} Group HDHP"), Network::Broad, ff.clone(), cs(3000.0, 0.2, 0.0, 7500.0), ab),
         base(&format!("{tag} Group HMO"), Network::Narrow, ff, cs(500.0, 0.15, 25.0, 6000.0), ab),
     ]
+}
+
+/// A Medicare Advantage plan contract: open network (a plan's restrictions enter as a choice friction), no deductible.
+pub fn medicare_advantage_spec(tag: &str, coinsurance: f32, oop_max: f64) -> ProductSpec {
+    base(&format!("{tag} Medicare Advantage"), Network::Open, PaymentMode::FeeForService, cs(0.0, coinsurance, 0.0, oop_max), Pricing::CommunityRated)
+}
+
+/// Retiree supplement: pays what Medicare leaves, no deductible or coinsurance.
+pub fn retiree_spec(tag: &str) -> ProductSpec {
+    base(&format!("{tag} Retiree Supplement"), Network::Open, PaymentMode::FeeForService, cs(0.0, 0.0, 0.0, 0.0), Pricing::CommunityRated)
 }
 
 /// A sharing-ministry membership as a contract (used only to describe it; it is a pool, not insurance).

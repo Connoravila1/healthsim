@@ -1,7 +1,6 @@
 //! Diagnostics of who holds what after a run, for calibration work.
 //! `HS_PARAMS=<dir> cargo run --release -p hs-coverage --example cov_diag -- [scenario.toml] [people] [report: esi|senior]`
-use hs_core::ids::PersonId;
-use hs_core::people::{DeclineReason, EmploymentStatus, EsiStatus};
+use hs_core::people::{DeclineReason, EsiStatus};
 use hs_core::scenario::Scenario;
 use hs_sim::*;
 
@@ -17,8 +16,24 @@ fn main() {
     let mut w = World::new(&sc, &params, 0, &SimOptions::default()).unwrap();
     let warm = sc.warmup_years * 12;
     let steps: u32 = std::env::var("STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(warm + 12);
-    for _ in 0..steps {
+    for m in 0..steps {
+        if m == steps.saturating_sub(12) && what == "needs" {
+            w.diag = Some(Default::default());
+        }
         w.step_month();
+    }
+    if what == "needs" {
+        use hs_core::care::ServiceLine as S;
+        let names = ["not_sought", "unaffordable", "refused", "no_capacity", "not_available", "died"];
+        if let Some(d) = &w.diag {
+            for svc in [S::LongTermCare, S::PharmacyBrand, S::PharmacySpecialty, S::InpatientMedical, S::PrimaryCare] {
+                for ins in [1usize, 0] {
+                    let r = &d.rows[svc as usize][ins];
+                    let f: Vec<String> = names.iter().zip(r.forgone).map(|(n, c)| format!("{n} {c}")).collect();
+                    println!("{:?} insured={ins}: needs {} delivered {} billed ${:.0} | {}", svc, r.needs, r.delivered, r.billed_cents as f64 / 100.0, f.join(", "));
+                }
+            }
+        }
     }
     let now = hs_core::units::Month(w.ctx.month.0.saturating_sub(1));
     let people = &w.people;
@@ -42,7 +57,7 @@ fn main() {
             let h = people.household[i];
             let ratio = people.household_income(h).dollars().max(0.0) / cov.fpl(people.living_members(h).count().max(1));
             let b = band(ratio);
-            if age >= 19 && age < 65 {
+            if (19..65).contains(&age) {
                 unins[b][0] += 1;
                 if !people.is_insured(id, now) {
                     unins[b][1] += 1;
@@ -70,6 +85,7 @@ fn main() {
         }
         println!("offered workers by FPL band: offered | enrolled other-cov too-exp waiting not-needed not-enrolled stale-notoffered as-dependent | takeup");
         let mut tot = [0u64; 9];
+        #[allow(clippy::needless_range_loop)]
         for b in 0..5 {
             let r = t[b];
             for k in 0..9 { tot[k] += r[k]; }
@@ -141,8 +157,8 @@ fn main() {
             hrs[(people.hours_per_week[i] >= 30) as usize + (people.hours_per_week[i] >= 20) as usize] += 1;
         }
         println!("by size band: employed | at offering firm | offered | offering-firm but short hours | offering-firm other (waiting etc.); hours <20/20-29/30+: {hrs:?}");
-        for b in 0..5 {
-            println!("{b}: {:?}", &m[b][..5]);
+        for (b, row) in m.iter().enumerate().take(5) {
+            println!("{b}: {:?}", &row[..5]);
         }
     }
     if what == "indiv" {
@@ -177,36 +193,47 @@ fn main() {
         }
     }
     if what == "senior" {
-        let (mut n, mut trad, mut medigap, mut ma, mut retiree, mut mcd, mut other, mut drugs) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+        use hs_coverage::product::ProductKind as K;
+        let (mut n, mut mcr, mut gap, mut ma, mut ret, mut dual, mut pdp, mut mcd65, mut unins) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+        let mut n65 = 0u64;
         for id in people.alive_ids() {
-            if people.age_years(id, now) < 65 {
-                continue;
+            let a = people.age_years(id, now);
+            if a >= 65 {
+                n65 += 1;
             }
-            let _ = (PersonId(0), EmploymentStatus::Retired);
-            n += 1;
-            let (mut gap, mut mc, mut mcr, mut ret, mut o, mut ma_) = (false, false, false, false, false, false);
+            let (mut m, mut g, mut ma_, mut r, mut d, mut pd) = (false, false, false, false, false, false);
             for h in people.active_holdings(id, now) {
                 let p = &prods[h.product.idx()];
-                match (p.segment, p.kind) {
-                    (_, hs_coverage::product::ProductKind::Wraparound) => gap = true,
-                    (hs_coverage::product::Segment::Group, _) => ret = true,
-                    (hs_coverage::product::Segment::Public, _) => match p.program() {
-                        Some(hs_market_api::PublicProgram::Medicare) => mcr = true,
-                        Some(hs_market_api::PublicProgram::Medicaid) => mc = true,
-                        _ => {}
-                    },
-                    _ => o = true,
+                match p.kind {
+                    K::Wraparound => g = true,
+                    K::RetireeSupplement => r = true,
+                    K::MedicareAdvantage => ma_ = true,
+                    K::Public(hs_market_api::PublicProgram::Medicare) => {
+                        if Some(h.product) == cov.part_d_product() { pd = true } else { m = true }
+                    }
+                    K::Public(hs_market_api::PublicProgram::Medicaid) => d = true,
+                    _ => {}
                 }
-                let _ = &mut ma_;
             }
-            trad += mcr as u64;
-            medigap += gap as u64;
-            retiree += ret as u64;
-            mcd += mc as u64;
-            other += o as u64;
-            ma += ma_ as u64;
-            drugs += 0;
+            if a >= 65 && !people.is_insured(id, now) {
+                unins += 1;
+            }
+            if m {
+                n += 1;
+                mcr += 1;
+                gap += g as u64;
+                ma += ma_ as u64;
+                ret += r as u64;
+                dual += d as u64;
+                pdp += pd as u64;
+            }
+            if a >= 65 && d {
+                mcd65 += 1;
+            }
         }
-        println!("65+: n {n}; Medicare {trad}, Medigap {medigap} ({:.3} of Medicare), retiree/group {retiree}, Medicaid {mcd}, other private {other}, MA {ma}, drugs {drugs}", medigap as f64 / trad.max(1) as f64);
+        let f = |x: u64| x as f64 / mcr.max(1) as f64;
+        let trad = mcr - ma;
+        println!("65+: {n65}; Medicare beneficiaries {mcr}: MA {ma} ({:.3}), traditional {trad}: Medigap {gap} ({:.3} of trad), retiree {ret} ({:.3} of bene), duals {dual} ({:.3}), stand-alone PartD {pdp} ({:.3} of trad); 65+ Medicaid {mcd65}; 65+ uninsured {unins}", f(ma), gap as f64 / trad.max(1) as f64, f(ret), f(dual), pdp as f64 / trad.max(1) as f64);
+        let _ = n;
     }
 }

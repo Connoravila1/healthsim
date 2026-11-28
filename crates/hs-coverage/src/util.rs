@@ -109,4 +109,7 @@ pub mod salt {
     pub const AFFINITY: u32 = 0x172;
     pub const JOB: u32 = 0x173;
     pub const SPOUSE_PLAN: u32 = 0x174;
+    pub const RETIREE_OFFER: u32 = 0x175;
+    pub const SENIOR_PDP: u32 = 0x176;
+    pub const LTC_TAKEUP: u32 = 0x177;
 }

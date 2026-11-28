@@ -432,13 +432,13 @@ note = "Adults under 65 in expansion regions."
 
 [[param]]
 key = "coverage.medicaid.aged_disabled_fpl"
-value = 0.75
+value = 1.2
 low = 0.74
-high = 1.0
+high = 1.35
 unit = "x FPL"
-source = "SSI federal benefit rate is about 74% FPL; states may go to 100%"
-evidence = "measured"
-note = "Aged and disabled people."
+source = "Unverified, cited from memory: SSI federal benefit rate is about 74% FPL; states may go to 100%, and Medicare Savings Programs (QMB, SLMB) extend dual status to about 135% FPL"
+evidence = "assumption"
+note = "Aged and disabled people, including the dual-eligible savings programs that pay Medicare cost sharing; set to reach the roughly 20% dual share of Medicare enrollees."
 
 [[param]]
 key = "coverage.medicaid.aged_disabled_asset_limit"

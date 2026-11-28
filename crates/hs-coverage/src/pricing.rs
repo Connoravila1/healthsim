@@ -167,12 +167,12 @@ impl Coverage {
                 PaymentMode::Capitation { per_member_month } => per_member_month.dollars() * 12.0 * self.price_level * self.capitation_adjustment(r.cost),
                 _ => 0.0,
             },
-            ProductKind::Wraparound => {
+            ProductKind::Wraparound | ProductKind::RetireeSupplement => {
                 let base = Terms { ded: self.p.medicare_deductible, coins: self.p.medicare_coinsurance, oop_max: f64::INFINITY };
                 let mean = r.cost * self.medicare_allowed_ratio() * self.price_level * prod.util_mult;
                 self.grid.exposure(mean, r.sigma, &base, f64::INFINITY, scratch).oop_mean
             }
-            ProductKind::Sharing | ProductKind::Public(_) => 0.0,
+            ProductKind::Sharing | ProductKind::Public(_) | ProductKind::MedicareAdvantage => 0.0,
             _ => {
                 let mean = r.cost * prod.util_mult * prod.price_mult * self.price_level;
                 self.grid.exposure(mean, r.sigma, &prod.terms, f64::INFINITY, scratch).plan_paid
@@ -209,7 +209,7 @@ impl Coverage {
         if prod.segment == Segment::Public {
             return self.public_premium(prod);
         }
-        if pays_bills(prod.kind) && !matches!(prod.kind, ProductKind::Lmo | ProductKind::Capitated | ProductKind::Sharing | ProductKind::Wraparound) {
+        if pays_bills(prod.kind) && !matches!(prod.kind, ProductKind::Lmo | ProductKind::Capitated | ProductKind::Sharing | ProductKind::Wraparound | ProductKind::RetireeSupplement | ProductKind::MedicareAdvantage) {
             return prod.manual * self.rate_factor(prod, r) * self.region_factor(r.region);
         }
         if let ProductKind::Sharing = prod.kind {

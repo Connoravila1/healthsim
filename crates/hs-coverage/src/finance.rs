@@ -111,6 +111,13 @@ impl Coverage {
         let ri = resp.idx();
         let ratio = self.fpl_ratio(people, person);
         let mut left = amount;
+        // Medicaid nursing-home patient liability comes out of the resident's income, not savings or credit.
+        let liab = std::mem::take(&mut self.pc.ltc_liab[i]).min(left);
+        if liab > Money::ZERO {
+            col.paid += liab;
+            left -= liab;
+            self.ledger.patient_paid += liab;
+        }
         let key = person.raw() ^ now.0 as u64;
         let u = |k: u32| u01(&ctx.seeds, StreamKind::Social, key, now.0, k);
 
@@ -247,7 +254,14 @@ impl Coverage {
             }
         }
 
-        // 6. Medical debt: the provider carries it on a payment plan or sells it.
+        // 6. Medical debt: the provider first writes off part (financial assistance and bad debt), then carries the rest on
+        // a payment plan or sells it.
+        let written = if left < money(self.p.fin_min_pursued) { left } else { left.mul_f64(self.p.fin_writeoff_share) };
+        if written > Money::ZERO {
+            col.uncollected += written;
+            self.ledger.uncollected += written;
+            left -= written;
+        }
         if left > Money::ZERO {
             people.debt_medical[ri] += left;
             if self.pc.debt_age[ri] == 0 {
@@ -421,10 +435,16 @@ impl Coverage {
             // Aging and collections.
             if people.debt_medical[i] > Money::ZERO {
                 self.pc.debt_age[i] = self.pc.debt_age[i].saturating_add(1);
-                if self.pc.debt_age[i] as f64 >= self.p.fin_collections_after_months {
+                if self.pc.debt_age[i] as f64 >= self.p.fin_aging_off_months {
+                    // Past the statute of limitations: uncollectible, off the person's books.
+                    people.debt_medical[i] = Money::ZERO;
+                    self.pc.debt_age[i] = 0;
+                } else if self.pc.debt_age[i] as f64 >= self.p.fin_collections_after_months {
                     self.pc.time_pending[i] += tv.mul_f64(self.p.fin_collections_hours / 12.0);
                     let until = now + 6;
-                    if self.pc.credit_barred_until[i] < until {
+                    // Since 2023 small collections are no longer reported to the bureaus.
+                    let reported = now.year().0 < 2023 || people.debt_medical[i].dollars() >= self.p.fin_report_min_2023;
+                    if reported && self.pc.credit_barred_until[i] < until {
                         self.pc.credit_barred_until[i] = until;
                     }
                 }

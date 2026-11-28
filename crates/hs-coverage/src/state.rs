@@ -127,6 +127,14 @@ pub struct PersonCols {
     pub indem_episode: Vec<u64>,
     /// Month and amount of health bills paid out of current income so far in that month (cents), per responsible person.
     pub cons_used: Vec<(u32, Money)>,
+    /// Month of the person's most recent long-term-care need.
+    pub ltc_last: Vec<Option<Month>>,
+    /// Medicaid patient liability (income toward the cost of care) assessed on claims and not yet collected, cents.
+    pub ltc_liab: Vec<Money>,
+    /// Month and amount of liability assessed so far in that month (cents).
+    pub ltc_month: Vec<(u32, Money)>,
+    /// Whether the person has made a Medicare supplement, Advantage and drug-plan decision.
+    pub senior_decided: Vec<bool>,
 }
 
 impl PersonCols {
@@ -138,7 +146,8 @@ impl PersonCols {
         grow!(
             prev_employer, source, prem, csr, accum, status_acct, class_seen, joined_class, advisor, disability_since,
             esrd_since, debt_age, uninsured_months, cf_year, cash_pending, time_pending, trigger_policy,
-            trigger_paid, claims_py, claims_py_year, in_debt_list, short_term_months, backstop_acct, indem_episode, addons, cons_used
+            trigger_paid, claims_py, claims_py_year, in_debt_list, short_term_months, backstop_acct, indem_episode, addons, cons_used,
+            ltc_last, ltc_liab, ltc_month, senior_decided
         );
         if self.credit_barred_until.len() < n {
             self.credit_barred_until.resize(n, Month::ZERO);
@@ -173,6 +182,23 @@ impl PersonCols {
             .find(|a| a.product == product && a.year == year)
             .map_or((Money::ZERO, Money::ZERO), |a| (a.ded, a.oop))
     }
+}
+
+/// A Medicare Advantage plan's yearly bid and what Medicare pays for it.
+#[derive(Clone, Copy, Debug)]
+pub struct MaPlan {
+    /// The plan's product.
+    pub product: ProductId,
+    /// The bearer that runs it.
+    pub bearer: EnterpriseId,
+    /// Bid: the plan's yearly cost of covering an average enrollee, with administration and margin (dollars).
+    pub bid: f64,
+    /// Rebate returned to members as extra benefits (dollars per member-year).
+    pub rebate: f64,
+    /// Premium members pay when the bid exceeds the benchmark (dollars per year).
+    pub premium: f64,
+    /// Mean expected cost of the plan's enrollees at the last annual step (dollars), the base of the risk adjustment.
+    pub mean_cost: f64,
 }
 
 /// Role state of a risk bearer (insurer, reinsurer, ASO/TPA carrier).

@@ -39,6 +39,7 @@ impl Coverage {
         self.employers_annual(ctx, people, ents, first && false);
         self.search_all(ctx, people, ents);
         self.donations(ctx, people, ents);
+        self.ma_annual(people, ents, ctx.month);
         self.open_enrollment(ctx, people, ents);
         self.stat_year = crate::Stats::default();
     }
@@ -180,6 +181,7 @@ impl Coverage {
                 continue;
             }
             self.choose_for(ctx, people, ents, id, Occasion::Open);
+            self.senior_choose(ctx, people, id, Occasion::Open);
         }
         self.cover_children_of_insured_adults(people, &ids, now);
     }

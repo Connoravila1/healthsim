@@ -1085,3 +1085,133 @@ fn a_lower_paid_spouse_with_an_offer_can_join_the_partner_plan() {
     let (w, head, spouse) = build(0.0);
     assert!(!w.cov.can_be_dependent(&w.people, head, spouse, w.ctx.month), "with no such couples both enroll on their own");
 }
+
+// ------------------------------------------------------------------------------------------ seniors
+
+fn senior_world(n: usize, over: &[(&str, f64)], seed: u64) -> World {
+    let mut people = People::new();
+    for k in 0..n {
+        let income = if k % 5 == 0 { 9_000 } else { 45_000 + 1_000 * (k % 30) as i64 };
+        let assets = if k % 5 == 0 { 500 } else { 60_000 };
+        adult(&mut people, 66 + (k % 15) as i32, income, None, 0.8 + 0.1 * (k % 9) as f32, 3 + (k % 5) as u8, assets);
+    }
+    world(Policy::default(), params_with(over), people, Enterprises::default(), seed)
+}
+
+fn holds_kind(w: &World, id: PersonId, kind: ProductKind) -> bool {
+    w.people.active_holdings(id, w.ctx.month).any(|h| w.cov.products()[h.product.idx()].kind == kind)
+}
+
+#[test]
+fn seniors_choose_among_traditional_medigap_retiree_and_advantage() {
+    let w = senior_world(400, &[], 31);
+    let ids = w.people.alive_id_vec();
+    let share = |k: ProductKind| ids.iter().filter(|i| holds_kind(&w, **i, k)).count() as f64 / ids.len() as f64;
+    let (ma, gap, ret) = (share(ProductKind::MedicareAdvantage), share(ProductKind::Wraparound), share(ProductKind::RetireeSupplement));
+    assert!(ma > 0.05 && ma < 0.9, "Advantage share {ma}");
+    assert!(gap < 0.6, "Medigap is no longer universal: {gap}");
+    assert!(ret > 0.0, "some seniors have retiree coverage: {ret}");
+    // One plan: nobody holds Advantage and a supplement, and duals hold no Medigap.
+    for id in ids {
+        let (m, g, r) = (holds_kind(&w, id, ProductKind::MedicareAdvantage), holds_kind(&w, id, ProductKind::Wraparound), holds_kind(&w, id, ProductKind::RetireeSupplement));
+        assert!(!(m && (g || r)), "Advantage replaces supplements for {id:?}");
+        let dual = w.people.active_holdings(id, w.ctx.month).any(|h| w.cov.products()[h.product.idx()].kind == ProductKind::Public(PublicProgram::Medicaid));
+        assert!(!(dual && g), "dual eligibles do not hold Medigap");
+    }
+}
+
+#[test]
+fn advantage_claims_count_as_medicare_and_the_plan_is_paid_a_capitation() {
+    // No friction: most seniors join an Advantage plan.
+    let mut w = senior_world(300, &[("coverage.seniors.ma_network_friction", 0.0)], 32);
+    let ma_id = w.people.alive_ids().find(|i| holds_kind(&w, *i, ProductKind::MedicareAdvantage)).expect("an Advantage enrollee");
+    assert!(!w.cov.ma_plans.is_empty());
+    let medicare = w.cov.program_product(PublicProgram::Medicare);
+    let ctx_pay = w.cov.payer_context(&w.ctx, &w.people, ma_id);
+    assert_eq!(ctx_pay.coverage.first().map(|c| c.payer), Some(PayerKey::Public(PublicProgram::Medicare)), "providers see Medicare");
+    let billed = Money::from_whole_dollars(1_000);
+    let mut offer = offer_for(PayerKey::Public(PublicProgram::Medicare), billed);
+    offer.service = ServiceLine::SpecialistVisit;
+    let n = need(ma_id, ServiceLine::SpecialistVisit, Urgency::Scheduled, 1);
+    let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
+    assert_eq!(a.private_paid, Money::ZERO, "an Advantage plan's payments are Medicare's: {a:?}");
+    assert!(a.public_paid > Money::ZERO);
+    assert_eq!(a.product, Some(medicare));
+    assert_eq!(a.private_paid + a.public_paid + a.patient_owes + a.written_off, billed);
+    // Medicare pays the plan each month; the plan's bearer earns the capitation.
+    let before = w.cov.gov.subsidy_month;
+    w.month();
+    let _ = before;
+    let plan = w.cov.ma_plans.iter().find(|m| w.people.coverage[ma_id.idx()].iter().any(|h| h.product == m.product)).copied().expect("the enrollee's plan");
+    assert!(plan.bid > 0.0, "the plan bid from the prior or from experience");
+    assert!(w.cov.bearers[&plan.bearer].premium_ytd > Money::ZERO, "capitation reaches the plan's bearer");
+}
+
+#[test]
+fn drugs_are_part_d_and_medigap_does_not_pay_them() {
+    let w = senior_world(60, &[], 33);
+    let id = w.people.alive_ids().find(|i| !holds_kind(&w, *i, ProductKind::MedicareAdvantage)).expect("a traditional enrollee");
+    let medicare = w.cov.program_product(PublicProgram::Medicare);
+    let mp = &w.cov.products()[medicare.idx()];
+    assert!(!mp.spec.scope.services.contains(&ServiceLine::PharmacyBrand), "Parts A and B do not cover outpatient drugs");
+    assert!(!mp.spec.scope.services.contains(&ServiceLine::LongTermCare), "Medicare does not pay for custodial care");
+    let pd = w.cov.part_d_product().expect("a Part D product");
+    assert!(w.cov.products()[pd.idx()].spec.scope.services.contains(&ServiceLine::PharmacyBrand));
+    let gap = w.cov.products().iter().find(|p| p.kind == ProductKind::Wraparound).expect("wraparound");
+    let n = need(id, ServiceLine::PharmacyBrand, Urgency::Scheduled, 2);
+    assert!(!w.cov.covers_need_pub(gap, &n), "Medigap leaves drugs to Part D");
+}
+
+#[test]
+fn a_nursing_home_resident_who_has_spent_down_gets_medicaid_with_a_patient_liability() {
+    let mut people = People::new();
+    let id = adult(&mut people, 82, 21_000, None, 3.0, 8, 150_000);
+    let mut w = world(Policy::default(), params_with(&[]), people, Enterprises::default(), 34);
+    for _ in 0..2 {
+        w.year();
+    }
+    // Assets still above the limit: not eligible even with a long-term-care need.
+    let now = w.ctx.month;
+    w.cov.pc.ltc_last[id.idx()] = Some(now);
+    assert!(!w.cov.medicaid_ltc_eligible(&w.people, id, now), "the asset test blocks a person with savings");
+    // After the spend-down the person qualifies and the claim is Medicaid's less the liability from income.
+    w.people.assets[id.idx()] = Money::from_whole_dollars(1_500);
+    let mut enrolled = false;
+    for _ in 0..4 {
+        w.people.income[id.idx()] = Money::from_whole_dollars(21_000);
+        w.cov.pc.ltc_last[id.idx()] = Some(w.ctx.month);
+        w.month();
+        enrolled |= w.people.active_holdings(id, Month(w.ctx.month.0 - 1)).any(|h| w.cov.products()[h.product.idx()].kind == ProductKind::Public(PublicProgram::Medicaid));
+    }
+    assert!(enrolled, "a resident with assets under the limit enrolls in Medicaid");
+    w.people.income[id.idx()] = Money::from_whole_dollars(21_000);
+    w.cov.pc.ltc_last[id.idx()] = Some(w.ctx.month);
+    w.cov.begin_month(&mut w.ctx, &mut w.people, &mut w.ents);
+    let billed = Money::from_whole_dollars(8_000);
+    let mut offer = offer_for(PayerKey::Public(PublicProgram::Medicaid), billed);
+    offer.service = ServiceLine::LongTermCare;
+    let mut n = need(id, ServiceLine::LongTermCare, Urgency::Maintenance, 3);
+    n.base_units = 30.0;
+    let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
+    assert!(a.public_paid > Money::ZERO, "Medicaid pays for the nursing home: {a:?}");
+    assert!(a.patient_owes > Money::ZERO && a.patient_owes < Money::from_whole_dollars(21_000 / 12 + 1), "the resident contributes income above the personal-needs allowance: {a:?}");
+    assert_eq!(a.private_paid + a.public_paid + a.patient_owes + a.written_off, billed);
+}
+
+#[test]
+fn unpaid_small_balances_are_written_off_and_old_medical_debt_ages_off() {
+    let mut people = People::new();
+    let id = adult(&mut people, 45, 30_000, None, 1.0, 4, 0);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), params_with(&[]), people, Enterprises::default(), 10);
+    w.people.assets[id.idx()] = Money::ZERO;
+    let tiny = Money::from_whole_dollars(100);
+    let c = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, id, tiny);
+    assert_eq!(c.paid + c.charity + c.crowdfunded + c.financed + c.uncollected, tiny);
+    assert_eq!(w.people.debt_medical[id.idx()], Money::ZERO, "a balance under the pursuit floor never reaches the patient");
+    // A larger bill leaves some debt; after the statute of limitations it is gone.
+    w.people.debt_medical[id.idx()] = Money::from_whole_dollars(900);
+    w.cov.debtor_note_pub(id);
+    w.cov.pc.debt_age[id.idx()] = 71;
+    w.cov.debt_month(&mut w.ctx, &mut w.people);
+    assert_eq!(w.people.debt_medical[id.idx()], Money::ZERO, "debt past the statute of limitations is dropped");
+}

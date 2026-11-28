@@ -54,9 +54,14 @@ pub(crate) struct PInfo {
     pub program: Option<PublicProgram>,
 }
 
+/// Advantage plans are paid by Medicare, so to providers and in the spending split they are Medicare.
+fn effective_program(p: &Product) -> Option<PublicProgram> {
+    p.program().or(if p.kind == ProductKind::MedicareAdvantage { Some(PublicProgram::Medicare) } else { None })
+}
+
 impl PInfo {
     pub(crate) fn of(p: &Product) -> PInfo {
-        PInfo { id: p.id, kind: p.kind, owner: p.owner, program: p.program() }
+        PInfo { id: p.id, kind: p.kind, owner: p.owner, program: effective_program(p) }
     }
     pub(crate) fn bearer(&self) -> Option<EnterpriseId> {
         match self.owner {
@@ -85,9 +90,15 @@ impl Coverage {
             .is_some_and(|r| r.e.workforce.headcount as f64 >= self.p.esi_cobra_min_headcount);
         let has_employer_plan = people.active_holdings(person, now).any(|h| self.products[h.product.idx()].segment == Segment::Group);
         let mut v: SmallVec<[Held; 4]> = SmallVec::new();
+        let in_ma = people.active_holdings(person, now).any(|h| self.products[h.product.idx()].kind == ProductKind::MedicareAdvantage);
+        let mp = self.program_product(PublicProgram::Medicare);
         for h in people.active_holdings(person, now) {
             let prod = &self.products[h.product.idx()];
             if !pays_bills(prod.kind) {
+                continue;
+            }
+            // An Advantage plan replaces traditional Medicare, its drug plan and any supplement.
+            if in_ma && (h.product == mp || Some(h.product) == self.part_d || matches!(prod.kind, ProductKind::Wraparound | ProductKind::RetireeSupplement)) {
                 continue;
             }
             let order = match prod.kind {
@@ -99,7 +110,8 @@ impl Coverage {
                 ProductKind::Public(PublicProgram::SinglePayer | PublicProgram::UniversalBasic) => 2,
                 ProductKind::Public(PublicProgram::Medicaid) => 9,
                 ProductKind::Public(PublicProgram::Backstop) => 10,
-                ProductKind::Wraparound => 6,
+                ProductKind::MedicareAdvantage => 2,
+                ProductKind::Wraparound | ProductKind::RetireeSupplement => 6,
                 ProductKind::Sharing => 7,
                 ProductKind::Lmo => 4,
                 _ => {
@@ -114,6 +126,9 @@ impl Coverage {
 
     /// Cost-sharing terms and the primary-care copay (dollars) that apply to this person on this product.
     pub(crate) fn plan_terms(&self, people: &People, person: PersonId, prod: &Product) -> (Terms, f64) {
+        if Some(prod.id) == self.part_d {
+            return (self.part_d_terms(), 0.0);
+        }
         if let Some(program) = prod.program() {
             let hh = people.household[person.idx()];
             return self.program_terms(program, self.fpl_ratio(people, person), people.household_income(hh));
@@ -129,11 +144,26 @@ impl Coverage {
         (t, prod.spec.cost_sharing.copay_primary.dollars())
     }
 
+    /// Does the product cover this need at all? (For tests.)
+    #[cfg(test)]
+    pub(crate) fn covers_need_pub(&self, prod: &Product, need: &CareNeed) -> bool {
+        self.covers_need(prod, need)
+    }
+
     /// Does the product cover this need at all?
     fn covers_need(&self, prod: &Product, need: &CareNeed) -> bool {
         let s = &prod.spec.scope;
         if !s.services.is_empty() && !s.services.contains(&need.service) {
             return false;
+        }
+        // Supplements fill Medicare's gaps in medical care: no drugs (Part D) and no custodial care; Advantage plans
+        // cover drugs but not custodial care.
+        let drug = crate::seniors::is_drug(need.service);
+        let custodial = need.service == ServiceLine::LongTermCare;
+        match prod.kind {
+            ProductKind::Wraparound if drug || custodial => return false,
+            ProductKind::RetireeSupplement | ProductKind::MedicareAdvantage if custodial => return false,
+            _ => {}
         }
         if !s.conditions.is_empty() && need.condition.0 != 0 && !s.conditions.contains(&need.condition) {
             return false;
@@ -158,7 +188,7 @@ impl Coverage {
     }
 
     fn allowed_amount(&self, prod: &Product, key: PayerKey, need: &CareNeed, offer: &CareOffer, billed: Money, region: usize) -> Allowed {
-        if let Some(program) = prod.program() {
+        if let Some(program) = effective_program(prod) {
             let cap = self.admin_price(program, need.service, region).map(|u| money(u * need.base_units as f64));
             let amount = cap.map_or(billed, |c| c.min(billed));
             return Allowed { amount, written_off: billed - amount, extra: Money::ZERO, oon: false };
@@ -315,10 +345,21 @@ impl Coverage {
             let (ded_paid, oop_paid) = self.pc.accum_of(person, h.product, year);
             let covers: SmallVec<[ServiceLine; 8]> =
                 if prod.spec.scope.services.is_empty() { ServiceLine::ALL.iter().copied().collect() } else { prod.spec.scope.services.iter().copied().collect() };
-            let payer = match prod.program() {
+            let payer = match effective_program(prod) {
                 Some(p) => PayerKey::Public(p),
                 None => PayerKey::Product(prod.id),
             };
+            // The drug plan joins the Medicare entry (same payer to providers) instead of listing it twice.
+            if Some(prod.id) == self.part_d
+                && let Some(c) = coverage.iter_mut().find(|c| c.payer == payer)
+            {
+                for s in covers.iter() {
+                    if !c.covers.contains(s) {
+                        c.covers.push(*s);
+                    }
+                }
+                continue;
+            }
             coverage.push(CoverageRef {
                 payer,
                 risk_bearer: prod.risk_bearer(),
@@ -416,10 +457,22 @@ impl Coverage {
                         // Not covered here (outside an exclusive network); the next payer may still be primary.
                         continue;
                     }
-                    let member = self.cost_share(person, pi.id, &terms, copay, a.amount, need, a.oon, year, true);
+                    let mut member = self.cost_share(person, pi.id, &terms, copay, a.amount, need, a.oon, year, true);
+                    // Medicaid long-term care: the resident's income above the personal-needs allowance goes to the cost of care.
+                    if pi.program == Some(PublicProgram::Medicaid) && need.service == ServiceLine::LongTermCare {
+                        member = self.ltc_liability(people, person, a.amount, now);
+                    }
                     let mut plan_pay = a.amount - member;
                     let mut admin = money(self.p.adj_claim_admin_cost * frag);
-                    if let Some(pr) = pi.program {
+                    if pi.kind == ProductKind::MedicareAdvantage {
+                        admin = plan_pay.mul_f64(self.p.seniors_ma_admin_ratio / (1.0 - self.p.seniors_ma_admin_ratio));
+                        if self.denial(ctx, ents, people, need, pi.bearer(), plan_pay, &mut admin, &mut time) {
+                            out.denied = true;
+                            self.stat_year.denied += 1;
+                            extra += plan_pay;
+                            plan_pay = Money::ZERO;
+                        }
+                    } else if let Some(pr) = pi.program {
                         admin = plan_pay.mul_f64(self.program_admin_ratio(pr));
                     } else if self.denial(ctx, ents, people, need, pi.bearer(), plan_pay, &mut admin, &mut time) {
                         out.denied = true;
@@ -432,7 +485,7 @@ impl Coverage {
                     extra += a.extra;
                     wo += a.written_off;
                     out.allowed = a.amount;
-                    out.product = Some(pi.id);
+                    out.product = Some(self.reported_product(&pi));
                     out.payer_admin += admin;
                     self.book_payment(ctx, pi, plan_pay, admin, person);
                     self.note_payment(&mut out, pi, plan_pay);
@@ -482,7 +535,7 @@ impl Coverage {
             wo = Money::ZERO;
         }
         // Providers cannot bill Medicaid enrollees for the rest of the allowed amount.
-        if medicaid_holder && primary_allowed.is_some() {
+        if medicaid_holder && primary_allowed.is_some() && need.service != ServiceLine::LongTermCare {
             wo += cs_resp;
             cs_resp = Money::ZERO;
         }
@@ -516,6 +569,11 @@ impl Coverage {
         out
     }
 
+    /// The product a claim is reported under: Advantage plans report as Medicare, which pays for them.
+    fn reported_product(&self, pi: &PInfo) -> ProductId {
+        if pi.kind == ProductKind::MedicareAdvantage { self.program_product(PublicProgram::Medicare) } else { pi.id }
+    }
+
     fn note_payment(&mut self, out: &mut Adjudication, prod: PInfo, pay: Money) {
         if prod.program.is_some() {
             out.public_paid += pay;
@@ -528,7 +586,7 @@ impl Coverage {
     fn book_payment(&mut self, ctx: &Ctx, prod: PInfo, pay: Money, admin: Money, person: PersonId) {
         let pi = prod.id.idx();
         self.products[pi].exp.admin += admin.dollars();
-        if prod.program.is_some() {
+        if prod.program.is_some() && prod.kind != ProductKind::MedicareAdvantage {
             self.products[pi].exp.claims += pay.dollars();
             self.gov.claims_month += pay;
             self.gov.admin_month += admin;
@@ -544,13 +602,19 @@ impl Coverage {
                 // Capitated products cost the insurer the monthly capitation, booked monthly, not the claim.
                 if prod.kind != ProductKind::Capitated {
                     self.products[pi].exp.claims += pay.dollars();
-                    self.ledger.private_claims += pay;
+                    if prod.kind == ProductKind::MedicareAdvantage {
+                        self.ledger.public_claims += pay;
+                    } else {
+                        self.ledger.private_claims += pay;
+                    }
                     if let Some(bear) = self.bearers.get_mut(&b) {
                         bear.claims_ytd += pay;
                         bear.claims_n = bear.claims_n.saturating_add(1);
                     }
                     self.credit_ent(b, -(pay + admin));
-                    self.reinsure(ctx, b, pay, person);
+                    if prod.kind != ProductKind::MedicareAdvantage {
+                        self.reinsure(ctx, b, pay, person);
+                    }
                 } else {
                     self.credit_ent(b, -admin);
                 }
@@ -705,6 +769,10 @@ impl Coverage {
     pub(crate) fn note_condition(&mut self, need: &CareNeed, now: Month) {
         if need.service == ServiceLine::Dialysis && self.pc.esrd_since[need.person.idx()].is_none() {
             self.pc.esrd_since[need.person.idx()] = Some(now);
+        }
+        if need.service == ServiceLine::LongTermCare {
+            self.pc.ltc_last.resize(self.pc.ltc_last.len().max(need.person.idx() + 1), None);
+            self.pc.ltc_last[need.person.idx()] = Some(now);
         }
     }
 }

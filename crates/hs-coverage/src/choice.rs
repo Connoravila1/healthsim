@@ -775,7 +775,7 @@ impl Coverage {
         for &l in unit.lives.iter() {
             let held: SmallVec<[ProductId; 3]> = people.active_holdings(l, now).map(|h| h.product).filter(|p| {
                 let pr = &self.products[p.idx()];
-                pr.segment != Segment::Public && pays_bills(pr.kind) && pr.kind != ProductKind::Wraparound
+                pr.segment != Segment::Public && pays_bills(pr.kind) && !matches!(pr.kind, ProductKind::Wraparound | ProductKind::RetireeSupplement)
             }).collect();
             for p in held {
                 if Some(p) != opt.product || l != head && false {
@@ -893,13 +893,11 @@ impl Coverage {
         let head = unit.head;
         let i = head.idx();
         let k_lit = people.health_literacy[i] as f64;
-        let has_medicare = people.active_holdings(head, now).any(|h| self.products[h.product.idx()].program() == Some(hs_market_api::PublicProgram::Medicare));
         let mut has_wrap = people.active_holdings(head, now).any(|h| self.products[h.product.idx()].kind == ProductKind::Wraparound);
         let mut buy: SmallVec<[(ProductId, f64); 3]> = SmallVec::new();
         let mut drop: SmallVec<[ProductId; 3]> = SmallVec::new();
         for prod in self.products.iter().filter(|p| p.segment == Segment::Individual && p.sold_in_region(unit.region) && matches!(p.owner, Owner::Bearer(_))) {
-            let addon = matches!(prod.kind, ProductKind::CashIndemnity | ProductKind::HealthStatus | ProductKind::Lmo | ProductKind::DeathBenefit | ProductKind::Disability)
-                || (prod.kind == ProductKind::Wraparound && has_medicare);
+            let addon = matches!(prod.kind, ProductKind::CashIndemnity | ProductKind::HealthStatus | ProductKind::Lmo | ProductKind::DeathBenefit | ProductKind::Disability);
             if !addon || !prod.active {
                 continue;
             }

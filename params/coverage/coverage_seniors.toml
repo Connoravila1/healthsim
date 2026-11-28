@@ -1,0 +1,261 @@
+# hs-coverage parameters: Medicare Advantage, Part D, retiree coverage and the Medicaid nursing-home route. Money is in dollars here.
+
+[[param]]
+key = "coverage.seniors.ma_benchmark_ratio"
+value = 1.05
+low = 0.95
+high = 1.15
+unit = "x FFS Medicare spending per beneficiary"
+source = "Unverified, cited from memory: MedPAC March 2019 Report to the Congress, Medicare Advantage chapter: county benchmarks averaged roughly 107% of fee-for-service spending, bids about 90%"
+evidence = "assumption"
+note = "County-like benchmark that caps what Medicare pays a Medicare Advantage plan, as a multiple of the region's fee-for-service spending per beneficiary."
+
+[[param]]
+key = "coverage.seniors.ma_rebate_share"
+value = 0.65
+low = 0.5
+high = 0.75
+unit = "share of benchmark minus bid"
+source = "Unverified, cited from memory: ACA Section 1853: plans keep 50, 65 or 70 percent of the gap between benchmark and bid as a rebate by quality star rating"
+evidence = "assumption"
+note = "Share of the gap between benchmark and bid that the plan must return to members as extra benefits and lower cost sharing."
+
+[[param]]
+key = "coverage.seniors.ma_cost_prior"
+value = 0.9
+low = 0.75
+high = 1.0
+unit = "x FFS spending"
+source = "Unverified, cited from memory: MedPAC March 2019: MA bids averaged about 87 to 90 percent of fee-for-service cost; first-year prior for a plan with no experience"
+evidence = "assumption"
+note = "A plan with no claims history bids this share of fee-for-service spending."
+
+[[param]]
+key = "coverage.seniors.ma_admin_ratio"
+value = 0.11
+low = 0.05
+high = 0.18
+unit = "share of bid"
+source = "Unverified, cited from memory: MedPAC: MA plan administration and non-benefit costs about 11 to 14 percent of the bid"
+evidence = "assumption"
+note = "Administration share of an MA plan's bid (claims are the rest after margin)."
+
+[[param]]
+key = "coverage.seniors.ma_margin"
+value = 0.04
+low = 0.0
+high = 0.08
+unit = "share of bid"
+source = "Unverified, cited from memory: MedPAC: MA plans earned about 3 to 5 percent of revenue as margin around 2019"
+evidence = "assumption"
+note = "Margin an MA plan builds into its bid."
+
+[[param]]
+key = "coverage.seniors.ma_risk_adjust_r2"
+value = 0.35
+low = 0.1
+high = 0.6
+unit = "share of cost variation predicted"
+source = "Unverified, cited from memory: CMS-HCC prospective risk adjustment predicts roughly 10 to 15 percent of individual cost variation; at plan level more; the value is a judgment"
+evidence = "assumption"
+note = "How far the risk-score payment moves toward the member's expected cost from the plan average; the rest is room for favorable selection."
+
+[[param]]
+key = "coverage.seniors.ma_coding_intensity"
+value = 0.04
+low = 0.0
+high = 0.1
+unit = "share of payment"
+source = "Unverified, cited from memory: MedPAC and CBO: MA risk scores run several percent above fee-for-service for similar people (coding intensity)"
+evidence = "assumption"
+note = "Extra payment from coding intensity, added to the benchmark."
+
+[[param]]
+key = "coverage.seniors.ma_coinsurance"
+value = 0.2
+low = 0.1
+high = 0.25
+unit = "share of allowed amount"
+source = "Unverified, cited from memory: Typical 2019 MA plans use copays that work out to roughly 10 to 20 percent of allowed spending"
+evidence = "assumption"
+note = "Average member cost sharing in an MA plan (no deductible)."
+
+[[param]]
+key = "coverage.seniors.ma_oop_max"
+value = 5500
+low = 3400
+high = 6700
+unit = "USD per year"
+source = "Unverified, cited from memory: CMS: the 2019 in-network maximum out-of-pocket limit for MA plans was $6,700; averages were lower"
+evidence = "assumption"
+note = "Annual out-of-pocket maximum of an MA plan."
+
+[[param]]
+key = "coverage.seniors.ma_network_friction"
+value = 1850
+low = 0
+high = 3000
+unit = "USD per year equivalent"
+source = "none; guess for the disutility of restricted networks, prior authorization and plan complexity relative to traditional Medicare"
+evidence = "assumption"
+note = "Non-monetary cost to a member of choosing MA over traditional Medicare."
+
+[[param]]
+key = "coverage.seniors.ma_benefit_value_share"
+value = 0.8
+low = 0.3
+high = 1.0
+unit = "share of rebate"
+source = "none; guess: members value dental, vision, over-the-counter and lower cost-sharing benefits below their cost"
+evidence = "assumption"
+note = "Value to a member of rebate-funded extra benefits, as a share of their cost."
+
+[[param]]
+key = "coverage.seniors.retiree_offer_share"
+value = 0.25
+low = 0.1
+high = 0.3
+unit = "share of Medicare beneficiaries"
+source = "Unverified, cited from memory: KFF: about 15 to 20 percent of Medicare beneficiaries have employer or retiree coverage that supplements Medicare"
+evidence = "assumption"
+note = "Share of beneficiaries whose former employer offers retiree coverage in the first year."
+
+[[param]]
+key = "coverage.seniors.retiree_offer_decline"
+value = 0.02
+low = 0.0
+high = 0.06
+unit = "share per year"
+source = "Unverified, cited from memory: KFF Employer Health Benefits Survey: the share of large firms offering retiree coverage fell from about two thirds in 1988 to about a quarter by 2019"
+evidence = "assumption"
+note = "Yearly relative decline in retiree offers after the base year."
+
+[[param]]
+key = "coverage.seniors.retiree_employer_share"
+value = 0.7
+low = 0.4
+high = 0.9
+unit = "share of premium"
+source = "none; guess: employers pay most of a retiree supplement premium"
+evidence = "assumption"
+note = "Share of the retiree supplement premium paid by the former employer."
+
+[[param]]
+key = "coverage.seniors.retiree_base_year"
+value = 2019
+low = 2010
+high = 2025
+unit = "calendar year"
+source = "Unverified, cited from memory: the year of the calibration target"
+evidence = "assumption"
+note = "Calendar year at which the retiree offer share applies."
+
+[[param]]
+key = "coverage.seniors.medigap_open_age"
+value = 66
+low = 65
+high = 70
+unit = "age in years"
+source = "Unverified, cited from memory: Federal rules give a six-month guaranteed-issue window from the Part B start at 65; later most states allow underwriting"
+evidence = "assumption"
+note = "Medigap can be newly bought up to this age (guaranteed issue); older people may only keep a policy they hold."
+
+[[param]]
+key = "coverage.seniors.partd_premium_monthly"
+value = 40
+low = 25
+high = 60
+unit = "USD per month"
+source = "Unverified, cited from memory: CMS: the 2019 average stand-alone Part D plan premium was about $40 a month"
+evidence = "assumption"
+note = "Standalone Part D premium withheld from the beneficiary."
+
+[[param]]
+key = "coverage.seniors.partd_deductible"
+value = 415
+low = 0
+high = 480
+unit = "USD"
+source = "Unverified, cited from memory: CMS: 2019 Part D standard deductible $415"
+evidence = "assumption"
+note = "Part D deductible."
+
+[[param]]
+key = "coverage.seniors.partd_coinsurance"
+value = 0.25
+low = 0.15
+high = 0.4
+unit = "share"
+source = "Unverified, cited from memory: CMS: 2019 Part D initial coverage 25 percent; the coverage gap 25 to 37 percent"
+evidence = "assumption"
+note = "Part D coinsurance between the deductible and the out-of-pocket threshold."
+
+[[param]]
+key = "coverage.seniors.partd_oop_max"
+value = 5100
+low = 3000
+high = 7000
+unit = "USD per year"
+source = "Unverified, cited from memory: CMS: 2019 Part D true out-of-pocket threshold $5,100, after which the member pays about 5 percent (taken as a stop-loss here)"
+evidence = "assumption"
+note = "Part D out-of-pocket stop-loss."
+
+[[param]]
+key = "coverage.seniors.partd_standalone_takeup"
+value = 0.72
+low = 0.5
+high = 0.9
+unit = "share"
+source = "Unverified, cited from memory: KFF: about 70 percent of traditional Medicare beneficiaries without other drug coverage were in a stand-alone Part D plan in 2019; recalled, not checked"
+evidence = "assumption"
+note = "Share of traditional Medicare beneficiaries without retiree coverage who take a stand-alone Part D plan (higher for heavy drug users)."
+
+[[param]]
+key = "coverage.seniors.ltc_income_cap"
+value = 27756
+low = 18000
+high = 40000
+unit = "USD per year"
+source = "Unverified, cited from memory: Medicaid special income level for nursing-home care: 300 percent of the SSI federal benefit rate, $2,313 a month in 2019"
+evidence = "assumption"
+note = "Annual income above which institutional Medicaid is closed unless the state lets the person spend down."
+
+[[param]]
+key = "coverage.seniors.ltc_medically_needy_share"
+value = 0.65
+low = 0.3
+high = 0.9
+unit = "share of households"
+source = "Unverified, cited from memory: KFF: about three quarters of states run a medically needy or spend-down route for long-term care; recalled, not checked"
+evidence = "assumption"
+note = "Share of households living where income above the cap can be spent down to qualify."
+
+[[param]]
+key = "coverage.seniors.ltc_personal_needs"
+value = 600
+low = 360
+high = 1200
+unit = "USD per year"
+source = "Unverified, cited from memory: Federal minimum personal needs allowance for nursing-home residents is $30 a month; states set $30 to $100"
+evidence = "assumption"
+note = "Income a nursing-home resident on Medicaid keeps; the rest goes to the cost of care."
+
+[[param]]
+key = "coverage.seniors.ltc_takeup"
+value = 0.9
+low = 0.5
+high = 1.0
+unit = "share"
+source = "none; guess: eligible residents mostly enroll; estate recovery and the five-year look-back deter some"
+evidence = "assumption"
+note = "Share of long-term-care residents who meet the asset and income tests and enroll in Medicaid."
+
+[[param]]
+key = "coverage.seniors.ltc_recent_months"
+value = 3
+low = 1
+high = 12
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "A person counts as needing long-term care for this many months after the last long-term-care need."

@@ -64,12 +64,14 @@ impl Coverage {
             let pid = self.add_product(spec, Owner::Program(prog), Segment::Public, now);
             self.prog_product[crate::program_index(prog)] = pid;
         }
+        self.seed_senior_products(now);
         // Shared self-funded plan designs.
         for spec in group_templates("Self-funded") {
             self.add_product(spec, Owner::SelfFunded, Segment::Group, now);
         }
         self.seed_enterprises(ctx, people, ents);
         self.register_enterprises(ents, now);
+        self.ensure_ma_plans(ents, now);
         self.grow_tables(people);
         self.checked_births = people.len();
         for id in people.alive_ids() {
@@ -91,6 +93,7 @@ impl Coverage {
         self.started_employers = true;
         self.refresh_counts(people, now);
         // The initial coverage state.
+        self.ma_annual(people, ents, now);
         self.initial_pass = true;
         self.open_enrollment(ctx, people, ents);
         self.initial_pass = false;

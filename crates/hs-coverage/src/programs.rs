@@ -177,6 +177,9 @@ impl Coverage {
         let age = people.age_years(person, now);
         let ratio = self.fpl_ratio(people, person);
         let cut = 1.0 - self.squeeze;
+        if age >= 18 && self.medicaid_ltc_eligible(people, person, now) {
+            return true;
+        }
         if age < 19 {
             return ratio <= self.p.medicaid_child_fpl * cut;
         }
@@ -301,12 +304,14 @@ impl Coverage {
         }
         // Medicare.
         let mcp = self.program_product(PublicProgram::Medicare);
-        if self.medicare_eligible(people, person, now) {
+        let entitled = self.medicare_eligible(people, person, now);
+        if entitled {
             self.grant(people, person, mcp, HolderRole::Primary, now, next);
             covered = true;
         } else if self.renewable(people, person, mcp, now) {
             self.revoke(people, person, mcp, now);
         }
+        self.renew_senior_holdings(people, person, now, entitled);
         // Medicaid: renewal needs an income check; new enrollment needs eligibility, take-up and no private primary coverage.
         let mdp = self.program_product(PublicProgram::Medicaid);
         let enrolled = self.renewable(people, person, mdp, now);
@@ -319,11 +324,16 @@ impl Coverage {
                 self.revoke(people, person, mdp, now);
             }
         } else if self.medicaid_on() {
+            // Medicare supplements do not count as other coverage: Medicaid is their wraparound.
             let has_private = people.active_holdings(person, now).any(|h| {
                 let p = &self.products[h.product.idx()];
-                p.segment != crate::product::Segment::Public
+                p.segment != crate::product::Segment::Public && !matches!(p.kind, crate::product::ProductKind::Wraparound | crate::product::ProductKind::RetireeSupplement)
             });
-            if !has_private {
+            // Nursing-home route: a person with long-term-care needs who has spent down enrolls without the usual prior-coverage test.
+            if self.medicaid_ltc_eligible(people, person, now) && u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::LTC_TAKEUP) < self.p.seniors_ltc_takeup {
+                self.grant(people, person, mdp, HolderRole::Primary, now, next);
+                covered = true;
+            } else if !has_private {
                 let eligible = self.medicaid_eligible(people, person, now);
                 let prior_covered = self.pc.uninsured_months[i] > 0 || annual;
                 if eligible && prior_covered {

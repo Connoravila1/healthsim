@@ -40,8 +40,8 @@
 //!   separations by watching `People::employment` and reacts (COBRA, special enrollment, Medicaid).
 //! * Capitated products pay the insurer's cost as the fixed monthly capitation; the claim-level payment is still
 //!   reported to the provider side. Risk transfer to the capitated provider group is not tracked on the provider's books.
-//! * Medicare Advantage, Part D design and long-term-care financing are not modelled; Medicare is a traditional
-//!   fee-for-service program with a wraparound market.
+//! * Seniors choose among traditional Medicare, Medigap, employer retiree coverage and Medicare Advantage, with Part D
+//!   and a Medicaid long-term-care route (see the `seniors` module for what is simplified).
 //! * Pre-existing condition exclusions use the risk class at joining as a proxy for conditions.
 //! * Medical bills are modelled at the claim level against annual accumulators; there are no multi-year benefit periods.
 //! * Hospital financial assistance is applied when the household settles the bill (delivery must not discount the
@@ -70,6 +70,7 @@ pub mod product;
 pub mod programs;
 pub mod search;
 pub mod seed;
+pub mod seniors;
 pub mod state;
 pub mod util;
 
@@ -191,6 +192,14 @@ pub struct Coverage {
     pub(crate) uninsured_by_region: Vec<u32>,
     pub(crate) hsa_self_limit: f64,
     pub(crate) hsa_family_limit: f64,
+    /// The stand-alone Medicare Part D product (drugs).
+    pub(crate) part_d: Option<ProductId>,
+    /// The employer retiree supplement product, if any bearer exists to carry it.
+    pub(crate) retiree_plan: Option<ProductId>,
+    /// Medicare Advantage plans and their bids.
+    pub(crate) ma_plans: Vec<MaPlan>,
+    /// Fee-for-service Medicare spending per beneficiary in the reference region (dollars per year), from the last annual step.
+    pub(crate) ffs_spend: f64,
 }
 
 /// Running diagnostics (see [`Coverage::stats`]).
@@ -275,6 +284,10 @@ impl Coverage {
             uninsured_by_region: Vec::new(),
             hsa_self_limit: 4300.0,
             hsa_family_limit: 8550.0,
+            part_d: None,
+            retiree_plan: None,
+            ma_plans: Vec::new(),
+            ffs_spend: 0.0,
         }
     }
 }
@@ -342,6 +355,11 @@ impl Coverage {
     /// Restricted-account balance of the person (health-status payouts).
     pub fn restricted_account(&self, person: PersonId) -> Money {
         self.pc.status_acct.get(person.idx()).copied().unwrap_or(Money::ZERO)
+    }
+
+    /// The stand-alone Medicare Part D product, if the run has one.
+    pub fn part_d_product(&self) -> Option<ProductId> {
+        self.part_d
     }
 
     /// Share of employers (with workers) offering coverage, by size band.
