@@ -190,6 +190,8 @@ pub fn configure(ctx: &egui::Context, dark: bool) {
         s.spacing.icon_width_inner = if phone { 12.0 } else { 8.0 };
         s.spacing.slider_width = if phone { 140.0 } else { 100.0 };
         s.spacing.scroll.bar_width = if phone { 10.0 } else { 8.0 };
+        // On a phone the bar takes its own space, so content is never drawn under it.
+        s.spacing.scroll.floating = !phone;
         let (body, small) = if phone { (15.5, 13.0) } else { (13.5, 11.5) };
         s.text_styles.insert(TextStyle::Body, FontId::proportional(body));
         s.text_styles.insert(TextStyle::Button, FontId::proportional(body));

@@ -60,16 +60,34 @@ impl App {
         cmp.reference = Some(reference.id);
         cmp.other = other.map(|o| o.id);
         egui::ScrollArea::vertical().id_salt("compare-scroll").show(ui, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.label("Reference");
-                id_combo(ui, "cmp-ref", &mut cmp.reference, &sel);
+            if style::narrow() {
+                // One labelled control per row, so a long scenario name never runs off the screen.
+                ui.horizontal(|ui| {
+                    ui.label("Reference");
+                    id_combo(ui, "cmp-ref", &mut cmp.reference, &sel);
+                });
                 if sel.len() > 1 {
-                    ui.label("compared with");
-                    id_combo(ui, "cmp-other", &mut cmp.other, &sel);
+                    ui.horizontal(|ui| {
+                        ui.label("Compared with");
+                        id_combo(ui, "cmp-other", &mut cmp.other, &sel);
+                    });
                 }
-                ui.label("Each run is summarised by");
-                super::combo(ui, "cmp-red", &mut cmp.red, &Reduction::ALL.map(|r| (r, r.label())));
-            });
+                ui.horizontal(|ui| {
+                    ui.label("Summarise by");
+                    super::combo(ui, "cmp-red", &mut cmp.red, &Reduction::ALL.map(|r| (r, r.label())));
+                });
+            } else {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("Reference");
+                    id_combo(ui, "cmp-ref", &mut cmp.reference, &sel);
+                    if sel.len() > 1 {
+                        ui.label("compared with");
+                        id_combo(ui, "cmp-other", &mut cmp.other, &sel);
+                    }
+                    ui.label("Each run is summarised by");
+                    super::combo(ui, "cmp-red", &mut cmp.red, &Reduction::ALL.map(|r| (r, r.label())));
+                });
+            }
             ui.add_space(10.0);
             style::section_label(ui, "Headline metrics");
             let nc = style::card_columns(ui, 4);
