@@ -12,6 +12,7 @@
 //! and start the app with [`app::run_native_with`].
 
 pub mod analysis;
+pub mod compare_calc;
 pub mod app;
 pub mod demo;
 pub mod explore;
