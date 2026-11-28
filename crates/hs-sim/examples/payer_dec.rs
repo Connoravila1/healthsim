@@ -36,6 +36,8 @@ fn main() {
             sh(&|b| b.revenue_public.dollars()),
         );
     }
+    let hs = w.health.stats().deaths_65plus;
+    println!("\ndeaths at 65 and over in hospice (whole run): {} of {} ({:.0}%)", hs[1], hs[0], hs[1] as f64 / hs[0].max(1) as f64 * 100.0);
     let r = w.finish();
     let y = r.years.iter().find(|y| y.year == 2019).unwrap_or(r.years.last().unwrap());
     let x = |k: &str| y.extras.get(k).copied().unwrap_or(0.0);

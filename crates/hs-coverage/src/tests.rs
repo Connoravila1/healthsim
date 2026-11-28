@@ -1185,6 +1185,26 @@ fn advantage_claims_count_as_medicare_and_the_plan_is_paid_a_capitation() {
 }
 
 #[test]
+fn only_a_public_program_pays_for_custodial_care() {
+    let w = senior_world(60, &[], 33);
+    let id = w.people.alive_ids().next().expect("a person");
+    let n = need(id, ServiceLine::LongTermCare, Urgency::Maintenance, 30);
+    let medical = need(id, ServiceLine::InpatientMedical, Urgency::Urgent, 3);
+    let mut private = 0;
+    for p in w.cov.products() {
+        if matches!(p.kind, ProductKind::Public(_)) {
+            continue;
+        }
+        private += 1;
+        assert!(!w.cov.covers_need_pub(p, &n), "{:?} must not cover custodial care", p.kind);
+    }
+    assert!(private > 0);
+    let medicaid = &w.cov.products()[w.cov.program_product(PublicProgram::Medicaid).idx()];
+    assert!(w.cov.covers_need_pub(medicaid, &n), "Medicaid covers long-term care");
+    assert!(w.cov.products().iter().any(|p| p.kind == ProductKind::MajorMedical && w.cov.covers_need_pub(p, &medical)), "private plans still cover hospital care");
+}
+
+#[test]
 fn drugs_are_part_d_and_medigap_does_not_pay_them() {
     let w = senior_world(60, &[], 33);
     let id = w.people.alive_ids().find(|i| !holds_kind(&w, *i, ProductKind::MedicareAdvantage)).expect("a traditional enrollee");

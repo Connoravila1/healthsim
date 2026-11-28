@@ -575,6 +575,11 @@ fn needs_per_py(n: usize, months: u32, seed: u64) -> (Vec<f64>, Vec<[f64; 3]>, f
         }
         let needs = hs.step_month(&mut ctx, &mut people);
         for nd in &needs {
+            // Professional fees and office work are companions of other needs, not visits of their own.
+            // The same for physician-administered drug sessions (code 146), which the survey counts as drugs.
+            if (nd.service == hs_core::care::ServiceLine::SpecialistVisit && nd.condition == hs_core::care::ConditionCode::NONE) || nd.condition.0 == 146 {
+                continue;
+            }
             cnt[nd.service.index()] += 1.0;
             by_age[nd.service.index()][grp(people.age_years(nd.person, ctx.month))] += 1.0;
         }

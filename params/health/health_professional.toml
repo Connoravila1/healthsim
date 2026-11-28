@@ -1,0 +1,161 @@
+# hs-health parameters: professional fees of hospital care. See crates/hs-health/src/professional.rs.
+
+[[param]]
+key = "health.professional.emergency.fixed_units"
+value = 3.0
+low = 1.5
+high = 5.300000000000001
+unit = "specialist-visit units per hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; ED physician, radiology and pathology reads: about 3 specialist-visit units (a Medicare ED level 4 visit is about $130, with reads about $250 to $350 all payers)"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.emergency.units_per_unit"
+value = 0.0
+low = 0.0
+high = 0.5
+unit = "specialist-visit units per bed-day or session of the hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; ED physician, radiology and pathology reads: about 3 specialist-visit units (a Medicare ED level 4 visit is about $130, with reads about $250 to $350 all payers)"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.inpatient_medical.fixed_units"
+value = 3.0
+low = 1.5
+high = 5.300000000000001
+unit = "specialist-visit units per hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; admitting physician and consults plus a daily visit"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.inpatient_medical.units_per_unit"
+value = 1.5
+low = 0.75
+high = 2.9000000000000004
+unit = "specialist-visit units per bed-day or session of the hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; admitting physician and consults plus a daily visit"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.inpatient_surgical.fixed_units"
+value = 16.0
+low = 8.0
+high = 26.1
+unit = "specialist-visit units per hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; surgeon, assistant, anesthesiologist, pathology and radiology, plus daily visits (physician fees of an inpatient operation are $2,000 to $6,000 all payers)"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.inpatient_surgical.units_per_unit"
+value = 1.5
+low = 0.75
+high = 2.9000000000000004
+unit = "specialist-visit units per bed-day or session of the hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; surgeon, assistant, anesthesiologist, pathology and radiology, plus daily visits (physician fees of an inpatient operation are $2,000 to $6,000 all payers)"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.outpatient_surgery.fixed_units"
+value = 9.0
+low = 4.5
+high = 14.9
+unit = "specialist-visit units per hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; surgeon and anesthesiologist for an ambulatory operation ($800 to $2,000)"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.outpatient_surgery.units_per_unit"
+value = 0.0
+low = 0.0
+high = 0.5
+unit = "specialist-visit units per bed-day or session of the hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; surgeon and anesthesiologist for an ambulatory operation ($800 to $2,000)"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.maternity.fixed_units"
+value = 18.0
+low = 9.0
+high = 29.3
+unit = "specialist-visit units per hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; obstetric delivery fee and anesthesia ($2,000 to $3,500 commercial)"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.maternity.units_per_unit"
+value = 0.0
+low = 0.0
+high = 0.5
+unit = "specialist-visit units per bed-day or session of the hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; obstetric delivery fee and anesthesia ($2,000 to $3,500 commercial)"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.neonatal.fixed_units"
+value = 1.5
+low = 0.75
+high = 2.9000000000000004
+unit = "specialist-visit units per hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; neonatologist daily rounds"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.neonatal.units_per_unit"
+value = 1.5
+low = 0.75
+high = 2.9000000000000004
+unit = "specialist-visit units per bed-day or session of the hospital need"
+source = "CMS Medicare Physician Fee Schedule 2019 (facility setting) and the NHE split of hospital care from physician and clinical services; the units are rounded from memory, verify before publication; neonatologist daily rounds"
+evidence = "assumption"
+note = "Professional fees billed apart from the facility: physician and clinical services in the NHE. Priced as specialist-visit units."
+
+[[param]]
+key = "health.professional.primary_care.fixed_units"
+value = 0.4
+low = 0.2
+high = 1.1400000000000001
+unit = "specialist-visit units per visit"
+source = "MEPS 2019: expenditure per office-based physician event about $200 (AHRQ MEPS Statistical Brief), against a $100 to $150 typical encounter price in the model; the split is a guess; in-office tests, injections, minor procedures and supplies of a primary care visit"
+evidence = "assumption"
+note = "Priced as specialist-visit units. Raised until office-based spending per capita matches MEPS and the NHE physician and clinical services."
+
+[[param]]
+key = "health.professional.primary_care.units_per_unit"
+value = 0.0
+low = 0.0
+high = 0.5
+unit = "units per unit of the visit"
+source = "MEPS 2019: expenditure per office-based physician event about $200 (AHRQ MEPS Statistical Brief), against a $100 to $150 typical encounter price in the model; the split is a guess; in-office tests, injections, minor procedures and supplies of a primary care visit"
+evidence = "assumption"
+note = "Priced as specialist-visit units. Raised until office-based spending per capita matches MEPS and the NHE physician and clinical services."
+
+[[param]]
+key = "health.professional.specialist_visit.fixed_units"
+value = 0.6
+low = 0.3
+high = 1.46
+unit = "specialist-visit units per visit"
+source = "MEPS 2019: expenditure per office-based physician event about $200 (AHRQ MEPS Statistical Brief), against a $100 to $150 typical encounter price in the model; the split is a guess; in-office procedures and tests of a specialist visit (endoscopy, injections, biopsies, ophthalmic and cardiac testing)"
+evidence = "assumption"
+note = "Priced as specialist-visit units. Raised until office-based spending per capita matches MEPS and the NHE physician and clinical services."
+
+[[param]]
+key = "health.professional.specialist_visit.units_per_unit"
+value = 0.0
+low = 0.0
+high = 0.5
+unit = "units per unit of the visit"
+source = "MEPS 2019: expenditure per office-based physician event about $200 (AHRQ MEPS Statistical Brief), against a $100 to $150 typical encounter price in the model; the split is a guess; in-office procedures and tests of a specialist visit (endoscopy, injections, biopsies, ophthalmic and cardiac testing)"
+evidence = "assumption"
+note = "Priced as specialist-visit units. Raised until office-based spending per capita matches MEPS and the NHE physician and clinical services."

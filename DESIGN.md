@@ -496,6 +496,26 @@ Nothing after M2 is trusted until M3 passes.
 - **Social diffusion.** People adopt products and providers that the people
   they know use.
 
+### Service lines, disability and benefits (2026-11-28)
+- **Service lines.** Care is priced in 26 lines. Besides the hospital, office, drug and long-term care lines there
+  are skilled nursing, home health, hospice and dental care. Hospital needs carry a companion need of physician
+  time (professional fees, priced as specialist-visit units) and office visits carry the tests and procedures of
+  the visit, so that physician and clinical services are not left to the facility price. Physician-administered
+  drugs (infusions, injections) are a general need of the chemotherapy line.
+- **Disability.** A work-limiting disability state (population crate) carries its own burden in the health crate:
+  recurring care, higher rates of general care, and for a stable share of people under 65 personal care and
+  home- and community-based services, raised as long-term care needs at the same levels as the frailty-driven
+  needs of older people. Medicaid pays for custodial care (the only public program that does; no private plan
+  covers it); a nursing-home resident's income goes to the cost of care, community services carry no such liability.
+- **Hospice.** Hospice follows the death hazard and foreseen deaths: a death within the prognosis window is
+  foreseen (a positional read of the death draw), and a share of those people elect hospice. About half of deaths at
+  65 and over are meant to be in hospice (NHPCO); the model gives the figure printed by `payer_dec`.
+- **Benefits table.** `BenefitRules` (hs-core policy) states, in every scenario, which public programs cover dental
+  care and custodial care; Medicare covers neither by default and Medicaid covers adult dental care.
+- **Prices of drugs and Medicaid.** Drug prices are net of manufacturer rebates (the NHE basis). Medicaid pays
+  hospitals about the Medicare level through supplemental payments (an uplift on its fee schedule), and pays for
+  deliveries and newborn stays of people under the pregnancy income limit.
+
 ### Economic conditions and shocks
 
 The economy is **input to the model, not something the model produces**. A

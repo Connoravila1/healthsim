@@ -502,22 +502,22 @@ note = "Medicare payment per resource unit; the unit scale must match hs-deliver
 
 [[param]]
 key = "coverage.sched_medicare.pharmacy_brand"
-value = 550
-low = 275.0
+value = 320
+low = 160.0
 high = 1100.0
 unit = "USD per resource unit"
-source = "none; guess"
-evidence = "assumption"
+source = "net-of-rebate price level, set with the delivery cost of the line (IQVIA Institute Medicines Use and Spending 2020: brand net prices about 35-40 percent below invoice); verify before publication"
+evidence = "estimated"
 note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
 
 [[param]]
 key = "coverage.sched_medicare.pharmacy_specialty"
-value = 4500
-low = 2250.0
+value = 3000
+low = 1500.0
 high = 9000.0
 unit = "USD per resource unit"
-source = "none; guess"
-evidence = "assumption"
+source = "net-of-rebate price level, set with the delivery cost of the line (IQVIA Institute Medicines Use and Spending 2020: brand net prices about 35-40 percent below invoice); verify before publication"
+evidence = "estimated"
 note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
 
 [[param]]
@@ -1057,3 +1057,23 @@ high = 5
 unit = "inpatient days that qualify a stay for Medicare skilled nursing coverage"
 source = "CMS Medicare & You 2019: three-day qualifying inpatient stay"
 evidence = "measured"
+
+[[param]]
+key = "coverage.sched.medicaid_hospital_uplift"
+value = 1.3
+low = 1.0
+high = 1.5
+unit = "multiple of the Medicaid fee schedule"
+source = "MACPAC Report to Congress June 2019 and MACPAC payment-to-cost analyses: Medicaid base payments cover about 86 percent of hospital costs and, with supplemental payments (DSH, upper payment limit), about 97 percent, close to Medicare; the KFF fee index of 0.72 is a physician-fee measure"
+evidence = "estimated"
+note = "Applied to the hospital service lines (emergency, inpatient, outpatient surgery, maternity, neonatal) so that Medicaid pays them about 0.94 of the Medicare price."
+
+[[param]]
+key = "coverage.medicaid.pregnancy_fpl"
+value = 1.9
+low = 1.38
+high = 2.6
+unit = "ratio to the federal poverty level"
+source = "KFF Medicaid and CHIP eligibility 2019: pregnant women are eligible at 138 to 380 percent of the poverty level, median 200 percent; Medicaid paid for 43 percent of births in 2019 (CDC NVSS, KFF)"
+evidence = "measured"
+note = "Income limit of the pregnancy category, used for deliveries and newborn stays of people with no other coverage (retroactive coverage)."

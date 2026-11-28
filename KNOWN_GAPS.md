@@ -27,16 +27,33 @@ results wrong, the rest are deliberate simplifications.
 
 ## Disabled people, post-acute care, hospice and dental care (added to close the public-spending gap)
 
-* **Spending is still below NHE.** Spending per person is about $8,000 (30,000 people, 2019 calibration) against
-  $9,676 of personal health care. The gap is public money: Medicare pays about 20% of spending against 23%,
-  Medicaid about 4% against 17%, and people 65 and over cost about $13,000 a year against about $22,000. Outpatient
-  physician and clinical services are about $1,100 a person against $2,382 in the NHE, while retail drugs run
-  about $1,550 against about $1,020. The needs generated for older people do not carry the volume of procedures,
-  tests and outpatient hospital care that Medicare pays for, and drugs are priced above the NHE basis.
-* **Medicaid long-term services and supports are mostly missing.** Medicaid pays for care in the model but not for
-  waiver home- and community-based services, residential and personal care, which are about half of Medicaid
-  spending on people with disabilities. Medicaid pays about $2,200 a year per enrollee in the disability state
-  against about $20,000 in the MACPAC data.
+* **Spending is close to NHE in total and by service group, but the payer mix is off.** At 30,000 people spending
+  per person is about $8,920 of personal health care against $9,676. By group (dollars per person, model against
+  NHE 2019): hospital care about 3,930 (3,620), physician and clinical services about 2,160 (2,380), prescription
+  drugs about 1,070 (1,017), dental about 458 (440), home health about 279 (347). Medicare pays about 20% of
+  spending against 23.4%, Medicaid about 9% against 17.2%, private insurance 42% against 32.6% and households
+  19% against 13.1%. The remaining payer gap is Medicaid (hospital volumes, enrolled children, the aged and
+  disabled), not the total. Physician and clinical services are made of visits, office work (tests and procedures of
+  a visit), the professional fees of hospital care and physician-administered drugs; those three additions are
+  assumptions graded as such in `params/health/health_professional.toml`, not measurements.
+* **Retail drug prices are net of rebates by construction.** Brand and specialty unit costs were lowered about
+  40% and 35% so that the line matches the NHE basis (which is net of manufacturer rebates); the model has no rebate
+  flow between manufacturers, pharmacy benefit managers and insurers, so patients' coinsurance applies to the net
+  price, understating out-of-pocket drug costs. Older people's generic fills (about 25 to 30 a year at 65 and over)
+  stay below the roughly 50 claims per Part D enrollee.
+* **Medicaid long-term services and supports are in, at about the real total, with a modelling shortcut.** Long-term
+  care (care days a month at three dependency levels) stands for nursing-home care, personal care and
+  home- and community-based services together. A stable share of people under 65 in the disability state needs it
+  (`health.disability.hcbs_share`); frailty thresholds for older people were lowered so that about 40% of people 85
+  and over need it. Medicaid pays about $10-11k a year per enrollee in the disability state against $15-26k, and the
+  nursing-care group (skilled nursing plus long-term care) is about $790 a person against the $526 of the NHE
+  nursing-care category, because the group also holds community services that the NHE counts elsewhere. Custodial
+  care is excluded from every private plan. Medicaid managed-care capitation is not modelled: Medicaid pays claims at
+  its fee schedule (hospitals at about 0.94 of Medicare through an uplift for supplemental payments), whereas NHE
+  counts capitation payments, with their plan administration, as Medicaid.
+* **Hospice**: about 48% of deaths at 65 and over are in hospice (NHPCO: about 51%). A death within a
+  three-month window is read from the positional death draw (a prognosis), so sudden deaths are not in hospice; the
+  earlier hazard threshold alone gave 7%.
 * **The disability state is a stand-in for SSA-level disability.** It starts from exogenous onset and exit
   hazards and from health-driven exits from work; its prevalence (about 6% of ages 18-64 with the health onsets)
   runs a little above the SSA-based 5.7%, while SSI recipients (1.9%) run below the 2.5% of the population.
@@ -100,3 +117,18 @@ results wrong, the rest are deliberate simplifications.
 * **Calibration report.** Sixty-odd `derived:` targets are not computable (marketplace premiums, ESI premiums by
   tier, hospital counts, spending concentration, age-specific death rates, COVID deaths) and are reported as
   "not computed". Uninsured shares by age use the sim's age groups (0-17 and 65+), not the survey bands.
+
+## Left over from the 2026-11-28 calibration pass
+
+* **Medicaid is still about half of its NHE share** (9% against 17.2% of personal health care). Medicaid children
+  cost Medicaid about $1,200 a year each against about $2,900, partly because about half of the care of a child
+  who holds Medicaid at year end was paid by a private plan earlier in the year or alongside it; the aged and
+  disabled are better but still low; managed-care capitation is not modelled.
+* **Private insurance (42%) and out-of-pocket (19%) stay above their shares** (32.6% and 13.1%). In dollars the
+  household figure is about $1,700 a person against $1,270; most of the excess is coinsurance and deductibles
+  of insured adults aged 19 to 64, and the uninsured pay about $2,000 each.
+* **Side effects of this pass on other targets**: the share of spending of the top 1% of people fell to 16%
+  (target 20.7%) because long-term care and hospice spread spending over more people; the death rate at 85 and
+  over is about 3% above its band and medical-debt prevalence about 23% against 22%.
+* **Physician fee components are assumptions.** The units of office work (0.4 per primary care visit, 0.6 per specialist visit) and professional fees of hospital
+  care are set to reach the NHE category and are not measured separately.

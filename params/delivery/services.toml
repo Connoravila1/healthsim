@@ -738,9 +738,9 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.service.specialist_visit.demand_per_1000_month"
-value = 100
+value = 420
 low = 50.0
-high = 160.0
+high = 672.0
 unit = "resource units per 1000 people per month"
 source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
 evidence = "assumption"
@@ -830,9 +830,9 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.service.oncology_chemotherapy.demand_per_1000_month"
-value = 4
+value = 10
 low = 2.0
-high = 6.4
+high = 16.0
 unit = "resource units per 1000 people per month"
 source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
 evidence = "assumption"
@@ -1760,12 +1760,12 @@ note = "Sets initial regional capacity (demand x capacity slack). The simulation
 
 [[param]]
 key = "delivery.service.pharmacy_brand.nonlabor_cost"
-value = 520
-low = 260.0
+value = 300
+low = 150.0
 high = 832.0
 unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
-source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
-evidence = "assumption"
+source = "net-of-rebate price: IQVIA Institute Medicines Use and Spending 2020 (brand net prices about 35-40 percent below invoice after manufacturer rebates and discounts); the NHE retail prescription category is net of rebates; verify before publication"
+evidence = "estimated"
 
 [[param]]
 key = "delivery.service.pharmacy_brand.support_labor_cost"
@@ -1852,12 +1852,12 @@ note = "Sets initial regional capacity (demand x capacity slack). The simulation
 
 [[param]]
 key = "delivery.service.pharmacy_specialty.nonlabor_cost"
-value = 5200
-low = 2600.0
+value = 3400
+low = 1700.0
 high = 8320.0
 unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
-source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
-evidence = "assumption"
+source = "net-of-rebate price: IQVIA Institute Medicines Use and Spending 2020 (brand net prices about 35-40 percent below invoice after manufacturer rebates and discounts); the NHE retail prescription category is net of rebates; verify before publication"
+evidence = "estimated"
 
 [[param]]
 key = "delivery.service.pharmacy_specialty.support_labor_cost"
@@ -2170,9 +2170,9 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.service.specialist_visit.supply_per_1000_month"
-value = 140
+value = 600
 low = 70.0
-high = 280
+high = 960.0
 unit = "units of capacity per 1000 people per month at national average supply density"
 source = "AAMC 2022: about 210 non-primary-care physicians per 100,000, about half of their visits outpatient at about 2,200 visits per FTE a year; rural specialist density about a third of urban (Skinner/ HRSA); converted to the model's unit by the unit definitions of the health crate"
 evidence = "estimated"
@@ -2188,9 +2188,9 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.service.oncology_chemotherapy.supply_per_1000_month"
-value = 5
+value = 12
 low = 2.5
-high = 10
+high = 19.200000000000003
 unit = "units of capacity per 1000 people per month at national average supply density"
 source = "ASCO workforce study: about 14,000 oncologists (4 per 100,000) and about 3,000 infusion sites; capacity about 50% above use; urban-skewed; converted to the model's unit by the unit definitions of the health crate"
 evidence = "estimated"

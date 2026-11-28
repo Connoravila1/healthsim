@@ -164,8 +164,8 @@ evidence = "assumption"
 
 [[param]]
 key = "health.postacute.hospice_monthly_hazard"
-value = 0.03
-low = 0.02
+value = 0.05
+low = 0.006
 high = 0.12
 unit = "monthly all-cause death hazard at which a person is dying and eligible for hospice"
 source = "Medicare requires a prognosis of six months or less; a monthly hazard of 0.04 is a survival of about 60 percent a year; set so that about half of deaths have hospice care (NHPCO Facts and Figures 2019: 50.7 percent of Medicare decedents)"
@@ -175,7 +175,7 @@ evidence = "assumption"
 key = "health.postacute.hospice_elect_monthly"
 value = 0.39
 low = 0.1
-high = 0.6
+high = 0.7200000000000001
 unit = "monthly probability that an eligible person elects hospice"
 source = "NHPCO 2019: median hospice stay 18 days and mean about 90 days: late election; set to reproduce the time in hospice, guess"
 evidence = "assumption"
@@ -184,7 +184,7 @@ evidence = "assumption"
 key = "health.postacute.hospice_exit_monthly"
 value = 0.15
 low = 0.0
-high = 0.4
+high = 0.48
 unit = "monthly probability that a person in hospice whose hazard has fallen leaves it"
 source = "NHPCO 2019: about 17 percent of hospice patients are discharged alive; rounded"
 evidence = "estimated"
@@ -494,3 +494,33 @@ high = 7.0
 unit = "resource units of a major dental treatment"
 source = "ADA fee survey: about 800 to 1,200 dollars"
 evidence = "assumption"
+
+[[param]]
+key = "health.postacute.hospice_prognosis_months"
+value = 3
+low = 1.0
+high = 4.800000000000001
+unit = "months"
+source = "NHPCO Facts and Figures 2019: median hospice stay 18 days, mean about 90 days (the mean is driven by long stays); the window is a guess that reproduces the cost of hospice care"
+evidence = "assumption"
+note = "A death within this many months is foreseen by the treating physicians; a person who then takes up hospice receives it until death."
+
+[[param]]
+key = "health.postacute.hospice_foreseen_share_65plus"
+value = 0.95
+low = 0.4
+high = 1.52
+unit = "share of foreseen deaths"
+source = "NHPCO Facts and Figures 2019: 50.7 percent of Medicare decedents used hospice; the share of foreseen deaths is set so that about half of deaths at 65 and over are in hospice, because a quarter of deaths come from sudden events the model does not foresee"
+evidence = "assumption"
+note = "Share of people aged 65 and over whose foreseen death is in hospice (the rest are sudden deaths, deaths in intensive care and people who decline hospice)."
+
+[[param]]
+key = "health.postacute.hospice_foreseen_share_under65"
+value = 0.4
+low = 0.1
+high = 0.6400000000000001
+unit = "share of foreseen deaths"
+source = "NHPCO Facts and Figures 2019: about 25 percent of hospice patients are under 65, and hospice use among decedents under 65 is about half the rate of those 65 and over; rounded"
+evidence = "estimated"
+note = "Same, under 65."

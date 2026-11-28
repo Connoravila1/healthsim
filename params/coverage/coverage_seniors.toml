@@ -259,3 +259,13 @@ unit = "months"
 source = "none; guess"
 evidence = "assumption"
 note = "A person counts as needing long-term care for this many months after the last long-term-care need."
+
+[[param]]
+key = "coverage.seniors.ltc_facility_days"
+value = 24
+low = 15
+high = 30
+unit = "care days a month"
+source = "Medicaid waiver rules (MACPAC 2020): home and community-based services carry no patient liability of the nursing-home kind; the model's levels 1 and 2 (4 and 12 care days a month) are community care, level 3 (30 days) is residential"
+evidence = "estimated"
+note = "Monthly care days from which long-term care counts as residential (facility) care, for which a Medicaid resident's income goes to the cost of care."

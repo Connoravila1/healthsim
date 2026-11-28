@@ -145,3 +145,33 @@ high = 3.5
 unit = "multiple of the general symptom work-up rate"
 source = "none; guess"
 evidence = "assumption"
+
+[[param]]
+key = "health.disability.hcbs_share"
+value = 0.35
+low = 0.2
+high = 0.5
+unit = "share of people under 65 in the state"
+source = "Census SIPP 2014 / ACS 2019: about 30 to 40 percent of working-age adults with a disability that limits work need help with daily activities or have difficulty with self-care or independent living; Medicaid waiver and personal care users are a part of them (KFF 2021: about 4.5M people receive Medicaid home- and community-based services); rounded"
+evidence = "estimated"
+note = "Stable personal propensity (population stream), so the same people need personal care every month they are in the state."
+
+[[param]]
+key = "health.disability.hcbs_level1_share"
+value = 0.5
+low = 0.3
+high = 0.7
+unit = "share of people needing personal care"
+source = "none; guess: most waiver users get part-time personal care; fewer need 24-hour support"
+evidence = "assumption"
+note = "Share at dependency level 1 (the care days of that level in health.ltc.care_days_per_month)."
+
+[[param]]
+key = "health.disability.hcbs_level2_share"
+value = 0.35
+low = 0.2
+high = 0.5
+unit = "share of people needing personal care"
+source = "none; guess; the rest are at level 3 (residential, 24-hour support: intermediate care facilities and group homes)"
+evidence = "assumption"
+note = "Share at dependency level 2."

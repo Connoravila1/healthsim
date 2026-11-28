@@ -344,11 +344,11 @@ note = "Share of the demand at full access that goes unmet in the data. Demand =
 
 [[param]]
 key = "health.utilization.realized.long_term_care"
-value = 0.12
+value = 0.26
 low = 0.09
-high = 0.156
+high = 0.41600000000000004
 unit = "needs (encounters) per person-year, all ages"
-source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+source = "person-months of long-term care per person-year: about 1.35M nursing facility residents (NCHS NSLTCP 2016), about 4.5M Medicaid home- and community-based services participants (KFF 2021) and about 3M other paid home care users, at 8 to 12 months a year each, over 328M people; rounded"
 evidence = "estimated"
 note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
 
@@ -754,9 +754,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a65"
-value = 1422.222222
+value = 1777.7778
 low = 622.22222222
-high = 1991.111111
+high = 2844.44448
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -764,9 +764,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a75"
-value = 1422.222222
+value = 1777.7778
 low = 622.22222222
-high = 1991.111111
+high = 2844.44448
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -774,9 +774,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a85"
-value = 1244.444444
+value = 1555.5556
 low = 544.44444444
-high = 1742.222222
+high = 2488.88896
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -784,9 +784,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a95"
-value = 1066.666667
+value = 1333.3333
 low = 466.66666667
-high = 1493.333333
+high = 2133.3332800000003
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -865,8 +865,8 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a65"
 value = 43.78947369
-low = 23.57894737
-high = 61.30526316
+low = 21.894736845
+high = 87.57888000000001
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -875,8 +875,8 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a75"
 value = 54.73684211
-low = 29.47368421
-high = 54.73684211
+low = 27.368421055
+high = 109.47376
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -885,8 +885,8 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a85"
 value = 49.26315789
-low = 26.52631579
-high = 68.96842105
+low = 24.631578945
+high = 98.52624
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -895,8 +895,8 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a95"
 value = 41.05263158
-low = 22.10526316
-high = 57.47368421
+low = 20.52631579
+high = 82.10528000000001
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -964,9 +964,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a55"
-value = 47.15789474
+value = 65
 low = 23.57894737
-high = 66.02105264
+high = 104.0
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -974,9 +974,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a65"
-value = 53.05263158
+value = 90
 low = 26.52631579
-high = 74.27368421
+high = 144.0
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -984,9 +984,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a75"
-value = 53.05263158
+value = 95
 low = 26.52631579
-high = 74.27368421
+high = 152.0
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -994,9 +994,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a85"
-value = 44.21052632
+value = 70
 low = 22.10526316
-high = 61.89473685
+high = 112.0
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -1004,9 +1004,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a95"
-value = 29.47368421
+value = 45
 low = 14.73684211
-high = 41.2631579
+high = 72.0
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -1086,7 +1086,7 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 key = "health.general_care.medical_admissions_per1000.a65"
 value = 47.36842105
 low = 22.10526316
-high = 66.31578948
+high = 90.94736
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1096,7 +1096,7 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 key = "health.general_care.medical_admissions_per1000.a75"
 value = 71.05263158
 low = 33.15789474
-high = 99.4736842
+high = 136.42112
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1106,7 +1106,7 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 key = "health.general_care.medical_admissions_per1000.a85"
 value = 110.5263158
 low = 51.57894737
-high = 154.7368421
+high = 212.21056
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1116,7 +1116,7 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 key = "health.general_care.medical_admissions_per1000.a95"
 value = 126.3157895
 low = 58.94736842
-high = 176.8421053
+high = 242.52624000000003
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1221,9 +1221,9 @@ note = "Generic prescription fills outside chronic conditions. Values are given 
 
 [[param]]
 key = "health.general_care.acute_prescriptions_per1000.a65"
-value = 2000.0
+value = 12000
 low = 1400.0
-high = 2600.0
+high = 19200.0
 unit = "per 1000 per year"
 source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
 evidence = "estimated"
@@ -1231,9 +1231,9 @@ note = "Generic prescription fills outside chronic conditions. Values are given 
 
 [[param]]
 key = "health.general_care.acute_prescriptions_per1000.a75"
-value = 2000.0
+value = 18000
 low = 1400.0
-high = 2600.0
+high = 28800.0
 unit = "per 1000 per year"
 source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
 evidence = "estimated"
@@ -1241,9 +1241,9 @@ note = "Generic prescription fills outside chronic conditions. Values are given 
 
 [[param]]
 key = "health.general_care.acute_prescriptions_per1000.a85"
-value = 2000.0
+value = 18000
 low = 1400.0
-high = 2600.0
+high = 28800.0
 unit = "per 1000 per year"
 source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
 evidence = "estimated"
@@ -1251,9 +1251,9 @@ note = "Generic prescription fills outside chronic conditions. Values are given 
 
 [[param]]
 key = "health.general_care.acute_prescriptions_per1000.a95"
-value = 1777.77777778
+value = 14000
 low = 1244.44444444
-high = 2311.11111111
+high = 22400.0
 unit = "per 1000 per year"
 source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
 evidence = "estimated"
@@ -1557,3 +1557,113 @@ source = "none; guess"
 evidence = "assumption"
 note = "A missed work-up very rarely kills."
 
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a0"
+value = 0.5
+low = 0.25
+high = 1.0
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a15"
+value = 3
+low = 1.5
+high = 6
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a25"
+value = 6
+low = 3.0
+high = 12
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a35"
+value = 12
+low = 6.0
+high = 24
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a45"
+value = 30
+low = 15.0
+high = 60
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a55"
+value = 60
+low = 30.0
+high = 120
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a65"
+value = 150
+low = 75.0
+high = 300
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a75"
+value = 200
+low = 100.0
+high = 400
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a85"
+value = 140
+low = 70.0
+high = 280
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.a95"
+value = 80
+low = 40.0
+high = 160
+unit = "per 1000 per year"
+source = "Medicare Part B drug spending about $40B in 2019 (MedPAC Data Book 2020) over about 61M beneficiaries, a session near $2,400; commercial infusion use scaled down by age; the shape is a guess"
+evidence = "assumption"
+note = "Sessions of physician-administered drugs (infusions, injections: biologics, eye injections, supportive oncology drugs) not tied to a modelled cancer. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.infusion_sessions_per1000.male_ratio"
+value = 0.9
+low = 0.63
+high = 1.26
+unit = "ratio male/female"
+source = "none; guess"
+evidence = "assumption"
+note = "Male hazard as a multiple of the female curve."

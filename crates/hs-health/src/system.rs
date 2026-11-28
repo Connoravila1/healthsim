@@ -76,6 +76,8 @@ pub struct HealthStats {
     pub attrib_delayed: f64,
     /// ... low quality.
     pub attrib_quality: f64,
+    /// Deaths at 65 and over, and those of them in hospice at the time.
+    pub deaths_65plus: [u64; 2],
     /// Years of life lost.
     pub yll: f64,
     /// Years lived with disability.
@@ -272,6 +274,10 @@ impl HealthSystem {
             st.deaths_by_cause_band[d.cause.idx()][band.min(5)] += 1;
             if female {
                 st.deaths_by_cause_band_female[d.cause.idx()][band.min(5)] += 1;
+            }
+            if age >= 65 {
+                st.deaths_65plus[0] += 1;
+                st.deaths_65plus[1] += self.store[i].hospice as u64;
             }
             st.attributable += attrib;
             st.attributable_by_cause[d.cause.idx()] += attrib;
@@ -471,6 +477,8 @@ impl HealthModel for HealthSystem {
         let mut needs = std::mem::take(&mut all.needs);
         let birth_needs = self.create_births(ctx, people, &all.births);
         needs.extend(birth_needs);
+        let companions: Vec<CareNeed> = needs.iter().filter_map(|n| self.prm.professional.companion(n)).collect();
+        needs.extend(companions);
         needs.sort_by_key(|n| (n.person, n.episode_id, n.service));
         ctx.sink.add(keys::NEEDS, needs.len() as f64);
         self.stats.needs += needs.len() as u64;

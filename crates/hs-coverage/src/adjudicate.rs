@@ -167,7 +167,9 @@ impl Coverage {
         let custodial = need.service == ServiceLine::LongTermCare;
         match prod.kind {
             ProductKind::Wraparound if drug || custodial => return false,
-            ProductKind::RetireeSupplement | ProductKind::MedicareAdvantage if custodial => return false,
+            // Custodial care is not a benefit of private health insurance (employer, individual-market, Advantage,
+            // supplements, ministries); only a public program can pay for it.
+            k if custodial && !matches!(k, ProductKind::Public(_)) => return false,
             _ => {}
         }
         if need.service == ServiceLine::LongTermCare
@@ -422,7 +424,18 @@ impl Coverage {
         if need.service == ServiceLine::Dental {
             return self.adjudicate_dental(ctx, people, need, offer, billed, region, out);
         }
-        let held = self.ordered_payers(people, person, now);
+        let mut held = self.ordered_payers(people, person, now);
+        // Pregnancy category: a delivery or newborn stay of a person under the pregnancy income limit is paid by Medicaid
+        // when they have no other coverage (retroactive enrollment) or when they take up the category in place of their
+        // private plan (low-income pregnant women commonly do, because the coverage is free).
+        if matches!(need.service, ServiceLine::Maternity | ServiceLine::Neonatal)
+            && self.medicaid_on()
+            && self.fpl_ratio(people, person) <= self.p.medicaid_pregnancy_fpl * (1.0 - self.squeeze)
+            && (held.is_empty() || self.medicaid_takes_up(ctx, people, person, year + 7000))
+        {
+            held.clear();
+            held.push(Held { product: self.program_product(PublicProgram::Medicaid), order: 9 });
+        }
         let mut time = Money::ZERO;
         let mut cs_resp = Money::ZERO;
         let mut extra = Money::ZERO;
@@ -480,9 +493,10 @@ impl Coverage {
                     } else {
                         self.cost_share(person, pi.id, &terms, copay, a.amount, need, a.oon, year, true)
                     };
-                    // Medicaid long-term care: the resident's income above the personal-needs allowance goes to the cost of care.
+                    // Medicaid nursing-home care: the resident's income above the personal-needs allowance goes to the cost
+                    // of care. Home and community care under a waiver carries no such liability.
                     if pi.program == Some(PublicProgram::Medicaid) && need.service == ServiceLine::LongTermCare {
-                        member = self.ltc_liability(people, person, a.amount, now);
+                        member = if need.base_units as f64 >= self.p.seniors_ltc_facility_days { self.ltc_liability(people, person, a.amount, now) } else { Money::ZERO };
                     }
                     let mut plan_pay = a.amount - member;
                     let mut admin = money(self.p.adj_claim_admin_cost * frag);

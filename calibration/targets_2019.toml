@@ -1012,4 +1012,4 @@ low = 450
 high = 590
 tolerance = 0.15
 source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Nursing Care Facilities and Continuing Care Retirement Communities $172.6B over 328.2 million residents"
-note = "The sim group is skilled nursing plus long-term care. Hospice is inside neither NHE category and is not a target."
+note = "The sim group is skilled nursing plus long-term care. The model's long-term care line also stands for personal care and home- and community-based services (about half of Medicaid long-term services and supports), which the NHE counts under other residential and personal care, so the sim group exceeds this category by construction (see KNOWN_GAPS.md). Hospice is inside neither NHE category and is not a target."

@@ -108,6 +108,7 @@ pub mod mortality;
 pub mod params;
 pub mod person;
 pub mod prevention;
+pub mod professional;
 pub mod repro;
 pub mod resp;
 pub mod risk;

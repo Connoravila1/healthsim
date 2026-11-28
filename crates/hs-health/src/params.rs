@@ -9,6 +9,7 @@ use crate::common::*;
 use crate::costs::CostParams;
 use crate::disability::DisabilityCare;
 use crate::postacute::PostAcute;
+use crate::professional::ProfessionalFees;
 use crate::curves::Loader;
 use crate::cvd::CvdParams;
 use crate::infect::InfectParams;
@@ -133,6 +134,8 @@ pub struct Params {
     pub disability: DisabilityCare,
     /// Post-acute care, hospice and dental care.
     pub post_acute: PostAcute,
+    /// Professional fees of hospital care.
+    pub professional: ProfessionalFees,
     /// Preventive care.
     pub prev: PrevParams,
     /// Cost proxies for risk scores.
@@ -166,6 +169,7 @@ impl Params {
             general_care: GeneralCare::load(ld),
             disability: DisabilityCare::load(ld),
             post_acute: PostAcute::load(ld),
+            professional: ProfessionalFees::load(ld),
             prev: PrevParams::load(ld),
             costs: CostParams::load(ld),
         }

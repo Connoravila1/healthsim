@@ -43,6 +43,10 @@ pub struct PostAcute {
     pub hospice_elect: f32,
     /// Monthly probability that a person in hospice whose hazard has fallen leaves it.
     pub hospice_exit: f32,
+    /// Months ahead in which a death is foreseen by the treating physicians (the prognosis window).
+    pub hospice_prognosis_months: u32,
+    /// Share of foreseen deaths that are in hospice, under 65 and 65 and over.
+    pub hospice_foreseen_share: [f32; 2],
     /// Care-days a month in hospice.
     pub hospice_days: f32,
     /// Dental visits a year by tier (preventive, basic, major), by age.
@@ -66,6 +70,8 @@ impl PostAcute {
             hospice_hazard: f("hospice_monthly_hazard"),
             hospice_elect: f("hospice_elect_monthly"),
             hospice_exit: f("hospice_exit_monthly"),
+            hospice_prognosis_months: f("hospice_prognosis_months") as u32,
+            hospice_foreseen_share: [f("hospice_foreseen_share_under65"), f("hospice_foreseen_share_65plus")],
             hospice_days: f("hospice_days_per_month"),
             dental: [
                 ld.curve("health.dental.preventive_visits_per_year", 1.0),
@@ -100,6 +106,21 @@ impl Params {
         }
     }
 
+    /// A death within the prognosis window that the person's physicians foresee and that ends in hospice. The
+    /// death draws are positional (see [`Draws`]), so the next months' draws can be read without disturbing them:
+    /// the death is foreseen when a draw falls under this month's hazard, which holds for a death that comes from a
+    /// condition already present and not for a sudden event (a stroke or an accident raises the hazard only when it
+    /// happens). Whether the person takes up hospice is a stable personal draw.
+    fn death_foreseen(&self, a: &Args, total: f32) -> bool {
+        let g = &self.post_acute;
+        let p = prob(total) as f64;
+        let mut pd = Draws::population(a.clk, a.who.id, salt::POST_ACUTE);
+        if pd.u(902) >= g.hospice_foreseen_share[(a.who.age >= 65) as usize] as f64 {
+            return false;
+        }
+        (1..=g.hospice_prognosis_months).any(|k| Draws::at(a.clk, a.who.id, a.clk.month.0 + k, salt::DEATH).u(0) < p)
+    }
+
     /// Raise this month's post-acute, hospice and dental needs. `total` is the person's all-cause monthly death hazard.
     pub(crate) fn step_post_acute(&self, a: &mut Args, total: f32) {
         let g = &self.post_acute;
@@ -128,6 +149,8 @@ impl Params {
             if !a.ph.hospice && d.u(21) < prob(g.hospice_elect) as f64 {
                 a.ph.hospice = true;
             }
+        } else if !a.ph.hospice && self.death_foreseen(a, total) {
+            a.ph.hospice = true;
         } else if a.ph.hospice && d.u(22) < prob(g.hospice_exit) as f64 {
             a.ph.hospice = false;
         }

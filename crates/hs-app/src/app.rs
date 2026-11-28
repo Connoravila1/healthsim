@@ -20,9 +20,9 @@ use std::path::PathBuf;
 
 /// How many of the calibration targets the 2019 check currently meets, and how many there are
 /// (`healthsim-cli calibrate`). Update these two numbers when the check is re-run.
-pub const CALIBRATION_PASSED: u32 = 23;
+pub const CALIBRATION_PASSED: u32 = 27;
 /// Number of calibration targets in the 2019 check.
-pub const CALIBRATION_TARGETS: u32 = 75;
+pub const CALIBRATION_TARGETS: u32 = 86;
 const _: () = assert!(CALIBRATION_PASSED <= CALIBRATION_TARGETS);
 
 /// The one quiet line about how far to trust the numbers, shown in the header.
@@ -877,7 +877,7 @@ mod tests {
     #[test]
     fn the_uncalibrated_line_takes_its_numbers_from_the_constants() {
         let n = uncalibrated_note();
-        assert!(n.starts_with("Not yet calibrated: the 2019 check passes 22 of 75 targets."), "{n}");
+        assert!(n.starts_with(&format!("Not yet calibrated: the 2019 check passes {CALIBRATION_PASSED} of {CALIBRATION_TARGETS} targets.")), "{n}");
         assert!(n.ends_with("not forecasts."));
     }
 }

@@ -122,7 +122,15 @@ impl Coverage {
 
     /// Administered unit price (dollars) of a program's fee schedule.
     pub(crate) fn admin_price(&self, program: PublicProgram, service: ServiceLine, region: usize) -> Option<f64> {
-        self.schedule_multiple(program).map(|m| self.medicare_unit(service, region) * m)
+        // Medicaid pays hospitals more than its fee schedule: supplemental payments (disproportionate share, upper
+        // payment limit programs) bring its payment to about the Medicare level.
+        let uplift = match service {
+            ServiceLine::Emergency | ServiceLine::InpatientMedical | ServiceLine::InpatientSurgical | ServiceLine::OutpatientSurgery | ServiceLine::Maternity | ServiceLine::Neonatal if program == PublicProgram::Medicaid => {
+                self.p.sched_medicaid_hospital_uplift
+            }
+            _ => 1.0,
+        };
+        self.schedule_multiple(program).map(|m| self.medicare_unit(service, region) * m * uplift)
     }
 
     /// Administrative cost ratio of a program (share of benefits).

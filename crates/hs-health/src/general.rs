@@ -36,6 +36,8 @@ pub struct GeneralCare {
     pub acute_rx: SexCurve,
     /// Share of people on a specialty drug for an unmodelled condition (stable personal propensity).
     pub specialty_users: SexCurve,
+    /// Physician-administered drug sessions (infusions, injections) per month for conditions that are not modelled.
+    pub infusion: SexCurve,
     /// Share of work-ups seen by a specialist (the rest by primary care).
     pub workup_specialist: f32,
     /// Share of work-ups with imaging.
@@ -73,6 +75,7 @@ impl GeneralCare {
             admission: c("medical_admissions"),
             acute_rx: c("acute_prescriptions"),
             specialty_users: ld.sex_curve("health.general_care.specialty_drug_users", 1.0),
+            infusion: c("infusion_sessions"),
             workup_specialist: f("workup_specialist_share"),
             workup_imaging: f("workup_imaging_share"),
             workup_lab: f("workup_lab_share"),
@@ -124,6 +127,11 @@ impl Params {
         if pd.u(700) < g.specialty_users.at(age, female) as f64 {
             let ep = a.ph.new_episode(a.who.id);
             a.e.need(a.who, now, ep, code::GENERAL_SPECIALTY_RX, S::PharmacySpecialty, U::Maintenance, 1.0, false, 1, cons(g.admission_forgone_mortality(age) * g.specialty_rel, 0.01, 0.3, 1.5));
+        }
+        // Physician-administered drugs (Part B in Medicare): infusions and injections billed by the practice.
+        if d.u(9) < prob(g.infusion.at(age, female)) as f64 {
+            let ep = a.ph.new_episode(a.who.id);
+            a.e.need(a.who, now, ep, code::GENERAL_INFUSION, S::OncologyChemo, U::Scheduled, 1.0, false, 1, cons(0.0005, 0.005, 0.2, 1.1));
         }
         if d.u(8) < prob(g.acute_rx.at(age, female)) as f64 {
             let ep = a.ph.new_episode(a.who.id);

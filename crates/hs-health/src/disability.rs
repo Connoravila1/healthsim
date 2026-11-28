@@ -9,6 +9,10 @@
 //! * a floor on the disability weight (`weight`), which also lowers the work capacity the market sees;
 //! * recurring care that no modelled condition raises: primary care and specialist follow-up, laboratory tests,
 //!   imaging, rehabilitation, mental health visits and monthly drug fills (`DISABILITY_CARE` needs);
+//! * **personal care and home- and community-based services** for a stable share of the people in the state (those
+//!   with limits in daily activities): a monthly `LongTermCare` need at the level (care days a month) the ageing
+//!   module gives to dependency levels 1 to 3, so waiver services, personal care and residential care of people
+//!   under 65 are paid like the long-term care of older people (Medicaid is the main payer);
 //! * higher rates of the undifferentiated care of [`crate::general`] (emergency visits, admissions, surgery,
 //!   work-ups), by a multiplier.
 //!
@@ -54,6 +58,10 @@ pub struct DisabilityCare {
     pub brand_fill: f32,
     /// Monthly probability of a specialty drug fill.
     pub specialty_fill: f32,
+    /// Share of people under 65 in the state who need personal care or home- and community-based services.
+    pub hcbs_share: f32,
+    /// Share of those at dependency level 1 and at level 2 (the rest are at level 3).
+    pub hcbs_levels: [f32; 2],
     /// Multipliers of the undifferentiated care rates: emergency visits, admissions, surgeries, work-ups.
     pub general_mult: [f32; 4],
 }
@@ -75,6 +83,8 @@ impl DisabilityCare {
             generic_fill: f("generic_fill_monthly"),
             brand_fill: f("brand_fill_monthly"),
             specialty_fill: f("specialty_fill_monthly"),
+            hcbs_share: f("hcbs_share"),
+            hcbs_levels: [f("hcbs_level1_share"), f("hcbs_level2_share")],
             general_mult: [f("emergency_multiplier"), f("admission_multiplier"), f("surgery_multiplier"), f("workup_multiplier")],
         }
     }
@@ -110,6 +120,18 @@ impl Params {
             visit(a, &mut d, 3, g.imaging, S::Imaging, 1.0, U::Scheduled);
             visit(a, &mut d, 4, g.rehab, S::Rehab, g.rehab_units, U::Scheduled);
             visit(a, &mut d, 5, g.mental, S::MentalHealth, 1.0, U::Maintenance);
+        }
+        // Personal care and home- and community-based services: a stable subset, a fixed level while in the state.
+        if a.who.age < 65 && a.ph.ltc_level == 0 {
+            let mut pd = Draws::population(a.clk, a.who.id, salt::DISABILITY);
+            if pd.u(900) < g.hcbs_share as f64 {
+                let u = pd.u(901) as f32;
+                let l = if u < g.hcbs_levels[0] { 0 } else if u < g.hcbs_levels[0] + g.hcbs_levels[1] { 1 } else { 2 };
+                let ag = &self.aging;
+                let ep = a.ph.new_episode(a.who.id);
+                let cq = cons(ag.ltc_mort[l], ag.ltc_dis[l], 0.0, 1.5);
+                a.e.need(a.who, now, ep, code::LTC, S::LongTermCare, U::Maintenance, ag.ltc_days[l], l < 2, 1, cq);
+            }
         }
         for (k, p, svc) in [(6, g.generic_fill, S::PharmacyGeneric), (7, g.brand_fill, S::PharmacyBrand), (8, g.specialty_fill, S::PharmacySpecialty)] {
             if d.u(k) < prob(p * scale) as f64 {

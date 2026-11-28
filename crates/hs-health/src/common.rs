@@ -265,6 +265,8 @@ pub mod code {
     pub const HOME_HEALTH_COURSE: ConditionCode = ConditionCode(144);
     /// Hospice care of a dying person.
     pub const HOSPICE_CARE: ConditionCode = ConditionCode(145);
+    /// Infusion or injection of a physician-administered drug for a condition not modelled.
+    pub const GENERAL_INFUSION: ConditionCode = ConditionCode(146);
     pub const PREVENTION_BASE: u16 = 200;
 }
 

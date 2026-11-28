@@ -757,12 +757,10 @@ impl LifeCourse {
                     ctx.sink.life_event(pid, now, LifeEventKind::Other, "disability begins", None);
                     match people.employment[i] {
                         EmploymentStatus::Employed { .. } => force_exit = true,
-                        EmploymentStatus::Unemployed | EmploymentStatus::NotInLaborForce => {
-                            if age >= 18 {
-                                people.employment[i] = EmploymentStatus::NotInLaborForce;
-                                if self.health_exit[i] == 0 {
-                                    self.health_exit[i] = now.0 + 1;
-                                }
+                        EmploymentStatus::Unemployed | EmploymentStatus::NotInLaborForce if age >= 18 => {
+                            people.employment[i] = EmploymentStatus::NotInLaborForce;
+                            if self.health_exit[i] == 0 {
+                                self.health_exit[i] = now.0 + 1;
                             }
                         }
                         _ => {}
@@ -777,7 +775,7 @@ impl LifeCourse {
                     // Started in the state, or was never counted as a health exit: the disability income stops.
                     other = (other - self.transient_income[i]).non_negative();
                     self.transient_income[i] = Money::ZERO;
-                    if people.employment[i] == EmploymentStatus::NotInLaborForce && age >= 18 && age < 62 {
+                    if people.employment[i] == EmploymentStatus::NotInLaborForce && (18..62).contains(&age) {
                         people.employment[i] = EmploymentStatus::Unemployed;
                         self.unemp_months[i] = 0;
                     }
