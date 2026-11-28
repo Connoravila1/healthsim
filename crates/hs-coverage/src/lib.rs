@@ -384,14 +384,15 @@ impl Coverage {
     }
 
     /// Benchmark (second-lowest silver) premium per month in dollars for a person of `age`, before subsidies:
-    /// the mean over regions with a silver plan on sale of the regional benchmark, scaled by the rating age curve.
+    /// the mean over regions with a silver plan on sale of the regional benchmark, scaled by the rating age curve
+    /// exactly as an enrollee is charged (the manual rate is at the average working-age relativity, `age_norm`).
     pub fn benchmark_premium_monthly(&self, age: u32) -> f64 {
         let on_sale: Vec<f64> = self.benchmark.iter().copied().filter(|b| *b > 0.0).collect();
         if on_sale.is_empty() {
             return 0.0;
         }
         let mean = on_sale.iter().sum::<f64>() / on_sale.len() as f64;
-        mean * self.age_factor(age) / 12.0
+        mean * self.age_factor(age) / self.age_norm / 12.0
     }
 
     /// Is Medicaid expanded in the region? (The share of the region's households whose state expanded is a

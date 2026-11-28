@@ -1,4 +1,4 @@
-# Calibration report 20261128-164934
+# Calibration report 20261128-165816
 
 Scenario `us_2019_2023`, 2 runs of 30000 people. 34 of 86 computed targets pass; 0 not computed; 6 not modelled.
 
@@ -62,7 +62,7 @@ A target passes when the mean over runs is within its `tolerance` (relative) or 
 | esi_self_funded_covered_workers_2019 | derived:self_funded_share_of_covered_workers | 2019 | 0.6100 | 0.6100 to 0.6100 | 0.8247 | 0.8166 to 0.8329 | FAIL |
 | esi_hdhp_so_2019 | derived:hdhp_savings_option_share_of_covered_workers | 2019 | 0.3000 | 0.3000 to 0.3000 | 0.3058 | 0.2930 to 0.3186 | pass |
 | esi_ave_deductible_2019 | derived:esi_avg_deductible_single_usd | 2019 | 1655 | 1655 to 1655 | 2184 | 2163 to 2205 | FAIL |
-| benchmark_premium_2019 | derived:marketplace_benchmark_premium_monthly_usd | 2019 | 478.0 | 478.0 to 478.0 | 654.2 | 651.4 to 657.0 | FAIL |
+| benchmark_premium_2019 | derived:marketplace_benchmark_premium_monthly_usd | 2019 | 478.0 | 478.0 to 478.0 | 409.0 | 407.3 to 410.7 | FAIL |
 | private_medicare_price_ratio_2019 | derived:private_to_medicare_hospital_price_ratio | 2019 | 2.4700 | 2.2400 to 2.5200 | 2.3196 | 2.3025 to 2.3367 | pass |
 | crude_death_rate_2019 | derived:crude_death_rate_per_100k | 2019 | 869.7 | 869.7 to 869.7 | 1130 | 1099 to 1161 | FAIL |
 | age_adj_death_rate_2019 | derived:age_adjusted_death_rate_per_100k | 2019 | 715.2 | 715.2 to 715.2 | 885.8 | 872.1 to 899.5 | FAIL |
