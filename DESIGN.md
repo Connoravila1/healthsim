@@ -529,6 +529,26 @@ Nothing after M2 is trusted until M3 passes.
   family policy except for a small stable share (`coverage.medicaid.dual_child_share`), so that coverage of both
   is rare, as in the surveys; when both exist, Medicaid pays after the private plan, up to its own rate.
 
+### Financing and scenario fairness (2026-11-28)
+- **One tax rule for every scenario.** Households already pay for the current system's general-revenue health
+  spending (Medicare, Medicaid, CHIP and credits, net of enrollee premiums) through the income and payroll taxes in
+  their take-home pay. That reference amount (`coverage.public.baseline_general_revenue`, per person and year in
+  reference dollars, scaled with CPI and the living population) is the same in every scenario. A scenario's net
+  public spending above it is levied; below it (a policy that abolishes or replaces programs) is returned as lower
+  taxes, after a 36-month start-up transient. The old rule took the program's own first 12 months as the baseline
+  and charged only savings, so a policy that began as single payer was almost free.
+- **How the levy reaches households.** Each adult's share, proportional to income^(1 + `tax_progressivity`), is stored
+  in `People::health_tax`; the life course takes it out of take-home pay the next month before the household saves,
+  so saving, debt, medical debt and bankruptcy follow. Only `coverage.public.deficit_share` (0 by default) is
+  borrowed. `health_taxes` reports everything the taxes finance, including the reference part, and `wages_total`
+  shows the employer-premium pass-through into wages.
+- **Mandate with subsidies.** The subsidy covers the cheapest basic plan above the income-share cap (the benchmark
+  silver plan alone left poor households with unpayable premiums and was dropped when insurers retired it); every
+  insurer must keep a silver plan on sale; households are placed in a plan they can pay (automatic enrollment, the
+  mandate's enforcement, `coverage.public.mandate_auto_enroll`) and anyone without a plan is enrolled in the first one
+  on sale. A guarantee fund tops up the capital of failing exchange insurers to the solvency minimum; the money is
+  public spending and so taxed.
+
 ### Economic conditions and shocks
 
 The economy is **input to the model, not something the model produces**. A

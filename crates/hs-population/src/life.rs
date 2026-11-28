@@ -1077,7 +1077,9 @@ impl LifeCourse {
                 let income_y = people.income[i].dollars();
                 let rel = (income_y.max(5_000.0)) / money.ref_income;
                 let avg_tax = people.marginal_tax_rate[i] as f64 * money.avg_tax_ratio;
-                let net_m = (income_y * (1.0 - avg_tax)).max(income_y * money.net_floor) / 12.0;
+                // Take-home pay is net of the health tax the coverage crate levied last month (taxes above what the
+                // reference system's general revenue already pays); the household saves its usual share of what is left.
+                let net_m = (income_y * (1.0 - avg_tax)).max(income_y * money.net_floor) / 12.0 - people.health_tax[i].dollars();
                 let rate = saving_rate(&money.save_rate, rel);
                 let mut delta = if matches!(status, EmploymentStatus::Unemployed) {
                     let spend = money.unemployed_spend * self.full_wage[i].dollars() * (1.0 - avg_tax) / 12.0;

@@ -89,8 +89,9 @@ impl Coverage {
                 (p.exp.loss_years as f64 >= self.p.search_retire_loss_years, p.exp.small_years >= 2)
             };
             // An insurer on the exchange must keep a silver plan on sale: the benchmark that fixes the tax credit
-            // is the silver premium, so dropping it ends the subsidy for the whole market.
-            let required_silver = self.aca_on() && self.is_exchange_silver(&self.products[pid.idx()]) && self.live_products(b).filter(|q| self.is_exchange_silver(q)).count() <= 1;
+            // is the silver premium, so dropping it ends the subsidy for the whole market. Under an individual mandate with
+            // subsidies the silver plan is the standard basic plan every insurer must sell.
+            let required_silver = (self.aca_on() || matches!(self.pol.coverage, hs_core::policy::PublicCoverage::MandateSubsidy)) && self.is_exchange_silver(&self.products[pid.idx()]) && self.live_products(b).filter(|q| self.is_exchange_silver(q)).count() <= 1;
             // Guaranteed renewability (PHSA section 2703): an insurer with group members cannot drop the last group product it
             // sells in a region; leaving the group market takes 180 days' notice and a five-year bar on re-entry.
             let required_group = {

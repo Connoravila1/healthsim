@@ -271,6 +271,16 @@ evidence = "assumption"
 note = "Health taxes are proportional to income^(1+this)."
 
 [[param]]
+key = "coverage.public.baseline_general_revenue"
+value = 3700.0
+low = 0.0
+high = 12000.0
+unit = "USD per person-year, reference dollars"
+source = "derived: net public program spending of the baseline system in the reference year"
+evidence = "estimated"
+note = "General-revenue health spending that households already pay through the income and payroll taxes in take-home pay (Medicare, Medicaid, CHIP, ACA credits net of enrollee premiums), scaled with CPI and the population and the same in every scenario. Spending above it is levied as a health tax."
+
+[[param]]
 key = "coverage.public.mandate_penalty_share_premium"
 value = 0.0
 low = 0.0

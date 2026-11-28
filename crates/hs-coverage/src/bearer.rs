@@ -400,8 +400,22 @@ impl Coverage {
             if !ents.get(id).is_active() {
                 continue;
             }
-            let cap = ents.get(id).capital;
+            let mut cap = ents.get(id).capital;
             let prem = self.bearers[&id].last_premium.dollars().max(self.bearers[&id].premium_ytd.dollars());
+            // Under an individual mandate with subsidies (Swiss and Dutch style) a guarantee fund stands behind the insurers
+            // that sell the mandated plans, because an insurer's failure would leave people unable to meet the mandate. It
+            // tops capital up to the solvency minimum, and the amount is public spending that the taxes pay for.
+            if matches!(self.pol.coverage, hs_core::policy::PublicCoverage::MandateSubsidy) && self.bearers[&id].products.iter().any(|p| self.products[p.idx()].active && self.products[p.idx()].on_exchange) {
+                let floor = money(self.p.rating_solvency_min_ratio * self.p.rating_capital_ratio * prem.max(0.0)).max(Money::ZERO);
+                if cap < floor {
+                    let top = floor - cap;
+                    ents.get_mut(id).capital += top;
+                    cap = floor;
+                    self.guarantee_pending += top;
+                    self.ledger.external_in += top;
+                    ctx.sink.add_money("coverage.guarantee_fund", top);
+                }
+            }
             let thin = year_end && prem > 0.0 && cap.dollars() < self.p.rating_solvency_min_ratio * self.p.rating_capital_ratio * prem;
             if cap < Money::ZERO || thin {
                 self.fail_bearer(ctx, ents, people, id, ExitReason::Insolvent);

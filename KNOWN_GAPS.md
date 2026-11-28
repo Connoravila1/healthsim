@@ -119,6 +119,42 @@ results wrong, the rest are deliberate simplifications.
   tier, hospital counts, spending concentration, age-specific death rates, COVID deaths) and are reported as
   "not computed". Uninsured shares by age use the sim's age groups (0-17 and 65+), not the survey bands.
 
+## Scenario comparisons (2026-11-28 financing pass)
+
+What was wrong: single payer was nearly free (its own first-year net spending was taken as already paid for and taxes
+reached only savings), and the mandate left about 45% uninsured. Both are fixed (see DESIGN.md, "Financing and scenario
+fairness"). What remains, so that comparisons are read with it in mind:
+
+* **No realised moral hazard.** The utilisation multiplier of a plan (`util_mult`) enters the premium an insurer
+  charges but not the care delivered: needs come from the health model and only the seek-or-forgo decision responds to
+  cost sharing. Universal coverage therefore raises volume only through care that used to be forgone. This is why
+  single payer at Medicare rates shows national spending 30% to 40% below the baseline, against about -2% to +2% in
+  the CBO 2020 single-payer options as recalled (not verified): the model has the price cut and the administrative
+  saving but not the rise in volume that offsets them in those estimates. Likewise `ucc_*` (about -30%).
+* **Clinician supply does not respond to pay.** Wages follow macro growth and scarcity; entry, retirement and
+  immigration do not depend on what payers reimburse. Single payer reduces capacity only through provider exits and
+  contraction (providers about 45% fewer in the first measured year), and waits rise there (primary care about +30%,
+  specialists about +15% to +30%, inpatient surgery several times) but fall back as providers re-enter.
+* **The reference baseline is the model's own.** `coverage.public.baseline_general_revenue` ($3,700 per person, 2019
+  dollars) is the baseline's net public spending in the first measured year at 30,000 people; the model's Medicaid is
+  below the real one (about 10% of personal health care against 17%), so the real reference is higher, and VA, DoD and
+  public health are not in it. The income exponent of the levy (0.15) and a deficit share of 0 are guesses.
+* **Tax relief is not paid in the first 36 months** (the start-up spending ramp would otherwise pay out a tax cut), and
+  consumption absorbs most of a levy because households keep their saving rate on take-home pay; the loss of
+  consumption is not measured.
+* **Insurer markets are fragile at small samples.** In `baseline_us` every seeded carrier fails or is shuttered within
+  about 12 years (fraud catches, thin capital) and start-ups replace them only slowly. Under the mandate a guarantee
+  fund and the public basic plan keep everyone covered (uninsured 3% in the first measured year, 0.1% at year 19),
+  but in the 20-year bundle the private market has dissolved by about year 9 and the public basic plan, which has no
+  premium and Medicare-level prices, then covers most people: government spending goes from $3,800 to $8,400 a person
+  and total spending from $14,600 (everyone at commercial prices) to $11,700, with primary-care waits of 40 days. Read
+  the mandate's long-run rows as the fallback's. The fund's top-ups also hide pricing errors. Medicare and Medicaid do
+  not run under the mandate: older and poor people buy subsidised private plans.
+* **Spending counts billed but uncollected care.** `free_market` shows spending only about 10% below the baseline with
+  58% uninsured because the uninsured are billed the chargemaster and the unpaid part is still spending.
+* **The employer exclusion's tax expenditure** is not netted against single payer's financing; wages absorb 40% to 100%
+  of the premium employers stop paying (`esi_pass_through_share`).
+
 ## Left over from the 2026-11-28 calibration passes
 
 * **Payer shares of personal health care** (30,000 people, 2 runs; NHE 2019 in brackets): Medicare 22.1% (23.4%),
