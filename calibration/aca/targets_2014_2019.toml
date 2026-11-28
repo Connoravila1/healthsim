@@ -1695,265 +1695,265 @@ note = "Annual growth of total national health expenditure. Slow growth 2012-201
 id = "phc_share_out_of_pocket_2014"
 metric = "derived:phc_share_out_of_pocket"
 year = 2014
-value = 0.136
-low = 0.1323
-high = 0.1405
+value = 0.1041
+low = 0.1010
+high = 0.1072
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): out of pocket share 13.64% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2014, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2292.1B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_out_of_pocket_2015"
 metric = "derived:phc_share_out_of_pocket"
 year = 2015
-value = 0.135
-low = 0.1305
-high = 0.1385
+value = 0.1021
+low = 0.0990
+high = 0.1052
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): out of pocket share 13.45% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2015, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2427.8B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_out_of_pocket_2016"
 metric = "derived:phc_share_out_of_pocket"
 year = 2016
-value = 0.134
-low = 0.1298
-high = 0.1378
+value = 0.1015
+low = 0.0985
+high = 0.1045
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): out of pocket share 13.38% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2016, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2541.2B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_out_of_pocket_2017"
 metric = "derived:phc_share_out_of_pocket"
 year = 2017
-value = 0.132
-low = 0.128
-high = 0.136
+value = 0.0995
+low = 0.0965
+high = 0.1025
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): out of pocket share 13.20% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2017, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2640.2B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_out_of_pocket_2018"
 metric = "derived:phc_share_out_of_pocket"
 year = 2018
-value = 0.133
-low = 0.1285
-high = 0.1365
+value = 0.0994
+low = 0.0964
+high = 0.1024
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): out of pocket share 13.25% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2018, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2745.5B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_out_of_pocket_2019"
 metric = "derived:phc_share_out_of_pocket"
 year = 2019
-value = 0.131
-low = 0.1273
-high = 0.1351
+value = 0.0976
+low = 0.0947
+high = 0.1005
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): out of pocket share 13.12% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2019, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2890.6B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_private_insurance_2014"
 metric = "derived:phc_share_private_insurance"
 year = 2014
-value = 0.323
-low = 0.3129
-high = 0.3323
+value = 0.3407
+low = 0.3305
+high = 0.3509
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): private insurance share 32.26% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2014, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2292.1B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_private_insurance_2015"
 metric = "derived:phc_share_private_insurance"
 year = 2015
-value = 0.325
-low = 0.3155
-high = 0.3351
+value = 0.3437
+low = 0.3334
+high = 0.3540
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): private insurance share 32.53% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2015, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2427.8B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_private_insurance_2016"
 metric = "derived:phc_share_private_insurance"
 year = 2016
-value = 0.329
-low = 0.3186
-high = 0.3384
+value = 0.3468
+low = 0.3364
+high = 0.3572
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): private insurance share 32.85% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2016, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2541.2B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_private_insurance_2017"
 metric = "derived:phc_share_private_insurance"
 year = 2017
-value = 0.328
-low = 0.318
-high = 0.3376
+value = 0.3462
+low = 0.3358
+high = 0.3566
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): private insurance share 32.78% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2017, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2640.2B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_private_insurance_2018"
 metric = "derived:phc_share_private_insurance"
 year = 2018
-value = 0.327
-low = 0.3175
-high = 0.3371
+value = 0.3458
+low = 0.3354
+high = 0.3562
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): private insurance share 32.73% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2018, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2745.5B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_private_insurance_2019"
 metric = "derived:phc_share_private_insurance"
 year = 2019
-value = 0.326
-low = 0.3158
-high = 0.3354
+value = 0.3445
+low = 0.3342
+high = 0.3548
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): private insurance share 32.56% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2019, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2890.6B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicare_2014"
 metric = "derived:phc_share_medicare"
 year = 2014
-value = 0.229
-low = 0.2219
-high = 0.2357
+value = 0.2408
+low = 0.2336
+high = 0.2480
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicare share 22.88% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2014, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2292.1B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicare_2015"
 metric = "derived:phc_share_medicare"
 year = 2015
-value = 0.226
-low = 0.2192
-high = 0.2328
+value = 0.2377
+low = 0.2306
+high = 0.2448
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicare share 22.60% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2015, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2427.8B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicare_2016"
 metric = "derived:phc_share_medicare"
 year = 2016
-value = 0.224
-low = 0.2174
-high = 0.2308
+value = 0.2359
+low = 0.2288
+high = 0.2430
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicare share 22.41% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2016, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2541.2B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicare_2017"
 metric = "derived:phc_share_medicare"
 year = 2017
-value = 0.226
-low = 0.2191
-high = 0.2327
+value = 0.2377
+low = 0.2306
+high = 0.2448
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicare share 22.59% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2017, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2640.2B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicare_2018"
 metric = "derived:phc_share_medicare"
 year = 2018
-value = 0.23
-low = 0.2228
-high = 0.2366
+value = 0.2419
+low = 0.2346
+high = 0.2492
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicare share 22.97% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2018, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2745.5B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicare_2019"
 metric = "derived:phc_share_medicare"
 year = 2019
-value = 0.234
-low = 0.2267
-high = 0.2407
+value = 0.2459
+low = 0.2385
+high = 0.2533
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicare share 23.37% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2019, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2890.6B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicaid_2014"
 metric = "derived:phc_share_medicaid"
 year = 2014
-value = 0.176
-low = 0.1712
-high = 0.1818
+value = 0.1894
+low = 0.1837
+high = 0.1951
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicaid share 17.65% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2014, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2292.1B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicaid_2015"
 metric = "derived:phc_share_medicaid"
 year = 2015
-value = 0.181
-low = 0.1753
-high = 0.1861
+value = 0.1936
+low = 0.1878
+high = 0.1994
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicaid share 18.07% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket). The Medicaid share rose 1.8 points from 2013 to 2015 (expansion)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2015, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2427.8B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicaid_2016"
 metric = "derived:phc_share_medicaid"
 year = 2016
-value = 0.179
-low = 0.174
-high = 0.1848
+value = 0.1920
+low = 0.1862
+high = 0.1978
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicaid share 17.94% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2016, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2541.2B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicaid_2017"
 metric = "derived:phc_share_medicaid"
 year = 2017
-value = 0.178
-low = 0.1724
-high = 0.183
+value = 0.1906
+low = 0.1849
+high = 0.1963
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicaid share 17.77% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2017, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2640.2B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicaid_2018"
 metric = "derived:phc_share_medicaid"
 year = 2018
-value = 0.175
-low = 0.1697
-high = 0.1802
+value = 0.1878
+low = 0.1822
+high = 0.1934
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicaid share 17.50% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2018, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2745.5B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "phc_share_medicaid_2019"
 metric = "derived:phc_share_medicaid"
 year = 2019
-value = 0.172
-low = 0.1673
-high = 0.1777
+value = 0.1851
+low = 0.1795
+high = 0.1907
 tolerance = 0.1
-source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicaid share 17.25% of personal health care spending"
-note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+source = "CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Tables 07, 08, 12, 13, 14, 15 and 16 (by source of funds), 2019, restricted to the services the sim models: hospital, physician and clinical, dental, home health, nursing facilities, retail prescription drugs and the patient-paid and insurer-paid part of other residential and personal care; scope total 2890.6B"
+note = "Share of modelled-scope spending (see calibration/targets_2019.toml spending_per_capita_phc_2019 for the scope). Excluded as not modelled: other professional services, durable equipment, other non-durable products and the other-payer part of other residential and personal care."
 
 [[target]]
 id = "age_adj_death_rate_2014"
