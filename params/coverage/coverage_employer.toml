@@ -519,3 +519,33 @@ unit = "USD per person per year"
 source = "KFF Employer Health Benefits Survey 2019: HMO out-of-pocket maxima are the lowest of the plan types (recalled, not looked up); ACA limit $7,900"
 evidence = "estimated"
 note = "Employer HMO out-of-pocket maximum."
+
+[[param]]
+key = "coverage.esi.offer_constant_micro"
+value = 300
+low = -1500
+high = 1500
+unit = "USD per worker per year"
+source = "calibrated: set so the annual offer decision holds the KFF EHBS 2019 offer rate of the band (coverage.esi.initial_offer_rate_micro) from one year to the next under 2019 policy"
+evidence = "estimated"
+note = "Alternative-specific constant of the employer offer decision. Fitted under current US policy and held fixed in every other scenario."
+
+[[param]]
+key = "coverage.esi.offer_constant_small"
+value = 150
+low = -1500
+high = 1500
+unit = "USD per worker per year"
+source = "calibrated: set so the annual offer decision holds the KFF EHBS 2019 offer rate of the band (coverage.esi.initial_offer_rate_small) from one year to the next under 2019 policy"
+evidence = "estimated"
+note = "Alternative-specific constant of the employer offer decision. Fitted under current US policy and held fixed in every other scenario."
+
+[[param]]
+key = "coverage.esi.offer_constant_mid"
+value = 0
+low = -1500
+high = 1500
+unit = "USD per worker per year"
+source = "calibrated: set so the annual offer decision holds the KFF EHBS 2019 offer rate of the band (coverage.esi.initial_offer_rate_mid) from one year to the next under 2019 policy"
+evidence = "estimated"
+note = "Alternative-specific constant of the employer offer decision. Fitted under current US policy and held fixed in every other scenario."

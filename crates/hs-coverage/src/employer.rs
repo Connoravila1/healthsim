@@ -105,7 +105,9 @@ impl Coverage {
                 self.ensure_employer(e.id, e.regions.first().map_or(0, |r| r.idx()));
             }
             let r = &mut self.employers[k].e;
-            let reborn = r.industry != e.industry && r.workforce.headcount == 0;
+            // A slot that had no workers and now has some is a firm starting up (a birth, or a dead firm's slot
+            // reused, in any industry): it sets up its benefits now rather than waiting for the next January.
+            let reborn = r.workforce.headcount == 0 && e.workforce.headcount > 0;
             if reborn || is_new {
                 self.new_firms.push(k);
             }
@@ -441,7 +443,15 @@ impl Coverage {
         let enrolled = nf * take;
         let taste = (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), 0, salt::EMPLOYER_TASTE) - 0.5) * 2.0 * self.p.esi_decision_scale;
         let bias = if rec.offered_last { self.p.esi_status_quo_bias } else { -self.p.esi_status_quo_bias };
-        let gain = benefit - net_cost + taste + bias;
+        // What the cost-benefit terms leave out (owners' own coverage, brokers, custom), per size band, set so the
+        // baseline decision holds the observed offer rates of the starting year.
+        let constant = match rec.e.size_band {
+            SizeBand::Micro => self.p.esi_offer_constant_micro,
+            SizeBand::Small => self.p.esi_offer_constant_small,
+            SizeBand::Mid => self.p.esi_offer_constant_mid,
+            SizeBand::Large | SizeBand::Jumbo => 0.0,
+        };
+        let gain = benefit - net_cost + taste + bias + constant;
         let draw = u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER);
         let _ = enrolled;
         let mut offer = draw < logistic(gain / self.p.esi_decision_scale);
@@ -625,6 +635,7 @@ impl Coverage {
             if self.employers[k].e.workforce.headcount > 0 {
                 self.initial_arrangement(ctx, ents, k);
             }
+            // A slot not staffed yet is arranged when its first workers arrive (see `sync_employers_in`).
         }
         self.price_menus(people, ctx.month);
     }

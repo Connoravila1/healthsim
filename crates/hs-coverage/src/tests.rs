@@ -1095,6 +1095,23 @@ fn a_new_firm_arranges_benefits_when_it_appears() {
 }
 
 #[test]
+fn a_firm_that_regains_workers_in_its_old_industry_is_arranged_as_new() {
+    // A slot that emptied and is staffed again in the same industry is a new firm: it must set up benefits
+    // now, not wait for the next January (it used to be missed when the industry was unchanged).
+    let mut w = employer_world(0, 0, 4, 0, 11);
+    w.year();
+    let k = 0usize;
+    let mut list: Vec<hs_core::employer::Employer> = w.cov.employers().cloned().collect();
+    let staffed = list[k].workforce.clone();
+    list[k].workforce = hs_core::employer::WorkforceStats::default();
+    w.cov.sync_employers_in(&list);
+    w.cov.new_firms.clear();
+    list[k].workforce = staffed;
+    w.cov.sync_employers_in(&list);
+    assert!(w.cov.new_firms.contains(&k), "the restaffed slot is queued for its benefit set-up");
+}
+
+#[test]
 fn a_worker_who_is_eligible_is_flagged_as_offered_only_while_the_employer_offers() {
     let mut w = employer_world(0, 0, 2, 0, 19);
     for _ in 0..2 {
