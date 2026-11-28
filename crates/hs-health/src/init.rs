@@ -118,7 +118,7 @@ impl Params {
         }
         // Pregnancy.
         if who.female && (15..=49).contains(&age) {
-            let births = self.repro.conception_hazard(age) * 12.0 * (1.0 - self.repro.miscarriage);
+            let births = self.repro.births_per_year(age);
             if (d.u(100) as f32) < births * 0.75 {
                 ph.preg_month = 1 + (d.u(101) * 8.0) as u8;
                 ph.gest_months = 9;

@@ -267,6 +267,8 @@ pub mod code {
     pub const HOSPICE_CARE: ConditionCode = ConditionCode(145);
     /// Infusion or injection of a physician-administered drug for a condition not modelled.
     pub const GENERAL_INFUSION: ConditionCode = ConditionCode(146);
+    /// Hospital stay in the last months of a terminal illness.
+    pub const TERMINAL_STAY: ConditionCode = ConditionCode(147);
     pub const PREVENTION_BASE: u16 = 200;
 }
 

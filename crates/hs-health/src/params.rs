@@ -43,6 +43,8 @@ pub struct GenParams {
     pub accel_months: u8,
     /// Months a care-gap hazard lasts.
     pub gap_months: u8,
+    /// Multiplier on the death probability that a forgone or delayed need adds as a care-gap hazard.
+    pub gap_scale: f32,
     /// Upper bound of the cost multiplier from accumulated care failures.
     pub cost_mult_cap: f32,
     /// Months over which the care failure adds permanent disability, as a share (damage per failure).
@@ -82,6 +84,7 @@ impl GenParams {
             delayed_max_rise: ld.f("health.general.delayed_care_max_relative_rise"),
             accel_months: ld.f("health.general.acceleration_months") as u8,
             gap_months: ld.f("health.general.gap_hazard_months") as u8,
+            gap_scale: ld.f("health.general.gap_hazard_scale"),
             cost_mult_cap: ld.f("health.general.cost_multiplier_cap"),
             perm_dis_share: ld.f("health.general.permanent_disability_share"),
             acute_months: ld.f("health.general.acute_work_loss_months"),
@@ -268,7 +271,7 @@ impl ApplyArgs<'_> {
     /// becomes a monthly hazard that stays in force for `gap_months`. `forgone_share` splits the
     /// hazard between forgone and delayed care for attribution.
     pub fn gap(&mut self, c: &Consequence, scale: f32, forgone_share: f32) {
-        let p = (c.added_mortality_hazard * scale).clamp(0.0, 0.99);
+        let p = (c.added_mortality_hazard * scale * self.gp.gap_scale).clamp(0.0, 0.99);
         if p <= 0.0 {
             return;
         }

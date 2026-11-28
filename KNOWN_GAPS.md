@@ -65,10 +65,13 @@ results wrong, the rest are deliberate simplifications.
 
 ## Long-run behaviour (checked by `crates/hs-sim/tests/long_run.rs`)
 
-* **Mortality is too high.** Deaths run about 1.2% of the population in year 0 (the US had 0.87% in 2019) and
-  age-adjusted rates are about 30% above NCHS 2019 (929 against 715 per 100,000), most of it at ages 35 to 74.
-  With net immigration at 0.27% a year and births at about 1.0%, the 20-year population still falls about 0.2% a
-  year instead of growing 0.5%. Mortality needs its own calibration pass in hs-health.
+* **Mortality is too high, and the excess is care gaps, not the baseline.** Crude deaths are about 1.13% of the
+  population in year 1 (NCHS 2019: 0.87%); age-adjusted 890 against 715 per 100,000. The all-care baseline
+  (`crates/hs-health/examples/mort_age.rs`) is close to the life table; the excess comes from deaths that follow
+  gaps in care and forgone care in the integrated world. The gap hazard is scaled by 0.4
+  (`health.general.gap_hazard_scale`, an estimate, not fitted to a source). The 2-year warm-up also ages the 2019
+  pyramid, which raises the crude rate. Infant deaths are about 2 per 30,000-person run, so the infant targets pass
+  or fail by chance. Death rates now use person-years (people alive plus half the deaths) as the denominator.
 * **Insurers consolidate to one or two firms in a 20,000-person sample** (six at the start). Failures are
   endogenous (underpriced products, thin capital); entry of start-up insurers does not keep up. Coverage stays
   stable because employers are re-homed on a failure and carriers must keep their last group product.
@@ -120,17 +123,26 @@ results wrong, the rest are deliberate simplifications.
 
 * **Payer shares of personal health care** (30,000 people, 2 runs; NHE 2019 in brackets): Medicare 22.1% (23.4%),
   Medicaid 9.7% (17.2%), private insurance 42.7% (32.6%), households 17.0% (13.1%), other health programs 2.1%
-  (4.3%), other third parties 6.4% (9.4%). Spending is $9,046 a person ($9,676). The three payers that fall short
+  (4.3%), other third parties 6.4% (9.4%). Spending is now $8,600 a person ($9,676; see below). The three payers that fall short
   (Medicaid, other programs, other third parties) are about $1,200 a person; private insurance and households are
   about $1,000 over. This pass fixed: children holding both Medicaid and a family plan (36% of Medicaid children
   before, about 3% now; Medicaid per enrolled child $1,320 to $1,850), the Medicare deductible and coinsurance
   (a stay now costs the Part A deductible and nothing more; the blended $1,700 deductible and 20% on every service
   is gone, Medicare $8,100 to $9,000 per enrollee), and employer plan deductibles and out-of-pocket maxima.
-* **The age profile is the structural cause.** Spending of people 65 and over is about $15,000 against about $22,000
-  (CMS age tables scaled to 2019), and of people 19 to 64 about $1,000 above. Maternity and newborn care
-  together are 6.9% of spending (births and early pregnancy outcomes are all priced as deliveries; the real figure
-  is about 2.5%), and long-term care of people under 65 adds $400 a person at ages 19 to 44. These push private
-  insurance up and Medicaid and Medicare down; they sit in the health model, not in coverage.
+* **Maternity and newborn care are fixed**: 3.0% of spending (was 6.7%; about 2.5% in NHE-based figures, recalled,
+  not verified). Conception is now timed from births per 1,000 women net of blocked time, early losses no longer
+  cost a delivery, and newborn intensive care is by risk group (late preterm, heart defect, other anomaly). The
+  newborn-care shares are estimates. Because delivery was overstated, total spending fell to $8,600 a person
+  (target $9,676, within 8% needs $8,902), and spending per capita now fails.
+* **The age profile is still too flat.** Spending of people 65 and over is about $15,000 against about $22,000 (CMS
+  age tables scaled to 2019), 19 to 64 about $8,300 and children $2,700. The structural cause is categories the
+  model lacks (equipment, other professional services, other residential and personal care: about $1,300 a person,
+  mostly for the old), low Part D and low Medicare spending per enrollee. Prices were not changed for this.
+  Added: a terminal hospital stay in the last months of life (`health.postacute.end_of_life_*`, probability
+  0.25 a month, estimated) and long hospital stays (6% of stays at 5 times the mean, estimated). Together they move
+  the top 1% share from 15.6% to 16.5% (target 20.7%); it is not forced further.
+* **Long-term care under 65** was lowered by cutting the community-services share of disabled people from 0.35 to
+  0.25 (estimate); nursing care is $730 a person against $526.
 * **Medicaid per enrollee is still low**: adults about $2,800 (non-disabled) against about $4,500, disabled about
   $11,900 against $20,000 or more, children $1,850 against about $2,900; hospital care is 7% Medicaid against about
   17%. Managed-care capitation does not change the personal health care share (plan administration is outside it),

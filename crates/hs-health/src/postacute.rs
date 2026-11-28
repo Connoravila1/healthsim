@@ -49,6 +49,14 @@ pub struct PostAcute {
     pub hospice_foreseen_share: [f32; 2],
     /// Care-days a month in hospice.
     pub hospice_days: f32,
+    /// Months before a foreseen death in which care of the terminal illness is raised.
+    pub eol_months: u32,
+    /// Monthly chance of a terminal hospital stay in those months.
+    pub eol_admission: f32,
+    /// Bed-days of a terminal stay.
+    pub eol_days: f32,
+    /// Multiplier on that chance for a person in hospice.
+    pub eol_hospice_mult: f32,
     /// Dental visits a year by tier (preventive, basic, major), by age.
     pub dental: [AgeCurve; 3],
     /// Resource units of a visit by tier.
@@ -73,6 +81,10 @@ impl PostAcute {
             hospice_prognosis_months: f("hospice_prognosis_months") as u32,
             hospice_foreseen_share: [f("hospice_foreseen_share_under65"), f("hospice_foreseen_share_65plus")],
             hospice_days: f("hospice_days_per_month"),
+            eol_months: f("end_of_life_months") as u32,
+            eol_admission: f("end_of_life_admission_monthly"),
+            eol_days: f("end_of_life_stay_days"),
+            eol_hospice_mult: f("end_of_life_hospice_multiplier"),
             dental: [
                 ld.curve("health.dental.preventive_visits_per_year", 1.0),
                 ld.curve("health.dental.basic_visits_per_year", 1.0),
@@ -157,6 +169,19 @@ impl Params {
         if a.ph.hospice {
             let ep = a.ph.new_episode(a.who.id);
             a.e.need(a.who, now, ep, code::HOSPICE_CARE, S::Hospice, U::Maintenance, g.hospice_days, false, 0, cons(0.0, 0.02, 0.0, 1.0));
+        }
+        // Terminal illness: hospital stays in the last months of a death that is already on its way (the same read of the
+        // positional death draws as the prognosis above, so a sudden death has none). The care is for the dying and does
+        // not change when they die.
+        if g.eol_months > 0 && total > 0.0 {
+            let p = prob(total) as f64;
+            if (1..=g.eol_months).any(|k| Draws::at(a.clk, a.who.id, a.clk.month.0 + k, salt::DEATH).u(0) < p) {
+                let chance = g.eol_admission * if a.ph.hospice { g.eol_hospice_mult } else { 1.0 };
+                if d.u(30) < chance as f64 {
+                    let ep = a.ph.new_episode(a.who.id);
+                    a.e.need(a.who, now, ep, code::TERMINAL_STAY, S::InpatientMedical, U::Urgent, g.eol_days, false, 0, cons(0.0, 0.01, 0.0, 1.0));
+                }
+            }
         }
         // Dental care.
         if a.suspended {

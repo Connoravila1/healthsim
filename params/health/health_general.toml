@@ -212,3 +212,12 @@ source = "none; guess"
 evidence = "assumption"
 note = "Share of an acute episode's benefit carried by this part of the episode, used to split outcomes when only some parts of it were received."
 
+[[param]]
+key = "health.general.gap_hazard_scale"
+value = 0.4
+low = 0.2
+high = 1.0
+unit = "multiplier"
+source = "Deaths due to lack of care in the integrated run were about 150 per 100,000 (13% of deaths); estimates of deaths due to lack of insurance are about 1.5 to 3% of deaths (Wilper et al. 2009 Am J Public Health: about 45,000 a year; Dickman et al. 2017 about 20,000 to 30,000 for the coverage expansion); recalled, not verified against the sources. The care-gap hazard is scaled to bring this part of the mortality, which comes from needs with no dedicated mechanism, toward that range."
+evidence = "estimated"
+note = "Applies to the generic care-gap hazard (needs with no condition model, long-term care); condition-specific forgone-care effects (cancer, diabetes, kidney, heart) keep their own mechanisms."

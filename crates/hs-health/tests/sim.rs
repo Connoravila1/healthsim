@@ -577,7 +577,8 @@ fn needs_per_py(n: usize, months: u32, seed: u64) -> (Vec<f64>, Vec<[f64; 3]>, f
         for nd in &needs {
             // Professional fees and office work are companions of other needs, not visits of their own.
             // The same for physician-administered drug sessions (code 146), which the survey counts as drugs.
-            if (nd.service == hs_core::care::ServiceLine::SpecialistVisit && nd.condition == hs_core::care::ConditionCode::NONE) || nd.condition.0 == 146 {
+            // Terminal stays (code 147) are extra stays of people who are dying, not part of the survey rate.
+            if (nd.service == hs_core::care::ServiceLine::SpecialistVisit && nd.condition == hs_core::care::ConditionCode::NONE) || nd.condition.0 == 146 || nd.condition.0 == 147 {
                 continue;
             }
             cnt[nd.service.index()] += 1.0;
@@ -588,6 +589,50 @@ fn needs_per_py(n: usize, months: u32, seed: u64) -> (Vec<f64>, Vec<[f64; 3]>, f
         ctx.advance();
     }
     (cnt.iter().map(|c| c / py).collect(), by_age, py, py_age)
+}
+
+/// Terminal hospital stays (code 147) come in the last months of a death that was on its way and in a share of the
+/// dying that fits the parameters; hospice patients have fewer of them.
+#[test]
+fn terminal_stays_come_before_deaths() {
+    let ps = params();
+    let months = 36;
+    let mut ctx = ctx_for(9, "baseline_us", ps.clone());
+    let mut people = population(60_000, 9);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    let mut stay_month: std::collections::HashMap<usize, u32> = Default::default();
+    let (mut stays, mut before_death, mut deaths) = (0u32, 0u32, 0u32);
+    let mut alive_before = people.alive.clone();
+    for m in 0..months {
+        let needs = hs.step_month(&mut ctx, &mut people);
+        for nd in needs.iter().filter(|n| n.condition.0 == 147) {
+            assert_eq!(nd.service, hs_core::care::ServiceLine::InpatientMedical);
+            stays += 1;
+            stay_month.insert(nd.person.idx(), m);
+        }
+        let res: Vec<_> = needs.iter().map(|n| answer(Care::All, n)).collect();
+        hs.apply_results(&mut ctx, &mut people, &needs, &res);
+        alive_before.resize(people.len(), false);
+        for i in 0..people.len() {
+            if alive_before[i] && !people.alive[i] {
+                deaths += 1;
+                if let Some(sm) = stay_month.get(&i)
+                    && m >= *sm
+                    && m - *sm <= 4
+                {
+                    before_death += 1;
+                }
+            }
+        }
+        alive_before = people.alive.clone();
+        ctx.advance();
+    }
+    // A foreseen death has a terminal stay in about half of cases; the foreseen share is most of the deaths of older people.
+    let per_death = before_death as f64 / deaths as f64;
+    eprintln!("{before_death} of {deaths} deaths had a terminal stay in the 4 months before ({per_death:.2}); {stays} stays");
+    assert!(deaths > 600, "{deaths} deaths");
+    assert!(stays > 0 && (0.12..0.9).contains(&per_death), "{before_death} deaths with a terminal stay of {deaths} ({stays} stays)");
 }
 
 #[test]

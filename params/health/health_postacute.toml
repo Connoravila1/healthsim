@@ -524,3 +524,41 @@ unit = "share of foreseen deaths"
 source = "NHPCO Facts and Figures 2019: about 25 percent of hospice patients are under 65, and hospice use among decedents under 65 is about half the rate of those 65 and over; rounded"
 evidence = "estimated"
 note = "Same, under 65."
+
+[[param]]
+key = "health.postacute.end_of_life_months"
+value = 3
+low = 1
+high = 6
+unit = "months"
+source = "Teno et al. 2013 JAMA (Medicare decedents, 2000 to 2009): about 29% had intensive care in the last 30 days of life and 28% died in an acute care hospital, more than half were admitted in the last 90 days; Medicare spending in the last year of life is about a quarter of all Medicare spending (Riley and Lubitz 2010 Medicare Care Res Rev); recalled, not verified against the sources. In the model the people who died in the year held 3.3% of spending, against about 10% in the data. The window is the prognosis window of hospice."
+evidence = "assumption"
+note = "Months before a death that is already on its way (foreseen the way hospice eligibility is) in which terminal hospital stays can occur."
+
+[[param]]
+key = "health.postacute.end_of_life_admission_monthly"
+value = 0.25
+low = 0.08
+high = 0.4
+unit = "probability per month"
+source = "Teno et al. 2013 JAMA (Medicare decedents, 2000 to 2009): about 29% had intensive care in the last 30 days of life and 28% died in an acute care hospital, more than half were admitted in the last 90 days; Medicare spending in the last year of life is about a quarter of all Medicare spending (Riley and Lubitz 2010 Medicare Care Res Rev); recalled, not verified against the sources. In the model the people who died in the year held 3.3% of spending, against about 10% in the data. Set so that about 58% of foreseen deaths have a terminal stay in the three months (more than half were admitted in the last 90 days in the Medicare data); recalled, not verified."
+evidence = "assumption"
+note = "Chance a month of the window has a terminal hospital stay."
+
+[[param]]
+key = "health.postacute.end_of_life_stay_days"
+value = 8.0
+low = 4.0
+high = 12.0
+unit = "bed-days"
+source = "Teno et al. 2013 JAMA (Medicare decedents, 2000 to 2009): about 29% had intensive care in the last 30 days of life and 28% died in an acute care hospital, more than half were admitted in the last 90 days; Medicare spending in the last year of life is about a quarter of all Medicare spending (Riley and Lubitz 2010 Medicare Care Res Rev); recalled, not verified against the sources. In the model the people who died in the year held 3.3% of spending, against about 10% in the data. The stay is longer than the mean medical stay of 4.5 days because many include intensive care."
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.end_of_life_hospice_multiplier"
+value = 0.4
+low = 0.1
+high = 1.0
+unit = "multiplier"
+source = "Hospice patients are admitted to hospital much less than other dying people (about a quarter as often in NHPCO and Medicare hospice data); the value is an estimate, recalled, not verified against the source."
+evidence = "assumption"

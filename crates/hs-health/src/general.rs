@@ -48,6 +48,10 @@ pub struct GeneralCare {
     pub surgery_days: f32,
     /// Bed-days of a medical admission.
     pub admission_days: f32,
+    /// Share of stays that are prolonged (intensive care, complications).
+    pub long_stay_share: f32,
+    /// Bed-days of a prolonged stay as a multiple of a usual one.
+    pub long_stay_mult: f32,
     /// In-hospital death probability of a medical admission with care, by age.
     pub hospital_mortality: AgeCurve,
     /// Death probability of a needed admission that is not received, as a multiple of `hospital_mortality`.
@@ -81,6 +85,8 @@ impl GeneralCare {
             workup_lab: f("workup_lab_share"),
             surgery_days: f("inpatient_surgery_days"),
             admission_days: f("medical_admission_days"),
+            long_stay_share: f("long_stay_share"),
+            long_stay_mult: f("long_stay_multiple"),
             hospital_mortality: ld.curve("health.general_care.hospital_mortality", 1.0),
             forgone_rr: f("forgone_mortality_rr"),
             ed_admit_share: f("emergency_admit_share"),
@@ -92,6 +98,13 @@ impl GeneralCare {
 }
 
 impl GeneralCare {
+    /// Bed-days of a stay whose mean is `mean` days, given the uniform `u` of its draw. A share of stays is prolonged;
+    /// the usual stay is shortened so that the mean over all stays stays `mean`.
+    pub fn stay_days(&self, mean: f32, u: f64) -> f32 {
+        let usual = mean / (1.0 + self.long_stay_share * (self.long_stay_mult - 1.0));
+        if u < self.long_stay_share as f64 { usual * self.long_stay_mult } else { usual }
+    }
+
     /// Death probability (12 months) if a needed admission at this age is forgone.
     pub fn admission_forgone_mortality(&self, age: u32) -> f32 {
         (self.hospital_mortality.at(age) * self.forgone_rr).min(0.5)
@@ -120,7 +133,7 @@ impl Params {
         }
         if d.u(1) < prob(g.admission.at(age, female) * self.disability_mult(a.who, 1)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
-            a.e.need(a.who, now, ep, code::GENERAL_ADMISSION, S::InpatientMedical, U::Urgent, g.admission_days, false, 0, cons(g.admission_forgone_mortality(age), 0.01, 0.0, 2.0));
+            a.e.need(a.who, now, ep, code::GENERAL_ADMISSION, S::InpatientMedical, U::Urgent, g.stay_days(g.admission_days, d.u(10)), false, 0, cons(g.admission_forgone_mortality(age), 0.01, 0.0, 2.0));
         }
         // Specialty drugs for conditions that are not modelled (a stable subset of people, one fill a month).
         let mut pd = Draws::population(a.clk, a.who.id, salt::GENERAL);
@@ -144,7 +157,7 @@ impl Params {
             let ep = a.ph.new_episode(a.who.id);
             let c = cons(g.surgery_forgone_mortality(age), 0.01, 0.2, 1.5);
             a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::SpecialistVisit, U::Scheduled, 1.0, true, 2, c);
-            a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::InpatientSurgical, U::Scheduled, g.surgery_days, true, 2, c);
+            a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::InpatientSurgical, U::Scheduled, g.stay_days(g.surgery_days, d.u(11)), true, 2, c);
         }
         if d.u(3) < prob(g.outpatient_surgery.at(age, female) * seek * self.disability_mult(a.who, 2)) as f64 {
             let ep = a.ph.new_episode(a.who.id);

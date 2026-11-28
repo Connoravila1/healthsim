@@ -1300,47 +1300,47 @@ note = "Sets initial regional capacity (demand x capacity slack). The simulation
 
 [[param]]
 key = "delivery.service.maternity.nonlabor_cost"
-value = 400
-low = 200.0
-high = 640.0
+value = 240.0
+low = 120.0
+high = 384.0
 unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
-source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; scaled by 0.6 in the age and maternity calibration: a delivery stay (2 to 3.5 bed-days) then costs about 10,000 to 16,000 dollars in facility payments (commercial plans about 13,000 vaginal and 18,000 cesarean, Medicaid about 60% of that); the earlier values gave about 26,000 per delivery. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
 key = "delivery.service.maternity.support_labor_cost"
-value = 900
-low = 450.0
-high = 1440.0
+value = 540.0
+low = 270.0
+high = 864.0
 unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
-source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; scaled by 0.6 in the age and maternity calibration: a delivery stay (2 to 3.5 bed-days) then costs about 10,000 to 16,000 dollars in facility payments (commercial plans about 13,000 vaginal and 18,000 cesarean, Medicaid about 60% of that); the earlier values gave about 26,000 per delivery. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
 key = "delivery.service.maternity.capital_cost_month"
-value = 600
-low = 300.0
-high = 960.0
+value = 360.0
+low = 180.0
+high = 576.0
 unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
-source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; scaled by 0.6 in the age and maternity calibration: a delivery stay (2 to 3.5 bed-days) then costs about 10,000 to 16,000 dollars in facility payments (commercial plans about 13,000 vaginal and 18,000 cesarean, Medicaid about 60% of that); the earlier values gave about 26,000 per delivery. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
 key = "delivery.service.maternity.fte_phys"
-value = 3.0
-low = 1.5
-high = 4.800000000000001
+value = 1.8
+low = 0.9
+high = 2.88
 unit = "physician FTE per 1000 units of monthly capacity"
-source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies); scaled by 0.6 in the age and maternity calibration: a delivery stay (2 to 3.5 bed-days) then costs about 10,000 to 16,000 dollars in facility payments (commercial plans about 13,000 vaginal and 18,000 cesarean, Medicaid about 60% of that); the earlier values gave about 26,000 per delivery. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
 key = "delivery.service.maternity.fte_nurse"
-value = 30.0
-low = 15.0
-high = 48.0
+value = 18.0
+low = 9.0
+high = 28.8
 unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
-source = "none; guess from nurse staffing ratios and visit support staff"
+source = "none; guess from nurse staffing ratios and visit support staff; scaled by 0.6 in the age and maternity calibration: a delivery stay (2 to 3.5 bed-days) then costs about 10,000 to 16,000 dollars in facility payments (commercial plans about 13,000 vaginal and 18,000 cesarean, Medicaid about 60% of that); the earlier values gave about 26,000 per delivery. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
@@ -1392,47 +1392,47 @@ note = "Sets initial regional capacity (demand x capacity slack). The simulation
 
 [[param]]
 key = "delivery.service.neonatal.nonlabor_cost"
-value = 600
-low = 300.0
-high = 960.0
+value = 210.0
+low = 105.0
+high = 336.0
 unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
-source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; scaled by 0.35 in the age and maternity calibration: an admission then costs about 75,000 dollars on average over all admissions (a day in a level III unit is about 3,500 to 5,000 dollars of payments); the earlier values gave about 150,000 per admission. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
 key = "delivery.service.neonatal.support_labor_cost"
-value = 1200
-low = 600.0
-high = 1920.0
+value = 420.0
+low = 210.0
+high = 672.0
 unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
-source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; scaled by 0.35 in the age and maternity calibration: an admission then costs about 75,000 dollars on average over all admissions (a day in a level III unit is about 3,500 to 5,000 dollars of payments); the earlier values gave about 150,000 per admission. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
 key = "delivery.service.neonatal.capital_cost_month"
-value = 600
-low = 300.0
-high = 960.0
+value = 210.0
+low = 105.0
+high = 336.0
 unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
-source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; scaled by 0.35 in the age and maternity calibration: an admission then costs about 75,000 dollars on average over all admissions (a day in a level III unit is about 3,500 to 5,000 dollars of payments); the earlier values gave about 150,000 per admission. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
 key = "delivery.service.neonatal.fte_phys"
-value = 4.0
-low = 2.0
-high = 6.4
+value = 1.4
+low = 0.7
+high = 2.24
 unit = "physician FTE per 1000 units of monthly capacity"
-source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies); scaled by 0.35 in the age and maternity calibration: an admission then costs about 75,000 dollars on average over all admissions (a day in a level III unit is about 3,500 to 5,000 dollars of payments); the earlier values gave about 150,000 per admission. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]
 key = "delivery.service.neonatal.fte_nurse"
-value = 55.0
-low = 27.5
-high = 88.0
+value = 19.25
+low = 9.625
+high = 30.8
 unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
-source = "none; guess from nurse staffing ratios and visit support staff"
+source = "none; guess from nurse staffing ratios and visit support staff; scaled by 0.35 in the age and maternity calibration: an admission then costs about 75,000 dollars on average over all admissions (a day in a level III unit is about 3,500 to 5,000 dollars of payments); the earlier values gave about 150,000 per admission. Recalled, not verified against the source."
 evidence = "assumption"
 
 [[param]]

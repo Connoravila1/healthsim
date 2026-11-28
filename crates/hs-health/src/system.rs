@@ -62,6 +62,9 @@ pub struct HealthStats {
     pub deaths_by_cause_band: [[u64; 6]; N_CAUSE],
     /// ... of women only, same layout.
     pub deaths_by_cause_band_female: [[u64; 6]; N_CAUSE],
+    /// Deaths by sex (0 female, 1 male), the bands of [`crate::mortality::SHARE_BANDS`] and whether the cause is
+    /// explicitly modelled (index 1) or the background (index 0): the numerators of the modelled share.
+    pub deaths_share_band: [[[u64; 8]; 2]; 2],
     /// Expected deaths attributable to care failure.
     pub attributable: f64,
     /// ... by [`Cause::idx`].
@@ -272,6 +275,7 @@ impl HealthSystem {
             st.deaths_by_cause[d.cause.idx()] += 1;
             let band = crate::mortality::SHARE_BANDS.iter().rposition(|&a| a <= age).unwrap_or(0);
             st.deaths_by_cause_band[d.cause.idx()][band.min(5)] += 1;
+            st.deaths_share_band[(d.cause != Cause::Background) as usize][if female { 0 } else { 1 }][band] += 1;
             if female {
                 st.deaths_by_cause_band_female[d.cause.idx()][band.min(5)] += 1;
             }

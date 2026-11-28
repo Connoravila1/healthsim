@@ -510,6 +510,12 @@ Nothing after M2 is trusted until M3 passes.
 - **Hospice.** Hospice follows the death hazard and foreseen deaths: a death within the prognosis window is
   foreseen (a positional read of the death draw), and a share of those people elect hospice. About half of deaths at
   65 and over are meant to be in hospice (NHPCO); the model gives the figure printed by `payer_dec`.
+- **Births and newborns (2026-11-28).** Conception is timed so that births per 1,000 women match the age table
+  after time blocked by pregnancy and the birth gap; losses end the pregnancy early and cost no delivery. Newborn
+  intensive care is admitted by risk group (late preterm, heart defect, other anomaly), each with its own draw.
+- **End of life.** A person likely to die in the next three months (read ahead from the positional death draws)
+  may have a terminal hospital stay (condition code 147); hospice patients have fewer. Hospital stays have a
+  long-stay tail (mean preserved). Care-gap death hazards are scaled by `health.general.gap_hazard_scale`.
 - **Benefits table.** `BenefitRules` (hs-core policy) states, in every scenario, which public programs cover dental
   care and custodial care; Medicare covers neither by default and Medicaid covers adult dental care.
 - **Prices of drugs and Medicaid.** Drug prices are net of manufacturer rebates (the NHE basis). Medicaid pays

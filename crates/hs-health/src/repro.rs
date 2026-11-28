@@ -93,6 +93,12 @@ pub struct ReproParams {
     pub anomaly: f32,
     /// Share of term, otherwise healthy newborns needing neonatal care.
     pub nicu_term: f32,
+    /// Share of late preterm babies (34 to 36 weeks) admitted to neonatal care.
+    pub nicu_late: f32,
+    /// Share of babies with a heart defect admitted to neonatal care.
+    pub nicu_heart: f32,
+    /// Share of babies with another major anomaly admitted to neonatal care.
+    pub nicu_other: f32,
     /// Neonatal-care days by category (very preterm, late preterm, heart defect, other anomaly, term).
     pub nicu_days: [f32; 5],
     /// Neonatal death with care by category.
@@ -145,6 +151,9 @@ impl ReproParams {
             chd: ld.f("health.newborn.congenital_heart_defect"),
             anomaly: ld.f("health.newborn.other_major_anomaly"),
             nicu_term: ld.f("health.newborn.term_neonatal_care_share"),
+            nicu_late: ld.f("health.newborn.late_preterm_neonatal_care_share"),
+            nicu_heart: ld.f("health.newborn.heart_defect_neonatal_care_share"),
+            nicu_other: ld.f("health.newborn.other_anomaly_neonatal_care_share"),
             nicu_days: cat("neonatal_care_days"),
             nicu_p_t: cat("neonatal_death_with_care"),
             nicu_p_u: cat("neonatal_death_without_care"),
@@ -154,13 +163,26 @@ impl ReproParams {
         }
     }
 
-    /// Monthly conception hazard at `age` (zero outside 15-49).
+    /// Births per woman-year at `age` (zero outside 15-49).
+    pub fn births_per_year(&self, age: u32) -> f32 {
+        if !(15..=49).contains(&age) {
+            return 0.0;
+        }
+        self.fertility[((age - 15) / 5) as usize] / 1000.0
+    }
+
+    /// Monthly conception hazard of a woman who is not pregnant or in the postpartum gap (zero outside 15-49).
+    /// The age-specific birth rate is per woman-year of all women, but conceptions only happen while not
+    /// pregnant and not in the gap after a delivery, so the hazard is raised by the share of time blocked.
     pub fn conception_hazard(&self, age: u32) -> f32 {
         if !(15..=49).contains(&age) {
             return 0.0;
         }
         let b = ((age - 15) / 5) as usize;
-        self.fertility[b] / 12_000.0 / (1.0 - self.miscarriage).max(0.3)
+        let per_year = self.fertility[b] / 1000.0 / (1.0 - self.miscarriage).max(0.3);
+        // Months blocked per conception: nine of pregnancy and the gap after a birth, three of a pregnancy that ends in a loss.
+        let blocked = ((1.0 - self.miscarriage) * (9.0 + self.birth_gap as f32) + self.miscarriage * 3.0) / 12.0;
+        per_year / (1.0 - per_year * blocked).max(0.5) / 12.0
     }
 }
 
@@ -178,7 +200,8 @@ impl Params {
             if ph.postpartum + 1 == r.birth_gap {
                 // Postpartum visit the month after delivery.
                 let ep = ph.new_episode(a.who.id);
-                a.e.need(a.who, now, ep, code::POSTPARTUM, S::Maternity, U::Scheduled, 1.0, false, 1, cons(0.0003, 0.01, 0.0, 1.5));
+                // An office visit, not a hospital maternity day (the delivery bed-days are priced with the delivery).
+                a.e.need(a.who, now, ep, code::POSTPARTUM, S::SpecialistVisit, U::Scheduled, 1.0, false, 1, cons(0.0003, 0.01, 0.0, 1.5));
             }
         }
         if ph.preg_month == 0 {
@@ -317,13 +340,23 @@ impl Params {
             ph.c[Cond::Congenital.idx()] = CondState { stage: 2, flags: fl::DX, months: 0, a: 255, b: 0 };
         }
         let complicated = req.preg_flags & (pf::GDM | pf::PREECLAMPSIA | pf::MULTIPLE) != 0;
+        // Only some babies of each risk group go to neonatal care; each admission draw has its own position.
+        let heart_adm = heart && d.u(5) < r.nicu_heart as f64;
+        let other_adm = other && d.u(6) < r.nicu_other as f64;
+        let late_adm = d.u(7) < r.nicu_late as f64;
         let cat = if req.gest_months <= 7 {
             Some(0)
         } else if req.gest_months == 8 {
-            Some(1)
-        } else if heart {
+            if heart_adm {
+                Some(2)
+            } else if late_adm || other_adm {
+                Some(1)
+            } else {
+                None
+            }
+        } else if heart_adm {
             Some(2)
-        } else if other {
+        } else if other_adm {
             Some(3)
         } else if d.u(3) < r.nicu_term as f64 || (complicated && d.u(4) < r.nicu_term as f64 * 3.0) {
             Some(4)
@@ -332,7 +365,6 @@ impl Params {
         };
         let mut e = Emit::default();
         if let Some(c) = cat {
-            let c = if heart && c >= 1 { 2 } else { c };
             let p_t = r.nicu_p_t[c];
             let p_u = r.nicu_p_u[c].max(p_t);
             let sh = &self.gp.shapes;
@@ -376,3 +408,65 @@ impl Params {
 
 #[allow(dead_code)]
 type _R = AcuteRec;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::HealthSystem;
+    use hs_core::rng::RunSeeds;
+    use hs_core::units::Month;
+
+    fn params() -> HealthSystem {
+        HealthSystem::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../params/health")).expect("builds")
+    }
+
+    #[test]
+    fn conception_hazard_gives_the_birth_rate_of_all_women() {
+        let hs = params();
+        let r = &hs.params().repro;
+        let blocked = ((1.0 - r.miscarriage) * (9.0 + r.birth_gap as f32) + r.miscarriage * 3.0) / 12.0;
+        for age in [17, 22, 27, 32, 37, 42, 47] {
+            // A woman who is free conceives at `lambda` a year; the share of her time that is free is 1 / (1 + lambda x blocked).
+            let lambda = r.conception_hazard(age) * 12.0;
+            let births = lambda / (1.0 + lambda * blocked) * (1.0 - r.miscarriage);
+            let want = r.births_per_year(age);
+            assert!((births / want - 1.0).abs() < 0.08, "age {age}: {births} against {want}");
+        }
+        assert_eq!(r.conception_hazard(14), 0.0);
+        assert_eq!(r.conception_hazard(50), 0.0);
+        // About 1.7 births per woman over the reproductive years (2019: 1.71).
+        let tfr: f32 = (15..50).map(|a| r.births_per_year(a)).sum();
+        assert!((1.6..1.8).contains(&tfr), "total fertility {tfr}");
+    }
+
+    #[test]
+    fn about_nine_percent_of_births_go_to_neonatal_care() {
+        let hs = params();
+        let prm = hs.params();
+        let who = Who { id: PersonId(0), idx: 0, age_m: 0, age: 0, female: true, care_seeking: 0.5, literacy: 0.5, limited: false };
+        let (mut births, mut admitted, mut days) = (0u32, 0u32, 0.0f32);
+        for i in 0..40_000u32 {
+            let clk = Clock { seeds: RunSeeds::new(11, "nicu"), month: Month(3) };
+            let mother = PersonId(i);
+            let mut d = Draws::new(&clk, mother, 77);
+            // The gestation and complication mix of the pregnancy model.
+            let preterm = d.u(0) < prm.repro.preterm as f64;
+            let gest = if !preterm { 9 } else if d.u(1) < prm.repro.very_preterm as f64 { 7 } else { 8 };
+            let flags = if d.u(2) < 0.16 { pf::GDM } else { 0 };
+            let req = BirthReq { mother, gest_months: gest, csection: false, preg_flags: flags, prenatal: 6 };
+            let (_, congenital) = prm.newborn_traits(&clk, mother);
+            let mut ph = PersonHealth::default();
+            let needs = prm.init_newborn(&clk, mother, &req, congenital, &mut ph, &who);
+            births += 1;
+            if !needs.is_empty() {
+                admitted += 1;
+                days += needs.iter().filter(|n| n.service == S::Neonatal).map(|n| n.base_units).sum::<f32>();
+            }
+        }
+        let share = admitted as f32 / births as f32;
+        assert!((0.075..0.105).contains(&share), "neonatal care admission share {share}");
+        // Mean stay of an admitted baby: a few days for most, weeks for the very preterm.
+        let mean = days / admitted as f32;
+        assert!((8.0..25.0).contains(&mean), "mean neonatal care days {mean}");
+    }
+}

@@ -45,6 +45,10 @@ fn main() {
     let tot = y.spending_total.dollars();
     println!("year {} population {} spending/capita ${:.0}", y.year, y.population, tot / pop);
     println!(
+        "concentration: top 1% {:.3}, top 5% {:.3}, top 10% {:.3}, bottom 50% {:.3}; people who died in the year hold {:.3} of spending",
+        x("spend.top1"), x("spend.top5"), x("spend.top10"), x("spend.bottom50"), x("spend.decedent_share")
+    );
+    println!(
         "disability: prevalence 0-17 {:.4}, 18-64 {:.4}, all {:.4}; SSI recipients {:.4} of population; Medicare under 65 {:.4} of population; Medicare {:.4}, Medicaid {:.4} of population",
         x("dis.prevalence_0_17"), x("dis.prevalence_18_64"), x("dis.share_all"), x("ssi.recipients_share"), x("cov.medicare_under65"), x("cov.medicare"), x("cov.medicaid")
     );

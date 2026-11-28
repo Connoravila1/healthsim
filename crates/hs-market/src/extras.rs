@@ -260,11 +260,14 @@ impl YearAcc {
         }
         let mut spend: Vec<i64> = people.alive_ids().map(|p| self.spend.get(p.idx()).copied().unwrap_or(0)).collect();
         // People who died in the year spent too: they stay in the ranking.
+        let mut decedents = 0i64;
         for (i, s) in self.spend.iter().enumerate() {
             if *s > 0 && !people.alive.get(i).copied().unwrap_or(false) {
                 spend.push(*s);
+                decedents += *s;
             }
         }
+        put("spend.decedent_share", decedents as f64 / spend.iter().sum::<i64>().max(1) as f64);
         spend.sort_unstable_by(|a, b| b.cmp(a));
         let total: i64 = spend.iter().sum();
         let top = |frac: f64| -> f64 {
@@ -460,7 +463,9 @@ impl YearAcc {
         put("mkt.benchmark_monthly", cov.benchmark_premium_monthly(40));
         put("price.private_to_medicare_hospital", hs_delivery::pricing::private_to_medicare(&market.delivery));
 
-        // Deaths by age (per 100,000 of the band's year-end population), standardised and infant.
+        // Deaths by age (per 100,000 person-years of the band), standardised and infant. The person-years are the
+        // year-end population plus half the year's deaths of the band (the people who died did not reach the year end),
+        // which is the mid-year population that the vital statistics use.
         let mut pop_by = [0.0f64; 11];
         let mut births = 0.0;
         for p in people.alive_ids() {
@@ -472,7 +477,8 @@ impl YearAcc {
         }
         let mut adj = 0.0;
         for i in 0..11 {
-            let rate = if pop_by[i] > 0.0 { self.deaths[i] as f64 / pop_by[i] * 1e5 } else { 0.0 };
+            let py = pop_by[i] + 0.5 * self.deaths[i] as f64;
+            let rate = if py > 0.0 { self.deaths[i] as f64 / py * 1e5 } else { 0.0 };
             put(&format!("deaths.rate_{}", DEATH_AGE_NAMES[i]), rate);
             put(&format!("deaths.count_{}", DEATH_AGE_NAMES[i]), self.deaths[i] as f64);
             put(&format!("deaths.attrib_{}", DEATH_AGE_NAMES[i]), self.attrib[i]);

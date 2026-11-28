@@ -472,21 +472,21 @@ note = "Medicare payment per resource unit; the unit scale must match hs-deliver
 
 [[param]]
 key = "coverage.sched_medicare.maternity"
-value = 9000
-low = 4500.0
-high = 18000.0
+value = 5000
+low = 2500
+high = 12000
 unit = "USD per resource unit"
-source = "none; guess"
+source = "Medicare-type payment per bed-day of a delivery stay, set so that the facility payments of a delivery (2 to 3.5 bed-days) average about 10,000 to 15,000 dollars across payers (commercial plans about 13,000 vaginal and 18,000 cesarean, Medicaid about 60% of that); recalled, not verified against the source"
 evidence = "assumption"
 note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
 
 [[param]]
 key = "coverage.sched_medicare.neonatal"
-value = 3500
-low = 1750.0
-high = 7000.0
+value = 2000
+low = 1000
+high = 7000
 unit = "USD per resource unit"
-source = "none; guess"
+source = "Medicare-type payment per bed-day of neonatal care, set so that an admission averages about 60,000 to 70,000 dollars across payers (a day in a level III unit is about 3,500 to 5,000 dollars of payments); recalled, not verified against the source"
 evidence = "assumption"
 note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
 
