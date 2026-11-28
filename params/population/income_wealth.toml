@@ -1,0 +1,1062 @@
+# Wages, other income, taxes, assets and debts.
+
+[[param]]
+key = "population.education.share.age18_34.lt_hs"
+value = 0.08
+low = 0.068
+high = 0.092
+unit = "fraction (eventual attainment)"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age18_34.hs"
+value = 0.24
+low = 0.204
+high = 0.27599999999999997
+unit = "fraction (eventual attainment)"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age18_34.some_college"
+value = 0.3
+low = 0.255
+high = 0.345
+unit = "fraction (eventual attainment)"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age18_34.ba"
+value = 0.26
+low = 0.221
+high = 0.299
+unit = "fraction (eventual attainment)"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age18_34.grad"
+value = 0.12
+low = 0.102
+high = 0.13799999999999998
+unit = "fraction (eventual attainment)"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age35_64.lt_hs"
+value = 0.09
+low = 0.0765
+high = 0.1035
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age35_64.hs"
+value = 0.27
+low = 0.2295
+high = 0.3105
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age35_64.some_college"
+value = 0.27
+low = 0.2295
+high = 0.3105
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age35_64.ba"
+value = 0.23
+low = 0.1955
+high = 0.2645
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age35_64.grad"
+value = 0.14
+low = 0.11900000000000001
+high = 0.161
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age65plus.lt_hs"
+value = 0.13
+low = 0.1105
+high = 0.1495
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age65plus.hs"
+value = 0.33
+low = 0.2805
+high = 0.3795
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age65plus.some_college"
+value = 0.22
+low = 0.187
+high = 0.253
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age65plus.ba"
+value = 0.17
+low = 0.14450000000000002
+high = 0.1955
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.share.age65plus.grad"
+value = 0.15
+low = 0.1275
+high = 0.1725
+unit = "fraction"
+source = "Census CPS ASEC / ACS educational attainment tables (B15001)."
+evidence = "estimated"
+note = "Normalised in code. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.education.parent_tilt"
+value = 0.35
+low = 0
+high = 0.8
+unit = "log weight per (child level - 2) x (parent level - 2)"
+source = "Chetty et al 2014 and Census CPS: children's attainment rises with parents' attainment; size is approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.wage.median_ft.lt_hs"
+value = 37000
+low = 28000.0
+high = 42000.0
+unit = "USD per year, full-time year-round, at age 35"
+source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wage.median_ft.hs"
+value = 49000
+low = 36800.0
+high = 55200.0
+unit = "USD per year, full-time year-round, at age 35"
+source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wage.median_ft.some_college"
+value = 56000
+low = 41600.0
+high = 62400.0
+unit = "USD per year, full-time year-round, at age 35"
+source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wage.median_ft.ba"
+value = 85000
+low = 64000.0
+high = 96000.0
+unit = "USD per year, full-time year-round, at age 35"
+source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wage.median_ft.grad"
+value = 106000
+low = 80000.0
+high = 120000.0
+unit = "USD per year, full-time year-round, at age 35"
+source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wage.age_b1"
+value = 0.12
+low = 0.05
+high = 0.2
+unit = "log wage per decade of age from 35"
+source = "Mincer-style experience profile; fitted by judgement to CPS median earnings by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.wage.age_b2"
+value = -0.04
+low = -0.08
+high = -0.01
+unit = "log wage per decade squared"
+source = "as above"
+evidence = "estimated"
+
+[[param]]
+key = "population.wage.sigma_ln"
+value = 0.55
+low = 0.4
+high = 0.75
+unit = "residual log sd of full-time earnings given education, age, industry"
+source = "CPS ASEC: log earnings dispersion about 0.75 overall, about 0.55 within education groups"
+evidence = "estimated"
+
+[[param]]
+key = "population.wage.tail_start"
+value = 0.9
+low = 0.8
+high = 0.95
+unit = "quantile where the Pareto tail starts"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.wage.tail_alpha"
+value = 2.6
+low = 1.8
+high = 3.6
+unit = "Pareto index of earnings above the start quantile"
+source = "Piketty-Saez top earnings tail estimates (alpha about 2 to 3)"
+evidence = "estimated"
+
+[[param]]
+key = "population.wage.region_elasticity"
+value = 0.6
+low = 0.2
+high = 1
+unit = "elasticity of wage to region income index"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.wage.industry_elasticity"
+value = 0.5
+low = 0.2
+high = 1
+unit = "exponent on the industry wage index"
+source = "none; guess (industry effects are partly education composition)"
+evidence = "assumption"
+
+[[param]]
+key = "population.wage.part_time_hourly_penalty"
+value = 0.88
+low = 0.75
+high = 1
+unit = "hourly wage of part-time relative to full-time"
+source = "BLS NCS: part-time hourly pay about 10 to 15 percent lower"
+evidence = "estimated"
+
+[[param]]
+key = "population.income.ss_receipt_prob_67plus"
+value = 0.93
+low = 0.85
+high = 0.98
+unit = "probability"
+source = "SSA: about 90 percent of those 65+ receive Social Security"
+evidence = "estimated"
+
+[[param]]
+key = "population.income.ss_receipt_prob_62_66_retired"
+value = 0.65
+low = 0.4
+high = 0.85
+unit = "probability"
+source = "SSA: claiming at 62-66; approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.ss_median"
+value = 22000
+low = 17000
+high = 27000
+unit = "USD per year per beneficiary"
+source = "SSA Monthly Statistical Snapshot 2023: average retired-worker benefit about $1,900 per month"
+evidence = "estimated"
+
+[[param]]
+key = "population.income.ss_sigma_ln"
+value = 0.35
+low = 0.2
+high = 0.5
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.ss_edu_elasticity"
+value = 0.4
+low = 0.1
+high = 0.8
+unit = "elasticity of benefit to education-implied earnings"
+source = "none; guess (benefits are progressive in lifetime earnings)"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.pension_prob_65plus"
+value = 0.3
+low = 0.2
+high = 0.4
+unit = "probability"
+source = "Census/EBRI: about 30-40 percent of retirees receive pension or annuity income"
+evidence = "estimated"
+
+[[param]]
+key = "population.income.pension_median"
+value = 14000
+low = 8000
+high = 22000
+unit = "USD per year"
+source = "EBRI / Census CPS ASEC retirement income (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.pension_sigma_ln"
+value = 0.8
+low = 0.5
+high = 1.1
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.ssdi_prob_nilf_25_64"
+value = 0.2
+low = 0.1
+high = 0.3
+unit = "probability"
+source = "SSA: about 7 million disabled workers; roughly a fifth of non-participants aged 25-64 (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.ssdi_median"
+value = 17000
+low = 13000
+high = 21000
+unit = "USD per year"
+source = "SSA Monthly Statistical Snapshot 2023: average disabled-worker benefit about $1,500 per month"
+evidence = "estimated"
+
+[[param]]
+key = "population.income.ui_prob"
+value = 0.35
+low = 0.2
+high = 0.5
+unit = "probability an unemployed person draws benefits"
+source = "DOL: about 30-40 percent of unemployed receive UI"
+evidence = "estimated"
+
+[[param]]
+key = "population.income.ui_median"
+value = 13000
+low = 8000
+high = 18000
+unit = "USD per year of benefits at the start"
+source = "DOL weekly benefit about $450 for about 26 weeks (approximate)"
+evidence = "estimated"
+
+[[param]]
+key = "population.income.ui_sigma_ln"
+value = 0.4
+low = 0.2
+high = 0.6
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.student_prob"
+value = 0.5
+low = 0.2
+high = 0.8
+unit = "probability a student has some earnings"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.student_median"
+value = 5000
+low = 2000
+high = 9000
+unit = "USD per year"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.transfer_per_child"
+value = 2500
+low = 0
+high = 5000
+unit = "USD per child under 18 per year at zero income"
+source = "none; guess for the combined value of the child tax credit refundable part, EITC and SNAP cash-equivalent"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.transfer_phaseout"
+value = 55000
+low = 35000
+high = 80000
+unit = "USD household earned income at which transfers reach zero"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.income.transfer_max_children"
+value = 3
+low = 2
+high = 4
+unit = "children counted"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.wealth.liquid_ratio.18"
+value = 0.039
+low = 0.018
+high = 0.06
+unit = "median liquid savings relative to unit income, by age band (18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+), among units not near zero"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. Transaction-account medians divided by median income by age."
+evidence = "estimated"
+note = "Derived, not published: medians of transaction accounts (about $8,000 overall in 2022) divided by median incomes. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.liquid_ratio.25"
+value = 0.078
+low = 0.036
+high = 0.12
+unit = "median liquid savings relative to unit income, by age band (18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+), among units not near zero"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. Transaction-account medians divided by median income by age."
+evidence = "estimated"
+note = "Derived, not published: medians of transaction accounts (about $8,000 overall in 2022) divided by median incomes. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.liquid_ratio.35"
+value = 0.104
+low = 0.048
+high = 0.16
+unit = "median liquid savings relative to unit income, by age band (18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+), among units not near zero"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. Transaction-account medians divided by median income by age."
+evidence = "estimated"
+note = "Derived, not published: medians of transaction accounts (about $8,000 overall in 2022) divided by median incomes. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.liquid_ratio.45"
+value = 0.13
+low = 0.06
+high = 0.2
+unit = "median liquid savings relative to unit income, by age band (18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+), among units not near zero"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. Transaction-account medians divided by median income by age."
+evidence = "estimated"
+note = "Derived, not published: medians of transaction accounts (about $8,000 overall in 2022) divided by median incomes. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.liquid_ratio.55"
+value = 0.182
+low = 0.084
+high = 0.28
+unit = "median liquid savings relative to unit income, by age band (18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+), among units not near zero"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. Transaction-account medians divided by median income by age."
+evidence = "estimated"
+note = "Derived, not published: medians of transaction accounts (about $8,000 overall in 2022) divided by median incomes. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.liquid_ratio.65"
+value = 0.39
+low = 0.18
+high = 0.6
+unit = "median liquid savings relative to unit income, by age band (18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+), among units not near zero"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. Transaction-account medians divided by median income by age."
+evidence = "estimated"
+note = "Derived, not published: medians of transaction accounts (about $8,000 overall in 2022) divided by median incomes. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.liquid_ratio.75"
+value = 0.585
+low = 0.27
+high = 0.9
+unit = "median liquid savings relative to unit income, by age band (18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+), among units not near zero"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. Transaction-account medians divided by median income by age."
+evidence = "estimated"
+note = "Derived, not published: medians of transaction accounts (about $8,000 overall in 2022) divided by median incomes. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.liquid_sigma_ln"
+value = 1.6
+low = 1
+high = 2.2
+unit = "log sd of liquid savings given age and income"
+source = "SCF 2022: liquid assets are extremely dispersed; log sd 1.5-2"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.income_elasticity"
+value = 0.4
+low = 0.1
+high = 0.8
+unit = "extra elasticity of the savings ratio to relative income"
+source = "SCF: savings ratios rise with income"
+evidence = "assumption"
+
+[[param]]
+key = "population.wealth.tail_start"
+value = 0.95
+low = 0.9
+high = 0.99
+unit = "quantile where the Pareto tail of liquid assets starts"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.wealth.tail_alpha"
+value = 1.25
+low = 1
+high = 1.8
+unit = "Pareto index of liquid assets in the tail"
+source = "SCF top wealth shares imply alpha about 1.2-1.5"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.near_zero_c0"
+value = -1.9
+low = -3
+high = -1
+unit = "logistic intercept of P(liquid savings < 500 USD) at median income"
+source = "Fed SHED 2023: about 37 percent could not cover a $400 emergency with cash; SCF: 13 percent of families hold under $500 in transaction accounts (approximate)"
+evidence = "assumption"
+note = "Logistic in ln(unit income / reference)."
+
+[[param]]
+key = "population.wealth.near_zero_c1"
+value = 1.2
+low = 0.5
+high = 2
+unit = "logistic slope on ln relative income"
+source = "as above"
+evidence = "assumption"
+
+[[param]]
+key = "population.wealth.near_zero_age_slope"
+value = 0.012
+low = 0
+high = 0.03
+unit = "logit reduction per year of age over 40"
+source = "SCF: young families are more likely to hold near-zero balances"
+evidence = "assumption"
+
+[[param]]
+key = "population.wealth.near_zero_cap"
+value = 500
+low = 200
+high = 1000
+unit = "USD, upper bound of the near-zero state"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.wealth.reference_unit_income"
+value = 70000
+low = 50000
+high = 90000
+unit = "USD, reference income for relative income"
+source = "Census median household income 2022 about $74,600"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.home_own_prob.18"
+value = 0.05
+low = 0.044000000000000004
+high = 0.056
+unit = "homeownership by age band (as liquid_ratio bands)"
+source = "Census Housing Vacancy Survey 2023 homeownership by age of householder"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.home_own_prob.25"
+value = 0.39
+low = 0.3432
+high = 0.4368
+unit = "homeownership by age band (as liquid_ratio bands)"
+source = "Census Housing Vacancy Survey 2023 homeownership by age of householder"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.home_own_prob.35"
+value = 0.6
+low = 0.528
+high = 0.6719999999999999
+unit = "homeownership by age band (as liquid_ratio bands)"
+source = "Census Housing Vacancy Survey 2023 homeownership by age of householder"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.home_own_prob.45"
+value = 0.7
+low = 0.616
+high = 0.7839999999999999
+unit = "homeownership by age band (as liquid_ratio bands)"
+source = "Census Housing Vacancy Survey 2023 homeownership by age of householder"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.home_own_prob.55"
+value = 0.76
+low = 0.6688000000000001
+high = 0.8512
+unit = "homeownership by age band (as liquid_ratio bands)"
+source = "Census Housing Vacancy Survey 2023 homeownership by age of householder"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.home_own_prob.65"
+value = 0.79
+low = 0.6952
+high = 0.8848
+unit = "homeownership by age band (as liquid_ratio bands)"
+source = "Census Housing Vacancy Survey 2023 homeownership by age of householder"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.home_own_prob.75"
+value = 0.78
+low = 0.6864
+high = 0.8736
+unit = "homeownership by age band (as liquid_ratio bands)"
+source = "Census Housing Vacancy Survey 2023 homeownership by age of householder"
+evidence = "estimated"
+
+[[param]]
+key = "population.wealth.home_own_income_elasticity"
+value = 0.35
+low = 0.1
+high = 0.6
+unit = "elasticity of ownership probability to relative income"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.wealth.home_equity_median.18"
+value = 40000
+low = 28000
+high = 52000
+unit = "median home equity among owners, USD, by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (primary residence net of mortgage; approximate)"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.home_equity_median.25"
+value = 70000
+low = 49000
+high = 91000
+unit = "median home equity among owners, USD, by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (primary residence net of mortgage; approximate)"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.home_equity_median.35"
+value = 110000
+low = 77000
+high = 143000
+unit = "median home equity among owners, USD, by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (primary residence net of mortgage; approximate)"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.home_equity_median.45"
+value = 150000
+low = 105000
+high = 195000
+unit = "median home equity among owners, USD, by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (primary residence net of mortgage; approximate)"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.home_equity_median.55"
+value = 190000
+low = 133000
+high = 247000
+unit = "median home equity among owners, USD, by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (primary residence net of mortgage; approximate)"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.home_equity_median.65"
+value = 230000
+low = 161000
+high = 299000
+unit = "median home equity among owners, USD, by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (primary residence net of mortgage; approximate)"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.home_equity_median.75"
+value = 230000
+low = 161000
+high = 299000
+unit = "median home equity among owners, USD, by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (primary residence net of mortgage; approximate)"
+evidence = "estimated"
+note = "Rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.wealth.home_equity_sigma_ln"
+value = 0.9
+low = 0.5
+high = 1.3
+unit = "log sd"
+source = "SCF"
+evidence = "assumption"
+
+[[param]]
+key = "population.debt.unsecured_prob.18"
+value = 0.25
+low = 0.2
+high = 0.3
+unit = "probability of holding non-mortgage, non-medical debt (cards, student, auto-personal), by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income."
+evidence = "estimated"
+note = "Approximate."
+
+[[param]]
+key = "population.debt.unsecured_prob.25"
+value = 0.6
+low = 0.48
+high = 0.72
+unit = "probability of holding non-mortgage, non-medical debt (cards, student, auto-personal), by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income."
+evidence = "estimated"
+note = "Approximate."
+
+[[param]]
+key = "population.debt.unsecured_prob.35"
+value = 0.62
+low = 0.496
+high = 0.744
+unit = "probability of holding non-mortgage, non-medical debt (cards, student, auto-personal), by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income."
+evidence = "estimated"
+note = "Approximate."
+
+[[param]]
+key = "population.debt.unsecured_prob.45"
+value = 0.6
+low = 0.48
+high = 0.72
+unit = "probability of holding non-mortgage, non-medical debt (cards, student, auto-personal), by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income."
+evidence = "estimated"
+note = "Approximate."
+
+[[param]]
+key = "population.debt.unsecured_prob.55"
+value = 0.5
+low = 0.4
+high = 0.6
+unit = "probability of holding non-mortgage, non-medical debt (cards, student, auto-personal), by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income."
+evidence = "estimated"
+note = "Approximate."
+
+[[param]]
+key = "population.debt.unsecured_prob.65"
+value = 0.38
+low = 0.304
+high = 0.456
+unit = "probability of holding non-mortgage, non-medical debt (cards, student, auto-personal), by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income."
+evidence = "estimated"
+note = "Approximate."
+
+[[param]]
+key = "population.debt.unsecured_prob.75"
+value = 0.22
+low = 0.176
+high = 0.264
+unit = "probability of holding non-mortgage, non-medical debt (cards, student, auto-personal), by age band"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income."
+evidence = "estimated"
+note = "Approximate."
+
+[[param]]
+key = "population.debt.unsecured_median"
+value = 6000
+low = 3000
+high = 12000
+unit = "USD among holders"
+source = "SCF 2022: median credit card balance about $2,700 among holders; student and instalment debt are larger; blended"
+evidence = "assumption"
+
+[[param]]
+key = "population.debt.unsecured_sigma_ln"
+value = 1.4
+low = 0.9
+high = 1.9
+unit = "log sd"
+source = "SCF"
+evidence = "assumption"
+
+[[param]]
+key = "population.debt.unsecured_income_elasticity"
+value = 0.25
+low = 0
+high = 0.6
+unit = "elasticity of balance to relative income"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.debt.medical_prob"
+value = 0.12
+low = 0.06
+high = 0.2
+unit = "probability an adult has medical debt outstanding at median income"
+source = "CFPB 2022: about 14 percent of Americans have medical debt on credit reports; KFF 2022: 41 percent report some medical debt including payment plans"
+evidence = "estimated"
+note = "Narrow (collection-grade) definition."
+
+[[param]]
+key = "population.debt.medical_income_elasticity"
+value = -0.3
+low = -0.8
+high = 0
+unit = "elasticity of the probability to relative income"
+source = "Urban Institute medical-debt-in-collections maps (more common in low-income areas)"
+evidence = "estimated"
+
+[[param]]
+key = "population.debt.medical_median"
+value = 1400
+low = 700
+high = 3000
+unit = "USD among holders"
+source = "Urban Institute / CFPB: median medical collection balance about $1,000-$2,000"
+evidence = "estimated"
+
+[[param]]
+key = "population.debt.medical_sigma_ln"
+value = 1.3
+low = 0.8
+high = 1.8
+unit = "log sd"
+source = "CFPB; dispersed"
+evidence = "assumption"
+
+[[param]]
+key = "population.debt.medical_uninsured_tilt_exponent"
+value = 1
+low = 0
+high = 2
+unit = "exponent applied to region uninsured tilt on the probability of medical debt"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.saving.rate_low"
+value = 0
+low = -0.05
+high = 0.04
+unit = "fraction of after-tax income saved at 0.3x reference income"
+source = "BEA / Dynan, Skinner, Zeldes 2004: saving rates rise with income"
+evidence = "assumption"
+
+[[param]]
+key = "population.saving.rate_mid"
+value = 0.05
+low = 0.02
+high = 0.09
+unit = "fraction at reference income"
+source = "BEA personal saving rate about 4-5 percent"
+evidence = "estimated"
+
+[[param]]
+key = "population.saving.rate_high"
+value = 0.18
+low = 0.08
+high = 0.28
+unit = "fraction at 3x reference income"
+source = "Dynan, Skinner, Zeldes 2004 (top quintile saves a large share)"
+evidence = "estimated"
+
+[[param]]
+key = "population.saving.expense_shock_prob_monthly"
+value = 0.035
+low = 0.01
+high = 0.08
+unit = "probability per month"
+source = "Fed SHED 2023: about a third of adults report an unexpected expense in a year of $400+ (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.saving.expense_shock_median"
+value = 900
+low = 300
+high = 2000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.saving.expense_shock_sigma_ln"
+value = 1
+low = 0.6
+high = 1.5
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.saving.unemployed_spend_rate"
+value = 0.8
+low = 0.5
+high = 1
+unit = "fraction of pre-job net monthly earnings spent while unemployed"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.saving.net_of_tax_floor"
+value = 0.55
+low = 0.4
+high = 0.8
+unit = "minimum after-tax share of income used for saving flows"
+source = "none; modelling floor"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.equity_share.low"
+value = 0
+low = 0
+high = 1e-09
+unit = "share of liquid assets in equities, by wealth class (below t1, t1-t2, t2-t3, above t3)"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (financial assets held in stocks by wealth class, approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.equity_share.lower_mid"
+value = 0.15
+low = 0.09
+high = 0.21
+unit = "share of liquid assets in equities, by wealth class (below t1, t1-t2, t2-t3, above t3)"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (financial assets held in stocks by wealth class, approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.equity_share.upper_mid"
+value = 0.35
+low = 0.21
+high = 0.49
+unit = "share of liquid assets in equities, by wealth class (below t1, t1-t2, t2-t3, above t3)"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (financial assets held in stocks by wealth class, approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.equity_share.high"
+value = 0.6
+low = 0.36
+high = 0.84
+unit = "share of liquid assets in equities, by wealth class (below t1, t1-t2, t2-t3, above t3)"
+source = "Federal Reserve Survey of Consumer Finances 2022 (Bhutta et al., Fed Bulletin Oct 2023), tables by age and income. (financial assets held in stocks by wealth class, approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.class_threshold.t1"
+value = 5000
+low = 2500
+high = 7500
+unit = "USD liquid assets"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.class_threshold.t2"
+value = 50000
+low = 25000
+high = 75000
+unit = "USD liquid assets"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.class_threshold.t3"
+value = 250000
+low = 125000
+high = 375000
+unit = "USD liquid assets"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.cash_rate_spread"
+value = -0.01
+low = -0.03
+high = 0
+unit = "per year relative to the policy rate"
+source = "none; deposit rates sit below policy rates"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.card_apr"
+value = 0.1
+low = 0.06
+high = 0.2
+unit = "per year, blended rate on unsecured debt"
+source = "Fed G.19: credit card APR about 21 percent, student loans about 5 percent; blended"
+evidence = "assumption"
+
+[[param]]
+key = "population.returns.min_payment"
+value = 0.02
+low = 0.01
+high = 0.04
+unit = "fraction of unsecured balance paid per month"
+source = "Typical minimum payment 1-3 percent of balance"
+evidence = "estimated"
+
+[[param]]
+key = "population.saving.avg_to_marginal_tax_ratio"
+value = 0.6
+low = 0.4
+high = 0.8
+unit = "ratio"
+source = "none; guess (average income-plus-payroll tax rates run about 60 percent of marginal rates)"
+evidence = "assumption"
+note = "Converts a marginal rate into an average rate for after-tax saving flows."

@@ -1,0 +1,1399 @@
+# healthsim health model parameters: health_rr
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.rr.hypertension.obese"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.hypertension.overweight"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.hypertension.smoke_current"
+value = 1.1
+low = 1.05
+high = 1.16
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.hypertension.diabetes"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.hypertension.ckd"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.hypertension.prevention_effect"
+value = 0.3
+low = 0.0
+high = 0.6
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.cad.smoke_current"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.cad.smoke_former"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.cad.obese"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.cad.overweight"
+value = 1.15
+low = 1.075
+high = 1.24
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.cad.htn_controlled"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.cad.htn_uncontrolled"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.cad.diabetes"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.cad.ckd"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.cad.depression"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.cad.prevention_effect"
+value = 0.25
+low = 0.0
+high = 0.5
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.heart_failure.smoke_current"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.heart_failure.smoke_former"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.heart_failure.obese"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.heart_failure.overweight"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.heart_failure.htn_controlled"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.heart_failure.htn_uncontrolled"
+value = 2.2
+low = 1.6
+high = 2.92
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.heart_failure.diabetes"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.heart_failure.cad"
+value = 3.0
+low = 2.0
+high = 4.2
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.heart_failure.ckd"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.heart_failure.prevention_effect"
+value = 0.2
+low = 0.0
+high = 0.4
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.diabetes2.obese"
+value = 3.5
+low = 2.25
+high = 5.0
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.diabetes2.overweight"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.diabetes2.smoke_current"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.diabetes2.htn_uncontrolled"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.diabetes2.depression"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.diabetes2.smi"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.diabetes2.prevention_effect"
+value = 0.4
+low = 0.0
+high = 0.8
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.ckd.diabetes"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.ckd.htn_controlled"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.ckd.htn_uncontrolled"
+value = 2.2
+low = 1.6
+high = 2.92
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.ckd.obese"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.ckd.smoke_current"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.ckd.cad"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.ckd.heart_failure"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.ckd.prevention_effect"
+value = 0.2
+low = 0.0
+high = 0.4
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.copd.smoke_current"
+value = 8.0
+low = 4.5
+high = 12.2
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.copd.smoke_former"
+value = 3.0
+low = 2.0
+high = 4.2
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.copd.prevention_effect"
+value = 0.1
+low = 0.0
+high = 0.2
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.asthma.obese"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.asthma.smoke_current"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.asthma.prevention_effect"
+value = 0.1
+low = 0.0
+high = 0.2
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.depression.smoke_current"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.depression.obese"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.depression.diabetes"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.depression.cad"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.depression.heart_failure"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.depression.copd"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.depression.stroke"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.depression.substance_use"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.smi.substance_use"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.smi.smoke_current"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.substance_use.depression"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.substance_use.smi"
+value = 2.5
+low = 1.75
+high = 3.4
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.substance_use.smoke_current"
+value = 2.5
+low = 1.75
+high = 3.4
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.dementia.htn_uncontrolled"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.dementia.diabetes"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.dementia.smoke_current"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.dementia.obese"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.dementia.depression"
+value = 1.9
+low = 1.45
+high = 2.44
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.dementia.stroke"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.dementia.prevention_effect"
+value = 0.1
+low = 0.0
+high = 0.2
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.osteoarthritis.obese"
+value = 2.5
+low = 1.75
+high = 3.4
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.osteoarthritis.overweight"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.osteoarthritis.prevention_effect"
+value = 0.1
+low = 0.0
+high = 0.2
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.back_pain.obese"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.back_pain.smoke_current"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.back_pain.depression"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.breast_cancer.obese"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.breast_cancer.overweight"
+value = 1.1
+low = 1.05
+high = 1.16
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.colorectal_cancer.obese"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.colorectal_cancer.smoke_current"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.colorectal_cancer.smoke_former"
+value = 1.1
+low = 1.05
+high = 1.16
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.colorectal_cancer.diabetes"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.lung_cancer.smoke_current"
+value = 15.0
+low = 8.0
+high = 23.4
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.lung_cancer.smoke_former"
+value = 4.0
+low = 2.5
+high = 5.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.lung_cancer.copd"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.prostate_cancer.obese"
+value = 1.05
+low = 1.025
+high = 1.08
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.other_cancer.smoke_current"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.other_cancer.smoke_former"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.other_cancer.obese"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.mi.smoke_current"
+value = 2.5
+low = 1.75
+high = 3.4
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.mi.smoke_former"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.mi.overweight"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.mi.obese"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.mi.htn_controlled"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.mi.htn_uncontrolled"
+value = 2.2
+low = 1.6
+high = 2.92
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.mi.diabetes"
+value = 2.2
+low = 1.6
+high = 2.92
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.mi.cad"
+value = 4.0
+low = 2.5
+high = 5.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.mi.heart_failure"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.mi.ckd"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.mi.depression"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.mi.smi"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.mi.frailty_per_unit"
+value = 1.0
+low = 0.0
+high = 3.0
+unit = "added relative risk per unit frailty"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.mi.prevention_effect"
+value = 0.3
+low = 0.0
+high = 0.6
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.stroke.smoke_current"
+value = 1.9
+low = 1.45
+high = 2.44
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.stroke.smoke_former"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.stroke.overweight"
+value = 1.1
+low = 1.05
+high = 1.16
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.stroke.obese"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.stroke.htn_controlled"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.stroke.htn_uncontrolled"
+value = 3.0
+low = 2.0
+high = 4.2
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.stroke.diabetes"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.stroke.cad"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.stroke.heart_failure"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.stroke.ckd"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.stroke.stroke"
+value = 3.0
+low = 2.0
+high = 4.2
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.stroke.depression"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.stroke.prevention_effect"
+value = 0.25
+low = 0.0
+high = 0.5
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.severe_infection.smoke_current"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.severe_infection.obese"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.severe_infection.diabetes"
+value = 1.7
+low = 1.35
+high = 2.12
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.severe_infection.heart_failure"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.severe_infection.ckd"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.severe_infection.copd"
+value = 2.5
+low = 1.75
+high = 3.4
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.severe_infection.smi"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.severe_infection.substance_use"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.severe_infection.dementia"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.severe_infection.frailty_per_unit"
+value = 3.0
+low = 0.0
+high = 9.0
+unit = "added relative risk per unit frailty"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.severe_infection.prevention_effect"
+value = 0.15
+low = 0.0
+high = 0.3
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.injury_major.substance_use"
+value = 2.5
+low = 1.75
+high = 3.4
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.injury_major.smi"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.injury_major.depression"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.injury_major.dementia"
+value = 1.8
+low = 1.4
+high = 2.28
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.injury_major.stroke"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.injury_major.frailty_per_unit"
+value = 4.0
+low = 0.0
+high = 12.0
+unit = "added relative risk per unit frailty"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.suicide.depression"
+value = 8.0
+low = 4.5
+high = 12.2
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.suicide.smi"
+value = 12.0
+low = 6.5
+high = 18.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.suicide.substance_use"
+value = 6.0
+low = 3.5
+high = 9.0
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.suicide.smoke_current"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.suicide.prevention_effect"
+value = 0.1
+low = 0.0
+high = 0.2
+unit = "share of risk removed at score 1"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.overdose.depression"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.overdose.smi"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.overdose.smoke_current"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.exacerbation.smoke_current"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.exacerbation.obese"
+value = 1.2
+low = 1.1
+high = 1.32
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.exacerbation.depression"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.exacerbation.heart_failure"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.pandemic_severity.obese"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.pandemic_severity.overweight"
+value = 1.1
+low = 1.05
+high = 1.16
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.pandemic_severity.diabetes"
+value = 1.6
+low = 1.3
+high = 1.96
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.pandemic_severity.htn_uncontrolled"
+value = 1.3
+low = 1.15
+high = 1.48
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.pandemic_severity.htn_controlled"
+value = 1.1
+low = 1.05
+high = 1.16
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.pandemic_severity.cad"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.pandemic_severity.heart_failure"
+value = 1.9
+low = 1.45
+high = 2.44
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.pandemic_severity.ckd"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.pandemic_severity.copd"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.pandemic_severity.dementia"
+value = 2.2
+low = 1.6
+high = 2.92
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.pandemic_severity.smi"
+value = 1.5
+low = 1.25
+high = 1.8
+unit = "relative risk"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.rr.pandemic_severity.smoke_current"
+value = 1.4
+low = 1.2
+high = 1.64
+unit = "relative risk"
+source = "Large cohort studies and meta-analyses (e.g. smoking and lung cancer; BMI and diabetes; blood pressure and stroke/MI; Global Burden of Disease risk-outcome pairs), magnitudes rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.rr.pandemic_severity.frailty_per_unit"
+value = 2.0
+low = 0.0
+high = 6.0
+unit = "added relative risk per unit frailty"
+source = "none; guess"
+evidence = "assumption"
+

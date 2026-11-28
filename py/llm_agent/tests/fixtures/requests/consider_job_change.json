@@ -1,0 +1,62 @@
+{
+  "type": "consider_job_change",
+  "person": {
+    "age_years": 41,
+    "sex": "male",
+    "region": 2,
+    "household_size": 3,
+    "dependents": 2,
+    "household_income": 7200000,
+    "assets": 400000,
+    "medical_debt": 0,
+    "other_debt": 900000,
+    "employment": "employed",
+    "health": {
+      "risk_class": 6,
+      "disability": 0.0,
+      "conditions": [
+        "type 2 diabetes"
+      ],
+      "expected_annual_spend": 600000
+    },
+    "traits": {
+      "risk_aversion": 2.0,
+      "present_bias": 1.0,
+      "health_literacy": 0.5,
+      "inertia": 0.5,
+      "network_size": 50.0,
+      "care_seeking": 0.5
+    }
+  },
+  "current_job": {
+    "wage_annual": 5000000,
+    "hours_per_week": 40,
+    "tenure_months": 30,
+    "occupation_class": 3,
+    "union_member": false,
+    "marginal_tax_rate": 0.22,
+    "employer_size": "mid"
+  },
+  "current_benefits": {
+    "id": 1,
+    "product": 1,
+    "source": "marketplace",
+    "name": "silver",
+    "terms": "silver: deductible, coinsurance, out-of-pocket maximum",
+    "annual_premium_net": 360000,
+    "deductible": 250000,
+    "coinsurance": 0.2,
+    "oop_max": 800000,
+    "network_breadth": 0.8,
+    "is_current": false
+  },
+  "offer": {
+    "wage_annual": 6000000,
+    "hours_per_week": 40,
+    "benefits": null,
+    "waiting_period_days": 90,
+    "employer_size": "micro",
+    "note": "requires moving to another region"
+  },
+  "job_lock_months": 14
+}

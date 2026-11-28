@@ -1,0 +1,894 @@
+# Calibration targets for 2019 (the calibration year). See calibration/README.md for the protocol, metric names, units and definitional mismatches.
+# Every figure was read from the cited publication or its data tables; targets whose note starts with UNVERIFIED rest on a proxy or judgment.
+# Money-valued targets whose metric is a YearMetrics field (e.g. spending_per_capita) are in cents; derived:*_usd targets are in US dollars.
+
+[[target]]
+id = "spending_per_capita_phc_2019"
+metric = "spending_per_capita"
+year = 2019
+value = 967600
+low = 940000
+high = 995000
+tolerance = 0.08
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds) and Table 01 (PHC $3,205.3B; $9,676 per capita)"
+note = "Money in cents (YearMetrics unit). Personal health care (PHC) excludes government administration, net cost of private insurance, public health and investment, so it is the closest NHE aggregate to the sim's spending_total (price of care delivered). Pre-revision releases differ by a few percent."
+
+[[target]]
+id = "nhe_per_capita_2019"
+metric = "derived:nhe_per_capita_usd"
+year = 2019
+value = 11487
+low = 11487
+high = 11582
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (revised: $11,487); original Dec 2020 release $11,582 (CMS press release 2020-12-16)"
+note = "US dollars. Total NHE per capita; informational. Sim admin and public-health terms are not in spending_per_capita."
+
+[[target]]
+id = "nhe_total_2019_usd_bn"
+metric = "derived:nhe_total_usd_bn"
+year = 2019
+value = 3805.1
+low = 3795.0
+high = 3805.1
+tolerance = 0.03
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01; CDC Health, United States lists $3,795B for 2019 (older vintage)"
+note = "US dollars, billions. Informational; sim population is scaled, so use per capita."
+
+[[target]]
+id = "nhe_gdp_share_2019"
+metric = "derived:nhe_share_of_gdp"
+year = 2019
+value = 0.177
+low = 0.177
+high = 0.177
+tolerance = 0.03
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01"
+note = "NHE / GDP, 17.7%."
+
+[[target]]
+id = "phc_share_out_of_pocket_2019"
+metric = "derived:phc_share_out_of_pocket"
+year = 2019
+value = 0.131
+low = 0.1271
+high = 0.1349
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Out of pocket"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid+other_health_programs -> public (YearMetrics has one public bucket); other_third_party -> charity + uncompensated + other, loosely."
+
+[[target]]
+id = "phc_share_private_insurance_2019"
+metric = "derived:phc_share_private_insurance"
+year = 2019
+value = 0.326
+low = 0.3162
+high = 0.3358
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Private health insurance"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid+other_health_programs -> public (YearMetrics has one public bucket); other_third_party -> charity + uncompensated + other, loosely."
+
+[[target]]
+id = "phc_share_medicare_2019"
+metric = "derived:phc_share_medicare"
+year = 2019
+value = 0.234
+low = 0.227
+high = 0.241
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Medicare"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid+other_health_programs -> public (YearMetrics has one public bucket); other_third_party -> charity + uncompensated + other, loosely."
+
+[[target]]
+id = "phc_share_medicaid_2019"
+metric = "derived:phc_share_medicaid"
+year = 2019
+value = 0.172
+low = 0.1668
+high = 0.1772
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Medicaid (federal + state)"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid+other_health_programs -> public (YearMetrics has one public bucket); other_third_party -> charity + uncompensated + other, loosely."
+
+[[target]]
+id = "phc_share_other_health_programs_2019"
+metric = "derived:phc_share_other_health_programs"
+year = 2019
+value = 0.043
+low = 0.0417
+high = 0.0443
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Other health insurance programs (CHIP, DoD, VA)"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid+other_health_programs -> public (YearMetrics has one public bucket); other_third_party -> charity + uncompensated + other, loosely."
+
+[[target]]
+id = "phc_share_other_third_party_2019"
+metric = "derived:phc_share_other_third_party"
+year = 2019
+value = 0.094
+low = 0.0912
+high = 0.0968
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Other third party payers and programs (worksite, philanthropy, other public programs)"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid+other_health_programs -> public (YearMetrics has one public bucket); other_third_party -> charity + uncompensated + other, loosely."
+
+[[target]]
+id = "phc_share_public_total_2019"
+metric = "derived:phc_share_public_total"
+year = 2019
+value = 0.449
+low = 0.435
+high = 0.46
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds): Medicare 23.4% + Medicaid 17.2% + other health insurance programs 4.3%"
+note = "Compare with spending_by_payer.public / spending_total."
+
+[[target]]
+id = "nhe_share_private_insurance_2019"
+metric = "derived:nhe_share_private_insurance"
+year = 2019
+value = 0.31
+low = 0.3007
+high = 0.3193
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: Private Health Insurance $1,179.3B over NHE $3,805.1B"
+note = "Share of total NHE (includes investment, public health, administration). Informational; calibrate to the PHC-basis shares."
+
+[[target]]
+id = "nhe_share_medicare_2019"
+metric = "derived:nhe_share_medicare"
+year = 2019
+value = 0.212
+low = 0.2056
+high = 0.2184
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: Medicare $805.2B over NHE $3,805.1B"
+note = "Share of total NHE (includes investment, public health, administration). Informational; calibrate to the PHC-basis shares."
+
+[[target]]
+id = "nhe_share_medicaid_2019"
+metric = "derived:nhe_share_medicaid"
+year = 2019
+value = 0.162
+low = 0.1571
+high = 0.1669
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: Medicaid $615.4B over NHE $3,805.1B"
+note = "Share of total NHE (includes investment, public health, administration). Informational; calibrate to the PHC-basis shares."
+
+[[target]]
+id = "nhe_share_out_of_pocket_2019"
+metric = "derived:nhe_share_out_of_pocket"
+year = 2019
+value = 0.11
+low = 0.1067
+high = 0.1133
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: Out of pocket $420.4B over NHE $3,805.1B"
+note = "Share of total NHE (includes investment, public health, administration). Informational; calibrate to the PHC-basis shares."
+
+[[target]]
+id = "nhe_share_other_2019"
+metric = "derived:nhe_share_other"
+year = 2019
+value = 0.206
+low = 0.1998
+high = 0.2122
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: All other: other health insurance programs $145.0B + other third party and public health $441.4B + investment $198.3B over NHE $3,805.1B"
+note = "Share of total NHE (includes investment, public health, administration). Informational; calibrate to the PHC-basis shares."
+
+[[target]]
+id = "insurer_admin_share_nhe_2019"
+metric = "derived:insurer_admin_share_of_nhe"
+year = 2019
+value = 0.077
+low = 0.064
+high = 0.077
+tolerance = 0.15
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (Government Administration and Non-Medical Insurance $293.0B of $3,805.1B) and Table 02 (Government Administration $48.4B; Non-Medical Insurance $244.6B)"
+note = "Share of NHE spent on government administration plus the net cost of health insurance (non-medical insurance 6.4%, government administration 1.3%). Low end = non-medical insurance alone. YearMetrics.admin_share also includes provider billing costs, which NHE counts inside hospital and physician spending, so do not compare admin_share to this directly; compare admin_costs.insurer_admin / (spending_total + admin_costs.total()) instead."
+
+[[target]]
+id = "spending_share_top_1pct_2019"
+metric = "derived:spending_share_top_1pct"
+year = 2019
+value = 0.207
+low = 0.197
+high = 0.217
+tolerance = 0.15
+source = "AHRQ MEPS Statistical Brief #540 (Mitchell, Feb 2022), 2019 Full Year Consolidated File, Figure 1"
+note = "Share of total health care expenditures among the civilian non-institutionalized population ranked by annual spending. MEPS excludes institutionalized people and underreports high spenders, so the sim (which includes everyone) may legitimately run a little higher."
+
+[[target]]
+id = "spending_share_top_5pct_2019"
+metric = "derived:spending_share_top_5pct"
+year = 2019
+value = 0.488
+low = 0.464
+high = 0.512
+tolerance = 0.15
+source = "AHRQ MEPS Statistical Brief #540 (Mitchell, Feb 2022), 2019 Full Year Consolidated File, Figure 1"
+note = ""
+
+[[target]]
+id = "spending_share_top_10pct_2019"
+metric = "derived:spending_share_top_10pct"
+year = 2019
+value = 0.65
+low = 0.617
+high = 0.683
+tolerance = 0.15
+source = "AHRQ MEPS Statistical Brief #540 (Mitchell, Feb 2022), 2019 Full Year Consolidated File, Figure 1"
+note = ""
+
+[[target]]
+id = "spending_share_bottom_50pct_2019"
+metric = "derived:spending_share_bottom_50pct"
+year = 2019
+value = 0.03
+low = 0.028
+high = 0.032
+tolerance = 0.15
+source = "AHRQ MEPS Statistical Brief #540 (Mitchell, Feb 2022), 2019 Full Year Consolidated File, Figure 1"
+note = ""
+
+[[target]]
+id = "uninsured_rate_2019"
+metric = "uninsured_rate"
+year = 2019
+value = 0.092
+low = 0.08
+high = 0.103
+tolerance = 0.15
+source = "Census, Health Insurance Coverage in the United States: 2019 (P60-271), Table 1 (ACS, coverage at time of interview) = 9.2%; CPS ASEC 8.0% (low); NHIS 10.3% (high, NCHS NHIS Early Release, Health Insurance Coverage 2023 (June 2024), Table I (uninsured at time of interview, 2019 post-redesign weights))"
+note = "Definitions differ: CPS counts only people uninsured all year (lowest); ACS and NHIS are point-in-time and closer to the sim's year-end uninsured_rate. NHIS counts Indian-Health-Service-only and single-service plans as uninsured. NHE's own uninsured count is 31.9M = 9.6% of 331.3M (Table 22)."
+
+[[target]]
+id = "uninsured_rate_age_0_18_2019"
+metric = "derived:uninsured_rate_age_0_18"
+year = 2019
+value = 0.055
+low = 0.051
+high = 0.057
+tolerance = 0.15
+source = "Census P60-271 text: ACS children under 19 uninsured at interview 5.7%; CPS ASEC under 19 uninsured all year 5.2%; NHIS 0-17 5.1% (Table I of NHIS ER 2023)"
+note = "Sim analogue: GroupMetrics by age group (ages 0-18)."
+
+[[target]]
+id = "uninsured_rate_age_19_64_2019"
+metric = "derived:uninsured_rate_age_19_64"
+year = 2019
+value = 0.13
+low = 0.111
+high = 0.147
+tolerance = 0.15
+source = "Census P60-271 text and Table A-1: CPS ASEC adults 19-64 uninsured all year 11.1%; NHIS adults 18-64 uninsured at interview 14.7% (NHIS ER 2023 Table I)"
+note = "Point estimate is a judgment between the two surveys; the ACS 19-64 figure was not retrieved. Sim analogue: ages 19-64."
+
+[[target]]
+id = "uninsured_rate_age_65plus_2019"
+metric = "derived:uninsured_rate_age_65_plus"
+year = 2019
+value = 0.01
+low = 0.009
+high = 0.011
+abs_tolerance = 0.005
+source = "Census P60-271 text: 1.1% of adults 65+ uninsured all year (CPS); NHIS 65+ 0.9% (NHIS ER 2023 Table I)"
+note = "Near zero; use abs_tolerance."
+
+[[target]]
+id = "uninsured_rate_fpl_lt100_2019"
+metric = "derived:uninsured_rate_fpl_lt100"
+year = 2019
+value = 0.159
+low = 0.151
+high = 0.167
+tolerance = 0.2
+source = "Census P60-271, Table A-1 (CPS ASEC): below 100% of poverty, any-health-insurance rate 84.1%, so uninsured all year 15.9% (all ages, poverty universe)"
+note = "Whole-year uninsured; the point-in-time rate is higher by about 1 point. Low/high are the published 90% margin of error on the insured rate. Sim analogue: GroupMetrics by income group (income-to-poverty bands)."
+
+[[target]]
+id = "uninsured_rate_fpl_lt138_2019"
+metric = "derived:uninsured_rate_fpl_lt138"
+year = 2019
+value = 0.154
+low = 0.148
+high = 0.16
+tolerance = 0.2
+source = "Census P60-271, Table A-1 (CPS ASEC): below 138% of poverty, any-health-insurance rate 84.6%, so uninsured all year 15.4% (all ages, poverty universe)"
+note = "Whole-year uninsured; the point-in-time rate is higher by about 1 point. Low/high are the published 90% margin of error on the insured rate. Sim analogue: GroupMetrics by income group (income-to-poverty bands)."
+
+[[target]]
+id = "uninsured_rate_fpl_100_199_2019"
+metric = "derived:uninsured_rate_fpl_100_199"
+year = 2019
+value = 0.141
+low = 0.135
+high = 0.147
+tolerance = 0.2
+source = "Census P60-271, Table A-1 (CPS ASEC): 100-199% of poverty, any-health-insurance rate 85.9%, so uninsured all year 14.1% (all ages, poverty universe)"
+note = "Whole-year uninsured; the point-in-time rate is higher by about 1 point. Low/high are the published 90% margin of error on the insured rate. Sim analogue: GroupMetrics by income group (income-to-poverty bands)."
+
+[[target]]
+id = "uninsured_rate_fpl_200_299_2019"
+metric = "derived:uninsured_rate_fpl_200_299"
+year = 2019
+value = 0.11
+low = 0.105
+high = 0.115
+tolerance = 0.2
+source = "Census P60-271, Table A-1 (CPS ASEC): 200-299% of poverty, any-health-insurance rate 89.0%, so uninsured all year 11.0% (all ages, poverty universe)"
+note = "Whole-year uninsured; the point-in-time rate is higher by about 1 point. Low/high are the published 90% margin of error on the insured rate. Sim analogue: GroupMetrics by income group (income-to-poverty bands)."
+
+[[target]]
+id = "uninsured_rate_fpl_300_399_2019"
+metric = "derived:uninsured_rate_fpl_300_399"
+year = 2019
+value = 0.083
+low = 0.078
+high = 0.088
+tolerance = 0.2
+source = "Census P60-271, Table A-1 (CPS ASEC): 300-399% of poverty, any-health-insurance rate 91.7%, so uninsured all year 8.3% (all ages, poverty universe)"
+note = "Whole-year uninsured; the point-in-time rate is higher by about 1 point. Low/high are the published 90% margin of error on the insured rate. Sim analogue: GroupMetrics by income group (income-to-poverty bands)."
+
+[[target]]
+id = "uninsured_rate_fpl_ge400_2019"
+metric = "derived:uninsured_rate_fpl_ge400"
+year = 2019
+value = 0.03
+low = 0.028
+high = 0.032
+tolerance = 0.2
+source = "Census P60-271, Table A-1 (CPS ASEC): at or above 400% of poverty, any-health-insurance rate 97.0%, so uninsured all year 3.0% (all ages, poverty universe)"
+note = "Whole-year uninsured; the point-in-time rate is higher by about 1 point. Low/high are the published 90% margin of error on the insured rate. Sim analogue: GroupMetrics by income group (income-to-poverty bands)."
+
+[[target]]
+id = "coverage_share_employer_2019"
+metric = "derived:coverage_share_employer"
+year = 2019
+value = 0.554
+low = 0.554
+high = 0.564
+tolerance = 0.1
+source = "Census P60-271 Table 1: ACS employment-based 55.4%; CPS any-time 56.4%"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap (people hold more than one), so shares sum to more than the insured share; define the sim version as people with that source as primary or any coverage and say which."
+
+[[target]]
+id = "coverage_share_medicaid_2019"
+metric = "derived:coverage_share_medicaid"
+year = 2019
+value = 0.198
+low = 0.172
+high = 0.198
+tolerance = 0.1
+source = "Census P60-271 Table 1: ACS Medicaid 19.8%; CPS any-time 17.2%"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap (people hold more than one), so shares sum to more than the insured share; define the sim version as people with that source as primary or any coverage and say which."
+
+[[target]]
+id = "coverage_share_medicare_2019"
+metric = "derived:coverage_share_medicare"
+year = 2019
+value = 0.181
+low = 0.181
+high = 0.181
+tolerance = 0.1
+source = "Census P60-271 Table 1: ACS Medicare 18.1%; CPS any-time 18.1%"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap (people hold more than one), so shares sum to more than the insured share; define the sim version as people with that source as primary or any coverage and say which."
+
+[[target]]
+id = "coverage_share_direct_purchase_2019"
+metric = "derived:coverage_share_direct_purchase"
+year = 2019
+value = 0.131
+low = 0.102
+high = 0.131
+tolerance = 0.1
+source = "Census P60-271 Table 1: ACS direct purchase 13.1% (includes marketplace and Medigap); CPS any-time 10.2%"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap (people hold more than one), so shares sum to more than the insured share; define the sim version as people with that source as primary or any coverage and say which."
+
+[[target]]
+id = "marketplace_share_2019"
+metric = "derived:marketplace_enrollment_share"
+year = 2019
+value = 0.03
+low = 0.029
+high = 0.034
+tolerance = 0.15
+source = "NHE Table 22: marketplace enrollees 9.8M of 331.3M (2.96%); Census CPS Table 1: 9.7M = 3.0%; CMS 2019 open enrollment plan selections 11.4M (3.4%), CMS Health Insurance Exchanges 2023 Open Enrollment Report Figure 1"
+note = "Effectuated enrollment is lower than OEP plan selections."
+
+[[target]]
+id = "medicare_share_2019"
+metric = "derived:medicare_enrollment_share"
+year = 2019
+value = 0.182
+low = 0.181
+high = 0.182
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: Medicare 60.2M of 331.3M; Census ACS 18.1%"
+note = ""
+
+[[target]]
+id = "medicaid_chip_share_2019"
+metric = "derived:medicaid_chip_enrollment_share"
+year = 2019
+value = 0.23
+low = 0.216
+high = 0.242
+tolerance = 0.12
+source = "NHE Table 22: Medicaid 72.9M + CHIP 7.2M = 80.1M of 331.3M (24.2%); KFF Medicaid Enrollment and Unwinding Tracker: about 71M in Feb 2020 (21.6% of 328M); Census ACS Medicaid 19.8%"
+note = "Sources disagree by up to 9M people: the NHE counts include people enrolled at any point and some dual eligibles, the CMS monthly counts are point-in-time. Use the range."
+
+[[target]]
+id = "medicaid_expansion_states_2019"
+metric = "derived:medicaid_expansion_jurisdictions"
+year = 2019
+value = 34
+low = 33
+high = 34
+abs_tolerance = 0.0
+source = "KFF, Status of State Medicaid Expansion Decisions (state indicator): 34 jurisdictions (33 states plus DC) had expanded as of end of 2019 (Maine and Virginia effective 2019); Census P60-271: 32 states plus DC as of Jan 1, 2019"
+note = "Exact count. 2020: +ID, UT, NE; 2021: +OK, MO; 2023: +SD, NC (41 jurisdictions by end of 2023). abs_tolerance 0."
+
+[[target]]
+id = "esi_offer_firms_overall_2019"
+metric = "derived:esi_offer_rate_firms_overall"
+year = 2019
+value = 0.57
+low = 0.57
+high = 0.57
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 2: 57% of firms with 3+ workers offer"
+note = "KFF excludes firms with fewer than 3 workers, which rarely offer, so it overstates the offer rate of the sim's Micro band."
+
+[[target]]
+id = "esi_offer_3_9_2019"
+metric = "derived:esi_offer_rate_3_9"
+year = 2019
+value = 0.47
+low = 0.47
+high = 0.47
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 2, Figure 2.3: 47% of firms with 3-9 workers"
+note = "Maps to SizeBand::Micro (under 10); true Micro including 1-2 worker firms is lower."
+
+[[target]]
+id = "esi_offer_3_49_2019"
+metric = "derived:esi_offer_rate_3_49"
+year = 2019
+value = 0.54
+low = 0.54
+high = 0.54
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 2: 54% of firms with 3-49 workers (25-49 workers: 77%)"
+note = "Covers Micro plus Small bands; the 10-24 firm-size rate is only in the KFF figure image, not in the report text."
+
+[[target]]
+id = "esi_offer_50_199_2019"
+metric = "derived:esi_offer_rate_50_199"
+year = 2019
+value = 0.93
+low = 0.93
+high = 0.93
+tolerance = 0.05
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 2: 93% of firms with 50-199 workers"
+note = "Maps to SizeBand::Mid."
+
+[[target]]
+id = "esi_offer_200plus_2019"
+metric = "derived:esi_offer_rate_200_plus"
+year = 2019
+value = 0.99
+low = 0.99
+high = 0.99
+tolerance = 0.03
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 2: 99% of firms with 200+ workers"
+note = "Maps to SizeBand::Large and Jumbo (200+)."
+
+[[target]]
+id = "esi_worker_offer_2019"
+metric = "esi_worker_offer_rate"
+year = 2019
+value = 0.72
+low = 0.7
+high = 0.9
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 2/3: 90% of workers are at a firm that offers; 80% of workers at offering firms are eligible (0.90 x 0.80 = 0.72)"
+note = "The product is a derived estimate of workers who are themselves offered coverage; 0.90 counts any worker at an offering firm. Sim's esi_worker_offer_rate is share of employed workers offered ESI."
+
+[[target]]
+id = "esi_takeup_2019"
+metric = "esi_takeup_rate"
+year = 2019
+value = 0.76
+low = 0.73
+high = 0.79
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 3: 76% of eligible workers enroll in their firm's plan"
+note = "Low/high is a judgment band of about 3 points; KFF standard errors were not retrieved."
+
+[[target]]
+id = "esi_premium_single_2019"
+metric = "derived:esi_avg_premium_single_usd"
+year = 2019
+value = 7188
+low = 7188
+high = 7188
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 1: average annual single premium $7,188"
+note = "US dollars per year. Total premium (employer plus worker)."
+
+[[target]]
+id = "esi_premium_family_2019"
+metric = "derived:esi_avg_premium_family_usd"
+year = 2019
+value = 20576
+low = 20576
+high = 20576
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 1: average annual family premium $20,576"
+note = "US dollars per year."
+
+[[target]]
+id = "esi_worker_contrib_single_2019"
+metric = "derived:esi_worker_contribution_single_usd"
+year = 2019
+value = 1242
+low = 1242
+high = 1242
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 6: single $1,242 (18% of premium)"
+note = ""
+
+[[target]]
+id = "esi_worker_contrib_family_2019"
+metric = "derived:esi_worker_contribution_family_usd"
+year = 2019
+value = 6015
+low = 6015
+high = 6015
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 6: family $6,015 (30% of premium)"
+note = ""
+
+[[target]]
+id = "esi_worker_share_single_2019"
+metric = "derived:esi_worker_premium_share_single"
+year = 2019
+value = 0.18
+low = 0.17
+high = 0.19
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 6: 18% of single premium"
+note = ""
+
+[[target]]
+id = "esi_worker_share_family_2019"
+metric = "derived:esi_worker_premium_share_family"
+year = 2019
+value = 0.3
+low = 0.29
+high = 0.31
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 6: 30% of family premium"
+note = ""
+
+[[target]]
+id = "esi_worker_share_nhe_2019"
+metric = "derived:esi_worker_premium_share_nhe"
+year = 2019
+value = 0.27
+low = 0.27
+high = 0.27
+tolerance = 0.08
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 24: employee contribution $283.9B of employer-sponsored premiums $1,050.3B (27.0%); employer share 73.0%"
+note = "NHE basis (all employers including public); compare to worker_premium_contributions / (premiums paid) in the sim."
+
+[[target]]
+id = "esi_self_funded_covered_workers_2019"
+metric = "derived:self_funded_share_of_covered_workers"
+year = 2019
+value = 0.61
+low = 0.61
+high = 0.61
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 10: 61% of covered workers in partially or fully self-funded plans (17% in firms with 3-199 workers; 80% in firms with 200+)"
+note = "Sim's self_funded_share is the share of OFFERING EMPLOYERS that self-fund (a firm count), which is far lower than the worker share because small firms rarely self-fund. Compute the worker-weighted version in the runner before comparing. A firm-level KFF figure was not found."
+
+[[target]]
+id = "esi_hdhp_so_2019"
+metric = "derived:hdhp_savings_option_share_of_covered_workers"
+year = 2019
+value = 0.3
+low = 0.3
+high = 0.3
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 8: 30% of covered workers in an HDHP/SO"
+note = "KFF 2019 average single deductible among covered workers with one: $1,655."
+
+[[target]]
+id = "esi_ave_deductible_2019"
+metric = "derived:esi_avg_deductible_single_usd"
+year = 2019
+value = 1655
+low = 1655
+high = 1655
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2019 (full report; sections 1, 2, 6, 7, 10), Section 7: average general annual deductible for single coverage $1,655 (among the 82% of covered workers with one)"
+note = ""
+
+[[target]]
+id = "benchmark_premium_2019"
+metric = "derived:marketplace_benchmark_premium_monthly_usd"
+year = 2019
+value = 478
+low = 478
+high = 478
+tolerance = 0.05
+source = "KFF, Average Marketplace Benchmark Premiums (state indicator): US average second-lowest-cost silver plan, 40-year-old, 2019 = $478/month ($481 in 2018)"
+note = "US dollars per month before subsidies."
+
+[[target]]
+id = "private_medicare_price_ratio_2019"
+metric = "derived:private_to_medicare_hospital_price_ratio"
+year = 2019
+value = 2.47
+low = 2.24
+high = 2.52
+tolerance = 0.1
+source = "RAND, Prices Paid to Hospitals by Private Health Plans (RRA1144-1, Round 4): 247% of Medicare in 2018 (Round 3), 224% in 2020 overall, 252% in 2020 among contributors common to both rounds"
+note = "Hospital inpatient plus outpatient, employer-sponsored plans. The drop to 224% reflects data-mix change toward low-price states, not falling prices at the same hospitals. 2019 itself is not reported; 2.47 is the 2018 level. RAND Round 5.1 reports 254% for 2022."
+
+[[target]]
+id = "crude_death_rate_2019"
+metric = "derived:crude_death_rate_per_100k"
+year = 2019
+value = 869.7
+low = 869.7
+high = 869.7
+tolerance = 0.05
+source = "NCHS NVSR 70(8): 2,854,838 deaths, crude death rate 869.7 per 100,000"
+note = "Compare with deaths_total / population x 100,000 in the sim's year. Age structure of the synthetic population drives this."
+
+[[target]]
+id = "age_adj_death_rate_2019"
+metric = "derived:age_adjusted_death_rate_per_100k"
+year = 2019
+value = 715.2
+low = 715.2
+high = 715.2
+tolerance = 0.05
+source = "NCHS NVSR 70(8): age-adjusted 715.2 per 100,000 (2000 US standard population)"
+note = "Requires direct standardisation of the sim's deaths by age."
+
+[[target]]
+id = "death_rate_age_under1_2019"
+metric = "derived:death_rate_per_100k_age_under1"
+year = 2019
+value = 553.0
+low = 536.4
+high = 569.6
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age under1"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_1_4_2019"
+metric = "derived:death_rate_per_100k_age_1_4"
+year = 2019
+value = 23.3
+low = 22.6
+high = 24.0
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 1-4"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_5_14_2019"
+metric = "derived:death_rate_per_100k_age_5_14"
+year = 2019
+value = 13.4
+low = 13.0
+high = 13.8
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 5-14"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_15_24_2019"
+metric = "derived:death_rate_per_100k_age_15_24"
+year = 2019
+value = 69.7
+low = 67.6
+high = 71.8
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 15-24"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_25_34_2019"
+metric = "derived:death_rate_per_100k_age_25_34"
+year = 2019
+value = 128.8
+low = 124.9
+high = 132.7
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 25-34"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_35_44_2019"
+metric = "derived:death_rate_per_100k_age_35_44"
+year = 2019
+value = 199.2
+low = 193.2
+high = 205.2
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 35-44"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_45_54_2019"
+metric = "derived:death_rate_per_100k_age_45_54"
+year = 2019
+value = 392.4
+low = 380.6
+high = 404.2
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 45-54"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_55_64_2019"
+metric = "derived:death_rate_per_100k_age_55_64"
+year = 2019
+value = 883.3
+low = 856.8
+high = 909.8
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 55-64"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_65_74_2019"
+metric = "derived:death_rate_per_100k_age_65_74"
+year = 2019
+value = 1764.6
+low = 1711.7
+high = 1817.5
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 65-74"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_75_84_2019"
+metric = "derived:death_rate_per_100k_age_75_84"
+year = 2019
+value = 4308.3
+low = 4179.1
+high = 4437.5
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 75-84"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "death_rate_age_85plus_2019"
+metric = "derived:death_rate_per_100k_age_85plus"
+year = 2019
+value = 13228.6
+low = 12831.7
+high = 13625.5
+tolerance = 0.12
+source = "NCHS, Deaths: Final Data for 2019, NVSR 70(8), Table 2, total both sexes, age 85+"
+note = "Deaths per 100,000 population in the age band. 'Under 1' is per 100,000 population, not per live birth."
+
+[[target]]
+id = "infant_mortality_2019"
+metric = "derived:infant_mortality_per_1000_births"
+year = 2019
+value = 5.58
+low = 5.58
+high = 5.58
+tolerance = 0.1
+source = "NCHS NVSR 70(8): 5.58 infant deaths per 1,000 live births"
+note = "Only meaningful if the sim models births and infant deaths separately."
+
+[[target]]
+id = "medical_debt_prevalence_2019"
+metric = "derived:medical_debt_collections_prevalence"
+year = 2019
+value = 0.18
+low = 0.15
+high = 0.22
+tolerance = 0.2
+source = "Kluender et al., 'Medical Debt in the United States, 2009-2020', JAMA 2021: 17.8% of individuals with medical debt in collections on credit reports in June 2020 (TransUnion 10% panel); CFPB, Medical Debt Burden in the United States (Mar 2022): 58% of collection tradelines are medical"
+note = "UNVERIFIED: the June 2020 figure is used as a proxy for 2019 (debt fell over 2018-2020, so 2019 was probably slightly higher); low and high are a judgment band. Share of adults with a credit record, not of the whole population."
+
+[[target]]
+id = "medical_debt_outstanding_2019"
+metric = "derived:medical_debt_collections_outstanding_usd_per_capita"
+year = 2019
+value = 300
+low = 247
+high = 427
+tolerance = 0.35
+source = "CFPB, Medical Debt Burden in the United States (Mar 2022), footnote 10: estimates of medical debt in collections range from $81B (Health Affairs 2018, CFPB Consumer Credit Panel) to $88B (CFPB, June 2021) to over $140B (Kluender et al. JAMA, June 2020); per capita on 328M residents: $247 to $427"
+note = "US dollars per resident. Credit-report collections only; all unpaid medical bills (not in collections) are larger. Compare with medical_debt_outstanding / population (note sim cents)."
+
+[[target]]
+id = "medical_bankruptcy_2019"
+metric = "derived:medical_bankruptcies_per_100k"
+year = 2019
+value = 50
+low = 9
+high = 162
+tolerance = 1.0
+source = "Contested. Dobkin, Finkelstein, Kluender, Notowidigdo, AER 2018 'The Economic Consequences of Hospital Admissions': hospital admissions explain under 5% of bankruptcies (about 4% of 774,940 total 2019 filings, uscourts.gov = about 31,000 = 9 per 100,000 residents). Himmelstein, Lawless, Thorne, Foohey, Woolhandler, AJPH 2019 'Medical Bankruptcy: Still Common Despite the ACA': 66.5% of filers cite medical expenses or illness-related work loss = about 530,000 a year = 162 per 100,000"
+note = "UNVERIFIED (partly): range spans a factor of 18 because the studies answer different questions (hospital-admission-triggered vs self-reported contributing factor). Value 50 is a log-scale-ish midpoint, not a measurement; use the range, not the point. Total-filings count came from a search summary of a uscourts.gov release and was not re-read at the source."
+
+[[target]]
+id = "hospitals_total_2019"
+metric = "derived:hospitals_total"
+year = 2019
+value = 6090
+low = 6090
+high = 6090
+tolerance = 0.05
+source = "AHA Fast Facts on U.S. Hospitals 2021 (2019 AHA Annual Survey): 6,090 hospitals"
+note = "Scale by population; the sim's provider_count is not a hospital count unless providers are hospitals."
+
+[[target]]
+id = "hospitals_community_2019"
+metric = "derived:community_hospitals"
+year = 2019
+value = 5141
+low = 5141
+high = 5141
+tolerance = 0.05
+source = "AHA Fast Facts on U.S. Hospitals 2021 (2019 AHA Annual Survey): 5,141 community hospitals (1,805 rural, 3,336 urban)"
+note = ""
+
+[[target]]
+id = "hospital_beds_per_1000_2019"
+metric = "derived:community_hospital_beds_per_1000"
+year = 2019
+value = 2.4
+low = 2.4
+high = 2.4
+tolerance = 0.08
+source = "AHA Fast Facts on U.S. Hospitals 2021 (2019 AHA Annual Survey): 787,995 staffed beds in community hospitals, divided by 328.25M residents (population implied by NCHS crude death rate)"
+note = "Total staffed beds in all hospitals 919,559 (2.80 per 1,000)."
+
+[[target]]
+id = "physicians_per_10k_2019"
+metric = "derived:physicians_patient_care_per_10k"
+year = 2019
+value = 28.2
+low = 27.0
+high = 29.0
+tolerance = 0.1
+source = "AMA Physician Masterfile via NCHS Health, United States 2020-2021, Table DocSt: 28.2 professionally active physicians in patient care per 10,000 residents in 2019"
+note = "AAMC's State Physician Workforce Data Report 2019 gives 277.8 active physicians per 100,000 for 2018 (all active physicians, wider definition; seen via a search summary only). Low/high band is a judgment."
+
+[[target]]
+id = "rural_closures_2019"
+metric = "derived:rural_hospital_closures_per_year"
+year = 2019
+value = 17
+low = 10
+high = 17
+abs_tolerance = 4.0
+source = "Sheps Center, Rural Hospital Closures (rural hospital closures and conversions since 2010): 17 in 2019 (10 complete closures, 7 converted)"
+note = "Low is complete closures only. Count per year nationally (about 1,805 rural community hospitals); scale by sim provider count. Use abs_tolerance because it is a small count."
+
+[[target]]
+id = "unemployment_2019"
+metric = "avg_unemployment_rate"
+year = 2019
+value = 0.0368
+low = 0.0368
+high = 0.037
+abs_tolerance = 0.0005
+source = "BLS Current Population Survey series LNS14000000 (via FRED UNRATE), mean of the twelve 2019 monthly values = 3.675%; BLS release gives 3.7%"
+note = "Exogenous input in historical macro mode, so this checks the macro path, not the model."

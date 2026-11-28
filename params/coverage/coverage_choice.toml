@@ -1,0 +1,251 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.choice.premium_weight"
+value = 2.0
+low = 1.0
+high = 5.0
+unit = "multiple of out-of-pocket weight"
+source = "Abaluck and Gruber 2011 (premium weighted several times more than expected out-of-pocket)"
+evidence = "estimated"
+note = "Extra salience of premium differences between plans relative to expected out-of-pocket cost; applied only when comparing plans, not when deciding whether to be covered at all (that margin uses weight one)."
+
+[[param]]
+key = "coverage.choice.switch_cost"
+value = 1200
+low = 300
+high = 3000
+unit = "USD per year"
+source = "Handel 2013 (inertia worth about $2,000 in a firm's plan choice)"
+evidence = "estimated"
+note = "Cost of changing plan."
+
+[[param]]
+key = "coverage.choice.attention_base"
+value = 0.3
+low = 0.05
+high = 0.6
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+note = "Chance of reviewing the options at open enrollment for a person of zero literacy."
+
+[[param]]
+key = "coverage.choice.attention_literacy"
+value = 0.5
+low = 0.2
+high = 0.9
+unit = "probability added per unit of literacy"
+source = "none; guess"
+evidence = "assumption"
+note = "Added review probability."
+
+[[param]]
+key = "coverage.choice.logit_scale"
+value = 700
+low = 200
+high = 2000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Noise scale of choice among options (smaller for more literate people)."
+
+[[param]]
+key = "coverage.choice.risk_scale_wealth"
+value = 20000
+low = 5000
+high = 60000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Wealth scale in the certainty equivalent of out-of-pocket risk; the minimum of income and this is used."
+
+[[param]]
+key = "coverage.choice.present_bias_weight"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "share of the present-bias effect applied"
+source = "none; guess"
+evidence = "assumption"
+note = "Discount applied to insurance benefits because premiums are paid now and benefits later; 0 turns present bias off."
+
+[[param]]
+key = "coverage.choice.bankruptcy_income_share"
+value = 0.25
+low = 0.0
+high = 0.5
+unit = "share of income"
+source = "US wage garnishment limit 25% of disposable earnings (CCPA); bankruptcy discharge caps exposure"
+evidence = "estimated"
+note = "Maximum a household can lose to medical bills beyond its assets (Mahoney 2015)."
+
+[[param]]
+key = "coverage.choice.spend_grid"
+value = 24
+low = 12
+high = 48
+unit = "points"
+source = "none; guess"
+evidence = "assumption"
+note = "Quantile points used to integrate over spending."
+
+[[param]]
+key = "coverage.choice.sample_existing_weight"
+value = 1.0
+low = 0.0
+high = 2.0
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Weight of existing alternatives in candidate fitness."
+
+[[param]]
+key = "coverage.choice.hsa_use"
+value = 0.4
+low = 0.0
+high = 1.0
+unit = "share of the statutory limit contributed"
+source = "EBRI 2023 HSA survey (average contribution about $2,000 against a $3,850 limit)"
+evidence = "estimated"
+note = "Tax value of an HSA."
+
+[[param]]
+key = "coverage.choice.sharing_affinity"
+value = 0.04
+low = 0.0
+high = 0.15
+unit = "share of people"
+source = "Medi-Share and similar ministries cover about 1 million people, 0.3% of the US population; affinity share is wider"
+evidence = "assumption"
+note = "People who would consider a sharing ministry."
+
+[[param]]
+key = "coverage.choice.sharing_denial_fear"
+value = 0.35
+low = 0.0
+high = 0.8
+unit = "discount on promised payments"
+source = "none; guess"
+evidence = "assumption"
+note = "Members value a ministry's promises at less than face value."
+
+[[param]]
+key = "coverage.choice.mandate_response"
+value = 1.0
+low = 0.0
+high = 2.0
+unit = "multiple"
+source = "none; guess"
+evidence = "assumption"
+note = "Weight of a mandate penalty in the choice."
+
+[[param]]
+key = "coverage.choice.special_enrollment_days"
+value = 60
+low = 30
+high = 90
+unit = "days"
+source = "ACA special enrollment period 60 days"
+evidence = "measured"
+note = "Window after a qualifying event."
+
+[[param]]
+key = "coverage.choice.uninsured_stigma"
+value = 0
+low = 0
+high = 500
+unit = "USD per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Non-monetary cost of being uninsured."
+
+[[param]]
+key = "coverage.choice.high_cost_class"
+value = 8
+low = 6
+high = 10
+unit = "risk class"
+source = "none; guess"
+evidence = "assumption"
+note = "Risk class at which the very sick are treated as having pre-existing conditions (ministries, short-term plans)."
+
+[[param]]
+key = "coverage.advisor.use_base"
+value = 0.1
+low = 0.0
+high = 0.4
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+note = "Share who consult an advisor in a year."
+
+[[param]]
+key = "coverage.advisor.use_low_literacy"
+value = 0.2
+low = 0.0
+high = 0.5
+unit = "probability added at zero literacy"
+source = "none; guess"
+evidence = "assumption"
+note = "Added advisor use among the low literate."
+
+[[param]]
+key = "coverage.advisor.fee_only_fee"
+value = 180
+low = 50
+high = 500
+unit = "USD per consultation"
+source = "none; guess"
+evidence = "assumption"
+note = "Fee-only advisor fee."
+
+[[param]]
+key = "coverage.advisor.commission_steer"
+value = 700
+low = 0
+high = 2000
+unit = "USD of utility"
+source = "Anagol, Cole and Sarkar 2013 (commissioned advisors push high-commission products)"
+evidence = "assumption"
+note = "Utility push toward the highest-commission option when the advisor is conflicted."
+
+[[param]]
+key = "coverage.advisor.fee_only_noise"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "multiple of normal choice noise"
+source = "none; guess"
+evidence = "assumption"
+note = "Fee-only advice makes choices closer to the best value."
+
+[[param]]
+key = "coverage.advisor.disclosed_steer"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "multiple of the undisclosed push"
+source = "none; guess"
+evidence = "assumption"
+note = "Disclosure halves, but does not remove, the steering."
+
+[[param]]
+key = "coverage.advisor.dishonest_steer"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "multiple"
+source = "none; guess"
+evidence = "assumption"
+note = "Dishonest advisors ignore disclosure."
+
+[[param]]
+key = "coverage.advisor.upfront_commission_pool"
+value = 0.4
+low = 0.0
+high = 1.0
+unit = "share"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of premium commission a commission advisor keeps as income (rest is overhead)."

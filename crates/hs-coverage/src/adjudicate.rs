@@ -1,0 +1,691 @@
+//! Adjudication: how a booked episode is split among payers and the patient.
+//!
+//! For each payer, in coordination-of-benefits order, the allowed amount comes from network status, administered
+//! schedules, reference prices and surprise-billing protection; cost sharing follows deductible, coinsurance, copay
+//! and out-of-pocket-maximum accumulators that reset each plan year; secondary payers pay what the primary left
+//! within the allowed amount (never more than they would have paid as primary). Private bearers can deny claims
+//! (prior authorization, administrative denials, and, for dishonest bearers, valid claims), the patient can appeal,
+//! and enforcement can catch the dishonest.
+//!
+//! The invariant (tested): `billed = private_paid + public_paid + patient_owes + written_off`.
+
+use crate::Coverage;
+use crate::actuarial::Terms;
+use crate::product::{Product, ProductKind, Segment, pays_bills};
+use crate::util::{money, salt, u01};
+use hs_core::care::{CareNeed, ServiceLine, Urgency};
+use hs_core::contract::{Network, PaymentMode, Trigger};
+use hs_core::ctx::Ctx;
+use hs_core::ids::{EnterpriseId, PersonId, ProductId};
+use hs_core::people::{HolderRole, People};
+use hs_core::rng::{StreamKind, hash_combine};
+use hs_core::units::{Money, Month};
+use hs_market_api::{Adjudication, Booking, CareOffer, CoverageRef, Enterprises, PayerContext, PayerKey, PublicProgram};
+use smallvec::SmallVec;
+
+/// A holding in coordination-of-benefits order.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Held {
+    pub product: ProductId,
+    pub order: u8,
+}
+
+/// Services that need prior authorization when the need is not an emergency.
+fn needs_prior_auth(s: ServiceLine) -> bool {
+    matches!(
+        s,
+        ServiceLine::Imaging
+            | ServiceLine::InpatientSurgical
+            | ServiceLine::OutpatientSurgery
+            | ServiceLine::PharmacyBrand
+            | ServiceLine::PharmacySpecialty
+            | ServiceLine::OncologyChemo
+            | ServiceLine::Rehab
+    )
+}
+
+/// The small, copyable facts about a product the claim path needs while it mutates state.
+#[derive(Clone, Copy)]
+pub(crate) struct PInfo {
+    pub id: ProductId,
+    pub kind: ProductKind,
+    pub owner: crate::product::Owner,
+    pub program: Option<PublicProgram>,
+}
+
+impl PInfo {
+    pub(crate) fn of(p: &Product) -> PInfo {
+        PInfo { id: p.id, kind: p.kind, owner: p.owner, program: p.program() }
+    }
+    pub(crate) fn bearer(&self) -> Option<EnterpriseId> {
+        match self.owner {
+            crate::product::Owner::Bearer(e) | crate::product::Owner::Pool(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+
+struct Allowed {
+    amount: Money,
+    /// Provider writes this off (contractual or protected).
+    written_off: Money,
+    /// Patient owes this on top (balance bill, amount above a reference price).
+    extra: Money,
+    /// Cost sharing uses out-of-network rates.
+    oon: bool,
+}
+
+impl Coverage {
+    /// Active bill-paying holdings in coordination-of-benefits order (lower pays first).
+    pub(crate) fn ordered_payers(&self, people: &People, person: PersonId, now: Month) -> SmallVec<[Held; 4]> {
+        let employed_large = people
+            .employer(person)
+            .and_then(|e| self.employers.get(e.idx()))
+            .is_some_and(|r| r.e.workforce.headcount as f64 >= self.p.esi_cobra_min_headcount);
+        let has_employer_plan = people.active_holdings(person, now).any(|h| self.products[h.product.idx()].segment == Segment::Group);
+        let mut v: SmallVec<[Held; 4]> = SmallVec::new();
+        for h in people.active_holdings(person, now) {
+            let prod = &self.products[h.product.idx()];
+            if !pays_bills(prod.kind) {
+                continue;
+            }
+            let order = match prod.kind {
+                ProductKind::Public(PublicProgram::UniversalCatastrophic) => 0,
+                ProductKind::Public(PublicProgram::OtherDirect) => 1,
+                ProductKind::Public(PublicProgram::Medicare) => {
+                    if employed_large && has_employer_plan { 5 } else { 2 }
+                }
+                ProductKind::Public(PublicProgram::SinglePayer | PublicProgram::UniversalBasic) => 2,
+                ProductKind::Public(PublicProgram::Medicaid) => 9,
+                ProductKind::Public(PublicProgram::Backstop) => 10,
+                ProductKind::Wraparound => 6,
+                ProductKind::Sharing => 7,
+                ProductKind::Lmo => 4,
+                _ => {
+                    if h.holder_role == HolderRole::Primary { 2 } else { 3 }
+                }
+            };
+            v.push(Held { product: h.product, order });
+        }
+        v.sort_by_key(|h| (h.order, h.product.0));
+        v
+    }
+
+    /// Cost-sharing terms and the primary-care copay (dollars) that apply to this person on this product.
+    pub(crate) fn plan_terms(&self, people: &People, person: PersonId, prod: &Product) -> (Terms, f64) {
+        if let Some(program) = prod.program() {
+            let hh = people.household[person.idx()];
+            return self.program_terms(program, self.fpl_ratio(people, person), people.household_income(hh));
+        }
+        let hh_income = people.household_income(people.household[person.idx()]).dollars();
+        let scale = hh_income.max(0.0) / self.p.fin_median_income;
+        let mut t = Terms::from_spec(&prod.spec.cost_sharing, scale);
+        let csr = self.pc.csr[person.idx()];
+        if csr > 0 && (prod.av - self.p.aca_silver_av).abs() < 0.05 {
+            let s = ((1.0 - csr as f64 / 100.0) / (1.0 - prod.av).max(0.01)).clamp(0.0, 1.0);
+            t = t.scaled(s);
+        }
+        (t, prod.spec.cost_sharing.copay_primary.dollars())
+    }
+
+    /// Does the product cover this need at all?
+    fn covers_need(&self, prod: &Product, need: &CareNeed) -> bool {
+        let s = &prod.spec.scope;
+        if !s.services.is_empty() && !s.services.contains(&need.service) {
+            return false;
+        }
+        if !s.conditions.is_empty() && need.condition.0 != 0 && !s.conditions.contains(&need.condition) {
+            return false;
+        }
+        if prod.kind == ProductKind::Lmo {
+            let c = &need.consequence_if_forgone;
+            return c.added_mortality_hazard as f64 >= self.p.adj_lmo_function_hazard || c.added_disability as f64 >= self.p.adj_lmo_function_hazard;
+        }
+        true
+    }
+
+    /// The unit cap of a reference-pricing rule for this claim (per resource unit), if one applies.
+    fn reference_cap(&self, prod: &Product, need: &CareNeed, region: usize) -> Option<Money> {
+        let m = self.medicare_unit(need.service, region) * need.base_units as f64;
+        if let PaymentMode::ReferencePrice { fraction } = prod.spec.payment {
+            return Some(money(m * fraction as f64));
+        }
+        if self.pol.prices.reference_pricing && need.shoppable && prod.program().is_none() {
+            return Some(money(m * self.p.adj_policy_reference_multiple));
+        }
+        None
+    }
+
+    fn allowed_amount(&self, prod: &Product, key: PayerKey, need: &CareNeed, offer: &CareOffer, billed: Money, region: usize) -> Allowed {
+        if let Some(program) = prod.program() {
+            let cap = self.admin_price(program, need.service, region).map(|u| money(u * need.base_units as f64));
+            let amount = cap.map_or(billed, |c| c.min(billed));
+            return Allowed { amount, written_off: billed - amount, extra: Money::ZERO, oon: false };
+        }
+        let quoted = offer.price_for(key).unwrap_or(billed).min(billed);
+        let open = matches!(prod.spec.scope.network, Network::Open);
+        let in_net = open || offer.in_network_for.contains(&key) || prod.kind == ProductKind::Sharing;
+        let mut a = Allowed { amount: quoted, written_off: billed - quoted, extra: Money::ZERO, oon: false };
+        if !in_net {
+            let protected = self.pol.prices.surprise_billing_protection && matches!(need.urgency, Urgency::Emergent);
+            if protected {
+                let qpa = self.snap.private_unit.get(region * ServiceLine::COUNT + need.service.index()).copied().unwrap_or(Money::ZERO);
+                let qpa = if qpa.0 > 0 { qpa.mul_f64(need.base_units as f64) } else { billed.mul_f64(self.p.adj_oon_allowed_share) };
+                a.amount = qpa.min(billed);
+                a.written_off = billed - a.amount;
+            } else {
+                match prod.spec.scope.network {
+                    Network::Broad => {
+                        a.amount = billed.mul_f64(self.p.adj_oon_allowed_share);
+                        a.extra = billed - a.amount;
+                        a.written_off = Money::ZERO;
+                        a.oon = true;
+                    }
+                    _ => {
+                        // Narrow and exclusive networks pay nothing outside the network except emergencies.
+                        a.amount = Money::ZERO;
+                        a.extra = billed;
+                        a.written_off = Money::ZERO;
+                        a.oon = true;
+                    }
+                }
+            }
+        }
+        if let Some(cap) = self.reference_cap(prod, need, region)
+            && a.amount > cap {
+                a.extra += a.amount - cap;
+                a.amount = cap;
+            }
+        a
+    }
+
+    /// Cost sharing on `allowed` for a payer, updating plan-year accumulators. Returns `(member cost, part toward deductible)`.
+    #[allow(clippy::too_many_arguments)]
+    fn cost_share(&mut self, person: PersonId, prod_id: ProductId, terms: &Terms, copay: f64, allowed: Money, need: &CareNeed, oon: bool, year: u32, update: bool) -> Money {
+        let (ded_paid, oop_paid) = self.pc.accum_of(person, prod_id, year);
+        let ded_cap = money(terms.ded);
+        let ded_rem = (ded_cap - ded_paid).non_negative();
+        let preventive_free = self.pol.insurance.essential_benefits && need.urgency == Urgency::Preventive && self.p.adj_hdhp_preventive_free >= 0.5;
+        let mut part_ded = Money::ZERO;
+        let member = if preventive_free {
+            Money::ZERO
+        } else if copay > 0.0 && matches!(need.service, ServiceLine::PrimaryCare | ServiceLine::Telehealth) && !oon {
+            money(copay * need.base_units.ceil().max(1.0) as f64).min(allowed)
+        } else {
+            part_ded = allowed.min(ded_rem);
+            let coins = if oon { terms.coins.max(self.p.adj_oon_coinsurance_floor) } else { terms.coins };
+            part_ded + (allowed - part_ded).mul_f64(coins)
+        };
+        let room = if terms.oop_max.is_finite() { (money(terms.oop_max) - oop_paid).non_negative() } else { Money::MAX };
+        let member = member.min(room).min(allowed);
+        if update {
+            let a = self.pc.accum_mut(person, prod_id, year);
+            a.ded += part_ded.min(member);
+            a.oop += member;
+        }
+        member
+    }
+
+    /// Denial machinery for a private bearer's claim. Returns `(denied, extra admin cost, consumer time)`.
+    #[allow(clippy::too_many_arguments)]
+    fn denial(&mut self, ctx: &Ctx, ents: &Enterprises, people: &People, need: &CareNeed, bearer: Option<EnterpriseId>, plan_pay: Money, admin: &mut Money, time: &mut Money) -> bool {
+        if plan_pay <= Money::ZERO {
+            return false;
+        }
+        let key = hash_combine(need.person.raw(), need.episode_id.0 ^ ((need.service.index() as u64) << 56));
+        let u = |k: u32| u01(&ctx.seeds, StreamKind::Market, key, ctx.month.0, salt::DENIAL + k);
+        let tv = self.hot_time_value();
+        let mut initial = false;
+        let mut administrative = true;
+        if self.p.adj_pa_services >= 0.5 && needs_prior_auth(need.service) && need.urgency != Urgency::Emergent && u(1) < self.p.adj_prior_auth_prob {
+            *admin += money(self.p.adj_prior_auth_admin_cost);
+            *time += tv.mul_f64(self.p.adj_prior_auth_hours);
+            if u(2) < self.p.adj_prior_auth_denial {
+                initial = true;
+            }
+        }
+        if u(3) < self.p.adj_honest_denial_rate {
+            initial = true;
+        }
+        if let Some(b) = bearer {
+            let honesty = ents.get(b).conduct.honesty as f64;
+            if u(4) >= honesty {
+                // A valid claim is denied dishonestly; enforcement may catch it.
+                if u(5) < self.pol.consumer.fraud_enforcement as f64 * self.p.rating_dishonesty_catch_scale {
+                    self.record_catch(ctx, b, plan_pay);
+                    return false;
+                }
+                initial = true;
+                administrative = false;
+            }
+        }
+        if !initial {
+            return false;
+        }
+        if administrative && u(6) < self.p.adj_resubmission_success {
+            return false;
+        }
+        let lit = people.health_literacy[need.person.idx()] as f64;
+        if u(7) < self.p.adj_appeal_base + self.p.adj_appeal_literacy * lit {
+            *time += tv.mul_f64(self.p.adj_appeal_hours);
+            if u(8) < self.p.adj_appeal_success {
+                return false;
+            }
+        }
+        true
+    }
+
+    fn record_catch(&mut self, ctx: &Ctx, b: EnterpriseId, claim: Money) {
+        let fine = claim.mul_f64(self.p.adj_fraud_fine_multiple);
+        self.credit_ent(b, -fine);
+        self.gov.fines_month += fine;
+        self.ledger.fines += fine;
+        if let Some(bear) = self.bearers.get_mut(&b) {
+            bear.caught = bear.caught.saturating_add(1);
+        }
+        let _ = ctx;
+    }
+
+    /// Time value per hour in cents.
+    pub(crate) fn hot_time_value(&self) -> Money {
+        money(self.p.adj_time_value)
+    }
+
+    /// Queue a change of an enterprise's capital, applied at the end of the month (adjudication only reads `Enterprises`).
+    pub(crate) fn credit_ent(&mut self, e: EnterpriseId, m: Money) {
+        *self.pending_capital.entry(e).or_insert(Money::ZERO) += m;
+    }
+
+    /// Admin cost multiplier from payer fragmentation in the region.
+    fn frag_multiplier(&self, region: usize) -> f64 {
+        let n = self.payers_region.get(region).copied().unwrap_or(1).max(1) as f64;
+        1.0 + self.p.adj_fragmentation_elasticity * n.ln()
+    }
+
+    // ------------------------------------------------------------------ payer context
+
+    /// How a person could pay for a need right now.
+    pub(crate) fn payer_context_impl(&self, people: &People, person: PersonId, now: Month) -> PayerContext {
+        let year = now.year().0;
+        let mut coverage: SmallVec<[CoverageRef; 3]> = SmallVec::new();
+        for h in self.ordered_payers(people, person, now) {
+            let prod = &self.products[h.product.idx()];
+            let (terms, _) = self.plan_terms(people, person, prod);
+            let (ded_paid, oop_paid) = self.pc.accum_of(person, h.product, year);
+            let covers: SmallVec<[ServiceLine; 8]> =
+                if prod.spec.scope.services.is_empty() { ServiceLine::ALL.iter().copied().collect() } else { prod.spec.scope.services.iter().copied().collect() };
+            let payer = match prod.program() {
+                Some(p) => PayerKey::Public(p),
+                None => PayerKey::Product(prod.id),
+            };
+            coverage.push(CoverageRef {
+                payer,
+                risk_bearer: prod.risk_bearer(),
+                order: h.order,
+                deductible_remaining: (money(terms.ded) - ded_paid).non_negative(),
+                oop_remaining: if terms.oop_max.is_finite() { Some((money(terms.oop_max) - oop_paid).non_negative()) } else { None },
+                covers,
+                has_network: !matches!(prod.spec.scope.network, Network::Open) && prod.program().is_none_or(|p| p == PublicProgram::UniversalBasic),
+            });
+        }
+        PayerContext {
+            person,
+            region: people.region[person.idx()],
+            coverage,
+            liquidity: self.liquidity(people, person, now),
+            charity_eligible: self.charity_eligible(people, person),
+            advisor: self.pc.advisor.get(person.idx()).copied().flatten(),
+        }
+    }
+
+    // ------------------------------------------------------------------ the main routine
+
+    /// Adjudicate a booked episode (see the module docs).
+    pub(crate) fn adjudicate_impl(&mut self, ctx: &mut Ctx, people: &People, ents: &Enterprises, need: &CareNeed, offer: &CareOffer, booking: &Booking) -> Adjudication {
+        let now = ctx.month;
+        let year = now.year().0;
+        let person = need.person;
+        self.pc.ensure(people.len());
+        let mut out = Adjudication {
+            allowed: Money::ZERO,
+            private_paid: Money::ZERO,
+            public_paid: Money::ZERO,
+            patient_owes: Money::ZERO,
+            written_off: Money::ZERO,
+            denied: false,
+            product: None,
+            payer_admin: Money::ZERO,
+        };
+        if !booking.delivered {
+            return out;
+        }
+        self.stat_year.claims += 1;
+        let billed = booking.billed.non_negative();
+        let region = (offer.region.idx()).min(self.n_regions - 1);
+        let held = self.ordered_payers(people, person, now);
+        let mut time = Money::ZERO;
+        let mut cs_resp = Money::ZERO;
+        let mut extra = Money::ZERO;
+        let mut wo = Money::ZERO;
+        let mut primary_allowed: Option<Money> = None;
+        let mut total_paid = Money::ZERO;
+        let frag = self.frag_multiplier(region);
+        let medicaid_holder = held.iter().any(|h| matches!(self.products[h.product.idx()].kind, ProductKind::Public(PublicProgram::Medicaid)));
+        for h in held.iter() {
+            let idx = h.product.idx();
+            if !self.covers_need(&self.products[idx], need) {
+                continue;
+            }
+            let pi = PInfo::of(&self.products[idx]);
+            let key = match pi.program {
+                Some(p) => PayerKey::Public(p),
+                None => PayerKey::Product(pi.id),
+            };
+            let (terms, copay) = self.plan_terms(people, person, &self.products[idx]);
+            // Sharing ministries pay a share of what is left after insurance, at their discretion.
+            if pi.kind == ProductKind::Sharing {
+                if let Some(a0) = primary_allowed {
+                    let pay = self.sharing_pay(ctx, ents, people, idx, need, cs_resp.min(a0));
+                    if pay > Money::ZERO {
+                        cs_resp -= pay;
+                        out.private_paid += pay;
+                        total_paid += pay;
+                        out.product.get_or_insert(pi.id);
+                        self.products[idx].exp.claims += pay.dollars();
+                    }
+                } else {
+                    let a = self.allowed_amount(&self.products[idx], key, need, offer, billed, region);
+                    let pay = self.sharing_pay(ctx, ents, people, idx, need, a.amount);
+                    primary_allowed = Some(a.amount);
+                    cs_resp = a.amount - pay;
+                    extra += a.extra;
+                    wo += a.written_off;
+                    out.allowed = a.amount;
+                    out.private_paid += pay;
+                    total_paid += pay;
+                    out.product = Some(pi.id);
+                    self.products[idx].exp.claims += pay.dollars();
+                }
+                continue;
+            }
+            match primary_allowed {
+                None => {
+                    let a = self.allowed_amount(&self.products[idx], key, need, offer, billed, region);
+                    if a.amount.is_zero() && a.extra == billed && billed > Money::ZERO {
+                        // Not covered here (outside an exclusive network); the next payer may still be primary.
+                        continue;
+                    }
+                    let member = self.cost_share(person, pi.id, &terms, copay, a.amount, need, a.oon, year, true);
+                    let mut plan_pay = a.amount - member;
+                    let mut admin = money(self.p.adj_claim_admin_cost * frag);
+                    if let Some(pr) = pi.program {
+                        admin = plan_pay.mul_f64(self.program_admin_ratio(pr));
+                    } else if self.denial(ctx, ents, people, need, pi.bearer(), plan_pay, &mut admin, &mut time) {
+                        out.denied = true;
+                        self.stat_year.denied += 1;
+                        extra += plan_pay;
+                        plan_pay = Money::ZERO;
+                    }
+                    primary_allowed = Some(a.amount);
+                    cs_resp = member;
+                    extra += a.extra;
+                    wo += a.written_off;
+                    out.allowed = a.amount;
+                    out.product = Some(pi.id);
+                    out.payer_admin += admin;
+                    self.book_payment(ctx, pi, plan_pay, admin, person);
+                    self.note_payment(&mut out, pi, plan_pay);
+                    total_paid += plan_pay;
+                }
+                Some(a0) => {
+                    if cs_resp <= Money::ZERO {
+                        // Still advance accumulators as if primary so deductibles progress.
+                        let _ = self.cost_share(person, pi.id, &terms, copay, a0, need, false, year, true);
+                        continue;
+                    }
+                    let own = self.allowed_amount(&self.products[idx], key, need, offer, billed, region);
+                    let a2 = a0.min(if own.amount.is_zero() { a0 } else { own.amount });
+                    let member2 = self.cost_share(person, pi.id, &terms, copay, a2, need, false, year, true);
+                    let would_pay = a2 - member2;
+                    let mut pay = cs_resp.min(would_pay);
+                    if let Some(pr) = pi.program {
+                        if pr == PublicProgram::Medicaid {
+                            // Lesser-of: Medicaid pays up to its own rate less what others paid.
+                            pay = pay.min((a2 - total_paid).non_negative());
+                        }
+                        let admin = pay.mul_f64(self.program_admin_ratio(pr));
+                        out.payer_admin += admin;
+                        self.book_payment(ctx, pi, pay, admin, person);
+                        self.note_payment(&mut out, pi, pay);
+                    } else {
+                        let mut admin = money(self.p.adj_claim_admin_cost * frag * 0.5);
+                        if self.denial(ctx, ents, people, need, pi.bearer(), pay, &mut admin, &mut time) {
+                            out.denied = true;
+                            self.stat_year.denied += 1;
+                            pay = Money::ZERO;
+                        }
+                        out.payer_admin += admin;
+                        self.book_payment(ctx, pi, pay, admin, person);
+                        self.note_payment(&mut out, pi, pay);
+                    }
+                    cs_resp -= pay;
+                    total_paid += pay;
+                }
+            }
+        }
+        if primary_allowed.is_none() {
+            // Uninsured, or only cash-type or unusable coverage: the patient owes the whole bill.
+            out.allowed = billed;
+            cs_resp = billed;
+            extra = Money::ZERO;
+            wo = Money::ZERO;
+        }
+        // Providers cannot bill Medicaid enrollees for the rest of the allowed amount.
+        if medicaid_holder && primary_allowed.is_some() {
+            wo += cs_resp;
+            cs_resp = Money::ZERO;
+        }
+        // Restricted accounts pay what is left of the patient's share (health-status payouts, then backstop funds).
+        let i = person.idx();
+        if cs_resp > Money::ZERO {
+            let bs = self.pc.backstop_acct[i];
+            if bs > Money::ZERO && self.program_active(PublicProgram::Backstop) {
+                let pay = bs.min(cs_resp);
+                self.pc.backstop_acct[i] -= pay;
+                cs_resp -= pay;
+                out.public_paid += pay;
+                self.ledger.public_claims += pay;
+                self.gov.claims_month += Money::ZERO;
+            }
+            let acct = self.pc.status_acct[i];
+            if acct > Money::ZERO {
+                let pay = acct.min(cs_resp);
+                self.pc.status_acct[i] -= pay;
+                cs_resp -= pay;
+                out.private_paid += pay;
+            }
+        }
+        self.pay_indemnity(ctx, people, need);
+        // Everything the person is told they owe, with the reported split.
+        out.patient_owes = cs_resp + extra;
+        out.written_off = wo;
+        out.allowed = out.allowed.min(billed);
+        debug_assert_eq!(out.private_paid + out.public_paid + out.patient_owes + out.written_off, billed, "adjudication must conserve the bill");
+        self.pc.time_pending[i] += time;
+        out
+    }
+
+    fn note_payment(&mut self, out: &mut Adjudication, prod: PInfo, pay: Money) {
+        if prod.program.is_some() {
+            out.public_paid += pay;
+        } else {
+            out.private_paid += pay;
+        }
+    }
+
+    /// Book a payment on a product's and a bearer's books.
+    fn book_payment(&mut self, ctx: &Ctx, prod: PInfo, pay: Money, admin: Money, person: PersonId) {
+        let pi = prod.id.idx();
+        self.products[pi].exp.admin += admin.dollars();
+        if prod.program.is_some() {
+            self.products[pi].exp.claims += pay.dollars();
+            self.gov.claims_month += pay;
+            self.gov.admin_month += admin;
+            self.ledger.public_claims += pay;
+            return;
+        }
+        match prod.owner {
+            crate::product::Owner::Bearer(b) => {
+                if let Some(bear) = self.bearers.get_mut(&b) {
+                    bear.admin_ytd += admin;
+                }
+                // Capitated products cost the insurer the monthly capitation, booked monthly, not the claim.
+                if prod.kind != ProductKind::Capitated {
+                    self.products[pi].exp.claims += pay.dollars();
+                    self.ledger.private_claims += pay;
+                    if let Some(bear) = self.bearers.get_mut(&b) {
+                        bear.claims_ytd += pay;
+                        bear.claims_n = bear.claims_n.saturating_add(1);
+                    }
+                    self.credit_ent(b, -(pay + admin));
+                    self.reinsure(ctx, b, pay, person);
+                } else {
+                    self.credit_ent(b, -admin);
+                }
+            }
+            crate::product::Owner::SelfFunded => {
+                self.products[pi].exp.claims += pay.dollars();
+                self.ledger.private_claims += pay;
+                self.self_funded_claim(ctx, person, pay);
+            }
+            _ => {}
+        }
+    }
+
+    /// Sharing ministry payment on a request, with the ministry's rules and conduct.
+    fn sharing_pay(&mut self, ctx: &Ctx, ents: &Enterprises, people: &People, idx: usize, need: &CareNeed, amount: Money) -> Money {
+        let Some(b) = self.products[idx].risk_bearer() else { return Money::ZERO };
+        let Some(pool) = self.pools.get(&b).map(|p| (p.rules.clone(), p.product)) else { return Money::ZERO };
+        let rules = pool.0;
+        let key = hash_combine(need.person.raw(), need.episode_id.0);
+        let u = |k: u32| u01(&ctx.seeds, StreamKind::Market, key, ctx.month.0, salt::SHARING_PAY + k);
+        if let Some(p) = self.pools.get_mut(&b) {
+            p.requests_ytd += 1;
+        }
+        // Pre-existing conditions are excluded for the first three years of membership (proxy: high risk class at joining).
+        let joined = self.pc.joined_class[need.person.idx()];
+        let preexisting = rules.excludes_preexisting && joined as f64 >= self.p.choice_high_cost_class && need.condition.0 != 0;
+        let honesty = ents.get(b).conduct.honesty as f64;
+        let promised = rules.promised_share_paid as f64;
+        let pays = !preexisting && u(1) < promised && u(2) < honesty.clamp(0.0, 1.0);
+        let _ = people;
+        if !pays {
+            if let Some(p) = self.pools.get_mut(&b) {
+                p.denied_ytd += 1;
+            }
+            return Money::ZERO;
+        }
+        let cap = rules.max_grant.unwrap_or(Money::MAX);
+        let funds = (ents.get(b).capital + self.pending_capital.get(&b).copied().unwrap_or(Money::ZERO)).non_negative();
+        let pay = amount.min(cap).min(funds);
+        if pay > Money::ZERO {
+            self.credit_ent(b, -pay);
+            self.ledger.private_claims += pay;
+            if let Some(p) = self.pools.get_mut(&b) {
+                p.paid_ytd += pay;
+            }
+        }
+        pay
+    }
+
+    /// Reinsurance: the bearer's annual claims for one person above the attachment point are recovered.
+    fn reinsure(&mut self, ctx: &Ctx, bearer: EnterpriseId, pay: Money, person: PersonId) {
+        let year = ctx.year().0;
+        let i = person.idx();
+        if self.pc.claims_py_year[i] != year {
+            self.pc.claims_py_year[i] = year;
+            self.pc.claims_py[i] = Money::ZERO;
+        }
+        let before = self.pc.claims_py[i];
+        self.pc.claims_py[i] += pay;
+        let attach = money(self.p.rating_reinsurance_attachment * self.price_level);
+        let excess = (self.pc.claims_py[i] - attach).non_negative() - (before - attach).non_negative();
+        if excess > Money::ZERO
+            && let Some(r) = self.bearers.get(&bearer).and_then(|b| b.reinsurer)
+        {
+            self.credit_ent(r, -excess);
+            self.credit_ent(bearer, excess);
+            if let Some(b) = self.bearers.get_mut(&bearer) {
+                b.reins_recovered_ytd += excess;
+            }
+        }
+    }
+
+    /// A claim on a self-funded employer plan: the employer's fund pays up to the stop-loss attachment per person-year.
+    fn self_funded_claim(&mut self, ctx: &Ctx, person: PersonId, pay: Money) {
+        let year = ctx.year().0;
+        let i = person.idx();
+        let Some(e) = self.pc.source[i].employer_id() else { return };
+        let Some(rec) = self.employers.get_mut(e.idx()) else { return };
+        if self.pc.claims_py_year[i] != year {
+            self.pc.claims_py_year[i] = year;
+            self.pc.claims_py[i] = Money::ZERO;
+        }
+        let before = self.pc.claims_py[i];
+        self.pc.claims_py[i] += pay;
+        let attach = rec.attachment;
+        let stop_paid = ((self.pc.claims_py[i] - attach).non_negative() - (before - attach).non_negative()).min(pay);
+        let own = pay - stop_paid;
+        rec.claims_ytd += own;
+        rec.e.finances.cash -= own;
+        rec.e.finances.health_cost_ytd += own;
+        self.pending_employer_cost += own;
+        if stop_paid > Money::ZERO
+            && let hs_core::employer::Funding::SelfFunded { stop_loss: Some(sl), .. } = rec.e.funding
+        {
+            self.credit_ent(sl, -stop_paid);
+        }
+    }
+
+    /// Cash indemnity: pays the member once per episode when the trigger is a medical bill.
+    fn pay_indemnity(&mut self, ctx: &Ctx, people: &People, need: &CareNeed) {
+        let person = need.person;
+        let i = person.idx();
+        let eps = need.episode_id.0.wrapping_add(1);
+        if self.pc.indem_episode[i] == eps && self.p.adj_indemnity_per_episode >= 0.5 {
+            return;
+        }
+        let mut total = Money::ZERO;
+        let mut payers: SmallVec<[(EnterpriseId, Money); 2]> = SmallVec::new();
+        for h in people.active_holdings(person, ctx.month) {
+            let prod = &self.products[h.product.idx()];
+            if prod.kind != ProductKind::CashIndemnity || !matches!(prod.spec.trigger, Trigger::MedicalBill) {
+                continue;
+            }
+            if let PaymentMode::CashIndemnity { amount } = prod.spec.payment
+                && let crate::product::Owner::Bearer(b) = prod.owner
+            {
+                total += amount;
+                payers.push((b, amount));
+            }
+        }
+        if total > Money::ZERO {
+            self.pc.indem_episode[i] = eps;
+            self.pc.cash_pending[i] += total;
+            self.ledger.member_cash += total;
+            for (b, amt) in payers {
+                self.credit_ent(b, -amt);
+                if let Some(bear) = self.bearers.get_mut(&b) {
+                    bear.claims_ytd += amt;
+                }
+            }
+        }
+    }
+
+    /// Remember dialysis (for Medicare ESRD entitlement).
+    pub(crate) fn note_condition(&mut self, need: &CareNeed, now: Month) {
+        if need.service == ServiceLine::Dialysis && self.pc.esrd_since[need.person.idx()].is_none() {
+            self.pc.esrd_since[need.person.idx()] = Some(now);
+        }
+    }
+}

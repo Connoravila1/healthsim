@@ -1,0 +1,91 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.cost.mean_annual_dollars"
+value = 7000
+low = 4500
+high = 12000
+unit = "USD per person per year"
+source = "MEPS 2021 mean total expenditure (about $6,000 for the civilian non-institutional population); CMS NHE personal health care per capita is about $12,000 including institutional care"
+evidence = "estimated"
+note = "Default of the expected-cost function; the composer may supply its own function that knows the health model. risk_score 1.0 means this mean."
+
+[[param]]
+key = "coverage.cost.sigma_lognormal"
+value = 1.6
+low = 1.2
+high = 2.0
+unit = "log standard deviation of annual spending"
+source = "MEPS: top 5% of spenders account for about half of spending, which a lognormal gives at sigma near 1.6"
+evidence = "estimated"
+note = "Used to turn expected cost into a spending distribution for actuarial value, out-of-pocket risk and reinsurance."
+
+[[param]]
+key = "coverage.cost.moral_hazard_slope"
+value = 0.35
+low = 0.1
+high = 0.6
+unit = "spending multiplier per unit of actuarial value"
+source = "RAND Health Insurance Experiment (Manning et al. 1987), arc elasticity about -0.2"
+evidence = "estimated"
+note = "Spending rises by this fraction when actuarial value goes from 0.8 to 1.8 (slope times difference); applied around the reference value."
+
+[[param]]
+key = "coverage.cost.reference_av"
+value = 0.8
+low = 0.7
+high = 0.9
+unit = "actuarial value"
+source = "none; guess"
+evidence = "assumption"
+note = "Plan generosity at which expected cost equals the mean annual cost."
+
+[[param]]
+key = "coverage.cost.age_growth"
+value = 0.035
+low = 0.02
+high = 0.05
+unit = "per year of age"
+source = "none; guess"
+evidence = "assumption"
+note = "Growth of expected cost with age, used for front-loaded (level) premiums."
+
+[[param]]
+key = "coverage.cost.commercial_to_medicare"
+value = 2.0
+low = 1.5
+high = 2.6
+unit = "ratio"
+source = "KFF 2024 (commercial hospital prices about 2.5x Medicare, RAND Round 5); physician prices lower"
+evidence = "estimated"
+note = "Reference ratio that turns regional commercial price levels (from delivery) into a premium price index."
+
+[[param]]
+key = "coverage.cost.narrow_network_discount"
+value = 0.12
+low = 0.05
+high = 0.25
+unit = "fraction"
+source = "Health Affairs 2014-2019 narrow network premium studies (about 10-20% lower premiums)"
+evidence = "estimated"
+note = "Cost reduction for narrow networks."
+
+[[param]]
+key = "coverage.cost.reference_price_saving"
+value = 0.08
+low = 0.02
+high = 0.2
+unit = "fraction"
+source = "Robinson and Brown, Health Affairs 2013 (CalPERS reference pricing)"
+evidence = "estimated"
+note = "Cost reduction for reference-priced plans beyond price capping."
+
+[[param]]
+key = "coverage.cost.capitation_utilization_reduction"
+value = 0.08
+low = 0.0
+high = 0.2
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+note = "Lower utilization under capitated plans."

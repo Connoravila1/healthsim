@@ -1,0 +1,987 @@
+# healthsim health model parameters: health_cvd
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.mi.inc.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a25"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a35"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a45"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a55"
+value = 1.1
+low = 0.77
+high = 1.43
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a65"
+value = 3.0
+low = 2.1
+high = 3.9
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a75"
+value = 6.5
+low = 4.55
+high = 8.45
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a85"
+value = 12.0
+low = 8.4
+high = 15.6
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.a95"
+value = 14.0
+low = 9.8
+high = 18.2
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Myocardial infarction incidence (first and recurrent)."
+
+[[param]]
+key = "health.mi.inc.male_ratio"
+value = 1.9
+low = 1.33
+high = 2.66
+unit = "ratio male/female"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a0"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a15"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a25"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a35"
+value = 0.04
+low = 0.028
+high = 0.052
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a45"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a55"
+value = 0.07
+low = 0.049
+high = 0.091
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a65"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a75"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a85"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_treated.a95"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "30-day death probability"
+source = "Registry (NCDR/GWTG) outcomes, rounded"
+evidence = "estimated"
+note = "With timely hospital care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a0"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a15"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a25"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a35"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a45"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a55"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a65"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a75"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a85"
+value = 0.65
+low = 0.455
+high = 0.845
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.case_fatality_untreated.a95"
+value = 0.75
+low = 0.525
+high = 0.975
+unit = "death probability"
+source = "Pre-reperfusion era mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.mi.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.mi.inpatient_days"
+value = 4.5
+low = 3
+high = 7
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.mi.procedure_share"
+value = 0.7
+low = 0.5
+high = 0.85
+unit = "fraction"
+source = "NCDR registry"
+evidence = "estimated"
+
+[[param]]
+key = "health.mi.procedure_units"
+value = 1.0
+low = 0.8
+high = 1.5
+unit = "procedure units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.mi.rehab_share"
+value = 0.3
+low = 0.1
+high = 0.5
+unit = "fraction"
+source = "Cardiac rehabilitation participation studies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a0"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a15"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a25"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a35"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a45"
+value = 0.7
+low = 0.49
+high = 0.91
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a55"
+value = 1.8
+low = 1.26
+high = 2.34
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a65"
+value = 4.0
+low = 2.8
+high = 5.2
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a75"
+value = 9.0
+low = 6.3
+high = 11.7
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a85"
+value = 16.0
+low = 11.2
+high = 20.8
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.a95"
+value = 18.0
+low = 12.6
+high = 23.4
+unit = "per 1000 per year (female)"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.inc.male_ratio"
+value = 1.1
+low = 0.77
+high = 1.54
+unit = "ratio male/female"
+source = "AHA Heart Disease and Stroke Statistics, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a0"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a15"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a25"
+value = 0.06
+low = 0.042
+high = 0.078
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a35"
+value = 0.07
+low = 0.049
+high = 0.091
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a45"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a55"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a65"
+value = 0.13
+low = 0.091
+high = 0.169
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a75"
+value = 0.17
+low = 0.119
+high = 0.221
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a85"
+value = 0.22
+low = 0.154
+high = 0.286
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_treated.a95"
+value = 0.28
+low = 0.196
+high = 0.364
+unit = "30-day death probability"
+source = "GWTG-Stroke, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a0"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a15"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a25"
+value = 0.22
+low = 0.154
+high = 0.286
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a35"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a45"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a55"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a65"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a75"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a85"
+value = 0.6
+low = 0.42
+high = 0.78
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.case_fatality_untreated.a95"
+value = 0.7
+low = 0.49
+high = 0.91
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.inpatient_days"
+value = 5.0
+low = 3
+high = 8
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.procedure_share"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "fraction"
+source = "GWTG-Stroke thrombolysis/thrombectomy use, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.stroke.procedure_units"
+value = 1.0
+low = 0.8
+high = 1.5
+unit = "procedure units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.stroke.severity_treated.s1"
+value = 0.55
+low = 0.33
+high = 0.825
+unit = "weight"
+source = "Stroke outcome studies (mRS distributions), loosely"
+evidence = "assumption"
+note = "Severity mix among survivors with timely care (none/mild, moderate, severe)."
+
+[[param]]
+key = "health.stroke.severity_untreated.s1"
+value = 0.3
+low = 0.18
+high = 0.45
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Severity mix among survivors with no care."
+
+[[param]]
+key = "health.stroke.severity_treated.s2"
+value = 0.3
+low = 0.18
+high = 0.45
+unit = "weight"
+source = "Stroke outcome studies (mRS distributions), loosely"
+evidence = "assumption"
+note = "Severity mix among survivors with timely care (none/mild, moderate, severe)."
+
+[[param]]
+key = "health.stroke.severity_untreated.s2"
+value = 0.3
+low = 0.18
+high = 0.45
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Severity mix among survivors with no care."
+
+[[param]]
+key = "health.stroke.severity_treated.s3"
+value = 0.15
+low = 0.09
+high = 0.225
+unit = "weight"
+source = "Stroke outcome studies (mRS distributions), loosely"
+evidence = "assumption"
+note = "Severity mix among survivors with timely care (none/mild, moderate, severe)."
+
+[[param]]
+key = "health.stroke.severity_untreated.s3"
+value = 0.4
+low = 0.24
+high = 0.6
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Severity mix among survivors with no care."
+
+[[param]]
+key = "health.stroke.rehab_units"
+value = 12.0
+low = 6
+high = 24
+unit = "sessions"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.decompensation_annual.s1"
+value = 0.25
+low = 0.125
+high = 0.45
+unit = "per year (controlled)"
+source = "HF hospitalisation rates (registry/trial), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.decompensation_annual.s2"
+value = 0.4
+low = 0.2
+high = 0.72
+unit = "per year (controlled)"
+source = "HF hospitalisation rates (registry/trial), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.decompensation_annual.s3"
+value = 0.7
+low = 0.35
+high = 1.26
+unit = "per year (controlled)"
+source = "HF hospitalisation rates (registry/trial), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.decompensation_uncontrolled_mult"
+value = 2.5
+low = 1.5
+high = 4.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.decompensation_quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.decompensation_stage_up"
+value = 0.05
+low = 0.01
+high = 0.15
+unit = "probability per decompensation"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.inpatient_days"
+value = 5.0
+low = 3
+high = 8
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a0"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a15"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a25"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a35"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a45"
+value = 0.04
+low = 0.028
+high = 0.052
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a55"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a65"
+value = 0.07
+low = 0.049
+high = 0.091
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a75"
+value = 0.09
+low = 0.063
+high = 0.117
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a85"
+value = 0.12
+low = 0.084
+high = 0.156
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_treated.a95"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "death probability per decompensation"
+source = "Registry in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a0"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a15"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a25"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a35"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a45"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a55"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a65"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a75"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a85"
+value = 0.45
+low = 0.315
+high = 0.585
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.heart_failure.case_fatality_untreated.a95"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+

@@ -1,0 +1,755 @@
+# healthsim health model parameters: health_resp_mental
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.copd.exacerbations_annual.s1"
+value = 0.3
+low = 0.18
+high = 0.48
+unit = "per year (controlled)"
+source = "GOLD/ECLIPSE exacerbation rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.exacerbations_annual.s2"
+value = 0.8
+low = 0.48
+high = 1.28
+unit = "per year (controlled)"
+source = "GOLD/ECLIPSE exacerbation rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.exacerbations_annual.s3"
+value = 1.8
+low = 1.08
+high = 2.88
+unit = "per year (controlled)"
+source = "GOLD/ECLIPSE exacerbation rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.exacerbation_uncontrolled_mult"
+value = 2.0
+low = 1.3
+high = 3.5
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.exacerbation_quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_share.s1"
+value = 0.05
+low = 0.03
+high = 0.075
+unit = "fraction of exacerbations"
+source = "ECLIPSE/GOLD hospitalisation shares, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_share.s2"
+value = 0.15
+low = 0.09
+high = 0.225
+unit = "fraction of exacerbations"
+source = "ECLIPSE/GOLD hospitalisation shares, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_share.s3"
+value = 0.3
+low = 0.18
+high = 0.45
+unit = "fraction of exacerbations"
+source = "ECLIPSE/GOLD hospitalisation shares, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_inpatient_days"
+value = 5.0
+low = 3
+high = 8
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a0"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a15"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a25"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a35"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a45"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a55"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a65"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a75"
+value = 0.07
+low = 0.049
+high = 0.091
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a85"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_treated.a95"
+value = 0.14
+low = 0.098
+high = 0.182
+unit = "death probability"
+source = "In-hospital AECOPD mortality (4-8%), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a0"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a15"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a25"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a35"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a45"
+value = 0.12
+low = 0.084
+high = 0.156
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a55"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a65"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a75"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a85"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.copd.severe_exacerbation_case_fatality_untreated.a95"
+value = 0.6
+low = 0.42
+high = 0.78
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.asthma.exacerbations_annual_controlled"
+value = 0.25
+low = 0.1
+high = 0.6
+unit = "per year"
+source = "Asthma exacerbation rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.asthma.exacerbations_annual_uncontrolled"
+value = 1.0
+low = 0.5
+high = 2.0
+unit = "per year"
+source = "Asthma exacerbation rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.asthma.severe_share"
+value = 0.08
+low = 0.03
+high = 0.2
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.asthma.severe_case_fatality_treated"
+value = 0.001
+low = 0.0002
+high = 0.005
+unit = "death probability"
+source = "Asthma mortality statistics, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.asthma.severe_case_fatality_untreated"
+value = 0.03
+low = 0.005
+high = 0.1
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.asthma.severe_inpatient_days"
+value = 3.0
+low = 2
+high = 5
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.asthma.quality_sensitivity"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.respiratory.moderate_case_fatality_treated"
+value = 0.0005
+low = 0.0001
+high = 0.003
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.respiratory.moderate_case_fatality_untreated"
+value = 0.003
+low = 0.0005
+high = 0.02
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.suicide.rate_per1000.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a15"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a25"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a35"
+value = 0.075
+low = 0.0525
+high = 0.0975
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a45"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a55"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a65"
+value = 0.055
+low = 0.0385
+high = 0.0715
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a75"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a85"
+value = 0.04
+low = 0.028
+high = 0.052
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.a95"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "per 1000 per year (female)"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Rate for a person with no mental illness; relative risks are normalised."
+
+[[param]]
+key = "health.suicide.rate_per1000.male_ratio"
+value = 3.8
+low = 2.66
+high = 5.32
+unit = "ratio male/female"
+source = "CDC WONDER suicide rates (5.9/100k women), rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.suicide.treated_factor"
+value = 0.6
+low = 0.4
+high = 0.9
+unit = "multiplier"
+source = "Treatment-effect studies on suicide attempts, loosely"
+evidence = "assumption"
+
+[[param]]
+key = "health.smi.crises_annual_controlled"
+value = 0.2
+low = 0.1
+high = 0.5
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.smi.crises_annual_uncontrolled"
+value = 1.0
+low = 0.5
+high = 2.0
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.smi.crisis_inpatient_days"
+value = 7.0
+low = 4
+high = 12
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.smi.crisis_case_fatality_treated"
+value = 0.002
+low = 0.0005
+high = 0.01
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.smi.crisis_case_fatality_untreated"
+value = 0.02
+low = 0.005
+high = 0.06
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.substance_use.overdoses_annual_other"
+value = 0.03
+low = 0.01
+high = 0.08
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.substance_use.overdoses_annual_opioid_treated"
+value = 0.02
+low = 0.01
+high = 0.05
+unit = "per year"
+source = "OUD cohort studies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.substance_use.overdoses_annual_opioid_untreated"
+value = 0.08
+low = 0.03
+high = 0.2
+unit = "per year"
+source = "OUD cohort studies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a0"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a15"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a25"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a35"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a45"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a55"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a65"
+value = 0.04
+low = 0.028
+high = 0.052
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a75"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a85"
+value = 0.06
+low = 0.042
+high = 0.078
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_treated.a95"
+value = 0.06
+low = 0.042
+high = 0.078
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With emergency care (naloxone, ED)."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a0"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a15"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a25"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a35"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a45"
+value = 0.22
+low = 0.154
+high = 0.286
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a55"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a65"
+value = 0.28
+low = 0.196
+high = 0.364
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a75"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a85"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_case_fatality_untreated.a95"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.substance_use.overdose_quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.substance_use.overdose_inpatient_days"
+value = 2.0
+low = 1
+high = 4
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+

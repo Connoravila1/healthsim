@@ -1,0 +1,2025 @@
+# hs-delivery parameters: services. See ../README.md. Generated from a table; edit freely afterwards.
+
+[[param]]
+key = "delivery.service.primary_care.demand_per_1000_month"
+value = 200
+low = 100.0
+high = 320.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.primary_care.nonlabor_cost"
+value = 12
+low = 6.0
+high = 19.200000000000003
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.primary_care.support_labor_cost"
+value = 35
+low = 17.5
+high = 56.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.primary_care.capital_cost_month"
+value = 10
+low = 5.0
+high = 16.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.primary_care.fte_phys"
+value = 2.7
+low = 1.35
+high = 4.32
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.primary_care.fte_nurse"
+value = 1.0
+low = 0.5
+high = 1.6
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.primary_care.np_substitutable"
+value = 0.45
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.primary_care.base_wait_days"
+value = 1.0
+low = 0.4
+high = 2.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.primary_care.medicare_to_cost"
+value = 0.98
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.primary_care.claim_complexity"
+value = 0.8
+low = 0.4
+high = 1.2800000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.urgent_care.demand_per_1000_month"
+value = 40
+low = 20.0
+high = 64.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.urgent_care.nonlabor_cost"
+value = 25
+low = 12.5
+high = 40.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.urgent_care.support_labor_cost"
+value = 45
+low = 22.5
+high = 72.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.urgent_care.capital_cost_month"
+value = 15
+low = 7.5
+high = 24.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.urgent_care.fte_phys"
+value = 2.2
+low = 1.1
+high = 3.5200000000000005
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.urgent_care.fte_nurse"
+value = 1.5
+low = 0.75
+high = 2.4000000000000004
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.urgent_care.np_substitutable"
+value = 0.6
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.urgent_care.base_wait_days"
+value = 0.15
+low = 0.06
+high = 0.375
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.urgent_care.medicare_to_cost"
+value = 0.95
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.urgent_care.claim_complexity"
+value = 0.8
+low = 0.4
+high = 1.2800000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.emergency.demand_per_1000_month"
+value = 35
+low = 17.5
+high = 56.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.emergency.nonlabor_cost"
+value = 120
+low = 60.0
+high = 192.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.emergency.support_labor_cost"
+value = 250
+low = 125.0
+high = 400.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.emergency.capital_cost_month"
+value = 200
+low = 100.0
+high = 320.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.emergency.fte_phys"
+value = 2.7
+low = 1.35
+high = 4.32
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.emergency.fte_nurse"
+value = 8.0
+low = 4.0
+high = 12.8
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.emergency.np_substitutable"
+value = 0.25
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.emergency.base_wait_days"
+value = 0.05
+low = 0.020000000000000004
+high = 0.125
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.emergency.medicare_to_cost"
+value = 0.88
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.emergency.claim_complexity"
+value = 1.2
+low = 0.6
+high = 1.92
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_medical.demand_per_1000_month"
+value = 30
+low = 15.0
+high = 48.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.inpatient_medical.nonlabor_cost"
+value = 450
+low = 225.0
+high = 720.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_medical.support_labor_cost"
+value = 900
+low = 450.0
+high = 1440.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_medical.capital_cost_month"
+value = 600
+low = 300.0
+high = 960.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_medical.fte_phys"
+value = 2.2
+low = 1.1
+high = 3.5200000000000005
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_medical.fte_nurse"
+value = 32.0
+low = 16.0
+high = 51.2
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_medical.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_medical.base_wait_days"
+value = 0.3
+low = 0.12
+high = 0.75
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_medical.medicare_to_cost"
+value = 0.88
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.inpatient_medical.claim_complexity"
+value = 1.3
+low = 0.65
+high = 2.08
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.demand_per_1000_month"
+value = 15
+low = 7.5
+high = 24.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.inpatient_surgical.nonlabor_cost"
+value = 1400
+low = 700.0
+high = 2240.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.support_labor_cost"
+value = 1000
+low = 500.0
+high = 1600.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.capital_cost_month"
+value = 800
+low = 400.0
+high = 1280.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.fte_phys"
+value = 12.0
+low = 6.0
+high = 19.200000000000003
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.fte_nurse"
+value = 38.0
+low = 19.0
+high = 60.800000000000004
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.base_wait_days"
+value = 2.0
+low = 0.8
+high = 5.0
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.medicare_to_cost"
+value = 0.88
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.inpatient_surgical.claim_complexity"
+value = 1.4
+low = 0.7
+high = 2.2399999999999998
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.demand_per_1000_month"
+value = 12
+low = 6.0
+high = 19.200000000000003
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.outpatient_surgery.nonlabor_cost"
+value = 700
+low = 350.0
+high = 1120.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.support_labor_cost"
+value = 500
+low = 250.0
+high = 800.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.capital_cost_month"
+value = 400
+low = 200.0
+high = 640.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.fte_phys"
+value = 28.0
+low = 14.0
+high = 44.800000000000004
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.fte_nurse"
+value = 15.0
+low = 7.5
+high = 24.0
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.base_wait_days"
+value = 3.0
+low = 1.2000000000000002
+high = 7.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.medicare_to_cost"
+value = 0.88
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.outpatient_surgery.claim_complexity"
+value = 1.2
+low = 0.6
+high = 1.92
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.imaging.demand_per_1000_month"
+value = 90
+low = 45.0
+high = 144.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.imaging.nonlabor_cost"
+value = 40
+low = 20.0
+high = 64.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.imaging.support_labor_cost"
+value = 40
+low = 20.0
+high = 64.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.imaging.capital_cost_month"
+value = 60
+low = 30.0
+high = 96.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.imaging.fte_phys"
+value = 0.6
+low = 0.3
+high = 0.96
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.imaging.fte_nurse"
+value = 0.5
+low = 0.25
+high = 0.8
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.imaging.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.imaging.base_wait_days"
+value = 2.0
+low = 0.8
+high = 5.0
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.imaging.medicare_to_cost"
+value = 0.92
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.imaging.claim_complexity"
+value = 0.9
+low = 0.45
+high = 1.4400000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.lab.demand_per_1000_month"
+value = 330
+low = 165.0
+high = 528.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.lab.nonlabor_cost"
+value = 6
+low = 3.0
+high = 9.600000000000001
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.lab.support_labor_cost"
+value = 8
+low = 4.0
+high = 12.8
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.lab.capital_cost_month"
+value = 3
+low = 1.5
+high = 4.800000000000001
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.lab.fte_phys"
+value = 0.1
+low = 0.05
+high = 0.16000000000000003
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.lab.fte_nurse"
+value = 0.6
+low = 0.3
+high = 0.96
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.lab.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.lab.base_wait_days"
+value = 0.3
+low = 0.12
+high = 0.75
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.lab.medicare_to_cost"
+value = 0.9
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.lab.claim_complexity"
+value = 0.5
+low = 0.25
+high = 0.8
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.specialist_visit.demand_per_1000_month"
+value = 100
+low = 50.0
+high = 160.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.specialist_visit.nonlabor_cost"
+value = 20
+low = 10.0
+high = 32.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.specialist_visit.support_labor_cost"
+value = 55
+low = 27.5
+high = 88.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.specialist_visit.capital_cost_month"
+value = 15
+low = 7.5
+high = 24.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.specialist_visit.fte_phys"
+value = 3.1
+low = 1.55
+high = 4.960000000000001
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.specialist_visit.fte_nurse"
+value = 1.0
+low = 0.5
+high = 1.6
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.specialist_visit.np_substitutable"
+value = 0.25
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.specialist_visit.base_wait_days"
+value = 3.0
+low = 1.2000000000000002
+high = 7.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.specialist_visit.medicare_to_cost"
+value = 0.97
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.specialist_visit.claim_complexity"
+value = 0.9
+low = 0.45
+high = 1.4400000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.demand_per_1000_month"
+value = 4
+low = 2.0
+high = 6.4
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.nonlabor_cost"
+value = 150
+low = 75.0
+high = 240.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.support_labor_cost"
+value = 350
+low = 175.0
+high = 560.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.capital_cost_month"
+value = 250
+low = 125.0
+high = 400.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.fte_phys"
+value = 6.0
+low = 3.0
+high = 9.600000000000001
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.fte_nurse"
+value = 12.0
+low = 6.0
+high = 19.200000000000003
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.base_wait_days"
+value = 1.0
+low = 0.4
+high = 2.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.medicare_to_cost"
+value = 0.9
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.claim_complexity"
+value = 1.2
+low = 0.6
+high = 1.92
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_radiation.demand_per_1000_month"
+value = 5
+low = 2.5
+high = 8.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.oncology_radiation.nonlabor_cost"
+value = 40
+low = 20.0
+high = 64.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_radiation.support_labor_cost"
+value = 150
+low = 75.0
+high = 240.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_radiation.capital_cost_month"
+value = 200
+low = 100.0
+high = 320.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_radiation.fte_phys"
+value = 3.3
+low = 1.65
+high = 5.28
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_radiation.fte_nurse"
+value = 2.0
+low = 1.0
+high = 3.2
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_radiation.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_radiation.base_wait_days"
+value = 1.0
+low = 0.4
+high = 2.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.oncology_radiation.medicare_to_cost"
+value = 0.88
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.oncology_radiation.claim_complexity"
+value = 1.1
+low = 0.55
+high = 1.7600000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dialysis.demand_per_1000_month"
+value = 20
+low = 10.0
+high = 32.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.dialysis.nonlabor_cost"
+value = 90
+low = 45.0
+high = 144.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dialysis.support_labor_cost"
+value = 80
+low = 40.0
+high = 128.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dialysis.capital_cost_month"
+value = 35
+low = 17.5
+high = 56.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dialysis.fte_phys"
+value = 0.6
+low = 0.3
+high = 0.96
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dialysis.fte_nurse"
+value = 4.0
+low = 2.0
+high = 6.4
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dialysis.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dialysis.base_wait_days"
+value = 0.2
+low = 0.08000000000000002
+high = 0.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dialysis.medicare_to_cost"
+value = 0.95
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.dialysis.claim_complexity"
+value = 0.8
+low = 0.4
+high = 1.2800000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.mental_health.demand_per_1000_month"
+value = 60
+low = 30.0
+high = 96.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.mental_health.nonlabor_cost"
+value = 5
+low = 2.5
+high = 8.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.mental_health.support_labor_cost"
+value = 30
+low = 15.0
+high = 48.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.mental_health.capital_cost_month"
+value = 8
+low = 4.0
+high = 12.8
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.mental_health.fte_phys"
+value = 1.5
+low = 0.75
+high = 2.4000000000000004
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.mental_health.fte_nurse"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.mental_health.np_substitutable"
+value = 0.5
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.mental_health.base_wait_days"
+value = 3.0
+low = 1.2000000000000002
+high = 7.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.mental_health.medicare_to_cost"
+value = 0.92
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.mental_health.claim_complexity"
+value = 0.7
+low = 0.35
+high = 1.1199999999999999
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.substance_use.demand_per_1000_month"
+value = 10
+low = 5.0
+high = 16.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.substance_use.nonlabor_cost"
+value = 20
+low = 10.0
+high = 32.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.substance_use.support_labor_cost"
+value = 70
+low = 35.0
+high = 112.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.substance_use.capital_cost_month"
+value = 30
+low = 15.0
+high = 48.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.substance_use.fte_phys"
+value = 0.8
+low = 0.4
+high = 1.2800000000000002
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.substance_use.fte_nurse"
+value = 3.0
+low = 1.5
+high = 4.800000000000001
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.substance_use.np_substitutable"
+value = 0.2
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.substance_use.base_wait_days"
+value = 1.5
+low = 0.6000000000000001
+high = 3.75
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.substance_use.medicare_to_cost"
+value = 0.85
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.substance_use.claim_complexity"
+value = 0.9
+low = 0.45
+high = 1.4400000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.maternity.demand_per_1000_month"
+value = 4
+low = 2.0
+high = 6.4
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.maternity.nonlabor_cost"
+value = 400
+low = 200.0
+high = 640.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.maternity.support_labor_cost"
+value = 900
+low = 450.0
+high = 1440.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.maternity.capital_cost_month"
+value = 600
+low = 300.0
+high = 960.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.maternity.fte_phys"
+value = 3.0
+low = 1.5
+high = 4.800000000000001
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.maternity.fte_nurse"
+value = 30.0
+low = 15.0
+high = 48.0
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.maternity.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.maternity.base_wait_days"
+value = 0.2
+low = 0.08000000000000002
+high = 0.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.maternity.medicare_to_cost"
+value = 0.88
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.maternity.claim_complexity"
+value = 1.2
+low = 0.6
+high = 1.92
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.neonatal.demand_per_1000_month"
+value = 2
+low = 1.0
+high = 3.2
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.neonatal.nonlabor_cost"
+value = 600
+low = 300.0
+high = 960.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.neonatal.support_labor_cost"
+value = 1200
+low = 600.0
+high = 1920.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.neonatal.capital_cost_month"
+value = 600
+low = 300.0
+high = 960.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.neonatal.fte_phys"
+value = 4.0
+low = 2.0
+high = 6.4
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.neonatal.fte_nurse"
+value = 55.0
+low = 27.5
+high = 88.0
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.neonatal.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.neonatal.base_wait_days"
+value = 0.1
+low = 0.04000000000000001
+high = 0.25
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.neonatal.medicare_to_cost"
+value = 0.88
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.neonatal.claim_complexity"
+value = 1.3
+low = 0.65
+high = 2.08
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.rehab.demand_per_1000_month"
+value = 40
+low = 20.0
+high = 64.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.rehab.nonlabor_cost"
+value = 4
+low = 2.0
+high = 6.4
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.rehab.support_labor_cost"
+value = 55
+low = 27.5
+high = 88.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.rehab.capital_cost_month"
+value = 6
+low = 3.0
+high = 9.600000000000001
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.rehab.fte_phys"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.rehab.fte_nurse"
+value = 3.0
+low = 1.5
+high = 4.800000000000001
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.rehab.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.rehab.base_wait_days"
+value = 2.0
+low = 0.8
+high = 5.0
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.rehab.medicare_to_cost"
+value = 0.85
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.rehab.claim_complexity"
+value = 0.8
+low = 0.4
+high = 1.2800000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.long_term_care.demand_per_1000_month"
+value = 110
+low = 55.0
+high = 176.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.long_term_care.nonlabor_cost"
+value = 40
+low = 20.0
+high = 64.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.long_term_care.support_labor_cost"
+value = 70
+low = 35.0
+high = 112.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.long_term_care.capital_cost_month"
+value = 70
+low = 35.0
+high = 112.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.long_term_care.fte_phys"
+value = 0.1
+low = 0.05
+high = 0.16000000000000003
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.long_term_care.fte_nurse"
+value = 25.0
+low = 12.5
+high = 40.0
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.long_term_care.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.long_term_care.base_wait_days"
+value = 2.0
+low = 0.8
+high = 5.0
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.long_term_care.medicare_to_cost"
+value = 0.85
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.long_term_care.claim_complexity"
+value = 0.9
+low = 0.45
+high = 1.4400000000000002
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.demand_per_1000_month"
+value = 1500
+low = 750.0
+high = 2400.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.pharmacy_generic.nonlabor_cost"
+value = 10
+low = 5.0
+high = 16.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.support_labor_cost"
+value = 4
+low = 2.0
+high = 6.4
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.capital_cost_month"
+value = 1
+low = 0.5
+high = 1.6
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.fte_phys"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.fte_nurse"
+value = 0.4
+low = 0.2
+high = 0.6400000000000001
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.base_wait_days"
+value = 0.05
+low = 0.020000000000000004
+high = 0.125
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.medicare_to_cost"
+value = 0.9
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.pharmacy_generic.claim_complexity"
+value = 0.4
+low = 0.2
+high = 0.6400000000000001
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.demand_per_1000_month"
+value = 250
+low = 125.0
+high = 400.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.pharmacy_brand.nonlabor_cost"
+value = 520
+low = 260.0
+high = 832.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.support_labor_cost"
+value = 5
+low = 2.5
+high = 8.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.capital_cost_month"
+value = 2
+low = 1.0
+high = 3.2
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.fte_phys"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.fte_nurse"
+value = 0.4
+low = 0.2
+high = 0.6400000000000001
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.base_wait_days"
+value = 0.05
+low = 0.020000000000000004
+high = 0.125
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.medicare_to_cost"
+value = 0.95
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.pharmacy_brand.claim_complexity"
+value = 0.4
+low = 0.2
+high = 0.6400000000000001
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.demand_per_1000_month"
+value = 12
+low = 6.0
+high = 19.200000000000003
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.nonlabor_cost"
+value = 5200
+low = 2600.0
+high = 8320.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.support_labor_cost"
+value = 40
+low = 20.0
+high = 64.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.capital_cost_month"
+value = 10
+low = 5.0
+high = 16.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.fte_phys"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.fte_nurse"
+value = 0.6
+low = 0.3
+high = 0.96
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.base_wait_days"
+value = 0.5
+low = 0.2
+high = 1.25
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.medicare_to_cost"
+value = 0.95
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.claim_complexity"
+value = 0.6
+low = 0.3
+high = 0.96
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.telehealth.demand_per_1000_month"
+value = 30
+low = 15.0
+high = 48.0
+unit = "resource units per 1000 people per month"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
+evidence = "assumption"
+note = "Sets initial regional capacity (demand x capacity slack). The simulation's real need volumes come from the health crate; overridable per scenario, and annual expansion/contraction adapts capacity to realised use."
+
+[[param]]
+key = "delivery.service.telehealth.nonlabor_cost"
+value = 3
+low = 1.5
+high = 4.800000000000001
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.telehealth.support_labor_cost"
+value = 15
+low = 7.5
+high = 24.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.telehealth.capital_cost_month"
+value = 4
+low = 2.0
+high = 6.4
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.telehealth.fte_phys"
+value = 2.0
+low = 1.0
+high = 3.2
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; guess from typical visits per physician-day and procedure times (MGMA, AMA physician time studies)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.telehealth.fte_nurse"
+value = 0.2
+low = 0.1
+high = 0.32000000000000006
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; guess from nurse staffing ratios and visit support staff"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.telehealth.np_substitutable"
+value = 0.5
+low = 0.0
+high = 0.9
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; guess; literature on NP substitution in primary care (Laurant et al. 2018 Cochrane) suggests broad but not complete substitution"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.telehealth.base_wait_days"
+value = 0.2
+low = 0.08000000000000002
+high = 0.5
+unit = "days of scheduling lead time at low load"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.telehealth.medicare_to_cost"
+value = 0.95
+low = 0.6
+high = 1.15
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "MedPAC March report: Medicare pays hospitals about 85-90 cents per dollar of cost and physician fees near cost; per-service split is a guess"
+evidence = "estimated"
+note = "Used only for the fallback public price before a coverage view supplies administered prices, and as the 'Medicare benchmark' in bargaining."
+
+[[param]]
+key = "delivery.service.telehealth.claim_complexity"
+value = 0.5
+low = 0.25
+high = 0.8
+unit = "multiplier on provider billing overhead"
+source = "none; guess"
+evidence = "assumption"

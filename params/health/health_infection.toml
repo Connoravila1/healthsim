@@ -1,0 +1,791 @@
+# healthsim health model parameters: health_infection
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a0"
+value = 1.5
+low = 1.05
+high = 1.95
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a15"
+value = 0.8
+low = 0.56
+high = 1.04
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a25"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a35"
+value = 0.45
+low = 0.315
+high = 0.585
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a45"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a55"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a65"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a75"
+value = 0.45
+low = 0.315
+high = 0.585
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a85"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_illness_per_year.a95"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "care-seeking illnesses per year"
+source = "NAMCS/NHAMCS acute respiratory visit rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.minor_share_primary_care"
+value = 0.5
+low = 0.3
+high = 0.7
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.minor_share_urgent_care"
+value = 0.2
+low = 0.1
+high = 0.4
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.minor_share_telehealth"
+value = 0.15
+low = 0.0
+high = 0.3
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.minor_share_emergency"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.minor_forgone_acceleration"
+value = 0.5
+low = 0.1
+high = 1.5
+unit = "multiplier on progression"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.minor_forgone_annual_mortality"
+value = 0.0005
+low = 0.0001
+high = 0.003
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_per1000.a0"
+value = 2.38095238
+low = 1.66666667
+high = 3.0952381
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a15"
+value = 0.95238095
+low = 0.66666667
+high = 1.23809524
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a25"
+value = 0.95238095
+low = 0.66666667
+high = 1.23809524
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a35"
+value = 1.14285714
+low = 0.8
+high = 1.48571429
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a45"
+value = 1.9047619
+low = 1.33333333
+high = 2.47619048
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a55"
+value = 3.33333333
+low = 2.33333333
+high = 4.33333333
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a65"
+value = 6.66666667
+low = 4.66666667
+high = 8.66666667
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a75"
+value = 14.28571429
+low = 10.0
+high = 18.57142857
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a85"
+value = 33.33333333
+low = 23.33333333
+high = 43.33333333
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.a95"
+value = 47.61904762
+low = 33.33333333
+high = 61.9047619
+unit = "per 1000 per year (female)"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.infection.severe_per1000.male_ratio"
+value = 1.1
+low = 0.77
+high = 1.54
+unit = "ratio male/female"
+source = "HCUP pneumonia and sepsis hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a0"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a15"
+value = 0.005
+low = 0.0035
+high = 0.0065
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a25"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a35"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a45"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a55"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a65"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a75"
+value = 0.12
+low = 0.084
+high = 0.156
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a85"
+value = 0.18
+low = 0.126
+high = 0.234
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_treated.a95"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "death probability"
+source = "HCUP in-hospital mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a0"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a15"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a25"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a35"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a45"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a55"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a65"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a75"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a85"
+value = 0.6
+low = 0.42
+high = 0.78
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_case_fatality_untreated.a95"
+value = 0.7
+low = 0.49
+high = 0.91
+unit = "death probability"
+source = "Pre-antibiotic era mortality, rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_outpatient_share"
+value = 0.6
+low = 0.4
+high = 0.8
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of severe-infection events that are outpatient pneumonia."
+
+[[param]]
+key = "health.infection.outpatient_case_fatality_treated"
+value = 0.001
+low = 0.0002
+high = 0.005
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.outpatient_case_fatality_untreated"
+value = 0.03
+low = 0.01
+high = 0.1
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.severe_icu_share"
+value = 0.25
+low = 0.1
+high = 0.4
+unit = "fraction"
+source = "HCUP/ICU admission shares, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.icu_case_fatality_mult"
+value = 2.0
+low = 1.2
+high = 4.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.icu_days"
+value = 6.0
+low = 3
+high = 10
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.ward_days"
+value = 5.0
+low = 3
+high = 8
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.infection.vaccine_effect_flu"
+value = 0.3
+low = 0.1
+high = 0.5
+unit = "risk reduction"
+source = "CDC influenza vaccine effectiveness estimates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.vaccine_effect_pneumococcal"
+value = 0.25
+low = 0.1
+high = 0.5
+unit = "risk reduction"
+source = "Pneumococcal vaccine effectiveness studies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.infection.vaccine_effect_childhood"
+value = 0.3
+low = 0.1
+high = 0.6
+unit = "risk reduction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a0"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a15"
+value = 0.005
+low = 0.0035
+high = 0.0065
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a25"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a35"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a45"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a55"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a65"
+value = 0.09
+low = 0.063
+high = 0.117
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a75"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a85"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.hospitalization_rate.a95"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "hospitalised share of infections"
+source = "COVID-19 age-specific hospitalisation per infection (CDC, early waves), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.child_relative_susceptibility"
+value = 0.6
+low = 0.3
+high = 1.0
+unit = "ratio"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pandemic.outpatient_care_share"
+value = 0.4
+low = 0.2
+high = 0.7
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pandemic.icu_share_of_hospitalized"
+value = 0.2
+low = 0.1
+high = 0.35
+unit = "fraction"
+source = "COVID-NET ICU shares, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.icu_days"
+value = 8.0
+low = 5
+high = 14
+unit = "days"
+source = "COVID-NET"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.ward_days"
+value = 6.0
+low = 4
+high = 10
+unit = "days"
+source = "COVID-NET"
+evidence = "estimated"
+
+[[param]]
+key = "health.pandemic.untreated_death_multiplier"
+value = 4.0
+low = 2.0
+high = 8.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pandemic.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pandemic.ifr.a0"
+value = 2e-05
+low = 1.4e-05
+high = 2.6e-05
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a15"
+value = 5e-05
+low = 3.5e-05
+high = 6.5e-05
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a25"
+value = 0.0001
+low = 7e-05
+high = 0.00013
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a35"
+value = 0.0003
+low = 0.00021
+high = 0.00039
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a45"
+value = 0.001
+low = 0.0007
+high = 0.0013
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a55"
+value = 0.0035
+low = 0.00245
+high = 0.00455
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a65"
+value = 0.014
+low = 0.0098
+high = 0.0182
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a75"
+value = 0.046
+low = 0.0322
+high = 0.0598
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a85"
+value = 0.12
+low = 0.084
+high = 0.156
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+
+[[param]]
+key = "health.pandemic.ifr.a95"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "deaths per infection"
+source = "Levin et al. 2020 (Eur J Epidemiol), COVID-19 infection fatality rate by age, rounded and interpolated to knots"
+evidence = "estimated"
+note = "Default table referenced by pandemic shocks (`ifr_by_age_ref = health.pandemic.ifr`)."
+

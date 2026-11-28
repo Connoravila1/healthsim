@@ -1,0 +1,261 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.rating.age_curve_0"
+value = 0.765
+low = 0.765
+high = 0.765
+unit = "ratio to age 21"
+source = "CMS Market Rating Reforms, federal default standard age curve"
+evidence = "measured"
+note = "Piecewise-linear between anchor ages."
+
+[[param]]
+key = "coverage.rating.age_curve_14"
+value = 0.833
+low = 0.833
+high = 0.833
+unit = "ratio to age 21"
+source = "CMS Market Rating Reforms, federal default standard age curve"
+evidence = "measured"
+note = "Piecewise-linear between anchor ages."
+
+[[param]]
+key = "coverage.rating.age_curve_21"
+value = 1.0
+low = 1.0
+high = 1.0
+unit = "ratio to age 21"
+source = "CMS Market Rating Reforms, federal default standard age curve"
+evidence = "measured"
+note = "Piecewise-linear between anchor ages."
+
+[[param]]
+key = "coverage.rating.age_curve_30"
+value = 1.135
+low = 1.135
+high = 1.135
+unit = "ratio to age 21"
+source = "CMS Market Rating Reforms, federal default standard age curve"
+evidence = "measured"
+note = "Piecewise-linear between anchor ages."
+
+[[param]]
+key = "coverage.rating.age_curve_40"
+value = 1.278
+low = 1.278
+high = 1.278
+unit = "ratio to age 21"
+source = "CMS Market Rating Reforms, federal default standard age curve"
+evidence = "measured"
+note = "Piecewise-linear between anchor ages."
+
+[[param]]
+key = "coverage.rating.age_curve_50"
+value = 1.786
+low = 1.786
+high = 1.786
+unit = "ratio to age 21"
+source = "CMS Market Rating Reforms, federal default standard age curve"
+evidence = "measured"
+note = "Piecewise-linear between anchor ages."
+
+[[param]]
+key = "coverage.rating.age_curve_60"
+value = 2.714
+low = 2.714
+high = 2.714
+unit = "ratio to age 21"
+source = "CMS Market Rating Reforms, federal default standard age curve"
+evidence = "measured"
+note = "Piecewise-linear between anchor ages."
+
+[[param]]
+key = "coverage.rating.age_curve_64"
+value = 3.0
+low = 3.0
+high = 3.0
+unit = "ratio to age 21"
+source = "CMS Market Rating Reforms, federal default standard age curve"
+evidence = "measured"
+note = "Piecewise-linear between anchor ages."
+
+[[param]]
+key = "coverage.rating.admin_ratio_individual"
+value = 0.13
+low = 0.08
+high = 0.2
+unit = "share of premium"
+source = "NAIC / KFF individual-market non-claims expense (about 12-15% of premium)"
+evidence = "estimated"
+note = "Insurer administrative expense excluding commission and margin."
+
+[[param]]
+key = "coverage.rating.admin_ratio_small_group"
+value = 0.11
+low = 0.07
+high = 0.17
+unit = "share of premium"
+source = "NAIC / KFF small-group non-claims expense"
+evidence = "estimated"
+note = "Small group (under 100 workers)."
+
+[[param]]
+key = "coverage.rating.admin_ratio_large_group"
+value = 0.07
+low = 0.04
+high = 0.12
+unit = "share of premium"
+source = "NAIC / KFF large-group non-claims expense"
+evidence = "estimated"
+note = "Large group."
+
+[[param]]
+key = "coverage.rating.commission_base"
+value = 0.035
+low = 0.0
+high = 0.08
+unit = "share of premium"
+source = "KFF / broker compensation surveys (about 3-6% of premium)"
+evidence = "estimated"
+note = "Base commission the carrier pays to a broker; higher-priced plans pay more."
+
+[[param]]
+key = "coverage.rating.commission_premium_slope"
+value = 0.04
+low = 0.0
+high = 0.1
+unit = "added share of premium"
+source = "none; guess"
+evidence = "assumption"
+note = "Extra commission on the highest-priced plan, the incentive that steers commission advisors."
+
+[[param]]
+key = "coverage.rating.target_margin"
+value = 0.03
+low = 0.0
+high = 0.08
+unit = "share of premium"
+source = "KFF insurer financial analyses (underwriting margin about 3-5%)"
+evidence = "estimated"
+note = "Profit margin insurers aim for."
+
+[[param]]
+key = "coverage.rating.credibility_full_member_years"
+value = 1000
+low = 300
+high = 3000
+unit = "member-years"
+source = "none; guess"
+evidence = "assumption"
+note = "Member-years at which a product's own experience gets full weight in repricing."
+
+[[param]]
+key = "coverage.rating.initial_selection_load"
+value = 1.1
+low = 1.0
+high = 1.3
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+note = "Adverse-selection allowance in the first premium of a new product or market."
+
+[[param]]
+key = "coverage.rating.float_months_claims"
+value = 3.0
+low = 1.0
+high = 6.0
+unit = "months"
+source = "NAIC health insurer annual statements (unpaid claims reserves about 2-3 months of claims)"
+evidence = "estimated"
+note = "Months between premium receipt and claim payment; the float earns investment income."
+
+[[param]]
+key = "coverage.rating.capital_ratio"
+value = 0.25
+low = 0.1
+high = 0.4
+unit = "capital / annual premium"
+source = "NAIC RBC / AM Best health insurer capital adequacy"
+evidence = "estimated"
+note = "Initial capital of seeded carriers as a share of their first-year premium."
+
+[[param]]
+key = "coverage.rating.solvency_min_ratio"
+value = 0.04
+low = 0.0
+high = 0.1
+unit = "capital / annual premium"
+source = "none; guess"
+evidence = "assumption"
+note = "Below this the regulator closes the insurer."
+
+[[param]]
+key = "coverage.rating.max_rate_change"
+value = 0.4
+low = 0.15
+high = 0.8
+unit = "fraction per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Practical limit on one year's premium change (rate review, market reaction)."
+
+[[param]]
+key = "coverage.rating.reinsurance_attachment"
+value = 250000
+low = 100000
+high = 1000000
+unit = "USD per person per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Individual annual claims above which the reinsurer pays."
+
+[[param]]
+key = "coverage.rating.reinsurance_load"
+value = 1.3
+low = 1.0
+high = 2.0
+unit = "multiplier on expected excess claims"
+source = "none; guess"
+evidence = "assumption"
+note = "Reinsurance premium loading."
+
+[[param]]
+key = "coverage.rating.large_group_mlr_add"
+value = 0.05
+low = 0.0
+high = 0.05
+unit = "added MLR minimum"
+source = "ACA section 2718: 85% for large group versus 80% for individual and small group"
+evidence = "measured"
+note = "Added to the policy's MLR minimum for groups of 100 or more."
+
+[[param]]
+key = "coverage.rating.large_group_headcount"
+value = 100
+low = 50
+high = 100
+unit = "workers"
+source = "ACA small-group definition (up to 100 employees)"
+evidence = "measured"
+note = "Groups at least this large are experience rated."
+
+[[param]]
+key = "coverage.rating.fixed_cost_per_bearer"
+value = 3000000
+low = 500000
+high = 20000000
+unit = "USD per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Fixed overhead of a risk bearer regardless of size (licences, systems, compliance); creates scale economies."
+
+[[param]]
+key = "coverage.rating.dishonesty_catch_scale"
+value = 1.0
+low = 0.2
+high = 1.0
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of enforcement strength that turns into a catch per denied valid claim."

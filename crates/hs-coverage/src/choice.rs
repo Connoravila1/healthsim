@@ -1,0 +1,900 @@
+//! Individual and family coverage choice.
+//!
+//! A decision unit is an adult plus the dependents the adult can put on a policy. Every available option
+//! (no coverage, the employer's menu, an ICHRA used on the individual market, COBRA, marketplace and direct
+//! products, sharing ministries) is priced for the unit and scored by its certainty-equivalent cost: the net
+//! premium weighted by its salience, plus expected out-of-pocket cost (capped by what bankruptcy lets a
+//! household lose, Mahoney 2015), plus a risk-aversion penalty on its variance, less the value of care the
+//! plan makes affordable, with present bias discounting benefits relative to premiums paid now. Frictions
+//! sit on top: limited attention, inertia and switching costs, noise that falls with literacy, and advisors
+//! (fee-only advisors improve choices; commission advisors steer toward high commissions). Add-on products
+//! (Medigap-style wraparound, cash indemnity, health-status insurance, life-maintenance bundles) are
+//! evaluated one by one against their expected payout.
+
+use crate::Coverage;
+use crate::actuarial::Terms;
+use crate::pricing::Rating;
+use crate::product::{Owner, Product, ProductKind, Segment, pays_bills};
+use crate::state::{EmployerRec, PremFlow, Source};
+use crate::util::{money, salt, u01};
+use hs_core::contract::Pricing;
+use hs_core::ctx::Ctx;
+use hs_core::decide::{
+    Action, ActorRef, CoverageOption, DecisionPoint, DecisionRequest, HealthView, OptionSource, PersonView,
+};
+use hs_core::employer::EmployerPlan;
+use hs_core::ids::{EmployerId, EnterpriseId, PersonId, ProductId};
+use hs_core::metrics::LifeEventKind;
+use hs_core::people::{DeclineReason, EsiStatus, HolderRole, People, Sex};
+use hs_core::policy::{AdvisorFeeRules, PublicCoverage};
+use hs_core::rng::StreamKind;
+use hs_core::scenario::ActorKind;
+use hs_core::units::{Money, Month};
+use smallvec::SmallVec;
+
+/// When a choice is made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Occasion {
+    /// The annual open enrollment (and the initial state).
+    Open,
+    /// A special enrollment period after a qualifying event.
+    Special,
+    /// Just lost a job with employer coverage.
+    JobLoss,
+}
+
+/// One option for a decision unit.
+#[derive(Clone, Debug)]
+#[allow(missing_docs)]
+pub struct Opt {
+    pub product: Option<ProductId>,
+    pub source: Source,
+    /// Gross annual premium of all covered lives (dollars).
+    pub gross: f64,
+    /// Paid by the household (dollars per year).
+    pub person: f64,
+    /// Paid by an employer (dollars per year).
+    pub employer: f64,
+    /// Paid by the government (dollars per year).
+    pub subsidy: f64,
+    /// Certainty-equivalent cost to the household (dollars; lower is better).
+    pub cost: f64,
+    /// Commission fraction (for advisor steering).
+    pub commission: f64,
+    /// Employer HSA contribution included in the cost (dollars).
+    pub hsa_employer: f64,
+    pub name: String,
+    pub option_source: OptionSource,
+}
+
+/// Facts about a decision unit.
+#[allow(missing_docs)]
+pub struct Unit {
+    pub head: PersonId,
+    pub lives: SmallVec<[PersonId; 6]>,
+    pub ratings: SmallVec<[Rating; 6]>,
+    pub income: f64,
+    pub assets: f64,
+    pub ratio: f64,
+    pub lambda: f64,
+    pub cap_per_life: f64,
+    pub mtr: f64,
+    pub region: usize,
+    pub employer: Option<EmployerId>,
+    /// Tenure at the employer being evaluated (for a prospective job).
+    pub tenure: Option<u32>,
+    /// Weekly hours at the employer being evaluated (for a prospective job).
+    pub hours: Option<u8>,
+}
+
+impl Coverage {
+    // ------------------------------------------------------------------ units
+
+    /// Dependents a household head can put on a policy: children under 26 who are not employed, and a spouse
+    /// (another adult) who is not employed with an offer of coverage.
+    pub(crate) fn dependents_of(&self, people: &People, head: PersonId, now: Month) -> SmallVec<[PersonId; 5]> {
+        let h = people.household[head.idx()];
+        let mut v = SmallVec::new();
+        if people.household_head(h) != head {
+            return v;
+        }
+        for m in people.living_members(h).filter(|m| *m != head) {
+            let age = people.age_years(m, now);
+            let employed_with_offer = people.employment[m.idx()].is_employed() && people.offered_esi[m.idx()];
+            if age < 19 || (age < 26 && !employed_with_offer) || (age >= 19 && !employed_with_offer && people.employment[m.idx()] != hs_core::people::EmploymentStatus::Retired && age < 65) {
+                v.push(m);
+            }
+        }
+        v
+    }
+
+    /// Build the decision unit of an adult (or of the household head with the dependents).
+    pub(crate) fn unit_of(&self, people: &People, adult: PersonId, now: Month) -> Unit {
+        let i = adult.idx();
+        let mut lives: SmallVec<[PersonId; 6]> = SmallVec::new();
+        lives.push(adult);
+        for d in self.dependents_of(people, adult, now) {
+            if lives.len() < 6 {
+                lives.push(d);
+            }
+        }
+        let ratings: SmallVec<[Rating; 6]> = lives.iter().map(|l| self.rating_of(people, *l, now)).collect();
+        let hh = people.household[i];
+        let income = people.household_income(hh).dollars().max(0.0);
+        let assets = people.household_assets(hh).dollars().max(0.0);
+        let wealth = (income + 0.25 * assets).clamp(self.p.choice_risk_scale_wealth * 0.25, self.p.choice_risk_scale_wealth * 6.0).max(1000.0);
+        let lambda = (people.risk_aversion[i] as f64).max(0.0) / wealth;
+        let cap_total = self.p.choice_bankruptcy_income_share * income + (assets - self.p.bk_asset_exemption).max(0.0);
+        Unit {
+            head: adult,
+            ratio: self.fpl_ratio(people, adult),
+            cap_per_life: (cap_total / lives.len() as f64).max(500.0),
+            lives,
+            ratings,
+            income,
+            assets,
+            lambda,
+            mtr: people.marginal_tax_rate[i] as f64,
+            region: self.region_of(people, adult),
+            employer: people.employer(adult),
+            tenure: None,
+            hours: None,
+        }
+    }
+
+    // ------------------------------------------------------------------ pricing a unit
+
+    /// Premiums of every life in the unit on a product (dollars per year), `None` if any life is declined.
+    pub(crate) fn unit_premiums(&self, prod: &Product, rec: Option<&EmployerRec>, unit: &Unit, people: &People, now: Month) -> Option<SmallVec<[f64; 6]>> {
+        let mut v: SmallVec<[f64; 6]> = SmallVec::new();
+        for (k, life) in unit.lives.iter().enumerate() {
+            let r = &unit.ratings[k];
+            let p = match (prod.segment, rec) {
+                (Segment::Group, Some(rec)) => self.group_premium(prod, rec, r),
+                (Segment::Group, None) => return None,
+                _ => self.premium_for(prod, r, people, *life, now)?,
+            };
+            v.push(p);
+        }
+        // Family pricing: at most `family_cap` lives are charged, the most expensive first.
+        let cap = self.p.esi_family_cap.max(1.0) as usize;
+        if v.len() > cap {
+            v.sort_by(|a, b| b.total_cmp(a));
+            v.truncate(cap);
+        }
+        Some(v)
+    }
+
+    /// Premium tax credit for the unit's exchange premiums (dollars per year); zero if not eligible.
+    fn unit_ptc(&self, unit: &Unit, offer_affordable: bool) -> f64 {
+        if offer_affordable {
+            return 0.0;
+        }
+        match self.pol.coverage {
+            PublicCoverage::MandateSubsidy => {
+                let cap = self.p.public_mandate_premium_cap_share * unit.income;
+                let bench = self.unit_benchmark(unit);
+                (bench - cap).max(0.0)
+            }
+            _ => match self.ptc_contribution(unit.ratio) {
+                Some(frac) => (self.unit_benchmark(unit) - frac * unit.income).max(0.0),
+                None => 0.0,
+            },
+        }
+    }
+
+    fn unit_benchmark(&self, unit: &Unit) -> f64 {
+        let b = self.benchmark.get(unit.region).copied().unwrap_or(0.0);
+        let mut v: SmallVec<[f64; 6]> = unit.ratings.iter().map(|r| b * self.age_factor(r.age) / self.age_norm).collect();
+        let cap = self.p.esi_family_cap.max(1.0) as usize;
+        if v.len() > cap {
+            v.sort_by(|a, b| b.total_cmp(a));
+            v.truncate(cap);
+        }
+        v.iter().sum()
+    }
+
+    /// Nested cost sharing of a primary program (if any) and a plan: what the member pays on `spends`.
+    fn oop_stats(&self, spends: &[f64], base: &Terms, sup: Option<&Terms>, cap: f64, copay: f64) -> (f64, f64) {
+        let n = spends.len() as f64;
+        let (mut m1, mut m2) = (0.0, 0.0);
+        for &s in spends {
+            let after_base = base.member_pays(s);
+            let mut m = match sup {
+                Some(t) => t.member_pays(after_base).min(after_base),
+                None => after_base,
+            };
+            m = (m - copay).max(0.0);
+            // Beyond what the household can pay it files for bankruptcy: filing cost, stigma and worse credit.
+            let c = m.min(cap) + if m > cap { self.p.bk_filing_cost + self.p.bk_stigma + self.p.bk_credit_penalty_share * (m - cap) } else { 0.0 };
+            m1 += c;
+            m2 += c * c;
+        }
+        let mean = m1 / n;
+        (mean, (m2 / n - mean * mean).max(0.0))
+    }
+
+    /// Certainty-equivalent annual cost of holding terms `t` (None means no plan at all) for the unit, as
+    /// out-of-pocket risk only; premiums are added by the caller. `base` is a program already held.
+    pub(crate) fn risk_cost(&self, unit: &Unit, t: Option<(&Product, Terms, f64)>, base: Option<(&Terms, f64)>, scratch: &mut Vec<f64>) -> f64 {
+        let nobase = Terms { ded: f64::INFINITY, coins: 1.0, oop_max: f64::INFINITY };
+        let mut total = 0.0;
+        let mut benefit = 0.0;
+        let ref_mult = crate::actuarial::utilization_multiplier(self.p.cost_moral_hazard_slope, 0.0, self.p.cost_reference_av);
+        let unins_mult = ref_mult;
+        for r in unit.ratings.iter() {
+            let rf = self.region_factor(r.region);
+            let (mult, price) = match (&t, base) {
+                (Some((p, _, _)), _) => (p.util_mult, p.price_mult),
+                (None, Some((_, m))) => (m, 1.0),
+                (None, None) => (ref_mult, 1.0),
+            };
+            let mean = r.perceived * mult * price * self.price_level * rf;
+            self.grid.spends(mean, r.sigma, scratch);
+            let (btm, copay) = match (&t, base) {
+                (Some((_, tt, c)), None) => (*tt, *c),
+                (_, Some((bt, _))) => (*bt, 0.0),
+                _ => (nobase, 0.0),
+            };
+            let sup = if base.is_some() { t.as_ref().map(|(_, tt, _)| tt) } else { None };
+            let (mean_oop, var) = self.oop_stats(scratch, &btm, sup, unit.cap_per_life, copay);
+            if std::env::var("HS_COV_DEBUG2").is_ok() { eprintln!("[risk] t={} cost {:.0} mean {:.0} unins_mean {:.0} sigma {:.2} mean_oop {:.0} var_sd {:.0} cap {:.0} lambda {:.2e} ded {:.0} coins {:.2}", t.is_some(), r.perceived, mean, r.perceived * unins_mult * self.price_level * rf, r.sigma, mean_oop, var.sqrt(), unit.cap_per_life, unit.lambda, btm.ded, btm.coins); }
+            total += mean_oop + 0.5 * unit.lambda * var;
+            // Care that coverage makes affordable has value: the extra spending over what an uninsured person would use
+            // (the uninsured forgo or defer care, which costs health), valued at `choice_care_value_share` per dollar.
+            let unins_mean = r.perceived * unins_mult * self.price_level * rf;
+            benefit += self.p.choice_care_value_share * (mean - unins_mean).max(0.0);
+        }
+        total - benefit
+    }
+
+    // ------------------------------------------------------------------ option set
+
+    /// Terms of a product for a unit, with cost-sharing reductions for eligible silver plans.
+    pub(crate) fn unit_terms(&self, prod: &Product, unit: &Unit) -> Terms {
+        let scale = unit.income / self.p.fin_median_income;
+        let mut t = Terms::from_spec(&prod.spec.cost_sharing, scale);
+        let csr = if prod.on_exchange && prod.segment == Segment::Individual { self.csr_target(unit.ratio) } else { 0 };
+        if csr > 0 && (prod.av - self.p.aca_silver_av).abs() < 0.05 {
+            t = t.scaled(((1.0 - csr as f64 / 100.0) / (1.0 - prod.av).max(0.01)).clamp(0.0, 1.0));
+        }
+        t
+    }
+
+    /// The employer's offer to this unit's head, if any: record and eligibility.
+    fn employer_offer<'a>(&'a self, people: &People, unit: &Unit) -> Option<&'a EmployerRec> {
+        let e = unit.employer?;
+        let rec = self.employers.get(e.idx())?;
+        if !rec.e.offers_coverage() {
+            return None;
+        }
+        let i = unit.head.idx();
+        let tenure = unit.tenure.unwrap_or(people.job_tenure_months[i]);
+        let hours = unit.hours.unwrap_or(people.hours_per_week[i]);
+        let tenure_ok = tenure as f64 * 30.4 >= rec.e.waiting_period_days as f64;
+        (rec.e.is_eligible(hours, false) && tenure_ok && (hours as f64) >= self.p.esi_min_offer_hours).then_some(rec)
+    }
+
+    /// Is the worker waiting out the employer's waiting period?
+    pub(crate) fn in_waiting_period(&self, people: &People, person: PersonId) -> bool {
+        let Some(e) = people.employer(person) else { return false };
+        let Some(rec) = self.employers.get(e.idx()) else { return false };
+        rec.e.offers_coverage() && (people.job_tenure_months[person.idx()] as f64 * 30.4) < rec.e.waiting_period_days as f64
+    }
+
+    /// All options for the unit.
+    pub(crate) fn options_for(&self, ctx: &Ctx, people: &People, unit: &Unit, occasion: Occasion) -> Vec<Opt> {
+        let now = ctx.month;
+        let i = unit.head.idx();
+        let affinity_draw = u01(&ctx.seeds, StreamKind::Social, unit.head.raw(), now.year().0, salt::AFFINITY);
+        let mut out: Vec<Opt> = Vec::with_capacity(16);
+        let mut scratch = Vec::with_capacity(32);
+        let lit = people.health_literacy[i] as f64;
+        let beta = 1.0 - self.p.choice_present_bias_weight * (1.0 - people.present_bias[i] as f64).clamp(0.0, 1.0) * 0.5;
+        let w = 1.0;
+        let primary_prog = self.primary_program(people, unit.head, now);
+        let base_terms = primary_prog.map(|(_, t, _)| t);
+        let universal_blocks = matches!(self.pol.coverage, PublicCoverage::SinglePayer);
+        let pen = self.mandate_penalty(unit) * self.p.choice_mandate_response;
+        // Uninsured (or only a public primary).
+        {
+            let rc = self.risk_cost(unit, None, base_terms.as_ref().map(|t| (t, primary_prog.map_or(1.0, |p| p.2))), &mut scratch);
+            out.push(Opt {
+                product: None,
+                source: Source::None,
+                gross: 0.0,
+                person: 0.0,
+                employer: 0.0,
+                subsidy: 0.0,
+                cost: beta * rc + if primary_prog.is_none() { pen + self.p.choice_uninsured_stigma } else { 0.0 },
+                commission: 0.0,
+                hsa_employer: 0.0,
+                name: "no private coverage".into(),
+                option_source: OptionSource::None,
+            });
+        }
+        if universal_blocks {
+            return out;
+        }
+        let mut offer_affordable = false;
+        // Employer menu.
+        if occasion != Occasion::Special || self.pc.source[i] == Source::None || matches!(self.pc.source[i], Source::Employer(_)) {
+            if let Some(rec) = self.employer_offer(people, unit) {
+                let menu: SmallVec<[EmployerPlan; 4]> = rec.e.plan_menu.clone();
+                let family = unit.lives.len() > 1;
+                let mut cheapest_single = f64::INFINITY;
+                for plan in menu.iter() {
+                    let prod = &self.products[plan.product.idx()];
+                    if !prod.active {
+                        continue;
+                    }
+                    let Some(prem) = self.unit_premiums(prod, Some(rec), unit, people, now) else { continue };
+                    let gross: f64 = prem.iter().sum();
+                    let employer = rec.e.contribution.employer_pays(money(gross), family).dollars().clamp(0.0, gross);
+                    let person = gross - employer;
+                    if !family {
+                        cheapest_single = cheapest_single.min(person);
+                    } else if let Some(sp) = self.unit_premiums(prod, Some(rec), &self.single(unit), people, now) {
+                        let s: f64 = sp.iter().sum();
+                        let e1 = rec.e.contribution.employer_pays(money(s), false).dollars().clamp(0.0, s);
+                        cheapest_single = cheapest_single.min(s - e1);
+                    }
+                    let terms = self.unit_terms(prod, unit);
+                    let copay = prod.spec.cost_sharing.copay_primary.dollars();
+                    let rc = self.risk_cost(unit, Some((prod, terms, copay)), base_terms.as_ref().map(|t| (t, 1.0)), &mut scratch);
+                    let hsa = if prod.kind == ProductKind::Hdhp { plan.hsa_contribution.dollars() + self.p.choice_hsa_use * self.hsa_limit(family) * unit.mtr } else { 0.0 };
+                    let tax = if self.pol.tax.employer_exclusion { 1.0 - unit.mtr } else { 1.0 };
+                    out.push(Opt {
+                        product: Some(plan.product),
+                        source: Source::Employer(rec.e.id),
+                        gross,
+                        person,
+                        employer,
+                        subsidy: 0.0,
+                        cost: w * person * tax + beta * rc - hsa,
+                        commission: 0.0,
+                        hsa_employer: plan.hsa_contribution.dollars(),
+                        name: prod.spec.name.clone(),
+                        option_source: OptionSource::Employer,
+                    });
+                }
+                if unit.income > 0.0 && cheapest_single.is_finite() {
+                    offer_affordable = self.pol.employer.mandate.as_ref().is_some_and(|m| cheapest_single <= m.affordability_pct as f64 * unit.income) || self.pol.employer.mandate.is_none() && cheapest_single <= 0.0996 * unit.income;
+                }
+                // ICHRA: the employer gives a tax-free allowance to spend on individual coverage.
+                if let hs_core::employer::Funding::Ichra { allowance } = rec.e.funding {
+                    self.individual_options(affinity_draw, people, unit, now, &mut out, &mut scratch, beta, w, base_terms.as_ref(), allowance.dollars(), false, Some(rec.e.id));
+                }
+            }
+        }
+        // COBRA continuation.
+        if let Source::Employer(e) = self.pc.source[i]
+            && occasion == Occasion::JobLoss
+            && let Some(opt) = self.cobra_option(people, unit, e, &mut scratch, beta, w, base_terms.as_ref())
+        {
+            out.push(opt);
+        }
+        // Individual market (marketplace and direct).
+        if people.age_years(unit.head, now) < 65 || primary_prog.is_none() {
+            self.individual_options(affinity_draw, people, unit, now, &mut out, &mut scratch, beta, w, base_terms.as_ref(), 0.0, offer_affordable, None);
+        }
+        let _ = lit;
+        // Premium differences between plans are more salient than their value (Abaluck and Gruber 2011);
+        // the margin between being covered and not uses weight one.
+        let tax_adj = |o: &Opt| if o.source.employer_id().is_some() && self.pol.tax.employer_exclusion { o.person * (1.0 - unit.mtr) } else { o.person };
+        let min_prem = out.iter().filter(|o| o.product.is_some()).map(&tax_adj).fold(f64::INFINITY, f64::min);
+        if min_prem.is_finite() {
+            let extra = self.p.choice_premium_weight - 1.0;
+            let adj: Vec<f64> = out.iter().map(|o| if o.product.is_some() { extra * (tax_adj(o) - min_prem) } else { 0.0 }).collect();
+            for (o, a) in out.iter_mut().zip(adj) {
+                o.cost += a;
+            }
+        }
+        out
+    }
+
+    fn single(&self, unit: &Unit) -> Unit {
+        Unit {
+            head: unit.head,
+            lives: SmallVec::from_slice(&unit.lives[..1]),
+            ratings: SmallVec::from_slice(&unit.ratings[..1]),
+            income: unit.income,
+            assets: unit.assets,
+            ratio: unit.ratio,
+            lambda: unit.lambda,
+            cap_per_life: unit.cap_per_life,
+            mtr: unit.mtr,
+            region: unit.region,
+            employer: unit.employer,
+            tenure: unit.tenure,
+            hours: unit.hours,
+        }
+    }
+
+    pub(crate) fn hsa_limit(&self, family: bool) -> f64 {
+        let lim = if family { self.hsa_family_limit } else { self.hsa_self_limit };
+        lim * self.pol.tax.hsa.limit_multiplier as f64 * if self.pol.tax.hsa.enabled { 1.0 } else { 0.0 }
+    }
+
+    /// Mandate penalty the unit would pay for being uninsured (dollars per year).
+    pub(crate) fn mandate_penalty(&self, unit: &Unit) -> f64 {
+        match self.pol.coverage {
+            PublicCoverage::MandateSubsidy => {
+                let bench = self.unit_benchmark(unit);
+                self.p.public_mandate_penalty_share_premium * bench
+            }
+            PublicCoverage::CurrentUs { .. } => self.p.aca_mandate_penalty * unit.lives.len().min(2) as f64,
+            _ => 0.0,
+        }
+    }
+
+    /// A program the person holds as primary coverage (Medicare or a universal tier), with its terms and spending multiplier.
+    pub(crate) fn primary_program(&self, people: &People, person: PersonId, now: Month) -> Option<(ProductId, Terms, f64)> {
+        for h in people.active_holdings(person, now) {
+            let p = &self.products[h.product.idx()];
+            if let Some(prog) = p.program()
+                && matches!(prog, hs_market_api::PublicProgram::Medicare | hs_market_api::PublicProgram::UniversalBasic | hs_market_api::PublicProgram::UniversalCatastrophic)
+            {
+                let (t, _) = self.program_terms(prog, self.fpl_ratio(people, person), people.household_income(people.household[person.idx()]));
+                let mult = if prog == hs_market_api::PublicProgram::Medicare { self.medicare_allowed_ratio() } else { 1.0 };
+                return Some((h.product, t, mult));
+            }
+        }
+        None
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn individual_options(&self, affinity_draw: f64, people: &People, unit: &Unit, now: Month, out: &mut Vec<Opt>, scratch: &mut Vec<f64>, beta: f64, w: f64, base: Option<&Terms>, allowance: f64, offer_affordable: bool, via_ichra: Option<EmployerId>) {
+        let ptc_total = if via_ichra.is_some() { 0.0 } else { self.unit_ptc(unit, offer_affordable) };
+        let mut ptc_left = ptc_total;
+        let i = unit.head.idx();
+        let class = people.risk_class[i] as f64;
+        let affinity = affinity_draw < self.p.choice_sharing_affinity;
+        // Order for the subsidy: cheapest products first absorb it, capped at their premium.
+        for prod in self.products.iter().filter(|p| p.active && p.segment == Segment::Individual && p.sold_in_region(unit.region)) {
+            if !(pays_bills(prod.kind)) || prod.kind == ProductKind::Wraparound || prod.kind == ProductKind::Lmo || prod.kind == ProductKind::Public(hs_market_api::PublicProgram::OtherDirect) {
+                continue;
+            }
+            if base.is_some() && !matches!(prod.kind, ProductKind::MajorMedical | ProductKind::Hdhp | ProductKind::Catastrophic) {
+                continue;
+            }
+            if prod.kind == ProductKind::Sharing {
+                if !affinity || class >= self.p.choice_high_cost_class || !matches!(self.pol.coverage, PublicCoverage::CurrentUs { .. } | PublicCoverage::MandateSubsidy | PublicCoverage::None) {
+                    continue;
+                }
+            }
+            if prod.kind == ProductKind::Catastrophic && prod.spec.cost_sharing.deductible.dollars() > 0.0 && self.pol.insurance.catastrophic_plan_restricted {
+                let young = unit.ratings.iter().all(|r| (r.age as f64) < self.p.aca_catastrophic_max_age);
+                if !young && unit.ratio > 1.0 {
+                    continue;
+                }
+            }
+            if prod.kind == ProductKind::ShortTerm && self.pol.insurance.short_term_restricted {
+                continue;
+            }
+            let Some(prem) = self.unit_premiums(prod, None, unit, people, now) else { continue };
+            let gross: f64 = prem.iter().sum();
+            let gross_net_rebate = gross * (1.0 - prod.rebate_rate);
+            let mut subsidy = 0.0;
+            if prod.on_exchange && ptc_left > 0.0 && prod.kind != ProductKind::Sharing {
+                subsidy = ptc_left.min(gross_net_rebate);
+            }
+            let allow = allowance.min((gross_net_rebate - subsidy).max(0.0));
+            let person = (gross_net_rebate - subsidy - allow).max(0.0);
+            let terms = self.unit_terms(prod, unit);
+            let copay = prod.spec.cost_sharing.copay_primary.dollars();
+            let rc = if prod.kind == ProductKind::Sharing {
+                // A ministry pays a promised share of what is left, discounted by fear of denial.
+                let promised = self.pools.get(&prod_owner(prod)).map_or(0.8, |p| p.rules.promised_share_paid as f64);
+                let honor = promised * (1.0 - self.p.choice_sharing_denial_fear);
+                let ins = self.risk_cost(unit, Some((prod, terms, copay)), None, scratch);
+                let none = self.risk_cost(unit, None, None, scratch);
+                none - honor * (none - ins)
+            } else {
+                self.risk_cost(unit, Some((prod, terms, copay)), base.map(|t| (t, 1.0)), scratch)
+            };
+            let hsa = if prod.kind == ProductKind::Hdhp { self.p.choice_hsa_use * self.hsa_limit(unit.lives.len() > 1) * unit.mtr } else { 0.0 };
+            let tax = if via_ichra.is_some() { 1.0 - unit.mtr } else { 1.0 };
+            out.push(Opt {
+                product: Some(prod.id),
+                source: if let Some(e) = via_ichra { Source::Employer(e) } else { Source::Individual },
+                gross: gross_net_rebate,
+                person,
+                employer: allow,
+                subsidy,
+                cost: w * person * tax + beta * rc - hsa,
+                commission: prod.commission,
+                hsa_employer: 0.0,
+                name: prod.spec.name.clone(),
+                option_source: if via_ichra.is_some() { OptionSource::Employer } else if prod.on_exchange { OptionSource::Marketplace } else { OptionSource::Direct },
+            });
+            if subsidy > 0.0 {
+                // Only the benchmark-linked credit is spent once per unit across alternatives; it is a ceiling, not a pool.
+                ptc_left = ptc_total;
+            }
+        }
+    }
+
+    fn cobra_option(&self, people: &People, unit: &Unit, e: EmployerId, scratch: &mut Vec<f64>, beta: f64, w: f64, base: Option<&Terms>) -> Option<Opt> {
+        let rules = self.pol.employer.cobra?;
+        let rec = self.employers.get(e.idx())?;
+        if (rec.e.workforce.headcount as f64) < self.p.esi_cobra_min_headcount || !rec.e.offers_coverage() {
+            return None;
+        }
+        let held = self.pc.prem[unit.head.idx()].product?;
+        let prod = &self.products[held.idx()];
+        if !prod.active {
+            return None;
+        }
+        let gross = self.pc.prem[unit.head.idx()].gross.dollars() * 12.0 * (1.0 + rules.admin_fee_pct as f64);
+        let terms = self.unit_terms(prod, unit);
+        let rc = self.risk_cost(unit, Some((prod, terms, prod.spec.cost_sharing.copay_primary.dollars())), base.map(|t| (t, 1.0)), scratch);
+        let _ = people;
+        Some(Opt {
+            product: Some(held),
+            source: Source::Cobra(e),
+            gross,
+            person: gross,
+            employer: 0.0,
+            subsidy: 0.0,
+            cost: w * gross + beta * rc,
+            commission: 0.0,
+            hsa_employer: 0.0,
+            name: format!("COBRA {}", prod.spec.name),
+            option_source: OptionSource::Cobra,
+        })
+    }
+
+    // ------------------------------------------------------------------ choosing
+
+    /// Choose among options with frictions, advisors and an optional external decider. Returns the index.
+    pub(crate) fn pick(&self, ctx: &Ctx, people: &People, unit: &Unit, opts: &[Opt], occasion: Occasion, advisor: Option<EnterpriseId>) -> usize {
+        let now = ctx.month;
+        let i = unit.head.idx();
+        let key = unit.head.raw();
+        let period = now.0;
+        let current = self.current_index(people, unit, opts, now);
+        // Outside deciders for sampled consumers.
+        if ctx.deciders.consumer_uses_external(ctx.seeds.world, key, people.len() as u64)
+            && let Some(d) = ctx.deciders.external(ActorKind::Consumer)
+        {
+            let req = DecisionRequest::ChooseCoverage { person: self.person_view_for(people, unit, now), options: self.option_views(opts, current) };
+            let at = DecisionPoint { run_id: ctx.run_id, actor: ActorRef { kind: ActorKind::Consumer, id: key }, period: now };
+            let mut rng = ctx.rng(StreamKind::Decision, key, salt::DECIDE_CONSUMER);
+            if let Action::Coverage { option } = d.decide(&at, &req, &mut rng).action {
+                let k = option as usize;
+                if k < opts.len() {
+                    return k;
+                }
+            }
+        }
+        let lit = people.health_literacy[i] as f64;
+        let attend = occasion != Occasion::Open || u01(&ctx.seeds, StreamKind::Decision, key, period, salt::CHOICE_ATTEND) < self.p.choice_attention_base + self.p.choice_attention_literacy * lit;
+        if !attend && let Some(c) = current {
+            return c;
+        }
+        let mut noise_scale = self.p.choice_logit_scale * (1.2 - lit).max(0.2);
+        let mut steer = 0.0;
+        if let Some(a) = advisor
+            && let Some(adv) = self.advisors.get(&a)
+        {
+            match adv.fee_basis {
+                hs_core::enterprise::FeeBasis::FeeOnly | hs_core::enterprise::FeeBasis::Subscription => noise_scale *= self.p.advisor_fee_only_noise,
+                hs_core::enterprise::FeeBasis::Commission => {
+                    steer = self.p.advisor_commission_steer
+                        * match self.pol.consumer.advisor_fees {
+                            AdvisorFeeRules::Unregulated => 1.0,
+                            AdvisorFeeRules::Disclosed => self.p.advisor_disclosed_steer,
+                            AdvisorFeeRules::FiduciaryFeeOnly => 0.0,
+                        };
+                }
+            }
+        }
+        let max_comm = opts.iter().map(|o| o.commission).fold(0.0, f64::max).max(1e-9);
+        let switch = self.p.choice_switch_cost * (0.5 + people.inertia[i] as f64);
+        let mut best = 0usize;
+        let mut best_u = f64::NEG_INFINITY;
+        for (k, o) in opts.iter().enumerate() {
+            let u = u01(&ctx.seeds, StreamKind::Decision, key, period, salt::CHOICE_NOISE + 16 * (k as u32 + 1)).clamp(1e-9, 1.0 - 1e-9);
+            let gumbel = -(-u.ln()).ln();
+            let mut util = -o.cost + noise_scale * gumbel + steer * o.commission / max_comm;
+            if Some(k) != current && current.is_some() && occasion == Occasion::Open {
+                util -= switch;
+            }
+            if util > best_u {
+                best_u = util;
+                best = k;
+            }
+        }
+        best
+    }
+
+    /// Index of the option equal to the unit's current coverage (renewal).
+    fn current_index(&self, people: &People, unit: &Unit, opts: &[Opt], now: Month) -> Option<usize> {
+        let held = people.active_holdings(unit.head, now).filter(|h| h.holder_role == HolderRole::Primary).map(|h| h.product).find(|p| self.products[p.idx()].segment != Segment::Public);
+        let src = self.pc.source[unit.head.idx()];
+        match held {
+            Some(h) => opts.iter().position(|o| o.product == Some(h) && std::mem::discriminant(&o.source) == std::mem::discriminant(&src)).or_else(|| opts.iter().position(|o| o.product == Some(h))),
+            None => opts.iter().position(|o| o.product.is_none()).filter(|_| matches!(src, Source::None)),
+        }
+    }
+
+    pub(crate) fn person_view_for(&self, people: &People, unit: &Unit, now: Month) -> PersonView {
+        let id = unit.head;
+        let i = id.idx();
+        PersonView {
+            age_years: people.age_years(id, now),
+            sex: people.sex[i],
+            region: people.region[i],
+            household_size: people.living_members(people.household[i]).count() as u8,
+            dependents: (unit.lives.len() - 1) as u8,
+            household_income: money(unit.income),
+            assets: money(unit.assets),
+            medical_debt: people.debt_medical[i],
+            other_debt: people.debt_unsecured[i],
+            employment: format!("{:?}", people.employment[i]),
+            health: HealthView { risk_class: people.risk_class[i], disability: people.disability[i], conditions: Vec::new(), expected_annual_spend: money(unit.ratings[0].cost) },
+            traits: hs_core::people::Traits {
+                risk_aversion: people.risk_aversion[i],
+                present_bias: people.present_bias[i],
+                health_literacy: people.health_literacy[i],
+                inertia: people.inertia[i],
+                network_size: people.network_size[i],
+                care_seeking: people.care_seeking[i],
+            },
+        }
+    }
+
+    fn option_views(&self, opts: &[Opt], current: Option<usize>) -> Vec<CoverageOption> {
+        opts.iter()
+            .enumerate()
+            .map(|(k, o)| {
+                let (ded, coins, oop, breadth, terms) = match o.product {
+                    Some(p) => {
+                        let s = &self.products[p.idx()].spec;
+                        let b = match s.scope.network {
+                            hs_core::contract::Network::Open => 1.0,
+                            hs_core::contract::Network::Broad => 0.8,
+                            hs_core::contract::Network::Narrow => 0.4,
+                            hs_core::contract::Network::Only { .. } => 0.2,
+                        };
+                        (s.cost_sharing.deductible, s.cost_sharing.coinsurance, s.cost_sharing.oop_max, b, s.describe())
+                    }
+                    None => (Money::ZERO, 1.0, Money::ZERO, 0.0, "no coverage".to_string()),
+                };
+                CoverageOption {
+                    id: k as u32,
+                    product: o.product,
+                    source: o.option_source,
+                    name: o.name.clone(),
+                    terms,
+                    annual_premium_net: money(o.person),
+                    deductible: ded,
+                    coinsurance: coins,
+                    oop_max: oop,
+                    network_breadth: breadth,
+                    is_current: Some(k) == current,
+                }
+            })
+            .collect()
+    }
+
+    // ------------------------------------------------------------------ applying a choice
+
+    /// Make a person's choice for their unit and apply it. Returns `true` if the unit's coverage changed.
+    pub(crate) fn choose_for(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut hs_market_api::Enterprises, adult: PersonId, occasion: Occasion) -> bool {
+        let now = ctx.month;
+        let unit = self.unit_of(people, adult, now);
+        let opts = self.options_for(ctx, people, &unit, occasion);
+        // An advisor, sometimes.
+        let i = adult.idx();
+        let lit = people.health_literacy[i] as f64;
+        let advisor = if !self.advisors.is_empty() && u01(&ctx.seeds, StreamKind::Decision, adult.raw(), now.0, salt::ADVISOR_USE) < self.p.advisor_use_base + self.p.advisor_use_low_literacy * (1.0 - lit) {
+            let ids: Vec<EnterpriseId> = self.advisors.keys().copied().filter(|a| ents.get(*a).is_active()).collect();
+            (!ids.is_empty()).then(|| ids[(u01(&ctx.seeds, StreamKind::Decision, adult.raw(), now.0, salt::ADVISOR_PICK) * ids.len() as f64) as usize % ids.len()])
+        } else {
+            None
+        };
+        // Dishonest advisors steer even when disclosure is required; model by treating them as unregulated commission advisors.
+        let k = self.pick(ctx, people, &unit, &opts, occasion, advisor);
+        let chosen = opts[k].clone();
+        let changed = self.apply_choice(ctx, people, ents, &unit, chosen, advisor, occasion);
+        // Add-ons.
+        self.choose_addons(ctx, people, ents, &unit);
+        changed
+    }
+
+    /// Apply an option: swap holdings, set premium flows, pay advisors, record the event.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn apply_choice(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut hs_market_api::Enterprises, unit: &Unit, opt: Opt, advisor: Option<EnterpriseId>, occasion: Occasion) -> bool {
+        let now = ctx.month;
+        let head = unit.head;
+        let old_product = self.pc.prem[head.idx()].product;
+        let old_source = self.pc.source[head.idx()];
+        // End the unit's current non-public coverage (add-ons and public holdings stay).
+        for &l in unit.lives.iter() {
+            let held: SmallVec<[ProductId; 3]> = people.active_holdings(l, now).map(|h| h.product).filter(|p| {
+                let pr = &self.products[p.idx()];
+                pr.segment != Segment::Public && pays_bills(pr.kind) && pr.kind != ProductKind::Wraparound
+            }).collect();
+            for p in held {
+                if Some(p) != opt.product || l != head && false {
+                    self.revoke(people, l, p, now);
+                }
+            }
+            if l != head {
+                self.pc.source[l.idx()] = Source::None;
+            }
+        }
+        let same = opt.product == old_product && std::mem::discriminant(&opt.source) == std::mem::discriminant(&old_source);
+        let next = now + 1;
+        match opt.product {
+            Some(pid) => {
+                for (k, &l) in unit.lives.iter().enumerate() {
+                    let role = if k == 0 { HolderRole::Primary } else { HolderRole::Dependent };
+                    self.grant(people, l, pid, role, now, next);
+                    if k > 0 {
+                        self.pc.source[l.idx()] = Source::Dependent(head);
+                    }
+                    self.pc.csr[l.idx()] = if self.products[pid.idx()].on_exchange { self.csr_target(unit.ratio) } else { 0 };
+                    self.pc.uninsured_months[l.idx()] = 0;
+                }
+                self.pc.source[head.idx()] = opt.source;
+                self.pc.prem[head.idx()] = PremFlow {
+                    product: Some(pid),
+                    gross: money(opt.gross / 12.0),
+                    person: money(opt.person / 12.0),
+                    employer: money(opt.employer / 12.0),
+                    subsidy: money(opt.subsidy / 12.0),
+                    lives: unit.lives.len() as u8,
+                };
+                // Commission and fee to the advisor.
+                if !same {
+                    self.pay_advisor(ctx, people, ents, advisor, &opt, pid, head);
+                }
+                if let Source::Cobra(e) = opt.source {
+                    let months = self.pol.employer.cobra.map_or(0, |c| c.months as u32);
+                    people.cobra_until[head.idx()] = Some(now + months);
+                    let _ = e;
+                }
+            }
+            None => {
+                self.pc.source[head.idx()] = Source::None;
+                self.pc.prem[head.idx()] = PremFlow::default();
+            }
+        }
+        // ESI bookkeeping.
+        self.set_esi_status(people, unit, &opt);
+        if !same {
+            ctx.sink.life_event_with(head, now, LifeEventKind::CoverageChange, Some(money(opt.person)), || match opt.product {
+                Some(_) => format!("chose {} ({:?})", opt.name, occasion),
+                None => format!("no coverage ({occasion:?})"),
+            });
+        }
+        !same
+    }
+
+    fn set_esi_status(&self, people: &mut People, unit: &Unit, opt: &Opt) {
+        let i = unit.head.idx();
+        let offered = people.employer(unit.head).is_some_and(|e| self.employers.get(e.idx()).is_some_and(|r| r.e.offers_coverage()));
+        people.offered_esi[i] = offered;
+        let status = match opt.source {
+            Source::Employer(_) if opt.option_source == OptionSource::Employer && opt.product.is_some_and(|p| self.products[p.idx()].segment == Segment::Group) => {
+                if unit.lives.len() > 1 { EsiStatus::EnrolledFamily } else { EsiStatus::EnrolledSelf }
+            }
+            _ if !offered => EsiStatus::NotOffered,
+            _ if self.in_waiting_period(people, unit.head) => EsiStatus::Declined { reason: DeclineReason::WaitingPeriod },
+            Source::None => EsiStatus::Declined { reason: DeclineReason::TooExpensive },
+            _ => EsiStatus::Declined { reason: DeclineReason::OtherCoverage },
+        };
+        people.esi_takeup[i] = status;
+        for &l in unit.lives.iter().skip(1) {
+            people.esi_takeup[l.idx()] = if matches!(status, EsiStatus::EnrolledFamily) { EsiStatus::CoveredAsDependent { via: unit.head } } else { people.esi_takeup[l.idx()] };
+        }
+    }
+
+    fn pay_advisor(&mut self, ctx: &Ctx, people: &mut People, ents: &mut hs_market_api::Enterprises, advisor: Option<EnterpriseId>, opt: &Opt, pid: ProductId, head: PersonId) {
+        let _ = ctx;
+        let prod_commission = self.products[pid.idx()].commission;
+        // A broker's commission on a sale outside the employer's own menu is paid by the carrier.
+        if opt.source == Source::Individual || matches!(opt.option_source, OptionSource::Marketplace | OptionSource::Direct) {
+            let Some(a) = advisor else { return };
+            let Some(basis) = self.advisors.get(&a).map(|x| x.fee_basis) else { return };
+            if basis == hs_core::enterprise::FeeBasis::Commission {
+                if let Owner::Bearer(b) = self.products[pid.idx()].owner {
+                    let comm = money(opt.gross * prod_commission);
+                    let keep = comm.mul_f64(self.p.advisor_upfront_commission_pool);
+                    self.credit_ent(b, -comm);
+                    self.credit_ent(a, keep);
+                    self.ledger.external_out += comm - keep;
+                    let adv = self.advisors.get_mut(&a).expect("advisor");
+                    adv.clients_ytd += 1;
+                    adv.revenue_ytd += keep;
+                }
+            } else {
+                let fee = money(self.p.advisor_fee_only_fee * self.cpi_level);
+                let taken = people.assets[head.idx()].non_negative().min(fee);
+                people.assets[head.idx()] -= taken;
+                self.credit_ent(a, taken);
+                let adv = self.advisors.get_mut(&a).expect("advisor");
+                adv.clients_ytd += 1;
+                adv.revenue_ytd += taken;
+                self.ledger.fees_to_advisors += taken;
+            }
+        }
+        let _ = ents;
+    }
+
+    // ------------------------------------------------------------------ add-ons
+
+    /// Willingness to pay for an add-on product relative to its premium, one product at a time.
+    fn choose_addons(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut hs_market_api::Enterprises, unit: &Unit) {
+        let now = ctx.month;
+        let head = unit.head;
+        let i = head.idx();
+        let k_lit = people.health_literacy[i] as f64;
+        let has_medicare = people.active_holdings(head, now).any(|h| self.products[h.product.idx()].program() == Some(hs_market_api::PublicProgram::Medicare));
+        let mut buy: SmallVec<[(ProductId, f64); 3]> = SmallVec::new();
+        let mut drop: SmallVec<[ProductId; 3]> = SmallVec::new();
+        for prod in self.products.iter().filter(|p| p.segment == Segment::Individual && p.sold_in_region(unit.region) && matches!(p.owner, Owner::Bearer(_))) {
+            let addon = matches!(prod.kind, ProductKind::CashIndemnity | ProductKind::HealthStatus | ProductKind::Lmo | ProductKind::DeathBenefit | ProductKind::Disability)
+                || (prod.kind == ProductKind::Wraparound && has_medicare);
+            if !addon || !prod.active {
+                continue;
+            }
+            if prod.kind == ProductKind::HealthStatus && !self.pol.insurance.health_status_insurance_legal {
+                continue;
+            }
+            let r = &unit.ratings[0];
+            let Some(prem) = self.premium_for(prod, r, people, head, now) else { continue };
+            let held = people.active_holdings(head, now).any(|h| h.product == prod.id);
+            let (value, premium_total) = match prod.kind {
+                ProductKind::Wraparound => {
+                    let t = &prod.terms;
+                    let _ = t;
+                    // Value of filling the Medicare gaps: the expected payments of the wraparound plus risk reduction.
+                    let exp = self.expected_claims(prod, r, people, head, now);
+                    (exp * (1.0 + (0.5 * unit.lambda * exp * 4.0).min(0.4)), prem)
+                }
+                _ => {
+                    let exp = self.expected_claims(prod, r, people, head, now) / (1.0 + if prod.kind == ProductKind::HealthStatus { self.p.status_load } else { 0.0 });
+                    let amount = self.payout_amount(prod).max(1.0);
+                    let k = (0.5 * unit.lambda * amount).clamp(0.0, 0.5);
+                    let bequest = if matches!(prod.kind, ProductKind::DeathBenefit | ProductKind::Lmo) { 0.6 } else { 1.0 };
+                    (exp * (1.0 + k) * bequest, prem)
+                }
+            };
+            let noise = (u01(&ctx.seeds, StreamKind::Decision, head.raw() ^ ((prod.id.0 as u64) << 32), now.0, salt::CHOICE_NOISE + 7) - 0.5) * self.p.choice_logit_scale * (1.2 - k_lit);
+            let want = value - self.p.choice_premium_weight * 0.5 * premium_total + noise > 0.0;
+            if want && !held {
+                buy.push((prod.id, premium_total));
+            } else if !want && held && u01(&ctx.seeds, StreamKind::Decision, head.raw(), now.0, salt::CHOICE_ATTEND) < self.p.choice_attention_base + self.p.choice_attention_literacy * k_lit {
+                drop.push(prod.id);
+            }
+        }
+        for (pid, prem) in buy {
+            let through = now + 1;
+            self.grant(people, head, pid, HolderRole::Primary, now, through);
+            self.pc.addons[i].push((pid, money(prem)));
+            self.pc.class_seen[i] = people.risk_class[i];
+            if self.products[pid.idx()].kind == ProductKind::HealthStatus {
+                self.pc.trigger_paid[i] = false;
+            }
+        }
+        for pid in drop {
+            self.revoke(people, head, pid, now);
+            self.pc.addons[i].retain(|(p, _)| *p != pid);
+        }
+        let _ = ents;
+    }
+}
+
+fn prod_owner(p: &Product) -> EnterpriseId {
+    match p.owner {
+        Owner::Pool(e) | Owner::Bearer(e) => e,
+        _ => EnterpriseId(0),
+    }
+}
+
+#[allow(dead_code)]
+fn _unused(_: Sex, _: Pricing) {}

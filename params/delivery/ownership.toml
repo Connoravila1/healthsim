@@ -1,0 +1,631 @@
+# hs-delivery parameters: ownership. See ../README.md. Generated from a table; edit freely afterwards.
+
+[[param]]
+key = "delivery.own.independent_practice.nonprofit"
+value = 0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.independent_practice.for_profit"
+value = 0.55
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.independent_practice.private_equity"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.independent_practice.physician_owned"
+value = 0.4
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.independent_practice.public"
+value = 0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.group_practice.nonprofit"
+value = 0.45
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.group_practice.for_profit"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.group_practice.private_equity"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.group_practice.physician_owned"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.group_practice.public"
+value = 0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.community_hospital.nonprofit"
+value = 0.56
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.community_hospital.for_profit"
+value = 0.22
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.community_hospital.private_equity"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.community_hospital.physician_owned"
+value = 0.04
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.community_hospital.public"
+value = 0.18
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.academic_hospital.nonprofit"
+value = 0.8
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.academic_hospital.for_profit"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.academic_hospital.private_equity"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.academic_hospital.physician_owned"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.academic_hospital.public"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.own.critical_access_hospital.nonprofit"
+value = 0.55
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.critical_access_hospital.for_profit"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.critical_access_hospital.private_equity"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.critical_access_hospital.physician_owned"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.critical_access_hospital.public"
+value = 0.35
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ambulatory_surgery_center.nonprofit"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ambulatory_surgery_center.for_profit"
+value = 0.35
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ambulatory_surgery_center.private_equity"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ambulatory_surgery_center.physician_owned"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ambulatory_surgery_center.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.urgent_care.nonprofit"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.urgent_care.for_profit"
+value = 0.45
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.urgent_care.private_equity"
+value = 0.25
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.urgent_care.physician_owned"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.urgent_care.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.retail_clinic.nonprofit"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.retail_clinic.for_profit"
+value = 0.95
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.retail_clinic.private_equity"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.retail_clinic.physician_owned"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.retail_clinic.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.telehealth.nonprofit"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.telehealth.for_profit"
+value = 0.8
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.telehealth.private_equity"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.telehealth.physician_owned"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.telehealth.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ai_clinic.nonprofit"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ai_clinic.for_profit"
+value = 0.85
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ai_clinic.private_equity"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ai_clinic.physician_owned"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.ai_clinic.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.dialysis_center.nonprofit"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.dialysis_center.for_profit"
+value = 0.85
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.dialysis_center.private_equity"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.dialysis_center.physician_owned"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.dialysis_center.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.long_term_care_facility.nonprofit"
+value = 0.25
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.long_term_care_facility.for_profit"
+value = 0.55
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.long_term_care_facility.private_equity"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.long_term_care_facility.physician_owned"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.long_term_care_facility.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.imaging_lab_center.nonprofit"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.imaging_lab_center.for_profit"
+value = 0.6
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.imaging_lab_center.private_equity"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.imaging_lab_center.physician_owned"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.imaging_lab_center.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.cash_surgical_center.nonprofit"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.cash_surgical_center.for_profit"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.cash_surgical_center.private_equity"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.cash_surgical_center.physician_owned"
+value = 0.7
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.own.cash_surgical_center.public"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of providers of the type with this ownership at the start (normalised)"
+source = "AHA Fast Facts (hospital ownership: ~58% nonprofit, ~24% for-profit, ~18% state/local government, rounded); PE shares from Gaynor/Ho/Town, Scheffler et al. (PE acquisitions concentrated in dermatology, gastro, ophthalmology, urgent care); others guesses"
+evidence = "assumption"

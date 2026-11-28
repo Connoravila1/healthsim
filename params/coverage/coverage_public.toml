@@ -1,0 +1,751 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.medicare.disability_wait_months"
+value = 24
+low = 24
+high = 24
+unit = "months"
+source = "Social Security Act section 226"
+evidence = "measured"
+note = "Wait for Medicare after entitlement to disability benefits."
+
+[[param]]
+key = "coverage.medicare.esrd_wait_months"
+value = 3
+low = 3
+high = 3
+unit = "months"
+source = "42 CFR 406.13 (third month of dialysis)"
+evidence = "measured"
+note = "Wait for Medicare after starting regular dialysis."
+
+[[param]]
+key = "coverage.medicare.disability_threshold"
+value = 0.5
+low = 0.3
+high = 0.8
+unit = "disability weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Disability weight at which a person counts as meeting the SSDI standard."
+
+[[param]]
+key = "coverage.medicare.partb_premium_monthly"
+value = 185
+low = 185
+high = 185
+unit = "USD per month"
+source = "CMS 2025 Medicare Part B standard premium"
+evidence = "measured"
+note = "Charged to every Medicare enrollee."
+
+[[param]]
+key = "coverage.medicare.deductible"
+value = 1700
+low = 1000
+high = 2500
+unit = "USD per year"
+source = "CMS 2025: Part A deductible $1,676 per benefit period, Part B $257"
+evidence = "estimated"
+note = "Blended annual deductible of traditional Medicare."
+
+[[param]]
+key = "coverage.medicare.coinsurance"
+value = 0.2
+low = 0.15
+high = 0.25
+unit = "share"
+source = "Part B coinsurance 20%"
+evidence = "measured"
+note = "No out-of-pocket maximum in traditional Medicare."
+
+[[param]]
+key = "coverage.medicare.admin_ratio"
+value = 0.02
+low = 0.01
+high = 0.04
+unit = "share of benefits"
+source = "CMS NHE: traditional Medicare administration about 1.5-2%"
+evidence = "measured"
+note = "Public-program administrative cost."
+
+[[param]]
+key = "coverage.sched.medicaid_to_medicare"
+value = 0.72
+low = 0.6
+high = 0.9
+unit = "ratio"
+source = "KFF Medicaid-to-Medicare Fee Index, 2019 (0.72 across all services)"
+evidence = "measured"
+note = "Medicaid fee schedule relative to Medicare."
+
+[[param]]
+key = "coverage.sched.universal_basic_to_medicare"
+value = 0.9
+low = 0.7
+high = 1.2
+unit = "ratio"
+source = "none; guess"
+evidence = "assumption"
+note = "Basic-tier administered prices; lower prices relative to private payers make basic care less attractive to providers, which produces longer waits."
+
+[[param]]
+key = "coverage.sched.single_payer_multiple"
+value = 1.0
+low = 0.8
+high = 1.6
+unit = "ratio to Medicare"
+source = "none; guess"
+evidence = "assumption"
+note = "Single-payer schedule when the policy does not set an all-payer rate."
+
+[[param]]
+key = "coverage.sched.catastrophic_to_medicare"
+value = 1.0
+low = 0.8
+high = 1.5
+unit = "ratio"
+source = "none; guess"
+evidence = "assumption"
+note = "Universal catastrophic schedule."
+
+[[param]]
+key = "coverage.sched.backstop_to_medicare"
+value = 1.0
+low = 0.8
+high = 1.5
+unit = "ratio"
+source = "none; guess"
+evidence = "assumption"
+note = "Backstop account schedule."
+
+[[param]]
+key = "coverage.sched.direct_to_medicare"
+value = 0.9
+low = 0.7
+high = 1.2
+unit = "ratio"
+source = "none; guess"
+evidence = "assumption"
+note = "Veterans and other direct programs."
+
+[[param]]
+key = "coverage.sched.geo_adjustment_sd"
+value = 0.08
+low = 0.0
+high = 0.15
+unit = "fractional sd across regions"
+source = "CMS geographic practice cost indices (about 0.9 to 1.3 across localities)"
+evidence = "estimated"
+note = "Deterministic regional price factor of administered schedules."
+
+[[param]]
+key = "coverage.public.admin_ratio_medicaid"
+value = 0.06
+low = 0.03
+high = 0.1
+unit = "share of benefits"
+source = "CMS NHE: Medicaid administration about 5-7%"
+evidence = "estimated"
+note = "Public-program administrative cost."
+
+[[param]]
+key = "coverage.public.admin_ratio_single_payer"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "share of benefits"
+source = "CMS NHE (Medicare 2%) plus eligibility work for everyone; single-payer cost studies vary widely"
+evidence = "assumption"
+note = "Public-program administrative cost."
+
+[[param]]
+key = "coverage.public.admin_ratio_other"
+value = 0.04
+low = 0.02
+high = 0.08
+unit = "share of benefits"
+source = "none; guess"
+evidence = "assumption"
+note = "Basic, catastrophic, backstop and direct programs."
+
+[[param]]
+key = "coverage.public.basic_deductible"
+value = 500
+low = 0
+high = 2500
+unit = "USD per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Universal basic tier cost sharing."
+
+[[param]]
+key = "coverage.public.basic_coinsurance"
+value = 0.1
+low = 0.0
+high = 0.3
+unit = "share"
+source = "none; guess"
+evidence = "assumption"
+note = "Universal basic tier cost sharing."
+
+[[param]]
+key = "coverage.public.basic_oop_max"
+value = 3000
+low = 500
+high = 8000
+unit = "USD per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Universal basic tier cost sharing."
+
+[[param]]
+key = "coverage.public.single_payer_copay"
+value = 0
+low = 0
+high = 40
+unit = "USD per primary care visit"
+source = "none; guess"
+evidence = "assumption"
+note = "Single payer cost sharing; zero means none."
+
+[[param]]
+key = "coverage.public.catastrophic_coinsurance"
+value = 0.0
+low = 0.0
+high = 0.3
+unit = "share above the deductible"
+source = "none; guess"
+evidence = "assumption"
+note = "Universal catastrophic plan pays everything above the deductible by default."
+
+[[param]]
+key = "coverage.public.backstop_deposit"
+value = 100000
+low = 10000
+high = 500000
+unit = "USD per child"
+source = "none; guess"
+evidence = "assumption"
+note = "Funded account for a child born with a congenital condition."
+
+[[param]]
+key = "coverage.public.deficit_share"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of net program spending"
+source = "none; guess"
+evidence = "assumption"
+note = "Share not financed by taxes in the month (borrowing); 0 means the budget balances every month."
+
+[[param]]
+key = "coverage.public.tax_progressivity"
+value = 0.15
+low = 0.0
+high = 0.6
+unit = "income exponent above 1"
+source = "none; guess"
+evidence = "assumption"
+note = "Health taxes are proportional to income^(1+this)."
+
+[[param]]
+key = "coverage.public.mandate_penalty_share_premium"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "share of premium"
+source = "none; guess"
+evidence = "assumption"
+note = "Penalty for ignoring the mandate under MandateSubsidy, as a share of the reference premium; automatic enrollment is the default enforcement."
+
+[[param]]
+key = "coverage.public.mandate_auto_enroll"
+value = 1
+low = 0
+high = 1
+unit = "0 or 1"
+source = "Swiss and Dutch systems assign insurers to people who do not choose"
+evidence = "assumption"
+note = "1 enrolls people who made no choice in the cheapest plan."
+
+[[param]]
+key = "coverage.public.mandate_premium_cap_share"
+value = 0.08
+low = 0.04
+high = 0.15
+unit = "share of income"
+source = "Swiss premium reduction targets (about 8-10% of income); Dutch zorgtoeslag"
+evidence = "estimated"
+note = "Income-scaled premium subsidy: the government pays the reference premium above this share of household income."
+
+[[param]]
+key = "coverage.public.risk_equalization_strength"
+value = 0.9
+low = 0.0
+high = 1.0
+unit = "share of risk variation equalized"
+source = "Dutch and Swiss risk-equalization schemes equalize only part of predictable risk"
+evidence = "assumption"
+note = "Transfers between insurers."
+
+[[param]]
+key = "coverage.fpl.single_dollars"
+value = 15650
+low = 15650
+high = 15650
+unit = "USD"
+source = "HHS 2025 poverty guidelines, 48 states"
+evidence = "measured"
+note = "Federal poverty level for one person."
+
+[[param]]
+key = "coverage.fpl.per_additional_dollars"
+value = 5500
+low = 5500
+high = 5500
+unit = "USD"
+source = "HHS 2025 poverty guidelines"
+evidence = "measured"
+note = "Added for each further household member."
+
+[[param]]
+key = "coverage.sched_medicare.primary_care"
+value = 95
+low = 47.5
+high = 190.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.urgent_care"
+value = 130
+low = 65.0
+high = 260.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.emergency"
+value = 650
+low = 325.0
+high = 1300.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.inpatient_medical"
+value = 2900
+low = 1450.0
+high = 5800.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.inpatient_surgical"
+value = 6500
+low = 3250.0
+high = 13000.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.outpatient_surgery"
+value = 3500
+low = 1750.0
+high = 7000.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.imaging"
+value = 220
+low = 110.0
+high = 440.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.lab"
+value = 40
+low = 20.0
+high = 80.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.specialist_visit"
+value = 160
+low = 80.0
+high = 320.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.oncology_chemo"
+value = 2800
+low = 1400.0
+high = 5600.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.oncology_radiation"
+value = 450
+low = 225.0
+high = 900.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.dialysis"
+value = 280
+low = 140.0
+high = 560.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.mental_health"
+value = 120
+low = 60.0
+high = 240.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.substance_use"
+value = 180
+low = 90.0
+high = 360.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.maternity"
+value = 9000
+low = 4500.0
+high = 18000.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.neonatal"
+value = 3500
+low = 1750.0
+high = 7000.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.rehab"
+value = 110
+low = 55.0
+high = 220.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.long_term_care"
+value = 250
+low = 125.0
+high = 500.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.pharmacy_generic"
+value = 15
+low = 7.5
+high = 30.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.pharmacy_brand"
+value = 550
+low = 275.0
+high = 1100.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.pharmacy_specialty"
+value = 4500
+low = 2250.0
+high = 9000.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_medicare.telehealth"
+value = 70
+low = 35.0
+high = 140.0
+unit = "USD per resource unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Medicare payment per resource unit; the unit scale must match hs-delivery's definition of one resource unit (reconcile when composing). Wide range because the unit is defined elsewhere."
+
+[[param]]
+key = "coverage.sched_share.primary_care"
+value = 0.05
+low = 0.025
+high = 0.1
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.urgent_care"
+value = 0.015
+low = 0.0075
+high = 0.03
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.emergency"
+value = 0.05
+low = 0.025
+high = 0.1
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.inpatient_medical"
+value = 0.12
+low = 0.06
+high = 0.24
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.inpatient_surgical"
+value = 0.1
+low = 0.05
+high = 0.2
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.outpatient_surgery"
+value = 0.05
+low = 0.025
+high = 0.1
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.imaging"
+value = 0.04
+low = 0.02
+high = 0.08
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.lab"
+value = 0.02
+low = 0.01
+high = 0.04
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.specialist_visit"
+value = 0.08
+low = 0.04
+high = 0.16
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.oncology_chemo"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.oncology_radiation"
+value = 0.01
+low = 0.005
+high = 0.02
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.dialysis"
+value = 0.01
+low = 0.005
+high = 0.02
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.mental_health"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.substance_use"
+value = 0.01
+low = 0.005
+high = 0.02
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.maternity"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.neonatal"
+value = 0.01
+low = 0.005
+high = 0.02
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.rehab"
+value = 0.02
+low = 0.01
+high = 0.04
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.long_term_care"
+value = 0.05
+low = 0.025
+high = 0.1
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.pharmacy_generic"
+value = 0.02
+low = 0.01
+high = 0.04
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.pharmacy_brand"
+value = 0.05
+low = 0.025
+high = 0.1
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.pharmacy_specialty"
+value = 0.04
+low = 0.02
+high = 0.08
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.sched_share.telehealth"
+value = 0.005
+low = 0.0025
+high = 0.01
+unit = "share of spending"
+source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
+evidence = "assumption"
+note = "Weights of the regional price index; normalized in code."

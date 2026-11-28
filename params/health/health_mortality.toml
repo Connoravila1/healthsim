@@ -1,0 +1,523 @@
+# healthsim health model parameters: health_mortality
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a0"
+value = 4.7
+low = 3.995
+high = 5.405
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a1"
+value = 0.33
+low = 0.2805
+high = 0.3795
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a5"
+value = 0.12
+low = 0.102
+high = 0.138
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a10"
+value = 0.1
+low = 0.085
+high = 0.115
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a15"
+value = 0.25
+low = 0.2125
+high = 0.2875
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a20"
+value = 0.45
+low = 0.3825
+high = 0.5175
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a25"
+value = 0.6
+low = 0.51
+high = 0.69
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a30"
+value = 0.85
+low = 0.7225
+high = 0.9775
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a35"
+value = 1.1
+low = 0.935
+high = 1.265
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a40"
+value = 1.6
+low = 1.36
+high = 1.84
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a45"
+value = 2.4
+low = 2.04
+high = 2.76
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a50"
+value = 3.7
+low = 3.145
+high = 4.255
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a55"
+value = 5.6
+low = 4.76
+high = 6.44
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a60"
+value = 8.0
+low = 6.8
+high = 9.2
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a65"
+value = 11.5
+low = 9.775
+high = 13.225
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a70"
+value = 17.5
+low = 14.875
+high = 20.125
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a75"
+value = 28.0
+low = 23.8
+high = 32.2
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a80"
+value = 47.0
+low = 39.95
+high = 54.05
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a85"
+value = 82.0
+low = 69.7
+high = 94.3
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a90"
+value = 145.0
+low = 123.25
+high = 166.75
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a95"
+value = 250.0
+low = 212.5
+high = 287.5
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a100"
+value = 370.0
+low = 314.5
+high = 425.5
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a0"
+value = 5.6
+low = 4.76
+high = 6.44
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a1"
+value = 0.4
+low = 0.34
+high = 0.46
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a5"
+value = 0.15
+low = 0.1275
+high = 0.1725
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a10"
+value = 0.12
+low = 0.102
+high = 0.138
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a15"
+value = 0.5
+low = 0.425
+high = 0.575
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a20"
+value = 1.1
+low = 0.935
+high = 1.265
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a25"
+value = 1.5
+low = 1.275
+high = 1.725
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a30"
+value = 1.9
+low = 1.615
+high = 2.185
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a35"
+value = 2.3
+low = 1.955
+high = 2.645
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a40"
+value = 2.9
+low = 2.465
+high = 3.335
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a45"
+value = 4.0
+low = 3.4
+high = 4.6
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a50"
+value = 6.2
+low = 5.27
+high = 7.13
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a55"
+value = 9.4
+low = 7.99
+high = 10.81
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a60"
+value = 13.6
+low = 11.56
+high = 15.64
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a65"
+value = 18.5
+low = 15.725
+high = 21.275
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a70"
+value = 28.0
+low = 23.8
+high = 32.2
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a75"
+value = 43.0
+low = 36.55
+high = 49.45
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a80"
+value = 69.0
+low = 58.65
+high = 79.35
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a85"
+value = 113.0
+low = 96.05
+high = 129.95
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a90"
+value = 190.0
+low = 161.5
+high = 218.5
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a95"
+value = 300.0
+low = 255.0
+high = 345.0
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a100"
+value = 420.0
+low = 357.0
+high = 483.0
+unit = "deaths per 1000 alive at exact age, per year"
+source = "SSA 2019 period life table (US), rounded"
+evidence = "estimated"
+note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+
+[[param]]
+key = "health.mortality.infant_first_month_share"
+value = 0.55
+low = 0.45
+high = 0.65
+unit = "fraction"
+source = "NCHS linked birth/infant death data, neonatal share of infant deaths"
+evidence = "estimated"
+note = "Share of first-year deaths in the first month of life."
+
+[[param]]
+key = "health.mortality.modeled_share.a0"
+value = 0.62
+low = 0.37
+high = 0.87
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.a1"
+value = 0.6
+low = 0.35
+high = 0.85
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.a15"
+value = 0.8
+low = 0.55
+high = 0.95
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.a45"
+value = 0.7
+low = 0.45
+high = 0.95
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.a65"
+value = 0.67
+low = 0.42
+high = 0.92
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.a85"
+value = 0.35
+low = 0.1
+high = 0.6
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.frailty_log_hazard_per_unit"
+value = 1.2
+low = 0.6
+high = 3.0
+unit = "log hazard per unit frailty"
+source = "Frailty index and mortality cohort studies (hazard roughly doubles per 0.1-0.2 index), rescaled"
+evidence = "estimated"
+

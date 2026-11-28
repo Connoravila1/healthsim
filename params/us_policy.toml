@@ -1,0 +1,41 @@
+# Statutory constants of the current US system. Values are in dollars unless stated.
+
+[[param]]
+key = "us_policy.medicare_eligibility_age_years"
+value = 65
+low = 65
+high = 65
+unit = "years"
+source = "Social Security Act, Title XVIII, section 1811"
+evidence = "measured"
+note = "Age eligibility only; disability and end-stage renal disease routes are modelled separately."
+
+[[param]]
+key = "us_policy.dependent_coverage_age_limit_years"
+value = 26
+low = 26
+high = 26
+unit = "years"
+source = "Affordable Care Act section 2714 (Public Health Service Act)"
+evidence = "measured"
+note = "Young adults may stay on a parent's plan until their 26th birthday."
+
+[[param]]
+key = "us_policy.hsa_contribution_limit_self_only_2025"
+value = 4300
+low = 4300
+high = 4300
+unit = "USD per year"
+source = "IRS Revenue Procedure 2024-25"
+evidence = "measured"
+note = "Calendar-year 2025 limit for self-only coverage under a high-deductible health plan. Family limit is 8,550."
+
+[[param]]
+key = "us_policy.hsa_contribution_limit_family_2025"
+value = 8550
+low = 8550
+high = 8550
+unit = "USD per year"
+source = "IRS Revenue Procedure 2024-25"
+evidence = "measured"
+note = "Calendar-year 2025 limit for family coverage under a high-deductible health plan."

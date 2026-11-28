@@ -1,0 +1,445 @@
+# healthsim health model parameters: health_meta
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.diabetes2.insulin_start_annual"
+value = 0.02
+low = 0.01
+high = 0.05
+unit = "per year"
+source = "UKPDS/real-world progression, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes2.dka_annual_on_insulin"
+value = 0.005
+low = 0.002
+high = 0.015
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes2.dka_per_month_without_insulin"
+value = 0.05
+low = 0.01
+high = 0.2
+unit = "probability in a month with a lapse"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes1.dka_annual"
+value = 0.05
+low = 0.02
+high = 0.1
+unit = "per year"
+source = "T1D Exchange registry, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes1.dka_per_month_without_insulin"
+value = 0.5
+low = 0.2
+high = 0.9
+unit = "probability in a month with a lapse"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_uncontrolled_mult"
+value = 3.0
+low = 1.5
+high = 6.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a0"
+value = 0.003
+low = 0.0021
+high = 0.0039
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a15"
+value = 0.003
+low = 0.0021
+high = 0.0039
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a25"
+value = 0.004
+low = 0.0028
+high = 0.0052
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a35"
+value = 0.005
+low = 0.0035
+high = 0.0065
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a45"
+value = 0.007
+low = 0.0049
+high = 0.0091
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a55"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a65"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a75"
+value = 0.04
+low = 0.028
+high = 0.052
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a85"
+value = 0.06
+low = 0.042
+high = 0.078
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_treated.a95"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "death probability per episode"
+source = "Population studies of DKA mortality (<1% in the young), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a0"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a15"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a25"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a35"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a45"
+value = 0.45
+low = 0.315
+high = 0.585
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a55"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a65"
+value = 0.6
+low = 0.42
+high = 0.78
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a75"
+value = 0.7
+low = 0.49
+high = 0.91
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a85"
+value = 0.8
+low = 0.56
+high = 0.99
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_case_fatality_untreated.a95"
+value = 0.85
+low = 0.595
+high = 0.99
+unit = "death probability"
+source = "Pre-insulin natural history"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.dka_inpatient_days"
+value = 3.0
+low = 2
+high = 5
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.foot_ulcer_annual_controlled"
+value = 0.01
+low = 0.005
+high = 0.03
+unit = "per year"
+source = "Diabetic foot ulcer incidence studies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.foot_ulcer_annual_uncontrolled"
+value = 0.04
+low = 0.02
+high = 0.08
+unit = "per year"
+source = "Diabetic foot ulcer incidence studies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.foot_case_fatality_treated"
+value = 0.02
+low = 0.005
+high = 0.06
+unit = "death probability per episode"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.foot_case_fatality_untreated"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "death probability per episode"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.diabetes.amputation_given_ulcer_treated"
+value = 0.08
+low = 0.04
+high = 0.15
+unit = "probability"
+source = "Diabetic foot ulcer outcome studies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.diabetes.amputation_given_ulcer_untreated"
+value = 0.35
+low = 0.2
+high = 0.6
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.ckd.to_esrd_annual"
+value = 0.08
+low = 0.03
+high = 0.15
+unit = "per year at stage 4-5"
+source = "USRDS progression rates, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.ckd.to_esrd_uncontrolled_mult"
+value = 2.5
+low = 1.5
+high = 4.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.esrd.transplant_annual.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a15"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a25"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a35"
+value = 0.07
+low = 0.049
+high = 0.091
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a45"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a55"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a65"
+value = 0.015
+low = 0.0105
+high = 0.0195
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a75"
+value = 0.005
+low = 0.0035
+high = 0.0065
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a85"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_annual.a95"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per year among dialysis patients"
+source = "USRDS transplant rates by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.transplant_surgery_units"
+value = 8.0
+low = 5
+high = 12
+unit = "bed-days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.esrd.graft_failure_per_lapse_month"
+value = 0.05
+low = 0.01
+high = 0.15
+unit = "per month of lapse"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.esrd.initiation_inpatient_days"
+value = 5.0
+low = 2
+high = 8
+unit = "days"
+source = "none; guess"
+evidence = "assumption"
+

@@ -1,0 +1,421 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.esi.initial_offer_rate_micro"
+value = 0.37
+low = 0.2
+high = 0.5
+unit = "share of firms"
+source = "KFF Employer Health Benefits Survey 2024, offer rates by firm size (3-9, 10-49, 50-199, 200-999, 1000+ workers); figures recalled from the published exhibit, verify"
+evidence = "estimated"
+note = "Used for the initial state only; later offers come from the employers' decisions."
+
+[[param]]
+key = "coverage.esi.initial_offer_rate_small"
+value = 0.66
+low = 0.5
+high = 0.8
+unit = "share of firms"
+source = "KFF Employer Health Benefits Survey 2024, offer rates by firm size (3-9, 10-49, 50-199, 200-999, 1000+ workers); figures recalled from the published exhibit, verify"
+evidence = "estimated"
+note = "Used for the initial state only; later offers come from the employers' decisions."
+
+[[param]]
+key = "coverage.esi.initial_offer_rate_mid"
+value = 0.91
+low = 0.8
+high = 0.97
+unit = "share of firms"
+source = "KFF Employer Health Benefits Survey 2024, offer rates by firm size (3-9, 10-49, 50-199, 200-999, 1000+ workers); figures recalled from the published exhibit, verify"
+evidence = "estimated"
+note = "Used for the initial state only; later offers come from the employers' decisions."
+
+[[param]]
+key = "coverage.esi.initial_offer_rate_large"
+value = 0.98
+low = 0.93
+high = 1.0
+unit = "share of firms"
+source = "KFF Employer Health Benefits Survey 2024, offer rates by firm size (3-9, 10-49, 50-199, 200-999, 1000+ workers); figures recalled from the published exhibit, verify"
+evidence = "estimated"
+note = "Used for the initial state only; later offers come from the employers' decisions."
+
+[[param]]
+key = "coverage.esi.initial_offer_rate_jumbo"
+value = 0.99
+low = 0.95
+high = 1.0
+unit = "share of firms"
+source = "KFF Employer Health Benefits Survey 2024, offer rates by firm size (3-9, 10-49, 50-199, 200-999, 1000+ workers); figures recalled from the published exhibit, verify"
+evidence = "estimated"
+note = "Used for the initial state only; later offers come from the employers' decisions."
+
+[[param]]
+key = "coverage.esi.initial_self_funded_micro"
+value = 0.08
+low = 0.02
+high = 0.2
+unit = "share of offering firms"
+source = "KFF Employer Health Benefits Survey 2024, self-funded share of covered workers by size; figures recalled, verify; converted from workers to firms by judgement"
+evidence = "estimated"
+note = "Initial state only."
+
+[[param]]
+key = "coverage.esi.initial_self_funded_small"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "share of offering firms"
+source = "KFF Employer Health Benefits Survey 2024, self-funded share of covered workers by size; figures recalled, verify; converted from workers to firms by judgement"
+evidence = "estimated"
+note = "Initial state only."
+
+[[param]]
+key = "coverage.esi.initial_self_funded_mid"
+value = 0.35
+low = 0.2
+high = 0.5
+unit = "share of offering firms"
+source = "KFF Employer Health Benefits Survey 2024, self-funded share of covered workers by size; figures recalled, verify; converted from workers to firms by judgement"
+evidence = "estimated"
+note = "Initial state only."
+
+[[param]]
+key = "coverage.esi.initial_self_funded_large"
+value = 0.65
+low = 0.5
+high = 0.8
+unit = "share of offering firms"
+source = "KFF Employer Health Benefits Survey 2024, self-funded share of covered workers by size; figures recalled, verify; converted from workers to firms by judgement"
+evidence = "estimated"
+note = "Initial state only."
+
+[[param]]
+key = "coverage.esi.initial_self_funded_jumbo"
+value = 0.85
+low = 0.7
+high = 0.95
+unit = "share of offering firms"
+source = "KFF Employer Health Benefits Survey 2024, self-funded share of covered workers by size; figures recalled, verify; converted from workers to firms by judgement"
+evidence = "estimated"
+note = "Initial state only."
+
+[[param]]
+key = "coverage.esi.initial_single_share"
+value = 0.83
+low = 0.7
+high = 0.9
+unit = "employer share of single premium"
+source = "KFF Employer Health Benefits Survey 2024: workers contribute 17% of single premiums"
+evidence = "measured"
+note = "Initial contribution; later decisions move it."
+
+[[param]]
+key = "coverage.esi.initial_family_share"
+value = 0.71
+low = 0.6
+high = 0.85
+unit = "employer share of family premium"
+source = "KFF Employer Health Benefits Survey 2024: workers contribute 29% of family premiums"
+evidence = "measured"
+note = "Initial contribution."
+
+[[param]]
+key = "coverage.esi.initial_waiting_share"
+value = 0.65
+low = 0.4
+high = 0.85
+unit = "share of firms"
+source = "KFF Employer Health Benefits Survey 2024: about two thirds of covered workers face a waiting period"
+evidence = "estimated"
+note = "Initial state only."
+
+[[param]]
+key = "coverage.esi.hdhp_share"
+value = 0.29
+low = 0.15
+high = 0.45
+unit = "share of plan slots"
+source = "KFF Employer Health Benefits Survey 2024: 29% of covered workers in HDHP/SO in 2024"
+evidence = "measured"
+note = "Share of employer plan menus with an HDHP option (initial)."
+
+[[param]]
+key = "coverage.esi.pass_through_share"
+value = 0.7
+low = 0.3
+high = 1.0
+unit = "share of cost offset by wages"
+source = "Currie and Madrian 1999 survey; Sommers 2005; Baicker and Chandra 2006; Gruber 1994 (near full offset in the long run, less in the short run)"
+evidence = "estimated"
+note = "Long-run share of benefit cost that lowers wages."
+
+[[param]]
+key = "coverage.esi.pass_through_speed"
+value = 0.5
+low = 0.2
+high = 1.0
+unit = "share of long-run offset per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Wages adjust only partly in the first year (rigidity)."
+
+[[param]]
+key = "coverage.esi.max_wage_adjust"
+value = 0.05
+low = 0.02
+high = 0.1
+unit = "fraction of wage per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Limit on a single year's wage adjustment."
+
+[[param]]
+key = "coverage.esi.replacement_cost_share"
+value = 0.2
+low = 0.1
+high = 0.5
+unit = "share of annual wage"
+source = "Boushey and Glynn 2012 (typical turnover cost about 20% of salary)"
+evidence = "estimated"
+note = "Cost of replacing a worker who quits."
+
+[[param]]
+key = "coverage.esi.quit_reduction"
+value = 0.25
+low = 0.05
+high = 0.5
+unit = "relative reduction in quit rate"
+source = "Madrian 1994 and Gruber-Madrian: insurance reduces mobility about 25%"
+evidence = "estimated"
+note = "Effect of a plan on the quit rate."
+
+[[param]]
+key = "coverage.esi.productivity_gain"
+value = 0.01
+low = 0.0
+high = 0.03
+unit = "share of payroll"
+source = "none; guess"
+evidence = "assumption"
+note = "Productivity and absence gain from health coverage."
+
+[[param]]
+key = "coverage.esi.insurance_value_multiple"
+value = 1.15
+low = 1.0
+high = 1.5
+unit = "multiple of expected plan payments"
+source = "Finkelstein, Hendren and Luttmer 2019 (value to enrollees below cost for Medicaid; private insurance value above expected payments for risk-averse people)"
+evidence = "estimated"
+note = "Workers' valuation of a plan as a multiple of its expected payments."
+
+[[param]]
+key = "coverage.esi.admin_fixed"
+value = 1500
+low = 500
+high = 6000
+unit = "USD per employer per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Employer's administrative cost of running a plan, independent of size (HR time, broker, compliance)."
+
+[[param]]
+key = "coverage.esi.admin_per_enrollee"
+value = 120
+low = 40
+high = 300
+unit = "USD per enrollee per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Employer administration per enrolled worker."
+
+[[param]]
+key = "coverage.esi.decision_scale"
+value = 250
+low = 50
+high = 1000
+unit = "USD per worker per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Scale of idiosyncratic employer tastes in the offer decision (logistic)."
+
+[[param]]
+key = "coverage.esi.status_quo_bias"
+value = 150
+low = 0
+high = 600
+unit = "USD per worker per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Employers keep their current arrangement unless a change is worth this much per worker."
+
+[[param]]
+key = "coverage.esi.selffund_saving"
+value = 0.07
+low = 0.02
+high = 0.12
+unit = "share of claims"
+source = "KFF / industry estimates (avoid state premium taxes, mandates and insurer margin)"
+evidence = "estimated"
+note = "Cost saving of self-funding before risk costs."
+
+[[param]]
+key = "coverage.esi.selffund_risk_cost"
+value = 0.5
+low = 0.1
+high = 1.5
+unit = "multiple of claim volatility"
+source = "none; guess"
+evidence = "assumption"
+note = "Employer's cost of claim volatility, per unit of coefficient of variation after stop-loss."
+
+[[param]]
+key = "coverage.esi.selffund_min_headcount"
+value = 25
+low = 10
+high = 100
+unit = "workers"
+source = "none; guess"
+evidence = "assumption"
+note = "Smallest employer that considers self-funding."
+
+[[param]]
+key = "coverage.esi.stop_loss_attachment"
+value = 100000
+low = 50000
+high = 300000
+unit = "USD per person per year"
+source = "Industry specific stop-loss attachment points (about $100k-$250k)"
+evidence = "estimated"
+note = "Default specific stop-loss attachment."
+
+[[param]]
+key = "coverage.esi.stop_loss_load"
+value = 1.25
+low = 1.0
+high = 2.0
+unit = "multiple of expected excess claims"
+source = "none; guess"
+evidence = "assumption"
+note = "Stop-loss premium loading."
+
+[[param]]
+key = "coverage.esi.tpa_fee_pmpm"
+value = 40
+low = 20
+high = 80
+unit = "USD per member per month"
+source = "Industry ASO fee surveys (about $30-$60)"
+evidence = "estimated"
+note = "Third-party administrator fee."
+
+[[param]]
+key = "coverage.esi.pbm_saving"
+value = 0.03
+low = 0.0
+high = 0.1
+unit = "share of claims"
+source = "none; guess"
+evidence = "assumption"
+note = "Saving a PBM delivers to a self-funded plan."
+
+[[param]]
+key = "coverage.esi.ichra_admin_load"
+value = 0.02
+low = 0.0
+high = 0.1
+unit = "share of allowance"
+source = "none; guess"
+evidence = "assumption"
+note = "Administration of an ICHRA."
+
+[[param]]
+key = "coverage.esi.ichra_allowance_share"
+value = 0.9
+low = 0.5
+high = 1.2
+unit = "share of the individual-market reference premium"
+source = "none; guess"
+evidence = "assumption"
+note = "ICHRA allowance relative to the reference individual premium."
+
+[[param]]
+key = "coverage.esi.direct_contract_discount"
+value = 0.12
+low = 0.0
+high = 0.3
+unit = "share of claims"
+source = "Direct-contracting employer coalitions report 10-30% savings (anecdotal)"
+evidence = "assumption"
+note = "Saving of direct contracts; needs a broker or provider network that offers them."
+
+[[param]]
+key = "coverage.esi.direct_contract_min_headcount"
+value = 100
+low = 25
+high = 500
+unit = "workers"
+source = "none; guess"
+evidence = "assumption"
+note = "Smallest employer that considers direct contracting."
+
+[[param]]
+key = "coverage.esi.cobra_min_headcount"
+value = 20
+low = 20
+high = 20
+unit = "workers"
+source = "COBRA applies to employers with 20 or more employees (ERISA 601)"
+evidence = "measured"
+note = "Smaller employers are covered by state mini-COBRA at the same rules here."
+
+[[param]]
+key = "coverage.esi.family_cap"
+value = 5
+low = 3
+high = 8
+unit = "members"
+source = "none; guess"
+evidence = "assumption"
+note = "Most members priced on one family policy."
+
+[[param]]
+key = "coverage.esi.waiting_days_choices"
+value = 60
+low = 0
+high = 90
+unit = "days (mean of 0/30/60/90)"
+source = "KFF Employer Health Benefits Survey 2024: average waiting period about 2 months among firms that have one"
+evidence = "estimated"
+note = "Initial mean waiting period."
+
+[[param]]
+key = "coverage.esi.job_lock_wage_discount"
+value = 0.9
+low = 0.5
+high = 1.0
+unit = "share of wage gain counted"
+source = "none; guess"
+evidence = "assumption"
+note = "Workers discount a wage gain slightly for risk."
+
+[[param]]
+key = "coverage.esi.job_lock_gap_months"
+value = 1
+low = 0
+high = 3
+unit = "months of exposure"
+source = "none; guess"
+evidence = "assumption"
+note = "Months of exposed risk assumed beyond the stated waiting period."
+
+[[param]]
+key = "coverage.esi.min_hours_initial"
+value = 30
+low = 20
+high = 40
+unit = "hours per week"
+source = "ACA employer mandate full-time definition"
+evidence = "measured"
+note = "Initial eligibility threshold."

@@ -1,0 +1,191 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.adj.oon_allowed_share"
+value = 0.65
+low = 0.4
+high = 0.9
+unit = "share of billed charges"
+source = "KFF / Health Affairs: out-of-network allowed amounts about 50-80% of charges"
+evidence = "estimated"
+note = "Allowed amount for out-of-network care without protection."
+
+[[param]]
+key = "coverage.adj.oon_coinsurance_floor"
+value = 0.4
+low = 0.2
+high = 0.6
+unit = "share"
+source = "KFF EHBS: out-of-network coinsurance typically 30-50%"
+evidence = "estimated"
+note = "Minimum member coinsurance out of network."
+
+[[param]]
+key = "coverage.adj.prior_auth_prob"
+value = 0.35
+low = 0.0
+high = 0.7
+unit = "probability for flagged non-emergent services"
+source = "KFF 2023: prior authorization applied to a minority of services but heavy for imaging, surgery and specialty drugs"
+evidence = "estimated"
+note = "Share of eligible claims needing prior authorization."
+
+[[param]]
+key = "coverage.adj.prior_auth_denial"
+value = 0.06
+low = 0.0
+high = 0.2
+unit = "probability"
+source = "KFF 2023 (Medicare Advantage denies about 6% of prior authorization requests; commercial denial rates similar order)"
+evidence = "estimated"
+note = "Denial probability at prior authorization."
+
+[[param]]
+key = "coverage.adj.prior_auth_admin_cost"
+value = 35
+low = 10
+high = 100
+unit = "USD per review"
+source = "CAQH Index (payer manual prior authorization about $3.5; provider $10.9; used scaled)"
+evidence = "estimated"
+note = "Insurer cost of a review."
+
+[[param]]
+key = "coverage.adj.prior_auth_hours"
+value = 1.5
+low = 0.0
+high = 6.0
+unit = "consumer hours"
+source = "none; guess"
+evidence = "assumption"
+note = "Consumer time friction of prior authorization."
+
+[[param]]
+key = "coverage.adj.claim_admin_cost"
+value = 12
+low = 4
+high = 30
+unit = "USD per claim"
+source = "CAQH Index (payer cost per claim about $2-$15)"
+evidence = "estimated"
+note = "Insurer claim processing cost."
+
+[[param]]
+key = "coverage.adj.fragmentation_elasticity"
+value = 0.12
+low = 0.0
+high = 0.4
+unit = "log elasticity of admin cost to number of payers"
+source = "Cutler and Ly 2011; Himmelstein et al. 2014 (admin cost rises with payer multiplicity)"
+evidence = "estimated"
+note = "Per-claim admin cost multiplier is 1 + this times ln(number of payers in the region)."
+
+[[param]]
+key = "coverage.adj.honest_denial_rate"
+value = 0.08
+low = 0.0
+high = 0.2
+unit = "probability per claim"
+source = "KFF 2023: HealthCare.gov insurers denied about 19% of in-network claims, most for administrative reasons and resubmitted"
+evidence = "estimated"
+note = "Initial denial probability of an honest bearer's claim, before appeal."
+
+[[param]]
+key = "coverage.adj.appeal_base"
+value = 0.1
+low = 0.0
+high = 0.3
+unit = "probability"
+source = "KFF 2023 (fewer than 0.2% of denials appealed)"
+evidence = "estimated"
+note = "Chance a patient appeals a denial at zero literacy."
+
+[[param]]
+key = "coverage.adj.appeal_literacy"
+value = 0.5
+low = 0.0
+high = 0.8
+unit = "probability added at full literacy"
+source = "none; guess"
+evidence = "assumption"
+note = "Added appeal chance."
+
+[[param]]
+key = "coverage.adj.appeal_success"
+value = 0.5
+low = 0.2
+high = 0.8
+unit = "probability"
+source = "KFF 2023 (about half of appeals succeed in many settings)"
+evidence = "estimated"
+note = "Denial overturned on appeal."
+
+[[param]]
+key = "coverage.adj.appeal_hours"
+value = 6.0
+low = 2.0
+high = 20.0
+unit = "consumer hours"
+source = "none; guess"
+evidence = "assumption"
+note = "Time cost of an appeal."
+
+[[param]]
+key = "coverage.adj.time_value"
+value = 22
+low = 10
+high = 40
+unit = "USD per hour"
+source = "BLS median hourly wage about $23 (May 2023)"
+evidence = "estimated"
+note = "Value of consumer time."
+
+[[param]]
+key = "coverage.adj.fraud_fine_multiple"
+value = 2.0
+low = 0.0
+high = 5.0
+unit = "multiple of the denied claim"
+source = "none; guess"
+evidence = "assumption"
+note = "Fine when a dishonest bearer is caught."
+
+[[param]]
+key = "coverage.adj.fraud_shutter_catches"
+value = 5
+low = 2
+high = 20
+unit = "catches"
+source = "none; guess"
+evidence = "assumption"
+note = "A bearer caught this many times is shut down."
+
+[[param]]
+key = "coverage.adj.hdhp_preventive_free"
+value = 1
+low = 0
+high = 1
+unit = "0 or 1"
+source = "IRS Notice 2019-45 allows preventive care first-dollar under HSA plans"
+evidence = "measured"
+note = "Preventive care is first dollar when essential benefits are required."
+
+[[param]]
+key = "coverage.adj.indemnity_per_episode"
+value = 1
+low = 0
+high = 1
+unit = "0 or 1"
+source = "none; guess"
+evidence = "assumption"
+note = "Cash indemnity pays once per care episode."
+
+[[param]]
+key = "coverage.adj.lmo_function_hazard"
+value = 0.001
+low = 0.0
+high = 0.05
+unit = "added mortality hazard"
+source = "none; guess"
+evidence = "assumption"
+note = "A need counts as life- or function-preserving for a Hanson-style contract if forgoing it adds at least this mortality hazard or disability."

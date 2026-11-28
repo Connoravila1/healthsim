@@ -1,0 +1,483 @@
+# healthsim health model parameters: health_prevention
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.quality.reference"
+value = 0.75
+low = 0.6
+high = 0.85
+unit = "quality index 0..1"
+source = "none; guess"
+evidence = "assumption"
+note = "Reference care quality; mechanisms scale harm with (reference - actual)."
+
+[[param]]
+key = "health.quality.ema_weight"
+value = 0.3
+low = 0.1
+high = 0.6
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Weight of the newest visit in the running care-quality average."
+
+[[param]]
+key = "health.prevention.gain_wellness"
+value = 0.08
+low = 0.03
+high = 0.2
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+note = "Prevention-score gain of a wellness visit."
+
+[[param]]
+key = "health.prevention.gain_screening"
+value = 0.05
+low = 0.02
+high = 0.12
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+note = "Prevention-score gain of a screening or vaccination."
+
+[[param]]
+key = "health.prevention.gain_maintenance"
+value = 0.01
+low = 0.003
+high = 0.03
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+note = "Prevention-score gain of a received maintenance need."
+
+[[param]]
+key = "health.prevention.decay_monthly"
+value = 0.04
+low = 0.02
+high = 0.08
+unit = "per month"
+source = "none; guess"
+evidence = "assumption"
+note = "Monthly decay of the prevention score."
+
+[[param]]
+key = "health.prevention.initial_mean"
+value = 0.25
+low = 0.1
+high = 0.5
+unit = "score"
+source = "none; guess"
+evidence = "assumption"
+note = "Mean initial prevention score."
+
+[[param]]
+key = "health.prevention.quit_boost_annual"
+value = 0.04
+low = 0.0
+high = 0.1
+unit = "per year at score 1"
+source = "none; guess"
+evidence = "assumption"
+note = "Extra annual quit probability at prevention score 1."
+
+[[param]]
+key = "health.prevention.wellness_min_age"
+value = 18.0
+low = 18
+high = 30
+unit = "years"
+source = "USPSTF/standard practice"
+evidence = "assumption"
+note = "First age of the annual wellness visit."
+
+[[param]]
+key = "health.prevention.wellness_units"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "visits"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of an annual wellness visit."
+
+[[param]]
+key = "health.prevention.flu_vaccine_units"
+value = 0.5
+low = 0.25
+high = 1.0
+unit = "visits"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of primary care used by a vaccination."
+
+[[param]]
+key = "health.prevention.pneumococcal_age"
+value = 65.0
+low = 50
+high = 70
+unit = "years"
+source = "ACIP adult schedule (65; lower for risk groups)"
+evidence = "estimated"
+note = "Age at pneumococcal vaccination."
+
+[[param]]
+key = "health.prevention.initial_flu_vaccination_share"
+value = 0.45
+low = 0.35
+high = 0.6
+unit = "fraction"
+source = "CDC FluVaxView adult coverage, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prevention.initial_pneumococcal_share"
+value = 0.65
+low = 0.5
+high = 0.75
+unit = "fraction"
+source = "NHIS pneumococcal vaccination in adults 65+, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prevention.initial_childhood_series_share"
+value = 0.9
+low = 0.8
+high = 0.95
+unit = "fraction"
+source = "CDC NIS-Child, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.screening.initial_up_to_date_share"
+value = 0.65
+low = 0.5
+high = 0.8
+unit = "fraction"
+source = "NHIS cancer screening up-to-date shares, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.screening.mammography.start_age"
+value = 40.0
+low = 35
+high = 45
+unit = "years"
+source = "USPSTF 2024"
+evidence = "estimated"
+note = "Guideline age."
+
+[[param]]
+key = "health.screening.mammography.end_age"
+value = 74.0
+low = 69
+high = 79
+unit = "years"
+source = "USPSTF 2024"
+evidence = "estimated"
+note = "Guideline age."
+
+[[param]]
+key = "health.screening.mammography.interval_months"
+value = 24.0
+low = 12.0
+high = 36.0
+unit = "months"
+source = "USPSTF 2024"
+evidence = "estimated"
+note = "Guideline interval."
+
+[[param]]
+key = "health.screening.colonoscopy.start_age"
+value = 45.0
+low = 40
+high = 50
+unit = "years"
+source = "USPSTF 2021"
+evidence = "estimated"
+note = "Guideline age."
+
+[[param]]
+key = "health.screening.colonoscopy.end_age"
+value = 75.0
+low = 70
+high = 80
+unit = "years"
+source = "USPSTF 2021"
+evidence = "estimated"
+note = "Guideline age."
+
+[[param]]
+key = "health.screening.colonoscopy.interval_months"
+value = 120.0
+low = 60.0
+high = 180.0
+unit = "months"
+source = "USPSTF 2021"
+evidence = "estimated"
+note = "Guideline interval."
+
+[[param]]
+key = "health.screening.psa.start_age"
+value = 55.0
+low = 50
+high = 60
+unit = "years"
+source = "USPSTF 2018 (shared decision)"
+evidence = "estimated"
+note = "Guideline age."
+
+[[param]]
+key = "health.screening.psa.end_age"
+value = 69.0
+low = 64
+high = 74
+unit = "years"
+source = "USPSTF 2018 (shared decision)"
+evidence = "estimated"
+note = "Guideline age."
+
+[[param]]
+key = "health.screening.psa.interval_months"
+value = 24.0
+low = 12.0
+high = 36.0
+unit = "months"
+source = "USPSTF 2018 (shared decision)"
+evidence = "estimated"
+note = "Guideline interval."
+
+[[param]]
+key = "health.screening.lung_ct.start_age"
+value = 50.0
+low = 45
+high = 55
+unit = "years"
+source = "USPSTF 2021"
+evidence = "estimated"
+note = "Guideline age."
+
+[[param]]
+key = "health.screening.lung_ct.end_age"
+value = 80.0
+low = 75
+high = 85
+unit = "years"
+source = "USPSTF 2021"
+evidence = "estimated"
+note = "Guideline age."
+
+[[param]]
+key = "health.screening.lung_ct.interval_months"
+value = 12.0
+low = 6.0
+high = 18.0
+unit = "months"
+source = "USPSTF 2021"
+evidence = "estimated"
+note = "Guideline interval."
+
+[[param]]
+key = "health.prevention.program.health_coaching.units"
+value = 3.0
+low = 1.5
+high = 6
+unit = "service units"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of the service line used by the programme."
+
+[[param]]
+key = "health.prevention.program.health_coaching.prevention_gain"
+value = 0.1
+low = 0.05
+high = 0.2
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prevention.program.health_coaching.direct_effect"
+value = 0.15
+low = 0.0
+high = 0.3
+unit = "probability or gain"
+source = "programme trials (diabetes prevention, cessation, BP) summarised loosely"
+evidence = "assumption"
+note = "Direct effect: adherence gain"
+
+[[param]]
+key = "health.prevention.program.diabetes_prevention.units"
+value = 12.0
+low = 6.0
+high = 24
+unit = "service units"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of the service line used by the programme."
+
+[[param]]
+key = "health.prevention.program.diabetes_prevention.prevention_gain"
+value = 0.12
+low = 0.06
+high = 0.24
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prevention.program.diabetes_prevention.direct_effect"
+value = 0.15
+low = 0.0
+high = 0.3
+unit = "probability or gain"
+source = "programme trials (diabetes prevention, cessation, BP) summarised loosely"
+evidence = "assumption"
+note = "Direct effect: probability of moving down a weight class"
+
+[[param]]
+key = "health.prevention.program.smoking_cessation.units"
+value = 4.0
+low = 2.0
+high = 8
+unit = "service units"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of the service line used by the programme."
+
+[[param]]
+key = "health.prevention.program.smoking_cessation.prevention_gain"
+value = 0.1
+low = 0.05
+high = 0.2
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prevention.program.smoking_cessation.direct_effect"
+value = 0.15
+low = 0.0
+high = 0.3
+unit = "probability or gain"
+source = "programme trials (diabetes prevention, cessation, BP) summarised loosely"
+evidence = "assumption"
+note = "Direct effect: probability of quitting"
+
+[[param]]
+key = "health.prevention.program.blood_pressure_program.units"
+value = 6.0
+low = 3.0
+high = 12
+unit = "service units"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of the service line used by the programme."
+
+[[param]]
+key = "health.prevention.program.blood_pressure_program.prevention_gain"
+value = 0.08
+low = 0.04
+high = 0.16
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prevention.program.blood_pressure_program.direct_effect"
+value = 0.25
+low = 0.0
+high = 0.5
+unit = "probability or gain"
+source = "programme trials (diabetes prevention, cessation, BP) summarised loosely"
+evidence = "assumption"
+note = "Direct effect: probability of achieving control"
+
+[[param]]
+key = "health.prevention.program.weight_management.units"
+value = 12.0
+low = 6.0
+high = 24
+unit = "service units"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of the service line used by the programme."
+
+[[param]]
+key = "health.prevention.program.weight_management.prevention_gain"
+value = 0.1
+low = 0.05
+high = 0.2
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prevention.program.weight_management.direct_effect"
+value = 0.12
+low = 0.0
+high = 0.24
+unit = "probability or gain"
+source = "programme trials (diabetes prevention, cessation, BP) summarised loosely"
+evidence = "assumption"
+note = "Direct effect: probability of moving down a weight class"
+
+[[param]]
+key = "health.prevention.program.wellness_visit.units"
+value = 1.0
+low = 0.5
+high = 2
+unit = "service units"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of the service line used by the programme."
+
+[[param]]
+key = "health.prevention.program.wellness_visit.prevention_gain"
+value = 0.06
+low = 0.03
+high = 0.12
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prevention.program.wellness_visit.direct_effect"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "probability or gain"
+source = "none; guess"
+evidence = "assumption"
+note = "Direct effect: none"
+
+[[param]]
+key = "health.prevention.program.flu_vaccine.units"
+value = 0.5
+low = 0.25
+high = 1.0
+unit = "service units"
+source = "none; guess"
+evidence = "assumption"
+note = "Units of the service line used by the programme."
+
+[[param]]
+key = "health.prevention.program.flu_vaccine.prevention_gain"
+value = 0.02
+low = 0.01
+high = 0.04
+unit = "score gain"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prevention.program.flu_vaccine.direct_effect"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "probability or gain"
+source = "none; guess"
+evidence = "assumption"
+note = "Direct effect: none"
+

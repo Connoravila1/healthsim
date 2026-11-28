@@ -1,0 +1,1434 @@
+# Population synthesis: age, sex, households and regions. Evidence grades follow params/README.md.
+
+[[param]]
+key = "population.age.share.00"
+value = 5.4
+low = 4.752000000000001
+high = 6.048
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.05"
+value = 5.8
+low = 5.104
+high = 6.4959999999999996
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.10"
+value = 6.2
+low = 5.456
+high = 6.944
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.15"
+value = 6.4
+low = 5.632000000000001
+high = 7.168
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.20"
+value = 6.6
+low = 5.808
+high = 7.3919999999999995
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.25"
+value = 6.7
+low = 5.896
+high = 7.5040000000000004
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.30"
+value = 6.9
+low = 6.072
+high = 7.728000000000001
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.35"
+value = 6.7
+low = 5.896
+high = 7.5040000000000004
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.40"
+value = 6.4
+low = 5.632000000000001
+high = 7.168
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.45"
+value = 6
+low = 5.28
+high = 6.72
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.50"
+value = 6.1
+low = 5.367999999999999
+high = 6.832
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.55"
+value = 6.2
+low = 5.456
+high = 6.944
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.60"
+value = 6.3
+low = 5.544
+high = 7.056
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.65"
+value = 5.6
+low = 4.928
+high = 6.271999999999999
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.70"
+value = 4.7
+low = 4.136
+high = 5.264
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.75"
+value = 3.3
+low = 2.904
+high = 3.6959999999999997
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.80"
+value = 2
+low = 1.76
+high = 2.24
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.age.share.85"
+value = 2
+low = 1.76
+high = 2.24
+unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.00"
+value = 0.512
+low = 0.4864
+high = 0.5376
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.05"
+value = 0.512
+low = 0.4864
+high = 0.5376
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.10"
+value = 0.512
+low = 0.4864
+high = 0.5376
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.15"
+value = 0.51
+low = 0.4845
+high = 0.5355
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.20"
+value = 0.508
+low = 0.48260000000000003
+high = 0.5334
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.25"
+value = 0.505
+low = 0.47975
+high = 0.53025
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.30"
+value = 0.502
+low = 0.4769
+high = 0.5271
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.35"
+value = 0.498
+low = 0.4731
+high = 0.5229
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.40"
+value = 0.495
+low = 0.47025
+high = 0.51975
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.45"
+value = 0.492
+low = 0.4674
+high = 0.5166
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.50"
+value = 0.488
+low = 0.4636
+high = 0.5124
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.55"
+value = 0.482
+low = 0.4579
+high = 0.5061
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.60"
+value = 0.475
+low = 0.45125
+high = 0.49874999999999997
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.65"
+value = 0.465
+low = 0.44175000000000003
+high = 0.48825
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.70"
+value = 0.452
+low = 0.4294
+high = 0.4746
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.75"
+value = 0.435
+low = 0.41325
+high = 0.45675
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.80"
+value = 0.41
+low = 0.38949999999999996
+high = 0.4305
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.sex.male_share.85"
+value = 0.36
+low = 0.34199999999999997
+high = 0.378
+unit = "fraction male within 5-year age band"
+source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
+evidence = "estimated"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.household.type_share.single"
+value = 16.0
+low = 12.75
+high = 21.25
+unit = "percent of households"
+source = "Derived from Census CPS ASEC Table HH-1/AVG-1 (households by type and size) and ACS B11016; mapped onto the model's seven types by judgement"
+evidence = "estimated"
+note = "The seven model types are a coarser mapping of Census household types ('couple' includes cohabiting and older married couples whose children have left; 'shared' = unrelated adults and other non-family). Normalised in code. Targets are judged on household SIZE distribution, not on these shares directly. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.household.type_share.elderly_alone"
+value = 11.9
+low = 8.925
+high = 14.875
+unit = "percent of households"
+source = "Derived from Census CPS ASEC Table HH-1/AVG-1 (households by type and size) and ACS B11016; mapped onto the model's seven types by judgement"
+evidence = "estimated"
+note = "The seven model types are a coarser mapping of Census household types ('couple' includes cohabiting and older married couples whose children have left; 'shared' = unrelated adults and other non-family). Normalised in code. Targets are judged on household SIZE distribution, not on these shares directly. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.household.type_share.couple"
+value = 28.0
+low = 23.625
+high = 39.375
+unit = "percent of households"
+source = "Derived from Census CPS ASEC Table HH-1/AVG-1 (households by type and size) and ACS B11016; mapped onto the model's seven types by judgement"
+evidence = "estimated"
+note = "The seven model types are a coarser mapping of Census household types ('couple' includes cohabiting and older married couples whose children have left; 'shared' = unrelated adults and other non-family). Normalised in code. Targets are judged on household SIZE distribution, not on these shares directly. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.household.type_share.couple_children"
+value = 18.5
+low = 13.5
+high = 22.5
+unit = "percent of households"
+source = "Derived from Census CPS ASEC Table HH-1/AVG-1 (households by type and size) and ACS B11016; mapped onto the model's seven types by judgement"
+evidence = "estimated"
+note = "The seven model types are a coarser mapping of Census household types ('couple' includes cohabiting and older married couples whose children have left; 'shared' = unrelated adults and other non-family). Normalised in code. Targets are judged on household SIZE distribution, not on these shares directly. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.household.type_share.single_parent"
+value = 8.5
+low = 6.375
+high = 10.625
+unit = "percent of households"
+source = "Derived from Census CPS ASEC Table HH-1/AVG-1 (households by type and size) and ACS B11016; mapped onto the model's seven types by judgement"
+evidence = "estimated"
+note = "The seven model types are a coarser mapping of Census household types ('couple' includes cohabiting and older married couples whose children have left; 'shared' = unrelated adults and other non-family). Normalised in code. Targets are judged on household SIZE distribution, not on these shares directly. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.household.type_share.multigenerational"
+value = 9.0
+low = 5.25
+high = 9.0
+unit = "percent of households"
+source = "Derived from Census CPS ASEC Table HH-1/AVG-1 (households by type and size) and ACS B11016; mapped onto the model's seven types by judgement"
+evidence = "estimated"
+note = "The seven model types are a coarser mapping of Census household types ('couple' includes cohabiting and older married couples whose children have left; 'shared' = unrelated adults and other non-family). Normalised in code. Targets are judged on household SIZE distribution, not on these shares directly. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.household.type_share.shared"
+value = 6.5
+low = 4.574999999999999
+high = 7.625
+unit = "percent of households"
+source = "Derived from Census CPS ASEC Table HH-1/AVG-1 (households by type and size) and ACS B11016; mapped onto the model's seven types by judgement"
+evidence = "estimated"
+note = "The seven model types are a coarser mapping of Census household types ('couple' includes cohabiting and older married couples whose children have left; 'shared' = unrelated adults and other non-family). Normalised in code. Targets are judged on household SIZE distribution, not on these shares directly. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.household.head_age.single.mean"
+value = 42
+low = 33.6
+high = 50.4
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.single.sd"
+value = 16
+low = 11.2
+high = 22.4
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.single.min"
+value = 18
+low = 16
+high = 22
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.single.max"
+value = 64
+low = 58
+high = 70
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.couple.mean"
+value = 54
+low = 43.2
+high = 64.8
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.couple.sd"
+value = 17
+low = 11.899999999999999
+high = 23.799999999999997
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.couple.min"
+value = 20
+low = 16
+high = 24
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.couple.max"
+value = 95
+low = 89
+high = 100
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.couple_children.mean"
+value = 43.0
+low = 34
+high = 52
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.couple_children.sd"
+value = 8.0
+low = 5
+high = 11
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.couple_children.min"
+value = 22
+low = 18
+high = 26
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.couple_children.max"
+value = 60
+low = 54
+high = 66
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.single_parent.mean"
+value = 40.0
+low = 30
+high = 48
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.single_parent.sd"
+value = 9.0
+low = 6
+high = 12
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.single_parent.min"
+value = 18
+low = 16
+high = 22
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.single_parent.max"
+value = 60
+low = 54
+high = 66
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.multigenerational.mean"
+value = 44
+low = 35.2
+high = 52.8
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.multigenerational.sd"
+value = 9
+low = 6.3
+high = 12.6
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.multigenerational.min"
+value = 25
+low = 21
+high = 29
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.multigenerational.max"
+value = 70
+low = 64
+high = 76
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.shared.mean"
+value = 33
+low = 26.400000000000002
+high = 39.6
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.shared.sd"
+value = 12
+low = 8.399999999999999
+high = 16.799999999999997
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.shared.min"
+value = 18
+low = 16
+high = 22
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age.shared.max"
+value = 75
+low = 69
+high = 81
+unit = "years"
+source = "none; fitted so that the synthetic age pyramid matches Census age shares (see params population.household.head_age_weight)"
+evidence = "assumption"
+note = "Truncated-normal head age by household type; tuned together with head_age_weight so aggregate age and household-size marginals land within tolerance."
+
+[[param]]
+key = "population.household.head_age_weight.15"
+value = 6.0
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.20"
+value = 4.461
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.25"
+value = 1.851
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.30"
+value = 1.202
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.35"
+value = 0.982
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.40"
+value = 0.757
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.45"
+value = 0.763
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.50"
+value = 1.067
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.55"
+value = 1.615
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.60"
+value = 3.003
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.65"
+value = 2.73
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.70"
+value = 2.763
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.75"
+value = 1.933
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.80"
+value = 0.845
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.head_age_weight.85"
+value = 0.245
+low = 0.1
+high = 8.0
+unit = "relative weight on head age (all types)"
+source = "calibration output against Census age shares"
+evidence = "estimated"
+note = "Multiplies the head-age density by 5-year band (labels 15..85). Calibration knob; 1.0 = no correction. Set by hand against population.age.share."
+
+[[param]]
+key = "population.household.elderly_alone_female_share"
+value = 0.68
+low = 0.58
+high = 0.76
+unit = "fraction"
+source = "Census CPS ASEC Table AD-3 (living arrangements of adults 65+), roughly 7 in 10 of those living alone are women"
+evidence = "estimated"
+
+[[param]]
+key = "population.household.elderly_alone_age_tilt"
+value = 0.35
+low = 0
+high = 0.8
+unit = "relative extra weight per 5-year band above 65 for living alone"
+source = "Census CPS ASEC Table AD-3: the share living alone rises from about 20 percent at 65-74 to about 40 percent at 85+"
+evidence = "estimated"
+
+[[param]]
+key = "population.household.single_parent_female_share"
+value = 0.8
+low = 0.7
+high = 0.9
+unit = "fraction of single parents who are women"
+source = "Census CPS ASEC Table FG6: about 80 percent of single-parent families are maintained by mothers"
+evidence = "estimated"
+
+[[param]]
+key = "population.household.same_sex_couple_share"
+value = 0.012
+low = 0.005
+high = 0.025
+unit = "fraction of couples"
+source = "ACS/CPS same-sex couple households, about 1% of couple households"
+evidence = "estimated"
+
+[[param]]
+key = "population.household.partner_age_gap_mean"
+value = 2.2
+low = 1
+high = 3.5
+unit = "years (male partner older)"
+source = "Census CPS ASEC Table MS-2 (age at first marriage) and ACS spousal age gaps, mean about 2 years"
+evidence = "estimated"
+
+[[param]]
+key = "population.household.partner_age_gap_sd"
+value = 3.8
+low = 2.5
+high = 5.5
+unit = "years"
+source = "ACS spousal age-gap distribution (approximate)"
+evidence = "estimated"
+
+[[param]]
+key = "population.household.children_weight.couple_children.1"
+value = 0.4
+low = 0.252
+high = 0.63
+unit = "relative weight (children under 18 in the household: 1,2,3,4+)"
+source = "Census CPS ASEC Table FG6 (families by number of own children under 18)"
+evidence = "estimated"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.children_weight.couple_children.2"
+value = 0.37
+low = 0.222
+high = 0.5549999999999999
+unit = "relative weight (children under 18 in the household: 1,2,3,4+)"
+source = "Census CPS ASEC Table FG6 (families by number of own children under 18)"
+evidence = "estimated"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.children_weight.couple_children.3"
+value = 0.15
+low = 0.084
+high = 0.21000000000000002
+unit = "relative weight (children under 18 in the household: 1,2,3,4+)"
+source = "Census CPS ASEC Table FG6 (families by number of own children under 18)"
+evidence = "estimated"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.children_weight.couple_children.4"
+value = 0.08
+low = 0.042
+high = 0.11
+unit = "relative weight (children under 18 in the household: 1,2,3,4+)"
+source = "Census CPS ASEC Table FG6 (families by number of own children under 18)"
+evidence = "estimated"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.children_weight.single_parent.1"
+value = 0.5
+low = 0.3
+high = 0.75
+unit = "relative weight (children: 1,2,3,4+)"
+source = "Census CPS ASEC Table FG6 (single-parent families by number of own children)"
+evidence = "estimated"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.children_weight.single_parent.2"
+value = 0.3
+low = 0.18
+high = 0.44999999999999996
+unit = "relative weight (children: 1,2,3,4+)"
+source = "Census CPS ASEC Table FG6 (single-parent families by number of own children)"
+evidence = "estimated"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.children_weight.single_parent.3"
+value = 0.14
+low = 0.084
+high = 0.21000000000000002
+unit = "relative weight (children: 1,2,3,4+)"
+source = "Census CPS ASEC Table FG6 (single-parent families by number of own children)"
+evidence = "estimated"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.children_weight.single_parent.4"
+value = 0.06
+low = 0.036
+high = 0.09
+unit = "relative weight (children: 1,2,3,4+)"
+source = "Census CPS ASEC Table FG6 (single-parent families by number of own children)"
+evidence = "estimated"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.children_weight.multigenerational.0"
+value = 0.22
+low = 0.125
+high = 0.375
+unit = "relative weight (children: 0,1,2,3)"
+source = "none; guess"
+evidence = "assumption"
+note = "Children in the middle generation of a three-generation household."
+
+[[param]]
+key = "population.household.children_weight.multigenerational.1"
+value = 0.33
+low = 0.175
+high = 0.5249999999999999
+unit = "relative weight (children: 0,1,2,3)"
+source = "none; guess"
+evidence = "assumption"
+note = "Children in the middle generation of a three-generation household."
+
+[[param]]
+key = "population.household.children_weight.multigenerational.2"
+value = 0.3
+low = 0.15
+high = 0.44999999999999996
+unit = "relative weight (children: 0,1,2,3)"
+source = "none; guess"
+evidence = "assumption"
+note = "Children in the middle generation of a three-generation household."
+
+[[param]]
+key = "population.household.children_weight.multigenerational.3"
+value = 0.15
+low = 0.05
+high = 0.2
+unit = "relative weight (children: 0,1,2,3)"
+source = "none; guess"
+evidence = "assumption"
+note = "Children in the middle generation of a three-generation household."
+
+[[param]]
+key = "population.household.sibling_spacing_mean"
+value = 1.3
+low = 0.5
+high = 2.5
+unit = "years beyond 1 (Poisson mean)"
+source = "none; guess consistent with typical birth intervals of 2 to 3 years"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.parent_age_at_youngest_min"
+value = 18
+low = 16
+high = 22
+unit = "years"
+source = "none; modelling bound"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.parent_age_at_youngest_max"
+value = 44
+low = 38
+high = 48
+unit = "years"
+source = "none; modelling bound (childbearing age range, NCHS Births: Final Data)"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.adult_child_prob.couple"
+value = 0.35
+low = 0.1
+high = 0.6
+unit = "probability of one co-resident adult child (18-34) added"
+source = "ACS: about a third of 18-34 year-olds live with parents; spread over household types"
+evidence = "assumption"
+note = "An adult child is added only if the parent was at least 36 at the child's age."
+
+[[param]]
+key = "population.household.adult_child_prob.couple_children"
+value = 0.4
+low = 0.1
+high = 0.6
+unit = "probability of one co-resident adult child (18-34) added"
+source = "ACS: about a third of 18-34 year-olds live with parents; spread over household types"
+evidence = "assumption"
+note = "An adult child is added only if the parent was at least 36 at the child's age."
+
+[[param]]
+key = "population.household.adult_child_prob.single_parent"
+value = 0.4
+low = 0.1
+high = 0.6
+unit = "probability of one co-resident adult child (18-34) added"
+source = "ACS: about a third of 18-34 year-olds live with parents; spread over household types"
+evidence = "assumption"
+note = "An adult child is added only if the parent was at least 36 at the child's age."
+
+[[param]]
+key = "population.household.adult_child_parent_gap_mean"
+value = 28
+low = 24
+high = 32
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.adult_child_parent_gap_sd"
+value = 4.5
+low = 3
+high = 7
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.multigen_partner_prob"
+value = 0.55
+low = 0.35
+high = 0.75
+unit = "probability"
+source = "Pew Research Center multigenerational household analyses (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.multigen_two_grandparents_prob"
+value = 0.3
+low = 0.1
+high = 0.5
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.multigen_grandparent_gap_mean"
+value = 27
+low = 24
+high = 31
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.multigen_grandparent_gap_sd"
+value = 4
+low = 2.5
+high = 6
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.multigen_grandparent_female_share"
+value = 0.65
+low = 0.5
+high = 0.8
+unit = "fraction"
+source = "none; guess from longevity differences"
+evidence = "assumption"
+
+[[param]]
+key = "population.household.shared_adults_weight.2"
+value = 0.5
+low = 0.3
+high = 0.9
+unit = "relative weight (number of unrelated adults: 2,3,4)"
+source = "ACS: size distribution of non-family households (approximate)"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.shared_adults_weight.3"
+value = 0.3
+low = 0.14
+high = 0.44800000000000006
+unit = "relative weight (number of unrelated adults: 2,3,4)"
+source = "ACS: size distribution of non-family households (approximate)"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.shared_adults_weight.4"
+value = 0.2
+low = 0.06
+high = 0.2
+unit = "relative weight (number of unrelated adults: 2,3,4)"
+source = "ACS: size distribution of non-family households (approximate)"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.household.shared_age_spread_sd"
+value = 6
+low = 3
+high = 10
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.class_share.urban"
+value = 0.3
+low = 0.2
+high = 0.4
+unit = "fraction of population"
+source = "Census 2020 urban/rural classification (about 80% urban, split here into core and suburban by assumption)"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.class_share.suburban"
+value = 0.51
+low = 0.4
+high = 0.6
+unit = "fraction of population"
+source = "as above"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.class_share.rural"
+value = 0.19
+low = 0.15
+high = 0.23
+unit = "fraction of population"
+source = "Census 2020: 19.3% of the population lived in rural areas"
+evidence = "estimated"
+
+[[param]]
+key = "population.region.density.urban.median"
+value = 3500
+low = 1750
+high = 6300
+unit = "persons per square mile"
+source = "Census density of urban cores, suburbs and rural counties (order of magnitude)"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.density.urban.sigma_ln"
+value = 0.6
+low = 0.3
+high = 0.8999999999999999
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.density.suburban.median"
+value = 900
+low = 450
+high = 1620
+unit = "persons per square mile"
+source = "Census density of urban cores, suburbs and rural counties (order of magnitude)"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.density.suburban.sigma_ln"
+value = 0.5
+low = 0.25
+high = 0.75
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.density.rural.median"
+value = 40
+low = 20
+high = 72
+unit = "persons per square mile"
+source = "Census density of urban cores, suburbs and rural counties (order of magnitude)"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.density.rural.sigma_ln"
+value = 0.7
+low = 0.35
+high = 1.0499999999999998
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.income_index.urban.mean"
+value = 1.06
+low = 0.91
+high = 1.21
+unit = "index (national mean = 1 after normalisation)"
+source = "Census ACS median household income by metro status (approximate ratios)"
+evidence = "estimated"
+
+[[param]]
+key = "population.region.income_index.urban.sd"
+value = 0.12
+low = 0.06
+high = 0.192
+unit = "index"
+source = "none; guess for dispersion across regions of one class"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.income_index.suburban.mean"
+value = 1.08
+low = 0.93
+high = 1.23
+unit = "index (national mean = 1 after normalisation)"
+source = "Census ACS median household income by metro status (approximate ratios)"
+evidence = "estimated"
+
+[[param]]
+key = "population.region.income_index.suburban.sd"
+value = 0.1
+low = 0.05
+high = 0.16000000000000003
+unit = "index"
+source = "none; guess for dispersion across regions of one class"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.income_index.rural.mean"
+value = 0.84
+low = 0.69
+high = 0.99
+unit = "index (national mean = 1 after normalisation)"
+source = "Census ACS median household income by metro status (approximate ratios)"
+evidence = "estimated"
+
+[[param]]
+key = "population.region.income_index.rural.sd"
+value = 0.1
+low = 0.05
+high = 0.16000000000000003
+unit = "index"
+source = "none; guess for dispersion across regions of one class"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.concentration.urban"
+value = 1
+low = 0.6
+high = 1.6
+unit = "index (1 = typical hospital-market HHI)"
+source = "Cooper, Craig, Gaynor, Van Reenen 2019 (the price ain't right): rural and small markets more concentrated; ratios approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.concentration.suburban"
+value = 0.75
+low = 0.44999999999999996
+high = 1.2000000000000002
+unit = "index (1 = typical hospital-market HHI)"
+source = "Cooper, Craig, Gaynor, Van Reenen 2019 (the price ain't right): rural and small markets more concentrated; ratios approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.concentration.rural"
+value = 1.6
+low = 0.96
+high = 2.5600000000000005
+unit = "index (1 = typical hospital-market HHI)"
+source = "Cooper, Craig, Gaynor, Van Reenen 2019 (the price ain't right): rural and small markets more concentrated; ratios approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.concentration_sd"
+value = 0.2
+low = 0.05
+high = 0.4
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.cost_income_elasticity"
+value = 0.55
+low = 0.2
+high = 0.9
+unit = "elasticity of cost-of-living index to income index"
+source = "BEA regional price parities vs income (approximate)"
+evidence = "estimated"
+
+[[param]]
+key = "population.region.cost_density_slope"
+value = 0.035
+low = 0
+high = 0.08
+unit = "per ln(density / 1000 per sq mi)"
+source = "BEA regional price parities (urban areas cost more)"
+evidence = "estimated"
+
+[[param]]
+key = "population.region.uninsured_income_elasticity"
+value = -1.2
+low = -2.5
+high = -0.3
+unit = "elasticity of uninsured tilt to income index"
+source = "Census SAHIE: uninsured rates fall with area income"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.uninsured_rural_bump"
+value = 0.1
+low = 0
+high = 0.3
+unit = "added tilt for rural regions"
+source = "Census SAHIE rural vs urban uninsured rates"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.uninsured_noise_sd"
+value = 0.15
+low = 0.05
+high = 0.35
+unit = "log sd"
+source = "none; guess (state-to-state dispersion of uninsured rates)"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.age_skew_sd"
+value = 1.8
+low = 0.5
+high = 3.5
+unit = "years"
+source = "Census state median ages range roughly 31 to 45; ~2 years sd for synthetic regions"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.age_skew_rural_extra"
+value = 1.8
+low = 0
+high = 4
+unit = "years older in rural regions"
+source = "Census: rural median age about 43 vs urban about 38"
+evidence = "estimated"
+
+[[param]]
+key = "population.region.share_sigma_ln"
+value = 0.45
+low = 0.2
+high = 0.8
+unit = "log sd of region population weight within a class"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.region.state_tax_zero_share"
+value = 0.17
+low = 0
+high = 0.4
+unit = "fraction of regions with no state wage income tax"
+source = "9 of 50 states levy no wage income tax (Tax Foundation)"
+evidence = "measured"
+note = "Applied at region level, so a region stands for a mix of states."
+
+[[param]]
+key = "population.region.state_tax_mean"
+value = 0.05
+low = 0.03
+high = 0.07
+unit = "marginal state income tax rate where positive"
+source = "Tax Foundation state individual income tax rates 2024: typical marginal rate 4 to 6 percent"
+evidence = "estimated"
+
+[[param]]
+key = "population.region.state_tax_sd"
+value = 0.02
+low = 0.005
+high = 0.04
+unit = "rate"
+source = "as above"
+evidence = "estimated"
+
+[[param]]
+key = "population.household.adult_child_second_prob"
+value = 0.35
+low = 0.1
+high = 0.6
+unit = "probability of a second co-resident adult child given a first"
+source = "none; guess"
+evidence = "assumption"

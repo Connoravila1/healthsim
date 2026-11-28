@@ -1,0 +1,824 @@
+//! Employers and employer-sponsored insurance.
+//!
+//! Each year an employer decides whether to offer coverage, how to fund it (fully insured, self-funded with a
+//! third-party administrator, pharmacy benefit manager and stop-loss, an ICHRA allowance, or a direct
+//! contract), which plans to put on the menu, how much of the premium to pay, who is eligible and after what
+//! waiting period, and how much of the change in benefit cost to pass through to wages. The rule-based
+//! decision compares the value of coverage to workers (tax-advantaged, retention, productivity, mandate
+//! penalty avoided) with its cost (premium share, fixed administration, wages that do not adjust) and adds
+//! idiosyncratic taste and status-quo bias; an external employer decider can replace it. Because fixed
+//! administration and the risk-pooling cost fall with size, offer rates rise with size without being imposed.
+//!
+//! ERISA: self-funded plans are exempt from state insurance rules (community rating, benefit mandates,
+//! premium taxes). When the policy turns preemption off, self-funding loses part of its saving.
+//!
+//! Workers: [`Coverage::evaluate_job_offer`] decides whether to take another job, valuing the coverage of the
+//! current and prospective employers (job lock when leaving would cost the person their coverage).
+
+use crate::Coverage;
+use crate::choice::Occasion;
+use crate::pricing::Rating;
+use crate::product::{Owner, Product, ProductKind, Segment};
+use crate::state::{EmployerRec, PlanRate, Source};
+use crate::util::{logistic, money, salt, u01};
+use hs_core::contract::Pricing;
+use hs_core::ctx::Ctx;
+use hs_core::decide::{
+    Action, ActorRef, BenefitQuote, CoverageOption, CurrentBenefits, DecisionPoint, DecisionRequest, EmployerView, JobOfferView, JobView,
+    OptionSource, PassThroughState,
+};
+use hs_core::employer::{Contribution, Employer, EmployerPlan, Funding, Industry, PlanTier, Sector, SizeBand, WorkforceStats};
+use hs_core::ids::{EmployerId, EnterpriseId, PersonId, ProductId, RegionId};
+use hs_core::metrics::AgeBand;
+use hs_core::people::{EmploymentStatus, People};
+use hs_core::rng::StreamKind;
+use hs_core::scenario::ActorKind;
+use hs_core::sink::keys;
+use hs_core::units::{Money, Month};
+use hs_market_api::Enterprises;
+use smallvec::SmallVec;
+
+/// An offer of another job.
+#[derive(Clone, Debug, PartialEq)]
+pub struct JobOffer {
+    /// Annual wage offered.
+    pub wage: Money,
+    /// Weekly hours.
+    pub hours: u8,
+    /// The prospective employer (`None` for self-employment or an employer without a record here).
+    pub employer: Option<EmployerId>,
+}
+
+/// The answer to a job offer.
+#[derive(Clone, Debug, PartialEq)]
+pub struct JobDecision {
+    /// The person takes the job.
+    pub accept: bool,
+    /// The wage gain alone (after tax and the discount for risk) would have made the person move, and
+    /// coverage at the current job is what kept them.
+    pub job_locked: bool,
+    /// Annual value of the current employer's coverage relative to the person's best alternative (dollars).
+    pub lock_value: f64,
+    /// Annual wage gain after tax (dollars).
+    pub wage_gain: f64,
+}
+
+impl Coverage {
+    // ------------------------------------------------------------------ records
+
+    /// Employer records are indexed by `EmployerId`; grow to include `id`.
+    pub(crate) fn ensure_employer(&mut self, id: EmployerId, region: usize) {
+        while self.employers.len() <= id.idx() {
+            let n = self.employers.len();
+            let mut e = Employer::new(EmployerId::from_idx(n), Industry(0), Sector::Private, RegionId(region.min(255) as u8), WorkforceStats::default());
+            e.eligibility.min_hours = self.p.esi_min_hours_initial as u8;
+            self.employers.push(EmployerRec {
+                e,
+                region,
+                rates: SmallVec::new(),
+                claims_ytd: Money::ZERO,
+                claims_last: Money::ZERO,
+                lives_last: 0,
+                enrolled: 0,
+                cost_per_enrollee_last: 0.0,
+                wage_adj_last: 0.0,
+                pass_estimate: self.p.esi_pass_through_share as f32,
+                risk_factor: 1.0,
+                attachment: money(self.p.esi_stop_loss_attachment),
+                plan_age_months: 0,
+                offered_last: false,
+                sl_prem_life_month: 0.0,
+            });
+            self.workers.push(Vec::new());
+        }
+    }
+
+    /// Copy the fields the population crate owns (size, industry, workforce counts, labour-market position,
+    /// finances other than the health cost) from the caller's employer table into this crate's records.
+    /// A firm that has died and been replaced in the same slot (headcount went to zero and a different
+    /// industry or region appears) keeps no benefits: the plan fields are cleared.
+    pub fn sync_employers_in(&mut self, list: &[Employer]) {
+        for e in list {
+            let k = e.id.idx();
+            if k >= self.employers.len() {
+                self.ensure_employer(e.id, e.regions.first().map_or(0, |r| r.idx()));
+            }
+            let r = &mut self.employers[k].e;
+            let reborn = r.industry != e.industry && r.workforce.headcount == 0;
+            r.size_band = e.size_band;
+            r.industry = e.industry;
+            if r.regions != e.regions {
+                r.regions = e.regions.clone();
+            }
+            let risk = r.workforce.mean_risk_score;
+            r.workforce = e.workforce.clone();
+            r.workforce.mean_risk_score = risk;
+            r.sector = e.sector;
+            r.unionized_share = e.unionized_share;
+            r.labor_market = e.labor_market;
+            r.objectives = e.objectives;
+            let health = r.finances.health_cost_ytd;
+            r.finances = e.finances;
+            r.finances.health_cost_ytd = health;
+            if reborn {
+                r.funding = hs_core::employer::Funding::None;
+                r.plan_menu.clear();
+            }
+        }
+    }
+
+    /// Copy the fields this crate owns (funding, plans, contribution, eligibility, waiting period, broker,
+    /// on-site clinic, wellness, health cost to date, workforce risk score) into the caller's employer table.
+    pub fn sync_employers_out(&self, list: &mut [Employer]) {
+        for e in list.iter_mut() {
+            let Some(rec) = self.employers.get(e.id.idx()) else { continue };
+            let r = &rec.e;
+            if e.funding != r.funding {
+                e.funding = r.funding.clone();
+            }
+            if e.plan_menu != r.plan_menu {
+                e.plan_menu = r.plan_menu.clone();
+            }
+            e.contribution = r.contribution;
+            e.waiting_period_days = r.waiting_period_days;
+            e.eligibility = r.eligibility;
+            e.broker = r.broker;
+            e.onsite_clinic = r.onsite_clinic;
+            e.wellness_program = r.wellness_program;
+            e.finances.health_cost_ytd = r.finances.health_cost_ytd;
+            e.workforce.mean_risk_score = r.workforce.mean_risk_score;
+        }
+    }
+
+    /// Rebuild the worker lists and the workforce statistics of every employer.
+    pub(crate) fn refresh_workforces(&mut self, people: &People, now: Month) {
+        for w in self.workers.iter_mut() {
+            w.clear();
+        }
+        for id in people.alive_ids() {
+            if let Some(e) = people.employer(id) {
+                let region = people.region[id.idx()].idx().min(self.n_regions - 1);
+                // With a caller-owned employer list every id is already in the table (no inference).
+                debug_assert!(!self.employers_supplied || e.idx() < self.employers.len(), "worker at an employer outside the supplied list");
+                if !self.employers_supplied || e.idx() >= self.employers.len() {
+                    self.ensure_employer(e, region);
+                }
+                self.workers[e.idx()].push(id);
+            }
+        }
+        let mean_cost = self.p.cost_mean_annual_dollars;
+        for (k, rec) in self.employers.iter_mut().enumerate() {
+            let ws = &self.workers[k];
+            let n = ws.len() as u32;
+            let mut wages: Vec<i64> = ws.iter().map(|w| people.wage_annual[w.idx()].0).collect();
+            wages.sort_unstable();
+            let ft = ws.iter().filter(|w| people.hours_per_week[w.idx()] >= 30).count() as u32;
+            let mut mix = [0.0f32; 6];
+            for w in ws {
+                mix[AgeBand::of(people.age_years(*w, now)) as usize] += 1.0;
+            }
+            if n > 0 {
+                for m in mix.iter_mut() {
+                    *m /= n as f32;
+                }
+            }
+            let model = self.expected.as_deref().expect("started");
+            let risk = if n > 0 { ws.iter().map(|w| model.annual_cost(people, *w, now)).sum::<f64>() / (n as f64 * mean_cost) } else { 1.0 };
+            rec.e.workforce = WorkforceStats {
+                headcount: n,
+                full_time: ft,
+                part_time: n - ft,
+                median_wage: Money(wages.get(wages.len() / 2).copied().unwrap_or(0)),
+                wage_dispersion: rec.e.workforce.wage_dispersion,
+                age_mix: mix,
+                mean_risk_score: risk as f32,
+            };
+            rec.e.refresh_size_band();
+            rec.e.finances.payroll = Money(wages.iter().sum());
+        }
+    }
+
+    // ------------------------------------------------------------------ group pricing
+
+    /// Group premium (dollars per year) for one life: manual rate times the employer's risk factor, the region
+    /// and the age relativity (age-banded unless the pricing is community rated); self-funded plans use the
+    /// expected cost of the life plus administration and stop-loss.
+    pub(crate) fn group_premium(&self, prod: &Product, rec: &EmployerRec, r: &Rating) -> f64 {
+        let agerel = match self.pricing_of(prod) {
+            Pricing::CommunityRated => 1.0,
+            Pricing::AgeBanded { max_ratio } => self.age_factor(r.age).min(max_ratio as f64) / self.age_norm,
+            _ => self.age_factor(r.age) / self.age_norm,
+        };
+        let rf = self.region_factor(rec.region);
+        if matches!(prod.owner, Owner::SelfFunded) {
+            let mean = r.cost * prod.util_mult * prod.price_mult * self.price_level * rf;
+            let mut scratch = Vec::with_capacity(32);
+            let claims = self.grid.exposure(mean, r.sigma, &prod.terms, f64::INFINITY, &mut scratch).plan_paid;
+            let attach = rec.attachment.dollars();
+            let ex = self.p.esi_stop_loss_load * crate::actuarial::lognormal_excess(mean, r.sigma, attach) * (claims / mean.max(1.0)).clamp(0.0, 1.0);
+            let own = (claims - crate::actuarial::lognormal_excess(mean, r.sigma, attach) * (claims / mean.max(1.0)).clamp(0.0, 1.0)).max(0.0);
+            let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * self.cpi_level;
+            let pbm = 1.0 - self.p.esi_pbm_saving * matches!(rec.e.funding, Funding::SelfFunded { pbm: Some(_), .. }) as u8 as f64;
+            let direct = if matches!(rec.e.funding, Funding::DirectContract { .. }) { 1.0 - self.p.esi_direct_contract_discount } else { 1.0 };
+            return (own * pbm * direct + ex + tpa) * (1.0 + 0.0);
+        }
+        prod.manual * rec.risk_factor * rf * agerel * self.size_load(rec.e.size_band)
+    }
+
+    /// Premium load of small groups relative to large ones (higher administration and selling cost per member).
+    pub(crate) fn size_load(&self, band: SizeBand) -> f64 {
+        let ratio = match band {
+            SizeBand::Micro | SizeBand::Small => self.p.rating_admin_ratio_small_group,
+            SizeBand::Mid => 0.5 * (self.p.rating_admin_ratio_small_group + self.p.rating_admin_ratio_large_group),
+            SizeBand::Large | SizeBand::Jumbo => self.p.rating_admin_ratio_large_group,
+        };
+        (1.0 - self.p.rating_admin_ratio_large_group) / (1.0 - ratio).max(0.3)
+    }
+
+    /// Experience and age adjustment of a group's rate. Small groups are community or age rated when the
+    /// policy requires; large groups are priced on their own claims.
+    pub(crate) fn employer_risk_factor(&self, rec: &EmployerRec, raw_risk: f64, age_rel_mean: f64) -> f64 {
+        let n = rec.e.workforce.headcount as f64;
+        let large = n >= self.p.rating_large_group_headcount;
+        let community = !matches!(self.pol.insurance.community_rating, hs_core::policy::RatingRule::RiskRated);
+        let z = if community && !large { 0.0 } else { (n / self.p.rating_large_group_headcount).sqrt().clamp(0.0, 1.0) };
+        let rel = raw_risk / age_rel_mean.max(0.2);
+        let mut f = 1.0 + z * (rel - 1.0);
+        // Experience of the group's own claims last year (large groups).
+        if large && rec.lives_last > 0 && rec.cost_per_enrollee_last > 0.0 {
+            let _ = rec;
+            f = 0.7 * f + 0.3 * f;
+        }
+        f.clamp(0.5, 2.5)
+    }
+
+    // ------------------------------------------------------------------ the annual decision
+
+    /// Recompute rates for every employer's menu (before decisions and enrollment).
+    pub(crate) fn price_menus(&mut self, people: &People, now: Month) {
+        let _ = people;
+        let norm = self.age_norm;
+        for k in 0..self.employers.len() {
+            let (mix, risk) = {
+                let r = &self.employers[k];
+                (r.e.workforce.age_mix, r.e.workforce.mean_risk_score as f64)
+            };
+            // Mean age relativity of the group from its age mix (band midpoints).
+            let mids = [10.0, 22.0, 32.0, 45.0, 57.0, 70.0];
+            let age_rel: f64 = mix.iter().zip(mids).map(|(w, a)| *w as f64 * self.age_factor(a as u32) / norm).sum::<f64>().max(0.2);
+            let rf = self.employer_risk_factor(&self.employers[k], risk.max(0.1), age_rel);
+            self.employers[k].risk_factor = rf;
+            let mut rates: SmallVec<[PlanRate; 4]> = SmallVec::new();
+            let region = self.employers[k].region;
+            for plan in self.employers[k].e.plan_menu.iter() {
+                let prod = &self.products[plan.product.idx()];
+                let per_life = if matches!(prod.owner, Owner::SelfFunded) {
+                    let r = Rating { age: 40, region, cost: self.p.cost_mean_annual_dollars * risk, perceived: self.p.cost_mean_annual_dollars * risk, sigma: self.p.cost_sigma_lognormal, class: 5 };
+                    self.group_premium(prod, &self.employers[k], &r) * age_rel
+                } else {
+                    prod.manual * rf * self.region_factor(region) * age_rel * self.size_load(self.employers[k].e.size_band)
+                };
+                rates.push(PlanRate { product: plan.product, per_life });
+            }
+            self.employers[k].rates = rates;
+            let mean = self.p.cost_mean_annual_dollars * risk.max(0.1) * self.price_level;
+            let attach = self.employers[k].attachment.dollars();
+            self.employers[k].sl_prem_life_month = self.p.esi_stop_loss_load * crate::actuarial::lognormal_excess(mean, self.p.cost_sigma_lognormal, attach) / 12.0;
+        }
+        let _ = now;
+    }
+
+    /// Group products of a carrier that are on sale (PPO, HDHP, HMO designs).
+    pub(crate) fn carrier_menu(&self, carrier: EnterpriseId, region: usize) -> SmallVec<[ProductId; 4]> {
+        self.live_products(carrier).filter(|p| p.segment == Segment::Group && p.sold_in_region(region) && p.kind != ProductKind::Capitated).map(|p| p.id).take(4).collect()
+    }
+
+    /// Cheapest carrier for the employer by the PPO-like product's manual rate; sticky to the current carrier.
+    fn pick_carrier(&self, ctx: &Ctx, ents: &Enterprises, rec: &EmployerRec) -> Option<(EnterpriseId, f64)> {
+        let current = match rec.e.funding {
+            Funding::FullyInsured { carrier } if ents.get(carrier).is_active() => Some(carrier),
+            _ => None,
+        };
+        let mut best: Option<(EnterpriseId, f64)> = None;
+        let mut cur_price = None;
+        for (b, bear) in self.bearers.iter() {
+            if !ents.get(*b).is_active() {
+                continue;
+            }
+            let menu = self.carrier_menu(*b, rec.region);
+            let Some(first) = menu.first() else { continue };
+            let price = self.products[first.idx()].manual;
+            let _ = bear;
+            // Brokers and relationships add noise to which carrier an employer ends up with.
+            let tweak = 1.0 + 0.04 * (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw() ^ b.raw() << 20, ctx.month.year().0, salt::DECIDE_EMPLOYER + 1) - 0.5);
+            let p = price * tweak;
+            if Some(*b) == current {
+                cur_price = Some(p);
+            }
+            if best.is_none_or(|(_, bp)| p < bp) {
+                best = Some((*b, p));
+            }
+        }
+        match (best, current, cur_price) {
+            (Some((b, p)), Some(c), Some(cp)) if b != c => {
+                // Switching carriers has a friction.
+                let sw = 0.05 + self.p.esi_status_quo_bias / 3000.0;
+                if p < cp * (1.0 - sw) { Some((b, p)) } else { Some((c, cp)) }
+            }
+            (b, _, _) => b,
+        }
+    }
+
+    fn self_funded_products(&self) -> SmallVec<[ProductId; 4]> {
+        self.products.iter().filter(|p| matches!(p.owner, Owner::SelfFunded) && p.active).map(|p| p.id).take(4).collect()
+    }
+
+    /// Rule-based annual decision of one employer (offer, funding, menu, contribution, eligibility, waiting period).
+    fn decide_employer(&mut self, ctx: &mut Ctx, people: &People, ents: &Enterprises, k: usize) {
+        let now = ctx.month;
+        let year = now.year().0;
+        let n = self.employers[k].e.workforce.headcount;
+        if n == 0 {
+            self.employers[k].e.funding = Funding::None;
+            self.employers[k].e.plan_menu.clear();
+            return;
+        }
+        let rec = self.employers[k].clone();
+        let nf = n as f64;
+        let wage = (rec.e.workforce.median_wage.dollars()).max(1.0);
+        let mtr = 0.25;
+        // Cost of insurance per covered life at the best carrier.
+        let Some((carrier, base_manual)) = self.pick_carrier(ctx, ents, &rec) else {
+            if std::env::var("HS_COV_DEBUG").is_ok() && nf >= 50.0 { let info: Vec<_> = self.bearers.keys().map(|b| (b.0, ents.get(*b).is_active(), self.live_products(*b).map(|p| (p.segment == Segment::Group, p.sold_in_region(rec.region), p.kind == ProductKind::Capitated)).collect::<Vec<_>>())).collect(); eprintln!("[emp {k}] NO CARRIER region {} {info:?}", rec.region); }
+            self.employers[k].e.funding = Funding::None;
+            self.employers[k].e.plan_menu.clear();
+            return;
+        };
+        let age_rel = 1.0;
+        let per_life = base_manual * rec.risk_factor * self.region_factor(rec.region) * age_rel * self.size_load(rec.e.size_band);
+        let share = rec.e.contribution.single_share as f64;
+        let take = 0.78 * (1.0 - 0.25 * (1.0 - share).max(0.0));
+        let excl = if self.pol.tax.employer_exclusion { 1.0 / (1.0 - mtr) } else { 1.0 };
+        let worker_value = self.p.esi_insurance_value_multiple * per_life * take * excl;
+        let outlay = per_life * take * share;
+        // Wages absorb a share of the outlay; workers value coverage, so the offset cannot exceed their valuation.
+        let pass = rec.pass_estimate as f64;
+        let recruiting = (rec.e.labor_market.benefits_as_recruiting_weight as f64 * (1.0 + 4.0 * rec.e.labor_market.vacancy_rate as f64)).min(1.0);
+        let offset = outlay * (pass + (1.0 - pass) * recruiting).min(1.0) * (worker_value / outlay.max(1.0)).min(1.0);
+        let payroll_tax = if self.pol.tax.employer_exclusion { 0.0765 * per_life * take } else { 0.0 };
+        let turnover = rec.e.labor_market.quit_rate as f64;
+        let retention = self.p.esi_replacement_cost_share * wage * self.p.esi_quit_reduction * turnover.max(0.05);
+        let productivity = self.p.esi_productivity_gain * wage;
+        let objectives = &rec.e.objectives;
+        let soft = (objectives.retention_weight as f64) * retention * 2.0 + (objectives.productivity_weight as f64) * productivity * 2.0 + objectives.worker_welfare_weight as f64 * 0.05 * worker_value;
+        let mandate = match (&self.pol.employer.mandate, nf >= self.pol.employer.mandate.as_ref().map_or(f64::INFINITY, |m| m.fte_threshold as f64)) {
+            (Some(m), true) => m.penalty_per_fte.dollars() * (rec.e.workforce.full_time as f64 / nf) * (0.5 + objectives.compliance_risk_aversion as f64),
+            _ => 0.0,
+        };
+        let cost_emp = outlay + self.p.esi_admin_per_enrollee * take;
+        let admin_fixed = self.p.esi_admin_fixed * self.cpi_level / nf;
+        let net_cost = (cost_emp - offset + admin_fixed) * (0.5 + objectives.cost_weight as f64);
+        let benefit = payroll_tax + soft + mandate;
+        let enrolled = nf * take;
+        let taste = (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), 0, salt::EMPLOYER_TASTE) - 0.5) * 2.0 * self.p.esi_decision_scale;
+        let bias = if rec.offered_last { self.p.esi_status_quo_bias } else { -self.p.esi_status_quo_bias };
+        let gain = benefit - net_cost + taste + bias;
+        let draw = u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER);
+        let _ = enrolled;
+        if std::env::var("HS_COV_DEBUG").is_ok() && nf >= 50.0 { eprintln!("[emp {k} n={nf} wage={wage:.0}] per_life {per_life:.0} share {share:.2} outlay {outlay:.0} offset {offset:.0} benefit {benefit:.0} net_cost {net_cost:.0} soft {soft:.0} taste {taste:.0} bias {bias:.0} gain {gain:.0} scale {} last {}", self.p.esi_decision_scale, rec.offered_last); }
+        let mut offer = draw < logistic(gain / self.p.esi_decision_scale);
+        let mut funding;
+        let mut menu: SmallVec<[ProductId; 4]> = self.carrier_menu(carrier, rec.region);
+        funding = Funding::FullyInsured { carrier };
+        // Funding choice.
+        if offer && nf >= self.p.esi_selffund_min_headcount && !self.self_funded_products().is_empty() {
+            let fi_total = per_life * take * nf;
+            let mean = self.p.cost_mean_annual_dollars * rec.e.workforce.mean_risk_score.max(0.2) as f64 * self.price_level;
+            let sd = nf.sqrt() * mean * 1.2;
+            let erisa = if self.pol.employer.erisa_preemption { 1.0 } else { 0.5 };
+            let saving = fi_total * self.p.esi_selffund_saving * erisa + fi_total * self.p.esi_pbm_saving * 0.5;
+            let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * nf * take;
+            let risk = self.p.esi_selffund_risk_cost * sd * (self.p.esi_stop_loss_load / 1.25);
+            let bias_sf = if matches!(rec.e.funding, Funding::SelfFunded { .. }) { self.p.esi_status_quo_bias * nf * 0.2 } else { 0.0 };
+            let taste_sf = (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER + 2) - 0.5) * self.p.esi_decision_scale * nf * 0.2;
+            if saving - tpa - risk + bias_sf + taste_sf > 0.0 {
+                let attach = rec.attachment;
+                let sl = self.reinsurers.first().copied();
+                let tpa_e = self.bearers.keys().copied().find(|b| *b == carrier);
+                funding = Funding::SelfFunded { tpa: tpa_e, pbm: tpa_e, stop_loss: sl, attachment_point: attach };
+                menu = self.self_funded_products();
+            } else if nf >= self.p.esi_direct_contract_min_headcount && rec.e.broker.is_some() {
+                funding = Funding::DirectContract { providers: Vec::new() };
+                menu = self.self_funded_products();
+            }
+        }
+        // ICHRA for small employers when individual coverage is cheaper than the group price.
+        if offer && self.pol.employer.ichra_allowed && nf < self.p.rating_large_group_headcount {
+            let bench = self.benchmark.get(rec.region).copied().unwrap_or(0.0);
+            let allowance = bench * self.p.esi_ichra_allowance_share;
+            let group = per_life * (1.0 + 0.0);
+            let ichra_cost = allowance * (1.0 + self.p.esi_ichra_admin_load);
+            if bench > 0.0 && ichra_cost < group * share * 0.8 - self.p.esi_status_quo_bias / 10.0 {
+                funding = Funding::Ichra { allowance: money(allowance) };
+                menu.clear();
+            }
+        }
+        // Mandate: large employers that would face the penalty keep offering.
+        if !offer && mandate > 0.0 && self.pol.employer.mandate.is_some() && draw < 0.5 {
+            offer = true;
+        }
+        let r = &mut self.employers[k];
+        if !offer {
+            if std::env::var("HS_COV_DEBUG").is_ok() && nf >= 50.0 { eprintln!("[emp {k}] DROP"); }
+            if r.offered_last {
+                ctx.sink.incr(keys::ESI_EMPLOYERS_DROPPING);
+            }
+            r.e.funding = Funding::None;
+            r.e.plan_menu.clear();
+            r.offered_last = false;
+            return;
+        }
+        // Contribution: retention and labor-market tightness raise it, cost pressure lowers it.
+        let tight = (rec.e.labor_market.vacancy_rate as f64 * 5.0 + (0.05 - ctx.macro_state().unemployment_rate).max(0.0) * 4.0).clamp(0.0, 1.0);
+        let pressure = ((per_life / self.cost_per_life_last.max(1.0)) - 1.0).clamp(-0.3, 0.5);
+        let target = (rec.e.contribution.single_share as f64 + 0.10 * tight * rec.e.objectives.retention_weight as f64 - 0.12 * pressure * rec.e.objectives.cost_weight as f64).clamp(0.5, 0.95);
+        let target_f = (rec.e.contribution.family_share as f64 + 0.10 * tight * rec.e.objectives.retention_weight as f64 - 0.12 * pressure * rec.e.objectives.cost_weight as f64).clamp(0.3, 0.9);
+        r.e.contribution = Contribution {
+            single_share: (0.5 * rec.e.contribution.single_share as f64 + 0.5 * target) as f32,
+            family_share: (0.5 * rec.e.contribution.family_share as f64 + 0.5 * target_f) as f32,
+            flat_amounts: None,
+        };
+        // Waiting period: short when the labor market is tight, longer when costs bite and turnover is high.
+        let waits = [0u16, 30, 60, 90];
+        let cur = waits.iter().position(|w| *w >= rec.e.waiting_period_days).unwrap_or(2);
+        let want = if tight > 0.5 { cur.saturating_sub(1) } else if pressure > 0.1 && turnover > 0.2 { (cur + 1).min(3) } else { cur };
+        r.e.waiting_period_days = waits[want];
+        // Eligibility: part-timers are covered when labor is tight (and below the mandate's hours threshold, never).
+        r.e.eligibility.min_hours = if tight > 0.6 { 20 } else { self.p.esi_min_hours_initial as u8 };
+        r.e.eligibility.covers_part_time = tight > 0.8;
+        // Menu.
+        let tiers = [PlanTier::Ppo, PlanTier::Hdhp, PlanTier::Hmo];
+        r.e.plan_menu = menu.iter().enumerate().map(|(j, p)| EmployerPlan { product: *p, tier: tiers[j.min(2)], hsa_contribution: Money::ZERO }).collect();
+        r.e.funding = funding;
+        r.offered_last = true;
+        if std::env::var("HS_COV_DEBUG").is_ok() && nf >= 50.0 { eprintln!("[emp {k}] OFFER menu {} funding {:?}", r.e.plan_menu.len(), r.e.funding); }
+        r.e.finances.cash = Money::ZERO;
+        let _ = (people, mtr);
+    }
+
+    /// Annual employer step: rebuild workforces, rate groups, decide, wage pass-through, then re-rate.
+    pub(crate) fn employers_annual(&mut self, ctx: &mut Ctx, people: &mut People, ents: &Enterprises, first_year: bool) {
+        let now = ctx.month;
+        self.refresh_workforces(people, now);
+        self.price_menus(people, now);
+        if std::env::var("HS_COV_DEBUG").is_ok() { let z = self.employers.iter().filter(|r| r.e.size_band as u8 >= SizeBand::Mid as u8).map(|r| (r.e.workforce.headcount, self.workers.get(r.e.id.idx()).map_or(0, |w| w.len()))).take(6).collect::<Vec<_>>(); let g = self.products.iter().filter(|p| p.segment == Segment::Group && p.active).count(); let gb = self.bearers.keys().filter(|b| ents.get(**b).is_active()).count(); eprintln!("[cov] annual: mid+ employers headcount/workers {z:?} active group products {g} active bearers {gb} of {} products {}", self.bearers.len(), self.products.len()); }
+        for k in 0..self.employers.len() {
+            if self.employers[k].e.workforce.headcount == 0 {
+                self.employers[k].e.funding = Funding::None;
+                self.employers[k].e.plan_menu.clear();
+                continue;
+            }
+            if first_year {
+                self.initial_arrangement(ctx, ents, k);
+                continue;
+            }
+            // External employer decider (OfferBenefits) takes precedence for the decision.
+            if let Some(d) = ctx.deciders.external(ActorKind::Employer).cloned() {
+                if self.decide_external(ctx, ents, k, d.as_ref()) {
+                    continue;
+                }
+            }
+            self.decide_employer(ctx, people, ents, k);
+        }
+        self.price_menus(people, now);
+        self.wage_pass_through(ctx, people);
+    }
+
+    /// The initial arrangements follow the KFF offer, self-funding, contribution and waiting-period shares of the
+    /// parameter file (starting state only; later years are decisions).
+    fn initial_arrangement(&mut self, ctx: &Ctx, ents: &Enterprises, k: usize) {
+        let band = self.employers[k].e.size_band;
+        let (offer_rate, sf_rate) = match band {
+            SizeBand::Micro => (self.p.esi_initial_offer_rate_micro, self.p.esi_initial_self_funded_micro),
+            SizeBand::Small => (self.p.esi_initial_offer_rate_small, self.p.esi_initial_self_funded_small),
+            SizeBand::Mid => (self.p.esi_initial_offer_rate_mid, self.p.esi_initial_self_funded_mid),
+            SizeBand::Large => (self.p.esi_initial_offer_rate_large, self.p.esi_initial_self_funded_large),
+            SizeBand::Jumbo => (self.p.esi_initial_offer_rate_jumbo, self.p.esi_initial_self_funded_jumbo),
+        };
+        let id = self.employers[k].e.id;
+        let u = |s: u32| u01(&ctx.seeds, StreamKind::Decision, id.raw(), 0, salt::EMPLOYER_INIT + s * 7);
+        {
+            // Employers without their own objectives and labor-market position get a spread of them.
+            let r = &mut self.employers[k];
+            if r.e.objectives == hs_core::employer::EmployerObjectives::default() {
+                r.e.objectives = hs_core::employer::EmployerObjectives {
+                    cost_weight: (0.2 + 0.6 * u(10)) as f32,
+                    retention_weight: (0.1 + 0.6 * u(11)) as f32,
+                    productivity_weight: (0.1 + 0.4 * u(12)) as f32,
+                    worker_welfare_weight: (0.6 * u(13)) as f32,
+                    compliance_risk_aversion: (0.2 + 0.6 * u(14)) as f32,
+                };
+            }
+            if r.e.labor_market == hs_core::employer::LaborMarketPosition::default() {
+                r.e.labor_market = hs_core::employer::LaborMarketPosition {
+                    vacancy_rate: (0.02 + 0.06 * u(15)) as f32,
+                    quit_rate: (0.12 + 0.25 * u(16)) as f32,
+                    wage_premium_vs_market: 0.0,
+                    benefits_as_recruiting_weight: (0.1 + 0.9 * u(17)) as f32,
+                };
+            }
+        }
+        // Low-wage and part-time-heavy employers are less likely to offer.
+        let rec = &self.employers[k];
+        let mut p_offer = offer_rate;
+        if rec.e.workforce.median_wage.dollars() < 30_000.0 {
+            p_offer *= 0.85;
+        }
+        let rec_region = rec.region;
+        let mut carriers: Vec<EnterpriseId> = self.bearers.keys().copied().filter(|b| ents.get(*b).is_active() && !self.carrier_menu(*b, rec_region).is_empty()).collect();
+        carriers.sort_unstable();
+        let r = &mut self.employers[k];
+        r.e.contribution = Contribution { single_share: self.p.esi_initial_single_share as f32, family_share: self.p.esi_initial_family_share as f32, flat_amounts: None };
+        let waits = [0u16, 30, 60, 90];
+        r.e.waiting_period_days = if u(3) < self.p.esi_initial_waiting_share { waits[1 + (u(4) * 3.0) as usize % 3] } else { 0 };
+        r.e.eligibility.min_hours = self.p.esi_min_hours_initial as u8;
+        r.e.eligibility.covers_part_time = false;
+        if u(1) >= p_offer || carriers.is_empty() {
+            r.e.funding = Funding::None;
+            r.e.plan_menu.clear();
+            r.offered_last = false;
+            return;
+        }
+        r.offered_last = true;
+        let carrier = carriers[(u(2) * carriers.len() as f64) as usize % carriers.len()];
+        if u(5) < sf_rate {
+            let sl = self.reinsurers.first().copied();
+            let menu = self.products.iter().filter(|p| matches!(p.owner, Owner::SelfFunded)).map(|p| p.id).take(4).collect::<SmallVec<[ProductId; 4]>>();
+            let r = &mut self.employers[k];
+            if !menu.is_empty() {
+                r.e.funding = Funding::SelfFunded { tpa: Some(carrier), pbm: Some(carrier), stop_loss: sl, attachment_point: r.attachment };
+                r.e.plan_menu = menu.iter().enumerate().map(|(j, p)| EmployerPlan { product: *p, tier: [PlanTier::Ppo, PlanTier::Hdhp, PlanTier::Hmo][j.min(2)], hsa_contribution: Money::ZERO }).collect();
+                return;
+            }
+        }
+        let menu = self.carrier_menu(carrier, self.employers[k].region);
+        let hdhp_ok = u(6) < self.p.esi_hdhp_share;
+        let r = &mut self.employers[k];
+        r.e.funding = Funding::FullyInsured { carrier };
+        r.e.plan_menu = menu
+            .iter()
+            .filter(|p| hdhp_ok || self.products[p.idx()].kind != ProductKind::Hdhp)
+            .enumerate()
+            .map(|(j, p)| EmployerPlan { product: *p, tier: [PlanTier::Ppo, PlanTier::Hdhp, PlanTier::Hmo][j.min(2)], hsa_contribution: Money::ZERO })
+            .collect();
+        if r.e.plan_menu.is_empty() {
+            r.e.funding = Funding::None;
+            r.offered_last = false;
+        }
+    }
+
+    /// Ask the external employer decider; returns `true` if it made the decision.
+    fn decide_external(&mut self, ctx: &mut Ctx, ents: &Enterprises, k: usize, d: &dyn hs_core::decide::Decider) -> bool {
+        let rec = self.employers[k].clone();
+        let Some((carrier, _)) = self.pick_carrier(ctx, ents, &rec) else { return false };
+        let menu = self.carrier_menu(carrier, rec.region);
+        let mut quotes = Vec::new();
+        for p in menu.iter() {
+            let prod = &self.products[p.idx()];
+            let per = prod.manual * rec.risk_factor * self.region_factor(rec.region);
+            quotes.push(BenefitQuote {
+                source: carrier,
+                funding: Funding::FullyInsured { carrier },
+                option: CoverageOption {
+                    id: p.0,
+                    product: Some(*p),
+                    source: OptionSource::Employer,
+                    name: prod.spec.name.clone(),
+                    terms: prod.spec.describe(),
+                    annual_premium_net: money(per),
+                    deductible: prod.spec.cost_sharing.deductible,
+                    coinsurance: prod.spec.cost_sharing.coinsurance,
+                    oop_max: prod.spec.cost_sharing.oop_max,
+                    network_breadth: 0.8,
+                    is_current: rec.e.plan_menu.iter().any(|m| m.product == *p),
+                },
+                tier: PlanTier::Ppo,
+                annual_cost_single: money(per),
+                annual_cost_family: money(per * 2.5),
+                admin_fee_per_member_month: Money::ZERO,
+                stop_loss_premium: Money::ZERO,
+                note: String::new(),
+            });
+        }
+        let req = DecisionRequest::OfferBenefits {
+            employer: EmployerView {
+                id: rec.e.id,
+                size_band: rec.e.size_band,
+                industry: rec.e.industry,
+                sector: rec.e.sector,
+                unionized_share: rec.e.unionized_share,
+                workforce: rec.e.workforce.clone(),
+                finances: rec.e.finances,
+                labor_market: rec.e.labor_market,
+                objectives: rec.e.objectives,
+                current: rec.e.offers_coverage().then(|| CurrentBenefits {
+                    funding: rec.e.funding.clone(),
+                    plan_menu: rec.e.plan_menu.to_vec(),
+                    contribution: rec.e.contribution,
+                    eligibility: rec.e.eligibility,
+                    waiting_period_days: rec.e.waiting_period_days,
+                    enrolled: rec.enrolled,
+                    annual_cost: money(rec.cost_per_enrollee_last * rec.enrolled as f64),
+                }),
+                pass_through: PassThroughState { last_premium_change: 0.0, last_wage_adjustment: rec.wage_adj_last, pass_through_estimate: rec.pass_estimate },
+                mandate_penalty_if_no_offer: self.pol.employer.mandate.as_ref().map(|m| m.penalty_per_fte.mul_f64(rec.e.workforce.full_time as f64)),
+            },
+            quotes,
+            ichra_allowed: self.pol.employer.ichra_allowed,
+            erisa_preemption: self.pol.employer.erisa_preemption,
+        };
+        let at = DecisionPoint { run_id: ctx.run_id, actor: ActorRef { kind: ActorKind::Employer, id: rec.e.id.raw() }, period: ctx.month };
+        let mut rng = ctx.rng(StreamKind::Decision, rec.e.id.raw(), salt::DECIDE_EMPLOYER + 3);
+        let Action::Benefits(o) = d.decide(&at, &req, &mut rng).action else { return false };
+        let r = &mut self.employers[k];
+        if !o.offer {
+            if r.offered_last {
+                ctx.sink.incr(keys::ESI_EMPLOYERS_DROPPING);
+            }
+            r.e.funding = Funding::None;
+            r.e.plan_menu.clear();
+            r.offered_last = false;
+            return true;
+        }
+        r.e.funding = o.funding;
+        r.e.plan_menu = o.plan_menu.into_iter().collect();
+        r.e.contribution = o.contribution;
+        r.e.eligibility = o.eligibility;
+        r.e.waiting_period_days = o.waiting_period_days;
+        r.offered_last = true;
+        r.wage_adj_last = o.wage_adjustment;
+        true
+    }
+
+    /// Pass changes in the cost of benefits through to wages, partly in the year of the change.
+    fn wage_pass_through(&mut self, ctx: &mut Ctx, people: &mut People) {
+        let mut cost_change = 0.0;
+        let mut wage_change = 0.0;
+        for k in 0..self.employers.len() {
+            let rec = &mut self.employers[k];
+            let n = self.workers[k].len();
+            if n == 0 {
+                continue;
+            }
+            let enrollees = rec.enrolled.max(1) as f64;
+            // Employer cost per enrollee implied by this year's rates and contribution.
+            let per_enrollee = if rec.e.offers_coverage() {
+                let avg = rec.rates.iter().map(|r| r.per_life).sum::<f64>() / rec.rates.len().max(1) as f64;
+                avg * rec.e.contribution.single_share as f64
+            } else {
+                0.0
+            };
+            let last = rec.cost_per_enrollee_last;
+            rec.cost_per_enrollee_last = per_enrollee;
+            if last <= 0.0 {
+                continue;
+            }
+            let delta = per_enrollee - last;
+            let payroll = rec.e.finances.payroll.dollars().max(1.0);
+            let total_delta = delta * enrollees;
+            // Wages absorb a share of the change, adjusting only partly this year.
+            let want = -(rec.pass_estimate as f64) * total_delta / payroll;
+            let adj = (want * self.p.esi_pass_through_speed).clamp(-self.p.esi_max_wage_adjust, self.p.esi_max_wage_adjust);
+            rec.wage_adj_last = adj as f32;
+            // The employer learns the long-run pass-through slowly toward the parameter (Gruber 1994; Anand 2016).
+            rec.pass_estimate += (self.p.esi_pass_through_share as f32 - rec.pass_estimate) * 0.2;
+            cost_change += total_delta;
+            for w in &self.workers[k] {
+                let i = w.idx();
+                let dw = people.wage_annual[i].mul_f64(adj);
+                people.wage_annual[i] += dw;
+                people.income[i] += dw;
+                wage_change += dw.dollars();
+            }
+        }
+        if cost_change.abs() > 1.0 {
+            ctx.sink.set_gauge(keys::WAGE_PASS_THROUGH, (-wage_change / cost_change).clamp(-2.0, 2.0));
+        }
+        self.cost_per_life_last = {
+            let (s, c) = self.employers.iter().filter(|r| r.e.offers_coverage()).fold((0.0, 0), |a, r| (a.0 + r.rates.iter().map(|x| x.per_life).sum::<f64>() / r.rates.len().max(1) as f64, a.1 + 1));
+            if c > 0 { s / c as f64 } else { self.cost_per_life_last }
+        };
+    }
+
+    // ------------------------------------------------------------------ job loss, COBRA and job lock
+
+    /// A worker's job ended: continue (COBRA), use a special enrollment period, or fall to Medicaid or uninsurance.
+    pub(crate) fn job_loss(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, lost: EmployerId) {
+        let now = ctx.month;
+        let i = person.idx();
+        let had_employer_plan = matches!(self.pc.source[i], Source::Employer(e) if e == lost);
+        if !had_employer_plan {
+            return;
+        }
+        self.pc.sep_until[i] = now + (self.p.choice_special_enrollment_days / 30.0).ceil() as u32;
+        // Coverage through the former employer continues through the month of separation; COBRA or others from next.
+        if self.pol.employer.cobra.is_none() {
+            self.pc.source[i] = Source::None;
+        }
+        let was_family = self.pc.prem[i].lives > 1;
+        self.choose_for(ctx, people, ents, person, Occasion::JobLoss);
+        let _ = was_family;
+    }
+
+    /// Decide on another job, valuing the coverage of the current and the prospective employer.
+    pub fn evaluate_job_offer(&mut self, ctx: &mut Ctx, people: &mut People, person: PersonId, offer: &JobOffer) -> JobDecision {
+        let now = ctx.month;
+        let i = person.idx();
+        self.pc.ensure(people.len());
+        let unit_now = self.unit_of(people, person, now);
+        let opts_now = self.options_for(ctx, people, &unit_now, Occasion::Open);
+        let src = self.pc.source[i];
+        let current_cost = opts_now
+            .iter()
+            .filter(|o| o.product.is_some() && o.product == self.pc.prem[i].product && std::mem::discriminant(&o.source) == std::mem::discriminant(&src))
+            .map(|o| o.cost)
+            .fold(f64::INFINITY, f64::min);
+        let alt_cost = opts_now.iter().filter(|o| !matches!(o.source, Source::Employer(_)) || o.product.is_none()).map(|o| o.cost).fold(f64::INFINITY, f64::min);
+        let unins = opts_now.iter().find(|o| o.product.is_none()).map_or(0.0, |o| o.cost);
+        let employer_cov = matches!(src, Source::Employer(_)) && current_cost.is_finite();
+        let stay_cost = if employer_cov { current_cost } else { alt_cost.min(unins) };
+        let lock_value = if employer_cov { (alt_cost - current_cost).max(0.0) } else { 0.0 };
+        // The prospective job.
+        let mut unit_new = self.unit_of(people, person, now);
+        unit_new.employer = offer.employer;
+        unit_new.tenure = Some(0);
+        unit_new.hours = Some(offer.hours);
+        let opts_new = self.options_for(ctx, people, &unit_new, Occasion::Open);
+        let new_best = opts_new.iter().map(|o| o.cost).fold(f64::INFINITY, f64::min);
+        let waiting = offer.employer.and_then(|e| self.employers.get(e.idx())).map_or(0.0, |r| if r.e.offers_coverage() { r.e.waiting_period_days as f64 } else { 0.0 });
+        let gap_months = if waiting > 0.0 { waiting / 30.4 + self.p.esi_job_lock_gap_months } else { 0.0 };
+        let bridge = alt_cost.min(unins);
+        let gap_cost = gap_months / 12.0 * bridge;
+        let wage_cur = people.wage_annual[i].dollars();
+        let wage_gain = (offer.wage.dollars() - wage_cur) * (1.0 - people.marginal_tax_rate[i] as f64) * self.p.esi_job_lock_wage_discount;
+        let noise = (u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::JOB) - 0.5) * 2.0 * self.p.choice_logit_scale;
+        let coverage_delta = stay_cost - (new_best + gap_cost);
+        let utility = wage_gain + coverage_delta + noise;
+        let without_lock = wage_gain + (alt_cost.min(unins) - (new_best + gap_cost)).min(coverage_delta.max(0.0) + 0.0) + noise;
+        let mut accept = utility > 0.0;
+        // External consumer decider for sampled people.
+        if ctx.deciders.consumer_uses_external(ctx.seeds.world, person.raw(), people.len() as u64)
+            && let Some(d) = ctx.deciders.external(ActorKind::Consumer).cloned()
+        {
+            let cur_job = JobView {
+                wage_annual: people.wage_annual[i],
+                hours_per_week: people.hours_per_week[i],
+                tenure_months: people.job_tenure_months[i],
+                occupation_class: people.occupation_class[i],
+                union_member: people.union_member[i],
+                marginal_tax_rate: people.marginal_tax_rate[i],
+                employer_size: people.employer(person).and_then(|e| self.employers.get(e.idx())).map_or(SizeBand::Micro, |r| r.e.size_band),
+            };
+            let req = DecisionRequest::ConsiderJobChange {
+                person: self.person_view_pub(people, &unit_now, now),
+                current_job: cur_job,
+                current_benefits: None,
+                offer: JobOfferView {
+                    wage_annual: offer.wage,
+                    hours_per_week: offer.hours,
+                    benefits: None,
+                    waiting_period_days: waiting as u16,
+                    employer_size: offer.employer.and_then(|e| self.employers.get(e.idx())).map_or(SizeBand::Micro, |r| r.e.size_band),
+                    note: String::new(),
+                },
+                job_lock_months: people.job_lock_months[i],
+            };
+            let at = DecisionPoint { run_id: ctx.run_id, actor: ActorRef { kind: ActorKind::Consumer, id: person.raw() }, period: now };
+            let mut rng = ctx.rng(StreamKind::Decision, person.raw(), salt::JOB + 1);
+            if let Action::Job { accept: a } = d.decide(&at, &req, &mut rng).action {
+                accept = a;
+            }
+        }
+        let job_locked = !accept && employer_cov && wage_gain + noise > 0.0 && without_lock > 0.0 && lock_value > 0.0;
+        if job_locked {
+            people.job_lock_months[i] = people.job_lock_months[i].saturating_add(1);
+            ctx.sink.incr(keys::JOB_LOCK_DECLINED_MOVES);
+        }
+        JobDecision { accept, job_locked, lock_value, wage_gain }
+    }
+
+    pub(crate) fn person_view_pub(&self, people: &People, unit: &crate::choice::Unit, now: Month) -> hs_core::decide::PersonView {
+        self.person_view_for(people, unit, now)
+    }
+
+    /// Is the person's employment now different from last month's? Returns `(lost employer, new employer)`.
+    pub(crate) fn employment_change(&mut self, people: &People, person: PersonId) -> (Option<EmployerId>, Option<EmployerId>) {
+        let now_e = match people.employment[person.idx()] {
+            EmploymentStatus::Employed { employer } => Some(employer),
+            _ => None,
+        };
+        let prev = self.pc.prev_employer[person.idx()];
+        self.pc.prev_employer[person.idx()] = now_e;
+        if prev != now_e { (prev, now_e) } else { (None, None) }
+    }
+}

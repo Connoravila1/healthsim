@@ -1,0 +1,91 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.rating.decline_class"
+value = 10
+low = 8
+high = 11
+unit = "risk class (11 = never)"
+source = "none; guess"
+evidence = "assumption"
+note = "Without guaranteed issue, individually underwritten products decline applicants at or above this risk class."
+
+[[param]]
+key = "coverage.cost.episode_rate"
+value = 0.12
+low = 0.05
+high = 0.25
+unit = "episodes per person-year"
+source = "AHA Annual Survey 2022 (about 34 million admissions, 0.10 per capita)"
+evidence = "estimated"
+note = "Rate at which a hospital indemnity or admission-triggered contract pays; scales with risk score."
+
+[[param]]
+key = "coverage.cost.diagnosis_rate"
+value = 0.015
+low = 0.005
+high = 0.04
+unit = "per person-year"
+source = "none; guess"
+evidence = "assumption"
+note = "Rate of covered diagnoses for critical-illness cash contracts; scales with risk score."
+
+[[param]]
+key = "coverage.cost.disability_rate"
+value = 0.01
+low = 0.003
+high = 0.03
+unit = "per person-year"
+source = "SSA Annual Statistical Supplement (disabled-worker incidence about 0.5-1% of insured workers per year)"
+evidence = "estimated"
+note = "Annual incidence of a qualifying disability."
+
+[[param]]
+key = "coverage.lmo.age_growth"
+value = 0.085
+low = 0.07
+high = 0.1
+unit = "per year of age"
+source = "Gompertz law of mortality (hazard doubles about every 8 years)"
+evidence = "measured"
+note = "Growth of the death hazard with age."
+
+[[param]]
+key = "coverage.lmo.function_spend_share"
+value = 0.6
+low = 0.2
+high = 0.9
+unit = "share of spending"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of a person's care that preserves life or function, which a Hanson-style contract funds."
+
+[[param]]
+key = "coverage.esi.labor_share"
+value = 0.6
+low = 0.5
+high = 0.7
+unit = "payroll / revenue"
+source = "BLS labor share of income (about 0.58-0.62)"
+evidence = "estimated"
+note = "Used to give employers revenue consistent with their payroll."
+
+[[param]]
+key = "coverage.esi.min_offer_hours"
+value = 20
+low = 10
+high = 30
+unit = "hours per week"
+source = "none; guess"
+evidence = "assumption"
+note = "Workers below this are never eligible."
+
+[[param]]
+key = "coverage.public.partb_withheld"
+value = 1
+low = 0
+high = 1
+unit = "0 or 1"
+source = "none; guess"
+evidence = "assumption"
+note = "1 means the Part B premium is always paid (withheld from Social Security)."

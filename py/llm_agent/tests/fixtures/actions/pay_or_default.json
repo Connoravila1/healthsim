@@ -1,0 +1,10 @@
+{
+  "action": {
+    "crowdfund": false,
+    "file_bankruptcy": false,
+    "pay": 40000,
+    "seek_charity": true,
+    "type": "pay"
+  },
+  "reason": "apply for aid first"
+}

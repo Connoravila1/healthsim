@@ -1,0 +1,3511 @@
+# Labor force, jobs and industries.
+
+[[param]]
+key = "population.labor.lfpr.male.16"
+value = 0.375
+low = 0.345
+high = 0.405
+unit = "labor force participation rate (bands: 16-19, 20-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.male.20"
+value = 0.76
+low = 0.6992
+high = 0.8208
+unit = "labor force participation rate (bands: 16-19, 20-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.male.25"
+value = 0.894
+low = 0.82248
+high = 0.96552
+unit = "labor force participation rate (bands: 16-19, 20-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.male.35"
+value = 0.92
+low = 0.8464
+high = 0.9936
+unit = "labor force participation rate (bands: 16-19, 20-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.male.45"
+value = 0.885
+low = 0.8142
+high = 0.9558
+unit = "labor force participation rate (bands: 16-19, 20-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.male.55"
+value = 0.685
+low = 0.6302000000000001
+high = 0.7398
+unit = "labor force participation rate (bands: 16-19, 20-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.male.65"
+value = 0.31
+low = 0.2852
+high = 0.3348
+unit = "labor force participation rate (bands: 16-19, 20-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.male.75"
+value = 0.09
+low = 0.0828
+high = 0.0972
+unit = "labor force participation rate (bands: 16-19, 20-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.female.16"
+value = 0.37
+low = 0.3404
+high = 0.3996
+unit = "labor force participation rate (same bands)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.female.20"
+value = 0.7
+low = 0.6439999999999999
+high = 0.756
+unit = "labor force participation rate (same bands)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.female.25"
+value = 0.77
+low = 0.7084
+high = 0.8316
+unit = "labor force participation rate (same bands)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.female.35"
+value = 0.78
+low = 0.7176
+high = 0.8424
+unit = "labor force participation rate (same bands)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.female.45"
+value = 0.77
+low = 0.7084
+high = 0.8316
+unit = "labor force participation rate (same bands)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.female.55"
+value = 0.58
+low = 0.5336
+high = 0.6264
+unit = "labor force participation rate (same bands)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.female.65"
+value = 0.23
+low = 0.2116
+high = 0.2484
+unit = "labor force participation rate (same bands)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.lfpr.female.75"
+value = 0.06
+low = 0.0552
+high = 0.0648
+unit = "labor force participation rate (same bands)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race')."
+evidence = "estimated"
+note = "Rounded recollection of 2023 annual averages. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.unemp_age_mult.16"
+value = 2.6
+low = 1.9500000000000002
+high = 3.25
+unit = "relative unemployment rate by age band (scaled in code so the labor-force-weighted mean equals the macro unemployment rate)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table A-10, unemployment by age)"
+evidence = "estimated"
+note = "Only the relative pattern matters; the level comes from the macro state."
+
+[[param]]
+key = "population.labor.unemp_age_mult.20"
+value = 2
+low = 1.5
+high = 2.5
+unit = "relative unemployment rate by age band (scaled in code so the labor-force-weighted mean equals the macro unemployment rate)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table A-10, unemployment by age)"
+evidence = "estimated"
+note = "Only the relative pattern matters; the level comes from the macro state."
+
+[[param]]
+key = "population.labor.unemp_age_mult.25"
+value = 1.1
+low = 0.8250000000000001
+high = 1.375
+unit = "relative unemployment rate by age band (scaled in code so the labor-force-weighted mean equals the macro unemployment rate)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table A-10, unemployment by age)"
+evidence = "estimated"
+note = "Only the relative pattern matters; the level comes from the macro state."
+
+[[param]]
+key = "population.labor.unemp_age_mult.35"
+value = 0.8
+low = 0.6000000000000001
+high = 1
+unit = "relative unemployment rate by age band (scaled in code so the labor-force-weighted mean equals the macro unemployment rate)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table A-10, unemployment by age)"
+evidence = "estimated"
+note = "Only the relative pattern matters; the level comes from the macro state."
+
+[[param]]
+key = "population.labor.unemp_age_mult.45"
+value = 0.7
+low = 0.5249999999999999
+high = 0.875
+unit = "relative unemployment rate by age band (scaled in code so the labor-force-weighted mean equals the macro unemployment rate)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table A-10, unemployment by age)"
+evidence = "estimated"
+note = "Only the relative pattern matters; the level comes from the macro state."
+
+[[param]]
+key = "population.labor.unemp_age_mult.55"
+value = 0.7
+low = 0.5249999999999999
+high = 0.875
+unit = "relative unemployment rate by age band (scaled in code so the labor-force-weighted mean equals the macro unemployment rate)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table A-10, unemployment by age)"
+evidence = "estimated"
+note = "Only the relative pattern matters; the level comes from the macro state."
+
+[[param]]
+key = "population.labor.unemp_age_mult.65"
+value = 0.7
+low = 0.5249999999999999
+high = 0.875
+unit = "relative unemployment rate by age band (scaled in code so the labor-force-weighted mean equals the macro unemployment rate)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table A-10, unemployment by age)"
+evidence = "estimated"
+note = "Only the relative pattern matters; the level comes from the macro state."
+
+[[param]]
+key = "population.labor.unemp_age_mult.75"
+value = 0.7
+low = 0.5249999999999999
+high = 0.875
+unit = "relative unemployment rate by age band (scaled in code so the labor-force-weighted mean equals the macro unemployment rate)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table A-10, unemployment by age)"
+evidence = "estimated"
+note = "Only the relative pattern matters; the level comes from the macro state."
+
+[[param]]
+key = "population.labor.student_share.18"
+value = 0.3
+low = 0.18
+high = 0.42
+unit = "share of an age band that is a full-time student not working (18-19, 20-24, 25-29)"
+source = "Census CPS October school enrollment (about 40% of 18-24s enrolled, but a large share also work; here only the non-working share is a Student)"
+evidence = "estimated"
+note = "Simplification: students in the model do not hold jobs, so only the non-working share is represented."
+
+[[param]]
+key = "population.labor.student_share.20"
+value = 0.15
+low = 0.09
+high = 0.21
+unit = "share of an age band that is a full-time student not working (18-19, 20-24, 25-29)"
+source = "Census CPS October school enrollment (about 40% of 18-24s enrolled, but a large share also work; here only the non-working share is a Student)"
+evidence = "estimated"
+note = "Simplification: students in the model do not hold jobs, so only the non-working share is represented."
+
+[[param]]
+key = "population.labor.student_share.25"
+value = 0.03
+low = 0.018
+high = 0.041999999999999996
+unit = "share of an age band that is a full-time student not working (18-19, 20-24, 25-29)"
+source = "Census CPS October school enrollment (about 40% of 18-24s enrolled, but a large share also work; here only the non-working share is a Student)"
+evidence = "estimated"
+note = "Simplification: students in the model do not hold jobs, so only the non-working share is represented."
+
+[[param]]
+key = "population.labor.employment_rate_16_17"
+value = 0.25
+low = 0.1
+high = 0.35
+unit = "fraction of 16-17 year olds employed"
+source = "BLS CPS employment-population ratio, ages 16-17 (about 20 to 25 percent)"
+evidence = "estimated"
+
+[[param]]
+key = "population.labor.retired_share_of_nilf.55"
+value = 0.25
+low = 0.2
+high = 0.3
+unit = "share of people out of the labor force who are retired (ages 55-61, 62-64, 65+)"
+source = "BLS CPS 'retired' as reason for not being in the labor force; approximate"
+evidence = "assumption"
+note = "Retired people draw Social Security from 62 in the model."
+
+[[param]]
+key = "population.labor.retired_share_of_nilf.62"
+value = 0.8
+low = 0.64
+high = 0.9600000000000001
+unit = "share of people out of the labor force who are retired (ages 55-61, 62-64, 65+)"
+source = "BLS CPS 'retired' as reason for not being in the labor force; approximate"
+evidence = "assumption"
+note = "Retired people draw Social Security from 62 in the model."
+
+[[param]]
+key = "population.labor.retired_share_of_nilf.65"
+value = 0.97
+low = 0.776
+high = 1
+unit = "share of people out of the labor force who are retired (ages 55-61, 62-64, 65+)"
+source = "BLS CPS 'retired' as reason for not being in the labor force; approximate"
+evidence = "assumption"
+note = "Retired people draw Social Security from 62 in the model."
+
+[[param]]
+key = "population.labor.part_time_share.16"
+value = 0.62
+low = 0.46499999999999997
+high = 0.775
+unit = "base share of employed working under 35 hours (bands as above)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table 8, persons at work by hours); approximate"
+evidence = "estimated"
+note = "Adjusted by sex multipliers below. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.part_time_share.20"
+value = 0.33
+low = 0.2475
+high = 0.41250000000000003
+unit = "base share of employed working under 35 hours (bands as above)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table 8, persons at work by hours); approximate"
+evidence = "estimated"
+note = "Adjusted by sex multipliers below. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.part_time_share.25"
+value = 0.15
+low = 0.11249999999999999
+high = 0.1875
+unit = "base share of employed working under 35 hours (bands as above)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table 8, persons at work by hours); approximate"
+evidence = "estimated"
+note = "Adjusted by sex multipliers below. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.part_time_share.35"
+value = 0.13
+low = 0.0975
+high = 0.1625
+unit = "base share of employed working under 35 hours (bands as above)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table 8, persons at work by hours); approximate"
+evidence = "estimated"
+note = "Adjusted by sex multipliers below. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.part_time_share.45"
+value = 0.13
+low = 0.0975
+high = 0.1625
+unit = "base share of employed working under 35 hours (bands as above)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table 8, persons at work by hours); approximate"
+evidence = "estimated"
+note = "Adjusted by sex multipliers below. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.part_time_share.55"
+value = 0.15
+low = 0.11249999999999999
+high = 0.1875
+unit = "base share of employed working under 35 hours (bands as above)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table 8, persons at work by hours); approximate"
+evidence = "estimated"
+note = "Adjusted by sex multipliers below. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.part_time_share.65"
+value = 0.4
+low = 0.30000000000000004
+high = 0.5
+unit = "base share of employed working under 35 hours (bands as above)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table 8, persons at work by hours); approximate"
+evidence = "estimated"
+note = "Adjusted by sex multipliers below. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.part_time_share.75"
+value = 0.55
+low = 0.41250000000000003
+high = 0.6875
+unit = "base share of employed working under 35 hours (bands as above)"
+source = "BLS Current Population Survey, annual-average labor force statistics (Table 3 'Employment status of the civilian noninstitutional population by age, sex, and race'). (Table 8, persons at work by hours); approximate"
+evidence = "estimated"
+note = "Adjusted by sex multipliers below. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.part_time_mult.female"
+value = 1.3
+low = 1
+high = 1.7
+unit = "multiplier"
+source = "BLS CPS: women are about 1.5 times as likely as men to work part time"
+evidence = "estimated"
+
+[[param]]
+key = "population.labor.part_time_mult.male"
+value = 0.75
+low = 0.5
+high = 1
+unit = "multiplier"
+source = "as above"
+evidence = "estimated"
+
+[[param]]
+key = "population.labor.hours.full_time_mean"
+value = 41.5
+low = 39
+high = 44
+unit = "hours/week"
+source = "BLS CPS: full-time workers average about 42 hours"
+evidence = "estimated"
+
+[[param]]
+key = "population.labor.hours.full_time_sd"
+value = 5
+low = 3
+high = 8
+unit = "hours/week"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.labor.hours.part_time_mean"
+value = 22
+low = 18
+high = 26
+unit = "hours/week"
+source = "BLS CPS: part-time workers on average about 22-24 hours"
+evidence = "estimated"
+
+[[param]]
+key = "population.labor.hours.part_time_sd"
+value = 6
+low = 3
+high = 9
+unit = "hours/week"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.labor.self_employed_share"
+value = 0.115
+low = 0.06
+high = 0.16
+unit = "fraction of employed"
+source = "BLS CPS: about 10 percent of employed are self-employed (incorporated plus unincorporated)"
+evidence = "estimated"
+
+[[param]]
+key = "population.labor.self_employed_share_55plus"
+value = 0.18
+low = 0.1
+high = 0.26
+unit = "fraction of employed aged 55+"
+source = "BLS CPS: self-employment rises with age"
+evidence = "estimated"
+
+[[param]]
+key = "population.labor.tenure_median_years.16"
+value = 0.9
+low = 0.765
+high = 1.0350000000000001
+unit = "median years with current employer (bands as above)"
+source = "BLS Employee Tenure in 2022 (Table 1)"
+evidence = "estimated"
+note = "Tenure is drawn exponential with this median and capped at years since age 16. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.tenure_median_years.20"
+value = 1.4
+low = 1.19
+high = 1.6099999999999999
+unit = "median years with current employer (bands as above)"
+source = "BLS Employee Tenure in 2022 (Table 1)"
+evidence = "estimated"
+note = "Tenure is drawn exponential with this median and capped at years since age 16. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.tenure_median_years.25"
+value = 2.8
+low = 2.38
+high = 3.2199999999999998
+unit = "median years with current employer (bands as above)"
+source = "BLS Employee Tenure in 2022 (Table 1)"
+evidence = "estimated"
+note = "Tenure is drawn exponential with this median and capped at years since age 16. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.tenure_median_years.35"
+value = 4.9
+low = 4.165
+high = 5.635000000000001
+unit = "median years with current employer (bands as above)"
+source = "BLS Employee Tenure in 2022 (Table 1)"
+evidence = "estimated"
+note = "Tenure is drawn exponential with this median and capped at years since age 16. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.tenure_median_years.45"
+value = 7.3
+low = 6.205
+high = 8.395
+unit = "median years with current employer (bands as above)"
+source = "BLS Employee Tenure in 2022 (Table 1)"
+evidence = "estimated"
+note = "Tenure is drawn exponential with this median and capped at years since age 16. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.tenure_median_years.55"
+value = 9.9
+low = 8.415000000000001
+high = 11.385
+unit = "median years with current employer (bands as above)"
+source = "BLS Employee Tenure in 2022 (Table 1)"
+evidence = "estimated"
+note = "Tenure is drawn exponential with this median and capped at years since age 16. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.tenure_median_years.65"
+value = 10
+low = 8.5
+high = 11.5
+unit = "median years with current employer (bands as above)"
+source = "BLS Employee Tenure in 2022 (Table 1)"
+evidence = "estimated"
+note = "Tenure is drawn exponential with this median and capped at years since age 16. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.labor.tenure_median_years.75"
+value = 10
+low = 8.5
+high = 11.5
+unit = "median years with current employer (bands as above)"
+source = "BLS Employee Tenure in 2022 (Table 1)"
+evidence = "estimated"
+note = "Tenure is drawn exponential with this median and capped at years since age 16. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.industry.00.emp_share"
+value = 1.4
+low = 1.0499999999999998
+high = 1.75
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "agriculture."
+
+[[param]]
+key = "population.industry.00.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.union_rate_private"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.wage_index"
+value = 0.75
+low = 0.6000000000000001
+high = 0.8999999999999999
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.cyclicality"
+value = 1
+low = 0.5
+high = 1.6
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.revenue_per_worker"
+value = 180000
+low = 108000
+high = 270000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.margin_mean"
+value = 0.06
+low = 0
+high = 0.14
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "agriculture Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.00.large_firm_tilt"
+value = 0.6
+low = 0.36
+high = 0.8999999999999999
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.quit_rate_annual"
+value = 0.3
+low = 0.18
+high = 0.44999999999999996
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.vacancy_rate"
+value = 0.03
+low = 0.015
+high = 0.048
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.occupation_profile"
+value = 3
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.00.skill_intensity"
+value = -0.8
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "agriculture"
+
+[[param]]
+key = "population.industry.01.emp_share"
+value = 0.5
+low = 0.375
+high = 0.625
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "mining."
+
+[[param]]
+key = "population.industry.01.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.union_rate_private"
+value = 0.04
+low = 0.024
+high = 0.06
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.wage_index"
+value = 1.45
+low = 1.16
+high = 1.74
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.cyclicality"
+value = 1.8
+low = 0.9
+high = 2.8800000000000003
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.revenue_per_worker"
+value = 600000
+low = 360000
+high = 900000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.margin_mean"
+value = 0.12
+low = 0.06
+high = 0.2
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "mining Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.01.large_firm_tilt"
+value = 1.3
+low = 0.78
+high = 1.9500000000000002
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.quit_rate_annual"
+value = 0.2
+low = 0.12
+high = 0.30000000000000004
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.vacancy_rate"
+value = 0.03
+low = 0.015
+high = 0.048
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.occupation_profile"
+value = 3
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "mining"
+
+[[param]]
+key = "population.industry.01.skill_intensity"
+value = -0.2
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "mining"
+
+[[param]]
+key = "population.industry.02.emp_share"
+value = 0.4
+low = 0.30000000000000004
+high = 0.5
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "utilities."
+
+[[param]]
+key = "population.industry.02.public_share"
+value = 0.12
+low = 0
+high = 0.32
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.union_rate_private"
+value = 0.2
+low = 0.12
+high = 0.30000000000000004
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.wage_index"
+value = 1.4
+low = 1.1199999999999999
+high = 1.68
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.cyclicality"
+value = 0.4
+low = 0.2
+high = 0.6400000000000001
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.revenue_per_worker"
+value = 800000
+low = 480000
+high = 1200000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.margin_mean"
+value = 0.1
+low = 0.04000000000000001
+high = 0.18
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "utilities Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.02.large_firm_tilt"
+value = 1.6
+low = 0.96
+high = 2.4000000000000004
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.quit_rate_annual"
+value = 0.12
+low = 0.072
+high = 0.18
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.vacancy_rate"
+value = 0.03
+low = 0.015
+high = 0.048
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.occupation_profile"
+value = 5
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "utilities"
+
+[[param]]
+key = "population.industry.02.skill_intensity"
+value = 0.1
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "utilities"
+
+[[param]]
+key = "population.industry.03.emp_share"
+value = 6.7
+low = 5.025
+high = 8.375
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "construction."
+
+[[param]]
+key = "population.industry.03.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.union_rate_private"
+value = 0.12
+low = 0.072
+high = 0.18
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.wage_index"
+value = 1
+low = 0.8
+high = 1.2
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.cyclicality"
+value = 2
+low = 1
+high = 3.2
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.revenue_per_worker"
+value = 220000
+low = 132000
+high = 330000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.margin_mean"
+value = 0.06
+low = 0
+high = 0.14
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "construction Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.03.large_firm_tilt"
+value = 0.5
+low = 0.3
+high = 0.75
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.quit_rate_annual"
+value = 0.34
+low = 0.20400000000000001
+high = 0.51
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.vacancy_rate"
+value = 0.05
+low = 0.025
+high = 0.08000000000000002
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.occupation_profile"
+value = 3
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "construction"
+
+[[param]]
+key = "population.industry.03.skill_intensity"
+value = -0.5
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "construction"
+
+[[param]]
+key = "population.industry.04.emp_share"
+value = 8
+low = 6
+high = 10
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "manufacturing."
+
+[[param]]
+key = "population.industry.04.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.union_rate_private"
+value = 0.08
+low = 0.048
+high = 0.12
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.wage_index"
+value = 1.12
+low = 0.8960000000000001
+high = 1.344
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.cyclicality"
+value = 1.6
+low = 0.8
+high = 2.5600000000000005
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.revenue_per_worker"
+value = 330000
+low = 198000
+high = 495000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.margin_mean"
+value = 0.07
+low = 0.010000000000000009
+high = 0.15000000000000002
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "manufacturing Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.04.large_firm_tilt"
+value = 1.4
+low = 0.84
+high = 2.0999999999999996
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.quit_rate_annual"
+value = 0.24
+low = 0.144
+high = 0.36
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.vacancy_rate"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.occupation_profile"
+value = 4
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.04.skill_intensity"
+value = -0.2
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "manufacturing"
+
+[[param]]
+key = "population.industry.05.emp_share"
+value = 3.8
+low = 2.8499999999999996
+high = 4.75
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "wholesale."
+
+[[param]]
+key = "population.industry.05.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.union_rate_private"
+value = 0.04
+low = 0.024
+high = 0.06
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.wage_index"
+value = 1.12
+low = 0.8960000000000001
+high = 1.344
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.cyclicality"
+value = 1.2
+low = 0.6
+high = 1.92
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.revenue_per_worker"
+value = 700000
+low = 420000
+high = 1050000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.margin_mean"
+value = 0.04
+low = -0.019999999999999997
+high = 0.12
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "wholesale Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.05.large_firm_tilt"
+value = 1
+low = 0.6
+high = 1.5
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.quit_rate_annual"
+value = 0.24
+low = 0.144
+high = 0.36
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.vacancy_rate"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.occupation_profile"
+value = 2
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.05.skill_intensity"
+value = 0
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "wholesale"
+
+[[param]]
+key = "population.industry.06.emp_share"
+value = 10
+low = 7.5
+high = 12.5
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "retail."
+
+[[param]]
+key = "population.industry.06.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.union_rate_private"
+value = 0.04
+low = 0.024
+high = 0.06
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.wage_index"
+value = 0.72
+low = 0.576
+high = 0.864
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.cyclicality"
+value = 1.1
+low = 0.55
+high = 1.7600000000000002
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.revenue_per_worker"
+value = 200000
+low = 120000
+high = 300000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.margin_mean"
+value = 0.03
+low = -0.02
+high = 0.11
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "retail Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.06.large_firm_tilt"
+value = 1.3
+low = 0.78
+high = 1.9500000000000002
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.quit_rate_annual"
+value = 0.45
+low = 0.27
+high = 0.675
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.vacancy_rate"
+value = 0.05
+low = 0.025
+high = 0.08000000000000002
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.occupation_profile"
+value = 2
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "retail"
+
+[[param]]
+key = "population.industry.06.skill_intensity"
+value = -0.4
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "retail"
+
+[[param]]
+key = "population.industry.07.emp_share"
+value = 4.8
+low = 3.5999999999999996
+high = 6
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "transportation."
+
+[[param]]
+key = "population.industry.07.public_share"
+value = 0.05
+low = 0
+high = 0.25
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.union_rate_private"
+value = 0.13
+low = 0.078
+high = 0.195
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.wage_index"
+value = 0.95
+low = 0.76
+high = 1.14
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.cyclicality"
+value = 1.2
+low = 0.6
+high = 1.92
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.revenue_per_worker"
+value = 240000
+low = 144000
+high = 360000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.margin_mean"
+value = 0.05
+low = -0.009999999999999995
+high = 0.13
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "transportation Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.07.large_firm_tilt"
+value = 1.2
+low = 0.72
+high = 1.7999999999999998
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.quit_rate_annual"
+value = 0.35
+low = 0.21
+high = 0.5249999999999999
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.vacancy_rate"
+value = 0.05
+low = 0.025
+high = 0.08000000000000002
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.occupation_profile"
+value = 4
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "transportation"
+
+[[param]]
+key = "population.industry.07.skill_intensity"
+value = -0.4
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "transportation"
+
+[[param]]
+key = "population.industry.08.emp_share"
+value = 1.9
+low = 1.4249999999999998
+high = 2.375
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "information."
+
+[[param]]
+key = "population.industry.08.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "information"
+
+[[param]]
+key = "population.industry.08.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "information"
+
+[[param]]
+key = "population.industry.08.union_rate_private"
+value = 0.04
+low = 0.024
+high = 0.06
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "information"
+
+[[param]]
+key = "population.industry.08.wage_index"
+value = 1.55
+low = 1.2400000000000002
+high = 1.8599999999999999
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "information"
+
+[[param]]
+key = "population.industry.08.cyclicality"
+value = 1
+low = 0.5
+high = 1.6
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "information"
+
+[[param]]
+key = "population.industry.08.revenue_per_worker"
+value = 480000
+low = 288000
+high = 720000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "information"
+
+[[param]]
+key = "population.industry.08.margin_mean"
+value = 0.12
+low = 0.06
+high = 0.2
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "information Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.08.large_firm_tilt"
+value = 1.5
+low = 0.8999999999999999
+high = 2.25
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "information"
+
+[[param]]
+key = "population.industry.08.quit_rate_annual"
+value = 0.2
+low = 0.12
+high = 0.30000000000000004
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "information"
+
+[[param]]
+key = "population.industry.08.vacancy_rate"
+value = 0.05
+low = 0.025
+high = 0.08000000000000002
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "information"
+
+[[param]]
+key = "population.industry.08.occupation_profile"
+value = 0
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "information"
+
+[[param]]
+key = "population.industry.08.skill_intensity"
+value = 0.8
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "information"
+
+[[param]]
+key = "population.industry.09.emp_share"
+value = 4.6
+low = 3.4499999999999997
+high = 5.75
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "finance."
+
+[[param]]
+key = "population.industry.09.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.union_rate_private"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.wage_index"
+value = 1.45
+low = 1.16
+high = 1.74
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.cyclicality"
+value = 0.9
+low = 0.45
+high = 1.4400000000000002
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.revenue_per_worker"
+value = 450000
+low = 270000
+high = 675000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.margin_mean"
+value = 0.15
+low = 0.09
+high = 0.22999999999999998
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "finance Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.09.large_firm_tilt"
+value = 1.4
+low = 0.84
+high = 2.0999999999999996
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.quit_rate_annual"
+value = 0.17
+low = 0.10200000000000001
+high = 0.255
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.vacancy_rate"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.occupation_profile"
+value = 5
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "finance"
+
+[[param]]
+key = "population.industry.09.skill_intensity"
+value = 0.6
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "finance"
+
+[[param]]
+key = "population.industry.10.emp_share"
+value = 1.7
+low = 1.275
+high = 2.125
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "real_estate."
+
+[[param]]
+key = "population.industry.10.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.union_rate_private"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.wage_index"
+value = 1
+low = 0.8
+high = 1.2
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.cyclicality"
+value = 1.3
+low = 0.65
+high = 2.08
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.revenue_per_worker"
+value = 300000
+low = 180000
+high = 450000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.margin_mean"
+value = 0.1
+low = 0.04000000000000001
+high = 0.18
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "real_estate Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.10.large_firm_tilt"
+value = 0.6
+low = 0.36
+high = 0.8999999999999999
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.quit_rate_annual"
+value = 0.3
+low = 0.18
+high = 0.44999999999999996
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.vacancy_rate"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.occupation_profile"
+value = 2
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.10.skill_intensity"
+value = 0.1
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "real_estate"
+
+[[param]]
+key = "population.industry.11.emp_share"
+value = 7
+low = 5.25
+high = 8.75
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "professional."
+
+[[param]]
+key = "population.industry.11.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.nonprofit_share"
+value = 0.03
+low = 0
+high = 0.18
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.union_rate_private"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.wage_index"
+value = 1.45
+low = 1.16
+high = 1.74
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.cyclicality"
+value = 0.9
+low = 0.45
+high = 1.4400000000000002
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.revenue_per_worker"
+value = 230000
+low = 138000
+high = 345000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.margin_mean"
+value = 0.1
+low = 0.04000000000000001
+high = 0.18
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "professional Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.11.large_firm_tilt"
+value = 0.8
+low = 0.48
+high = 1.2000000000000002
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.quit_rate_annual"
+value = 0.22
+low = 0.132
+high = 0.33
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.vacancy_rate"
+value = 0.05
+low = 0.025
+high = 0.08000000000000002
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.occupation_profile"
+value = 0
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "professional"
+
+[[param]]
+key = "population.industry.11.skill_intensity"
+value = 0.9
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "professional"
+
+[[param]]
+key = "population.industry.12.emp_share"
+value = 1.6
+low = 1.2000000000000002
+high = 2
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "management."
+
+[[param]]
+key = "population.industry.12.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "management"
+
+[[param]]
+key = "population.industry.12.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "management"
+
+[[param]]
+key = "population.industry.12.union_rate_private"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "management"
+
+[[param]]
+key = "population.industry.12.wage_index"
+value = 1.5
+low = 1.2000000000000002
+high = 1.7999999999999998
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "management"
+
+[[param]]
+key = "population.industry.12.cyclicality"
+value = 0.8
+low = 0.4
+high = 1.2800000000000002
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "management"
+
+[[param]]
+key = "population.industry.12.revenue_per_worker"
+value = 350000
+low = 210000
+high = 525000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "management"
+
+[[param]]
+key = "population.industry.12.margin_mean"
+value = 0.1
+low = 0.04000000000000001
+high = 0.18
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "management Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.12.large_firm_tilt"
+value = 1.8
+low = 1.08
+high = 2.7
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "management"
+
+[[param]]
+key = "population.industry.12.quit_rate_annual"
+value = 0.17
+low = 0.10200000000000001
+high = 0.255
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "management"
+
+[[param]]
+key = "population.industry.12.vacancy_rate"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "management"
+
+[[param]]
+key = "population.industry.12.occupation_profile"
+value = 0
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "management"
+
+[[param]]
+key = "population.industry.12.skill_intensity"
+value = 0.8
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "management"
+
+[[param]]
+key = "population.industry.13.emp_share"
+value = 5.3
+low = 3.9749999999999996
+high = 6.625
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "admin_waste."
+
+[[param]]
+key = "population.industry.13.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.union_rate_private"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.wage_index"
+value = 0.75
+low = 0.6000000000000001
+high = 0.8999999999999999
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.cyclicality"
+value = 2.2
+low = 1.1
+high = 3.5200000000000005
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.revenue_per_worker"
+value = 120000
+low = 72000
+high = 180000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.margin_mean"
+value = 0.04
+low = -0.019999999999999997
+high = 0.12
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "admin_waste Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.13.large_firm_tilt"
+value = 1.2
+low = 0.72
+high = 1.7999999999999998
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.quit_rate_annual"
+value = 0.5
+low = 0.3
+high = 0.75
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.vacancy_rate"
+value = 0.05
+low = 0.025
+high = 0.08000000000000002
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.occupation_profile"
+value = 1
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.13.skill_intensity"
+value = -0.6
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "admin_waste"
+
+[[param]]
+key = "population.industry.14.emp_share"
+value = 9.3
+low = 6.9750000000000005
+high = 11.625
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "education."
+
+[[param]]
+key = "population.industry.14.public_share"
+value = 0.7
+low = 0.49999999999999994
+high = 0.8999999999999999
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "education"
+
+[[param]]
+key = "population.industry.14.nonprofit_share"
+value = 0.25
+low = 0.1
+high = 0.4
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "education"
+
+[[param]]
+key = "population.industry.14.union_rate_private"
+value = 0.05
+low = 0.03
+high = 0.07500000000000001
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "education"
+
+[[param]]
+key = "population.industry.14.wage_index"
+value = 0.85
+low = 0.68
+high = 1.02
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "education"
+
+[[param]]
+key = "population.industry.14.cyclicality"
+value = 0.3
+low = 0.15
+high = 0.48
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "education"
+
+[[param]]
+key = "population.industry.14.revenue_per_worker"
+value = 110000
+low = 66000
+high = 165000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "education"
+
+[[param]]
+key = "population.industry.14.margin_mean"
+value = 0
+low = -0.02
+high = 0.08
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "education Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.14.large_firm_tilt"
+value = 1
+low = 0.6
+high = 1.5
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "education"
+
+[[param]]
+key = "population.industry.14.quit_rate_annual"
+value = 0.14
+low = 0.084
+high = 0.21000000000000002
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "education"
+
+[[param]]
+key = "population.industry.14.vacancy_rate"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "education"
+
+[[param]]
+key = "population.industry.14.occupation_profile"
+value = 0
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "education"
+
+[[param]]
+key = "population.industry.14.skill_intensity"
+value = 0.9
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "education"
+
+[[param]]
+key = "population.industry.15.emp_share"
+value = 14
+low = 10.5
+high = 17.5
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "health_care."
+
+[[param]]
+key = "population.industry.15.public_share"
+value = 0.1
+low = 0
+high = 0.30000000000000004
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.nonprofit_share"
+value = 0.35
+low = 0.19999999999999998
+high = 0.5
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.union_rate_private"
+value = 0.07
+low = 0.042
+high = 0.10500000000000001
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.wage_index"
+value = 0.95
+low = 0.76
+high = 1.14
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.cyclicality"
+value = 0.3
+low = 0.15
+high = 0.48
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.revenue_per_worker"
+value = 160000
+low = 96000
+high = 240000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.margin_mean"
+value = 0.04
+low = -0.019999999999999997
+high = 0.12
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "health_care Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.15.large_firm_tilt"
+value = 1.1
+low = 0.66
+high = 1.6500000000000001
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.quit_rate_annual"
+value = 0.26
+low = 0.156
+high = 0.39
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.vacancy_rate"
+value = 0.07
+low = 0.035
+high = 0.11200000000000002
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.occupation_profile"
+value = 6
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "health_care"
+
+[[param]]
+key = "population.industry.15.skill_intensity"
+value = 0.4
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "health_care"
+
+[[param]]
+key = "population.industry.16.emp_share"
+value = 1.7
+low = 1.275
+high = 2.125
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "arts_recreation."
+
+[[param]]
+key = "population.industry.16.public_share"
+value = 0.12
+low = 0
+high = 0.32
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.nonprofit_share"
+value = 0.15
+low = 0
+high = 0.3
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.union_rate_private"
+value = 0.04
+low = 0.024
+high = 0.06
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.wage_index"
+value = 0.65
+low = 0.52
+high = 0.78
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.cyclicality"
+value = 1.5
+low = 0.75
+high = 2.4000000000000004
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.revenue_per_worker"
+value = 130000
+low = 78000
+high = 195000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.margin_mean"
+value = 0.04
+low = -0.019999999999999997
+high = 0.12
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "arts_recreation Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.16.large_firm_tilt"
+value = 0.7
+low = 0.42
+high = 1.0499999999999998
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.quit_rate_annual"
+value = 0.4
+low = 0.24
+high = 0.6000000000000001
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.vacancy_rate"
+value = 0.05
+low = 0.025
+high = 0.08000000000000002
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.occupation_profile"
+value = 1
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.16.skill_intensity"
+value = -0.2
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "arts_recreation"
+
+[[param]]
+key = "population.industry.17.emp_share"
+value = 6.6
+low = 4.949999999999999
+high = 8.25
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "accommodation_food."
+
+[[param]]
+key = "population.industry.17.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.union_rate_private"
+value = 0.03
+low = 0.018
+high = 0.045
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.wage_index"
+value = 0.55
+low = 0.44000000000000006
+high = 0.66
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.cyclicality"
+value = 1.7
+low = 0.85
+high = 2.72
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.revenue_per_worker"
+value = 95000
+low = 57000
+high = 142500
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.margin_mean"
+value = 0.04
+low = -0.019999999999999997
+high = 0.12
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "accommodation_food Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.17.large_firm_tilt"
+value = 0.8
+low = 0.48
+high = 1.2000000000000002
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.quit_rate_annual"
+value = 0.65
+low = 0.39
+high = 0.9750000000000001
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.vacancy_rate"
+value = 0.06
+low = 0.03
+high = 0.096
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.occupation_profile"
+value = 1
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.17.skill_intensity"
+value = -0.7
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "accommodation_food"
+
+[[param]]
+key = "population.industry.18.emp_share"
+value = 3.9
+low = 2.925
+high = 4.875
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "other_services."
+
+[[param]]
+key = "population.industry.18.public_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.nonprofit_share"
+value = 0.4
+low = 0.25
+high = 0.55
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.union_rate_private"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.wage_index"
+value = 0.72
+low = 0.576
+high = 0.864
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.cyclicality"
+value = 1
+low = 0.5
+high = 1.6
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.revenue_per_worker"
+value = 110000
+low = 66000
+high = 165000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.margin_mean"
+value = 0.06
+low = 0
+high = 0.14
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "other_services Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.18.large_firm_tilt"
+value = 0.4
+low = 0.24
+high = 0.6000000000000001
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.quit_rate_annual"
+value = 0.33
+low = 0.198
+high = 0.495
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.vacancy_rate"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.occupation_profile"
+value = 5
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "other_services"
+
+[[param]]
+key = "population.industry.18.skill_intensity"
+value = -0.2
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "other_services"
+
+[[param]]
+key = "population.industry.19.emp_share"
+value = 4.6
+low = 3.4499999999999997
+high = 5.75
+unit = "percent of employment (normalised in code)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "public_admin."
+
+[[param]]
+key = "population.industry.19.public_share"
+value = 1
+low = 0.9
+high = 1
+unit = "fraction of workers in government employers"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.nonprofit_share"
+value = 0
+low = 0
+high = 0.05
+unit = "fraction of private-sector workers at nonprofits"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.union_rate_private"
+value = 0
+low = 0
+high = 0.01
+unit = "fraction under union contract in private-sector employers"
+source = "BLS Union Members 2023, Table 3 (private-sector rate about 6%)"
+evidence = "estimated"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.wage_index"
+value = 1.1
+low = 0.8800000000000001
+high = 1.32
+unit = "relative pay level (applied with exponent 0.5 on top of education composition)"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "estimated"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.cyclicality"
+value = 0.2
+low = 0.1
+high = 0.32000000000000006
+unit = "multiplier on the macro-driven change in layoffs and hiring (1 = average)"
+source = "Industry layoff rates in recessions (JOLTS 2007-2010: construction, manufacturing, staffing and hospitality hit hardest; health and public sectors least)"
+evidence = "assumption"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.revenue_per_worker"
+value = 150000
+low = 90000
+high = 225000
+unit = "USD per worker per year"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.margin_mean"
+value = 0
+low = -0.02
+high = 0.08
+unit = "profit margin, fraction of revenue"
+source = "Approximated from BLS Current Employment Statistics / CPS industry employment shares, BLS Union Members 2023 (Table 3), JOLTS industry rates, BLS Employment Projections, Census Economic Census revenue per employee. Industry rows are order-of-magnitude summaries, not published figures."
+evidence = "assumption"
+note = "public_admin Public employers have zero margin by construction."
+
+[[param]]
+key = "population.industry.19.large_firm_tilt"
+value = 1.2
+low = 0.72
+high = 1.7999999999999998
+unit = "tilt toward large firms in the firm-size mix of employment (>1 = more employment in large firms)"
+source = "Census SUSB 2021 employment by firm size and sector (qualitative pattern)"
+evidence = "assumption"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.quit_rate_annual"
+value = 0.12
+low = 0.072
+high = 0.18
+unit = "fraction of workers who quit per year"
+source = "BLS JOLTS 2023 quits rate by industry (annualised)"
+evidence = "estimated"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.vacancy_rate"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "open positions as a fraction of headcount"
+source = "BLS JOLTS 2023 job openings rate by industry"
+evidence = "estimated"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.occupation_profile"
+value = 5
+low = 0
+high = 6
+unit = "index of the occupation mix profile (0..6)"
+source = "none; mapping by judgement"
+evidence = "assumption"
+note = "public_admin"
+
+[[param]]
+key = "population.industry.19.skill_intensity"
+value = 0.3
+low = -1
+high = 1
+unit = "how strongly the industry draws educated workers (-1..1)"
+source = "none; judgement from education composition by industry in the ACS"
+evidence = "assumption"
+note = "public_admin"
+
+[[param]]
+key = "population.occupation.profile0.class1"
+value = 0.7
+low = 0.35
+high = 0.95
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile0.class2"
+value = 0.08
+low = 0.04
+high = 0.12
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile0.class3"
+value = 0.17
+low = 0.085
+high = 0.255
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile0.class4"
+value = 0.02
+low = 0.01
+high = 0.03
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile0.class5"
+value = 0.03
+low = 0.015
+high = 0.045
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile1.class1"
+value = 0.08
+low = 0.04
+high = 0.12
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile1.class2"
+value = 0.7
+low = 0.35
+high = 0.95
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile1.class3"
+value = 0.12
+low = 0.06
+high = 0.18
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile1.class4"
+value = 0.04
+low = 0.02
+high = 0.06
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile1.class5"
+value = 0.06
+low = 0.03
+high = 0.09
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile2.class1"
+value = 0.25
+low = 0.125
+high = 0.375
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile2.class2"
+value = 0.1
+low = 0.05
+high = 0.15000000000000002
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile2.class3"
+value = 0.55
+low = 0.275
+high = 0.8250000000000001
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile2.class4"
+value = 0.04
+low = 0.02
+high = 0.06
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile2.class5"
+value = 0.06
+low = 0.03
+high = 0.09
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile3.class1"
+value = 0.15
+low = 0.075
+high = 0.22499999999999998
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile3.class2"
+value = 0.03
+low = 0.015
+high = 0.045
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile3.class3"
+value = 0.12
+low = 0.06
+high = 0.18
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile3.class4"
+value = 0.6
+low = 0.3
+high = 0.8999999999999999
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile3.class5"
+value = 0.1
+low = 0.05
+high = 0.15000000000000002
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile4.class1"
+value = 0.08
+low = 0.04
+high = 0.12
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile4.class2"
+value = 0.04
+low = 0.02
+high = 0.06
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile4.class3"
+value = 0.14
+low = 0.07
+high = 0.21000000000000002
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile4.class4"
+value = 0.1
+low = 0.05
+high = 0.15000000000000002
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile4.class5"
+value = 0.64
+low = 0.32
+high = 0.95
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile5.class1"
+value = 0.35
+low = 0.175
+high = 0.5249999999999999
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile5.class2"
+value = 0.15
+low = 0.075
+high = 0.22499999999999998
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile5.class3"
+value = 0.25
+low = 0.125
+high = 0.375
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile5.class4"
+value = 0.1
+low = 0.05
+high = 0.15000000000000002
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile5.class5"
+value = 0.15
+low = 0.075
+high = 0.22499999999999998
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile6.class1"
+value = 0.4
+low = 0.2
+high = 0.6000000000000001
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile6.class2"
+value = 0.4
+low = 0.2
+high = 0.6000000000000001
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile6.class3"
+value = 0.12
+low = 0.06
+high = 0.18
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile6.class4"
+value = 0.02
+low = 0.01
+high = 0.03
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.occupation.profile6.class5"
+value = 0.06
+low = 0.03
+high = 0.09
+unit = "share (classes: 1 management/professional, 2 service, 3 sales/office, 4 natural resources/construction/maintenance, 5 production/transport)"
+source = "Census ACS occupation groups; profile mix by judgement"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.labor.skill_education_slope"
+value = 0.55
+low = 0.2
+high = 1
+unit = "per education level times skill intensity (log weight)"
+source = "none; guess"
+evidence = "assumption"
+note = "Sorting of educated workers into high-skill industries."
+
+[[param]]
+key = "population.labor.public_union_rate"
+value = 0.32
+low = 0.25
+high = 0.38
+unit = "fraction under union contract in public employers"
+source = "BLS Union Members 2023: 32.5 percent in the public sector (members of unions or covered by contract)"
+evidence = "measured"

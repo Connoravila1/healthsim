@@ -1,0 +1,260 @@
+# Behavioural traits and their correlations with age, education, income and sex.
+
+[[param]]
+key = "population.traits.risk_aversion.median"
+value = 2
+low = 1
+high = 3.5
+unit = "CRRA coefficient"
+source = "Barsky et al 1997 and later experiments: estimates range from below 1 to above 5; typical model values 1-4"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.risk_aversion.sigma_ln"
+value = 0.45
+low = 0.2
+high = 0.8
+unit = "log sd"
+source = "as above"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.risk_aversion.age_loading"
+value = 0.008
+low = 0
+high = 0.02
+unit = "log points per year of age over 40"
+source = "Dohmen et al 2011: willingness to take risks falls with age"
+evidence = "estimated"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.risk_aversion.ses_loading"
+value = -0.1
+low = -0.3
+high = 0
+unit = "log points per sd of household income"
+source = "Dohmen et al 2011; Cohn et al 2015 (wealthier people take more risk)"
+evidence = "assumption"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.risk_aversion.female_loading"
+value = 0.1
+low = 0
+high = 0.25
+unit = "log points for women"
+source = "Croson and Gneezy 2009"
+evidence = "estimated"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.present_bias.mean"
+value = 0.86
+low = 0.7
+high = 1
+unit = "beta before capping at 1"
+source = "Laibson, Repetto, Tobacman 2007 (beta about 0.7-0.9); Augenblick et al 2015 (smaller for money)"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.present_bias.sd"
+value = 0.12
+low = 0.05
+high = 0.25
+unit = "sd of beta before capping"
+source = "as above"
+evidence = "assumption"
+note = "Capped at 1; about a quarter of people end at exactly 1 (no present bias)."
+
+[[param]]
+key = "population.traits.present_bias.ses_loading"
+value = 0.015
+low = 0
+high = 0.05
+unit = "beta per sd of household income"
+source = "Meier and Sprenger 2015 (weak relation)"
+evidence = "assumption"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.health_literacy.intercept"
+value = 0.2
+low = -0.5
+high = 0.8
+unit = "logit scale"
+source = "Kutner et al 2006 (National Assessment of Adult Literacy): about 12 percent proficient, 53 percent intermediate"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.health_literacy.education_loading"
+value = 0.45
+low = 0.2
+high = 0.8
+unit = "logit per education level (0-4)"
+source = "NAAL 2003: strong education gradient"
+evidence = "estimated"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.health_literacy.ses_loading"
+value = 0.25
+low = 0
+high = 0.6
+unit = "logit per sd of household income"
+source = "NAAL"
+evidence = "estimated"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.health_literacy.age_loading"
+value = -0.025
+low = -0.06
+high = 0
+unit = "logit per year of age over 60"
+source = "NAAL: literacy declines in older adults"
+evidence = "estimated"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.health_literacy.noise_sd"
+value = 0.8
+low = 0.4
+high = 1.2
+unit = "logit sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.inertia.base"
+value = 0.55
+low = 0.3
+high = 0.8
+unit = "mean"
+source = "Handel 2013; Madrian and Shea 2001: strong inertia in plan and savings choices"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.inertia.age_loading"
+value = 0.003
+low = 0
+high = 0.01
+unit = "per year of age over 45"
+source = "Handel and Kolstad 2015 (older people switch less)"
+evidence = "assumption"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.inertia.literacy_loading"
+value = -0.15
+low = -0.4
+high = 0
+unit = "per unit of health literacy"
+source = "Handel and Kolstad 2015"
+evidence = "assumption"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.inertia.noise_sd"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.network.median"
+value = 40
+low = 15
+high = 100
+unit = "expected potential donors"
+source = "none; guess (crowdfunding reach is highly dispersed)"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.network.sigma_ln"
+value = 0.8
+low = 0.4
+high = 1.3
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.network.ses_loading"
+value = 0.25
+low = 0
+high = 0.6
+unit = "log points per sd of household income"
+source = "Social capital correlates with income (Chetty et al 2022)"
+evidence = "estimated"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.network.age_loading"
+value = -0.015
+low = -0.04
+high = 0
+unit = "log points per year of age over 65"
+source = "none; guess (shrinking networks in old age)"
+evidence = "assumption"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.care_seeking.base"
+value = 0.55
+low = 0.35
+high = 0.75
+unit = "mean"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.traits.care_seeking.female_loading"
+value = 0.07
+low = 0
+high = 0.15
+unit = "added for women"
+source = "Bertakis et al 2000; women use more primary care"
+evidence = "estimated"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.care_seeking.literacy_loading"
+value = 0.12
+low = 0
+high = 0.3
+unit = "per unit of health literacy"
+source = "none; guess"
+evidence = "assumption"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.care_seeking.ses_loading"
+value = 0.03
+low = 0
+high = 0.1
+unit = "per sd of household income"
+source = "none; guess"
+evidence = "assumption"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.care_seeking.age_loading"
+value = 0.002
+low = 0
+high = 0.006
+unit = "per year of age over 30"
+source = "none; guess"
+evidence = "assumption"
+note = "Correlations are modelling assumptions informed by the direction (not the size) of published relationships; sizes are loadings on a latent normal and are meant to be swept."
+
+[[param]]
+key = "population.traits.care_seeking.noise_sd"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "sd"
+source = "none; guess"
+evidence = "assumption"

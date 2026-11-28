@@ -1,0 +1,431 @@
+# Market composition: consumer care-seeking, choice among offers and entrepreneurship (hs-market).
+
+[[param]]
+key = "market.seek.base_p.emergent"
+value = 0.97
+low = 0.8
+high = 0.99
+unit = "probability"
+source = "none; guess (people almost always go to an emergency department for a true emergency)"
+evidence = "assumption"
+note = "Intercept of the care-seeking logit (as a probability)."
+
+[[param]]
+key = "market.seek.base_p.urgent"
+value = 0.85
+low = 0.2
+high = 0.99
+unit = "probability"
+source = "Pre-cost probability of seeking care for a need of this urgency with average trust, no symptoms beyond the need itself and no cost; shape follows MEPS use patterns qualitatively, level is a guess"
+evidence = "assumption"
+note = "Intercept of the care-seeking logit (as a probability)."
+
+[[param]]
+key = "market.seek.base_p.scheduled"
+value = 0.7
+low = 0.2
+high = 0.99
+unit = "probability"
+source = "Pre-cost probability of seeking care for a need of this urgency with average trust, no symptoms beyond the need itself and no cost; shape follows MEPS use patterns qualitatively, level is a guess"
+evidence = "assumption"
+note = "Intercept of the care-seeking logit (as a probability)."
+
+[[param]]
+key = "market.seek.base_p.preventive"
+value = 0.45
+low = 0.2
+high = 0.99
+unit = "probability"
+source = "Pre-cost probability of seeking care for a need of this urgency with average trust, no symptoms beyond the need itself and no cost; shape follows MEPS use patterns qualitatively, level is a guess"
+evidence = "assumption"
+note = "Intercept of the care-seeking logit (as a probability)."
+
+[[param]]
+key = "market.seek.base_p.maintenance"
+value = 0.85
+low = 0.2
+high = 0.99
+unit = "probability"
+source = "Pre-cost probability of seeking care for a need of this urgency with average trust, no symptoms beyond the need itself and no cost; shape follows MEPS use patterns qualitatively, level is a guess"
+evidence = "assumption"
+note = "Intercept of the care-seeking logit (as a probability)."
+
+[[param]]
+key = "market.seek.trust_weight"
+value = 1.2
+low = 0.0
+high = 3.0
+unit = "logit units per unit of 2*(care_seeking-0.5)"
+source = "none; modelling guess"
+evidence = "assumption"
+note = "How strongly the person's trust in medicine moves the chance of seeking care."
+
+[[param]]
+key = "market.seek.severity_weight"
+value = 3.0
+low = 0.0
+high = 8.0
+unit = "logit units per unit of severity"
+source = "none; modelling guess"
+evidence = "assumption"
+note = "Severity = min(1, 10*added mortality hazard + added disability) of the need if forgone: people with worse stakes are likelier to go."
+
+[[param]]
+key = "market.seek.cost_weight"
+value = 1.0
+low = 0.0
+high = 4.0
+unit = "logit units per unit of cost burden"
+source = "Brot-Goldberg et al. 2017 and the RAND Health Insurance Experiment show demand falls with out-of-pocket price; the size here is a guess"
+evidence = "assumption"
+note = "Cost burden = expected out-of-pocket cost / (monthly income + a floor). Applied to every need, discounted for emergencies."
+
+[[param]]
+key = "market.seek.present_bias_cost_mult"
+value = 1.0
+low = 0.0
+high = 3.0
+unit = "extra cost weight per unit (1 - beta)"
+source = "Present bias: costs now are felt in full, health benefits later are discounted (O'Donoghue and Rabin 1999)"
+evidence = "assumption"
+note = "Multiplier 1 + this*(1-present_bias) on the cost weight."
+
+[[param]]
+key = "market.seek.emergent_cost_discount"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "fraction"
+source = "none; modelling guess"
+evidence = "assumption"
+note = "Share of the cost weight that still applies to an emergent need (people go to the ED regardless of price)."
+
+[[param]]
+key = "market.seek.wait_weight"
+value = 0.25
+low = 0.0
+high = 1.5
+unit = "logit units per month of expected wait"
+source = "none; modelling guess"
+evidence = "assumption"
+note = "Long queues put some people off."
+
+[[param]]
+key = "market.seek.literacy_preventive_weight"
+value = 0.8
+low = 0.0
+high = 2.0
+unit = "logit units per unit of (literacy-0.5)*2"
+source = "Health literacy and preventive-care use: Berkman et al. 2011 (systematic review)"
+evidence = "estimated"
+note = "Applies to preventive and maintenance needs only."
+
+[[param]]
+key = "market.seek.unaffordable_liquidity_multiple"
+value = 1.0
+low = 0.2
+high = 5.0
+unit = "multiple of liquid resources"
+source = "none; guess"
+evidence = "assumption"
+note = "A non-emergent need whose expected out-of-pocket cost exceeds this multiple of the household's liquidity is forgone as Unaffordable unless a charity or financing route exists."
+
+[[param]]
+key = "market.seek.coinsurance_guess"
+value = 0.2
+low = 0.0
+high = 0.5
+unit = "fraction"
+source = "KFF Employer Health Benefits Survey 2023: average coinsurance around 18 to 20% for in-network hospital and specialist care"
+evidence = "estimated"
+note = "What a patient expects to pay of the allowed amount after the deductible when the plan has no stated maximum."
+
+[[param]]
+key = "market.seek.oon_share"
+value = 0.6
+low = 0.2
+high = 1.0
+unit = "fraction of the allowed amount"
+source = "none; guess"
+evidence = "assumption"
+note = "Expected patient share when the provider is out of network."
+
+[[param]]
+key = "market.seek.income_floor_dollars"
+value = 1500.0
+low = 500.0
+high = 5000.0
+unit = "USD per month"
+source = "none; guess"
+evidence = "assumption"
+note = "Floor on monthly income in the cost-burden denominator so a person with no income is not infinitely sensitive."
+
+[[param]]
+key = "market.choice.price_weight"
+value = 1.0
+low = 0.0
+high = 3.0
+unit = "utility per unit of ln(1 + cost/price_floor)"
+source = "Price-shopping evidence: Brown 2019 (reference pricing) and Whaley et al. 2014 (price transparency) find modest responses"
+evidence = "assumption"
+note = "Weight on the perceived patient cost in the choice among offers."
+
+[[param]]
+key = "market.choice.price_floor_dollars"
+value = 100.0
+low = 10.0
+high = 1000.0
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Scale below which price differences do not matter."
+
+[[param]]
+key = "market.choice.unposted_price_mult"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+note = "Price weight when the price is not posted before care."
+
+[[param]]
+key = "market.choice.unshoppable_price_mult"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+note = "Price weight for needs a patient cannot shop for (emergencies)."
+
+[[param]]
+key = "market.choice.wait_weight"
+value = 0.6
+low = 0.0
+high = 3.0
+unit = "utility per month of expected wait"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.choice.distance_weight"
+value = 0.4
+low = 0.0
+high = 2.0
+unit = "utility per 50 km one way"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.choice.reputation_weight"
+value = 2.5
+low = 0.0
+high = 8.0
+unit = "utility per unit of reputation"
+source = "Pope 2009 and Dranove et al. on how patients use quality information; size is a guess"
+evidence = "assumption"
+note = "Applied to reputation minus 0.5."
+
+[[param]]
+key = "market.choice.network_bonus"
+value = 1.5
+low = 0.0
+high = 5.0
+unit = "utility"
+source = "none; modelling guess"
+evidence = "assumption"
+note = "Bonus for a provider in network for the patient's primary payer."
+
+[[param]]
+key = "market.choice.noise_scale"
+value = 0.8
+low = 0.0
+high = 3.0
+unit = "logit scale"
+source = "none; modelling guess"
+evidence = "assumption"
+note = "Scale of the extreme-value choice noise for a person of zero health literacy."
+
+[[param]]
+key = "market.choice.advisor_noise_cut"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "fraction"
+source = "none; modelling guess"
+evidence = "assumption"
+note = "Share of the choice noise removed when the person uses an advisor."
+
+[[param]]
+key = "market.entry.unmet_threshold"
+value = 0.06
+low = 0.0
+high = 0.4
+unit = "share of needs"
+source = "none; guess"
+evidence = "assumption"
+note = "Unmet share of a service line in a region (forgone for capacity, price or refusal) above which entrepreneurs see an opening."
+
+[[param]]
+key = "market.entry.utilization_threshold"
+value = 0.95
+low = 0.7
+high = 1.3
+unit = "capacity utilization"
+source = "none; modelling guess"
+evidence = "assumption"
+note = "Utilization above which queues form and entry looks attractive."
+
+[[param]]
+key = "market.entry.margin_threshold"
+value = 0.02
+low = -0.05
+high = 0.2
+unit = "profit / revenue"
+source = "none; guess"
+evidence = "assumption"
+note = "Incumbent margin above which entry looks attractive."
+
+[[param]]
+key = "market.entry.provider_rate"
+value = 0.6
+low = 0.0
+high = 3.0
+unit = "entries per region-year per unit signal"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.entry.provider_max_per_region_year"
+value = 2
+low = 0
+high = 10
+unit = "providers"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.entry.uninsured_threshold"
+value = 0.1
+low = 0.0
+high = 0.5
+unit = "share of people"
+source = "none; guess"
+evidence = "assumption"
+note = "Uninsured share of a region above which a low-cost insurer or a sharing ministry looks attractive."
+
+[[param]]
+key = "market.entry.insurer_rate"
+value = 0.5
+low = 0.0
+high = 3.0
+unit = "entries per year per unit signal"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.entry.ministry_rate"
+value = 0.3
+low = 0.0
+high = 3.0
+unit = "entries per year per unit signal"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.entry.advisor_rate"
+value = 0.4
+low = 0.0
+high = 3.0
+unit = "entries per year per unit signal"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.entry.inform_rate"
+value = 0.3
+low = 0.0
+high = 3.0
+unit = "entries per year per unit signal"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.entry.lender_rate"
+value = 0.3
+low = 0.0
+high = 3.0
+unit = "entries per year per unit signal"
+source = "none; modelling guess"
+evidence = "assumption"
+note = ""
+
+[[param]]
+key = "market.entry.debt_threshold"
+value = 0.02
+low = 0.0
+high = 0.3
+unit = "medical debt as a share of annual income"
+source = "none; guess"
+evidence = "assumption"
+note = "Medical debt per person relative to income above which a medical lender looks attractive."
+
+[[param]]
+key = "market.entry.capital_months_of_claims"
+value = 6.0
+low = 1.0
+high = 24.0
+unit = "months of expected claims"
+source = "State insurance capital rules are risk-based; this is a rule of thumb for a start-up"
+evidence = "assumption"
+note = "Capital of a new insurer or ministry for its target membership."
+
+[[param]]
+key = "market.entry.target_members_per_insurer"
+value = 0.05
+low = 0.005
+high = 0.3
+unit = "share of the region's people"
+source = "none; guess"
+evidence = "assumption"
+note = "Membership a new insurer plans for."
+
+[[param]]
+key = "market.entry.advisor_capital_dollars"
+value = 250000.0
+low = 10000.0
+high = 5000000.0
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Start-up capital of an advisor, information or lending enterprise per 100,000 simulated people (scaled with population)."
+
+[[param]]
+key = "market.jobs.evaluate_share"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "fraction"
+source = "none; modelling convention"
+evidence = "assumption"
+note = "Share of outside job offers evaluated by the coverage crate (1 = all; lower trades fidelity for speed)."
+
+[[param]]
+key = "market.pre65.unaffordable_premium_share"
+value = 0.35
+low = 0.1
+high = 0.8
+unit = "share of household income"
+source = "none; guess"
+evidence = "assumption"
+note = "Premium share of income at which individual coverage counts as out of reach for the pre-65 retirement hook."

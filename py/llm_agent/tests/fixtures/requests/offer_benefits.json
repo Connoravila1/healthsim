@@ -1,0 +1,56 @@
+{
+  "type": "offer_benefits",
+  "employer": {
+    "id": 1,
+    "size_band": "mid",
+    "industry": 4,
+    "sector": "private",
+    "unionized_share": 0.0,
+    "workforce": {
+      "headcount": 80,
+      "full_time": 0,
+      "part_time": 0,
+      "median_wage": 0,
+      "wage_dispersion": 0.0,
+      "age_mix": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_risk_score": 1.0
+    },
+    "finances": {
+      "revenue": 0,
+      "payroll": 0,
+      "health_cost_ytd": 0,
+      "profit_margin": 0.0,
+      "cash": 0
+    },
+    "labor_market": {
+      "vacancy_rate": 0.0,
+      "quit_rate": 0.0,
+      "wage_premium_vs_market": 0.0,
+      "benefits_as_recruiting_weight": 0.0
+    },
+    "objectives": {
+      "cost_weight": 0.2,
+      "retention_weight": 0.2,
+      "productivity_weight": 0.2,
+      "worker_welfare_weight": 0.2,
+      "compliance_risk_aversion": 0.2
+    },
+    "current": null,
+    "pass_through": {
+      "last_premium_change": 0.0,
+      "last_wage_adjustment": 0.0,
+      "pass_through_estimate": 0.0
+    },
+    "mandate_penalty_if_no_offer": 10000000
+  },
+  "quotes": [],
+  "ichra_allowed": true,
+  "erisa_preemption": true
+}

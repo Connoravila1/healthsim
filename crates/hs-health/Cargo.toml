@@ -1,0 +1,15 @@
+[package]
+name = "hs-health"
+description = "Health model for healthsim: disease incidence and progression, care needs, consequences of forgone care, mortality and births"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+hs-core.workspace = true
+serde.workspace = true
+smallvec.workspace = true
+rayon.workspace = true

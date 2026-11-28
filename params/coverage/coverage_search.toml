@@ -1,0 +1,131 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.search.launch_cost"
+value = 1500000
+low = 200000
+high = 8000000
+unit = "USD per product"
+source = "none; guess"
+evidence = "assumption"
+note = "Filing, systems and marketing cost of launching a product; licensed capabilities pay the extra below."
+
+[[param]]
+key = "coverage.search.licence_cost"
+value = 2500000
+low = 0
+high = 15000000
+unit = "USD per licensed capability"
+source = "none; guess"
+evidence = "assumption"
+note = "Added cost when the policy makes the capability licensed rather than freely legal."
+
+[[param]]
+key = "coverage.search.candidates"
+value = 14
+low = 4
+high = 40
+unit = "designs per generation"
+source = "none; guess"
+evidence = "assumption"
+note = "Evolutionary search population."
+
+[[param]]
+key = "coverage.search.generations"
+value = 3
+low = 1
+high = 8
+unit = "generations"
+source = "none; guess"
+evidence = "assumption"
+note = "Evolutionary search generations."
+
+[[param]]
+key = "coverage.search.sample_people"
+value = 300
+low = 100
+high = 1000
+unit = "people"
+source = "none; guess"
+evidence = "assumption"
+note = "People used to estimate demand and profit of a candidate."
+
+[[param]]
+key = "coverage.search.hurdle_multiple"
+value = 1.5
+low = 1.0
+high = 3.0
+unit = "profit / launch cost"
+source = "none; guess"
+evidence = "assumption"
+note = "Expected profit over a few years must exceed the launch cost times this."
+
+[[param]]
+key = "coverage.search.profit_horizon_years"
+value = 3
+low = 1
+high = 6
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+note = "Years of profit counted when a firm weighs a launch."
+
+[[param]]
+key = "coverage.search.max_products_per_bearer"
+value = 8
+low = 3
+high = 20
+unit = "products"
+source = "none; guess"
+evidence = "assumption"
+note = "Portfolio limit per risk bearer."
+
+[[param]]
+key = "coverage.search.retire_loss_years"
+value = 2
+low = 1
+high = 4
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+note = "Consecutive loss years before a product is considered for retirement."
+
+[[param]]
+key = "coverage.search.retire_loss_ratio"
+value = 1.08
+low = 1.0
+high = 1.3
+unit = "claims plus admin / premium"
+source = "none; guess"
+evidence = "assumption"
+note = "Combined ratio above which a year counts as a loss year."
+
+[[param]]
+key = "coverage.search.retire_min_enrollment"
+value = 30
+low = 5
+high = 200
+unit = "members"
+source = "none; guess"
+evidence = "assumption"
+note = "A product with fewer members than this for two years is retired."
+
+[[param]]
+key = "coverage.search.mutation_sd"
+value = 0.35
+low = 0.1
+high = 0.8
+unit = "log-scale sd"
+source = "none; guess"
+evidence = "assumption"
+note = "Size of random changes to deductibles, coinsurance and out-of-pocket maximums."
+
+[[param]]
+key = "coverage.search.entry_rate"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "probability per bearer-year"
+source = "none; guess"
+evidence = "assumption"
+note = "Chance a bearer runs a search in a given year."

@@ -1,0 +1,47 @@
+{
+  "type": "design_product",
+  "firm": {
+    "id": 1,
+    "capital": 1000000000,
+    "products": [],
+    "launch_cost": 50000000,
+    "competitors": 4
+  },
+  "legal_notes": [
+    "every applicant must be accepted at the same price"
+  ],
+  "template": {
+    "name": "Template",
+    "scope": {
+      "services": [],
+      "conditions": [],
+      "network": {
+        "kind": "broad"
+      },
+      "regions": []
+    },
+    "payment": {
+      "kind": "fee_for_service"
+    },
+    "trigger": {
+      "kind": "medical_bill"
+    },
+    "cost_sharing": {
+      "deductible": 150000,
+      "coinsurance": 0.2,
+      "copay_primary": 3000,
+      "oop_max": 800000,
+      "income_scaled": false
+    },
+    "duration": {
+      "kind": "annual"
+    },
+    "pricing": {
+      "kind": "age_banded",
+      "max_ratio": 3.0
+    },
+    "portability": "none",
+    "warranty_days": 0,
+    "bundled": []
+  }
+}

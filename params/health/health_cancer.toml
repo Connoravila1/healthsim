@@ -1,0 +1,3019 @@
+# healthsim health model parameters: health_cancer
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.breast_cancer.inc.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a15"
+value = 0.01
+low = 0.007
+high = 0.013
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a25"
+value = 0.14
+low = 0.098
+high = 0.182
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a35"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a45"
+value = 1.3
+low = 0.91
+high = 1.69
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a55"
+value = 2.1
+low = 1.47
+high = 2.73
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a65"
+value = 3.3
+low = 2.31
+high = 4.29
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a75"
+value = 4.0
+low = 2.8
+high = 5.2
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a85"
+value = 3.3
+low = 2.31
+high = 4.29
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.a95"
+value = 2.5
+low = 1.75
+high = 3.25
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.inc.male_ratio"
+value = 1.0
+low = 0.7
+high = 1.4
+unit = "ratio male/female"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Sex-specific sites (breast, prostate) use only their own sex; ratio is for the other sex and is not applied."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a25"
+value = 0.001
+low = 0.0007
+high = 0.0013
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a35"
+value = 0.004
+low = 0.0028
+high = 0.0052
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a45"
+value = 0.012
+low = 0.0084
+high = 0.0156
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a55"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a65"
+value = 0.055
+low = 0.0385
+high = 0.0715
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a75"
+value = 0.075
+low = 0.0525
+high = 0.0975
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a85"
+value = 0.07
+low = 0.049
+high = 0.091
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.a95"
+value = 0.06
+low = 0.042
+high = 0.078
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.breast_cancer.prevalence.male_ratio"
+value = 1.0
+low = 0.7
+high = 1.4
+unit = "ratio male/female"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.breast_cancer.prevalence_stage_weight.s1"
+value = 0.72
+low = 0.36
+high = 1.152
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.breast_cancer.prevalence_stage_weight.s2"
+value = 0.24
+low = 0.12
+high = 0.384
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.breast_cancer.prevalence_stage_weight.s3"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.breast_cancer.progression_annual.s1"
+value = 0.3
+low = 0.15
+high = 0.54
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.breast_cancer.progression_annual.s2"
+value = 0.25
+low = 0.125
+high = 0.45
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.breast_cancer.presentation_annual.s1"
+value = 0.3
+low = 0.15
+high = 0.54
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.breast_cancer.presentation_annual.s2"
+value = 0.8
+low = 0.4
+high = 1.44
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.breast_cancer.presentation_annual.s3"
+value = 2.5
+low = 1.25
+high = 4.5
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.breast_cancer.screen_sensitivity.s1"
+value = 0.75
+low = 0.6
+high = 0.8625
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.breast_cancer.screen_sensitivity.s2"
+value = 0.85
+low = 0.68
+high = 0.9775
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.breast_cancer.screen_sensitivity.s3"
+value = 0.9
+low = 0.72
+high = 1.0
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.breast_cancer.survival5_treated.s1"
+value = 0.99
+low = 0.8415
+high = 1.0
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.breast_cancer.survival5_treated.s2"
+value = 0.86
+low = 0.731
+high = 0.946
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.breast_cancer.survival5_treated.s3"
+value = 0.31
+low = 0.2635
+high = 0.341
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.breast_cancer.survival5_untreated.s1"
+value = 0.8
+low = 0.4
+high = 1.0
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.breast_cancer.survival5_untreated.s2"
+value = 0.35
+low = 0.175
+high = 0.525
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.breast_cancer.survival5_untreated.s3"
+value = 0.08
+low = 0.04
+high = 0.12
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.breast_cancer.p_surgery.s1"
+value = 0.95
+low = 0.665
+high = 1.0
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.breast_cancer.p_surgery.s2"
+value = 0.85
+low = 0.595
+high = 1.0
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.breast_cancer.p_surgery.s3"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.breast_cancer.p_chemotherapy.s1"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.p_chemotherapy.s2"
+value = 0.65
+low = 0.455
+high = 0.845
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.p_chemotherapy.s3"
+value = 0.85
+low = 0.595
+high = 1.0
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.p_radiation.s1"
+value = 0.55
+low = 0.385
+high = 0.715
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.p_radiation.s2"
+value = 0.6
+low = 0.42
+high = 0.78
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.p_radiation.s3"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.surgery_units"
+value = 1.0
+low = 0.6
+high = 1.6
+unit = "bed-days or procedure units"
+source = "HCUP lengths of stay, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.chemo_cycles"
+value = 8.0
+low = 4.8
+high = 12.8
+unit = "cycles"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.breast_cancer.chemo_drug_units_per_cycle"
+value = 1.5
+low = 0.75
+high = 3.0
+unit = "specialty-drug units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.breast_cancer.radiation_sessions"
+value = 20.0
+low = 12.0
+high = 32.0
+unit = "sessions"
+source = "Typical fractionation schedules"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.indolent_share"
+value = 0.1
+low = 0.0
+high = 0.25
+unit = "fraction"
+source = "Overdiagnosis estimates (screening trials), rounded"
+evidence = "assumption"
+note = "Share of cases that never progress or cause harm."
+
+[[param]]
+key = "health.breast_cancer.cost_first_year_usd.s1"
+value = 40000.0
+low = 20000.0
+high = 72000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.breast_cancer.cost_first_year_usd.s2"
+value = 75000.0
+low = 37500.0
+high = 135000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.breast_cancer.cost_first_year_usd.s3"
+value = 150000.0
+low = 75000.0
+high = 270000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.breast_cancer.cost_followup_annual_usd"
+value = 3000.0
+low = 1500.0
+high = 5400.0
+unit = "USD per year"
+source = "SEER-Medicare, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.adjuvant_drug_months"
+value = 60.0
+low = 0
+high = 108.0
+unit = "months"
+source = "Guideline adjuvant durations"
+evidence = "estimated"
+
+[[param]]
+key = "health.breast_cancer.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.colorectal_cancer.inc.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a15"
+value = 0.00888889
+low = 0.00622222
+high = 0.01155556
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a25"
+value = 0.04444444
+low = 0.03111111
+high = 0.05777778
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a35"
+value = 0.09777778
+low = 0.06844444
+high = 0.12711111
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a45"
+value = 0.17777778
+low = 0.12444444
+high = 0.23111111
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a55"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a65"
+value = 0.75555556
+low = 0.52888889
+high = 0.98222222
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a75"
+value = 1.2
+low = 0.84
+high = 1.56
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a85"
+value = 1.51111111
+low = 1.05777778
+high = 1.96444444
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.a95"
+value = 1.42222222
+low = 0.99555556
+high = 1.84888889
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.inc.male_ratio"
+value = 1.25
+low = 0.875
+high = 1.75
+unit = "ratio male/female"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Sex-specific sites (breast, prostate) use only their own sex; ratio is for the other sex and is not applied."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a25"
+value = 0.00026667
+low = 0.00018667
+high = 0.00034667
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a35"
+value = 0.00088889
+low = 0.00062222
+high = 0.00115556
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a45"
+value = 0.00266667
+low = 0.00186667
+high = 0.00346667
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a55"
+value = 0.00711111
+low = 0.00497778
+high = 0.00924444
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a65"
+value = 0.01422222
+low = 0.00995556
+high = 0.01848889
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a75"
+value = 0.02222222
+low = 0.01555556
+high = 0.02888889
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a85"
+value = 0.02666667
+low = 0.01866667
+high = 0.03466667
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.a95"
+value = 0.02222222
+low = 0.01555556
+high = 0.02888889
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence.male_ratio"
+value = 1.25
+low = 0.875
+high = 1.75
+unit = "ratio male/female"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence_stage_weight.s1"
+value = 0.62
+low = 0.31
+high = 0.992
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence_stage_weight.s2"
+value = 0.32
+low = 0.16
+high = 0.512
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.colorectal_cancer.prevalence_stage_weight.s3"
+value = 0.06
+low = 0.03
+high = 0.096
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.colorectal_cancer.progression_annual.s1"
+value = 0.35
+low = 0.175
+high = 0.63
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.colorectal_cancer.progression_annual.s2"
+value = 0.35
+low = 0.175
+high = 0.63
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.colorectal_cancer.presentation_annual.s1"
+value = 0.2
+low = 0.1
+high = 0.36
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.colorectal_cancer.presentation_annual.s2"
+value = 0.6
+low = 0.3
+high = 1.08
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.colorectal_cancer.presentation_annual.s3"
+value = 2.0
+low = 1.0
+high = 3.6
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.colorectal_cancer.screen_sensitivity.s1"
+value = 0.8
+low = 0.64
+high = 0.92
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.colorectal_cancer.screen_sensitivity.s2"
+value = 0.9
+low = 0.72
+high = 1.0
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.colorectal_cancer.screen_sensitivity.s3"
+value = 0.95
+low = 0.76
+high = 1.0
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.colorectal_cancer.survival5_treated.s1"
+value = 0.91
+low = 0.7735
+high = 1.0
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.colorectal_cancer.survival5_treated.s2"
+value = 0.73
+low = 0.6205
+high = 0.803
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.colorectal_cancer.survival5_treated.s3"
+value = 0.16
+low = 0.136
+high = 0.176
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.colorectal_cancer.survival5_untreated.s1"
+value = 0.6
+low = 0.3
+high = 0.9
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.colorectal_cancer.survival5_untreated.s2"
+value = 0.25
+low = 0.125
+high = 0.375
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.colorectal_cancer.survival5_untreated.s3"
+value = 0.03
+low = 0.015
+high = 0.045
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.colorectal_cancer.p_surgery.s1"
+value = 0.97
+low = 0.679
+high = 1.0
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.colorectal_cancer.p_surgery.s2"
+value = 0.9
+low = 0.63
+high = 1.0
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.colorectal_cancer.p_surgery.s3"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.colorectal_cancer.p_chemotherapy.s1"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.p_chemotherapy.s2"
+value = 0.65
+low = 0.455
+high = 0.845
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.p_chemotherapy.s3"
+value = 0.8
+low = 0.56
+high = 1.0
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.p_radiation.s1"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.p_radiation.s2"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.p_radiation.s3"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.surgery_units"
+value = 6.0
+low = 3.6
+high = 9.6
+unit = "bed-days or procedure units"
+source = "HCUP lengths of stay, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.chemo_cycles"
+value = 12.0
+low = 7.2
+high = 19.2
+unit = "cycles"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.colorectal_cancer.chemo_drug_units_per_cycle"
+value = 1.5
+low = 0.75
+high = 3.0
+unit = "specialty-drug units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.colorectal_cancer.radiation_sessions"
+value = 25.0
+low = 15.0
+high = 40.0
+unit = "sessions"
+source = "Typical fractionation schedules"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.indolent_share"
+value = 0.02
+low = 0.0
+high = 0.09
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of cases that never progress or cause harm."
+
+[[param]]
+key = "health.colorectal_cancer.cost_first_year_usd.s1"
+value = 45000.0
+low = 22500.0
+high = 81000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.colorectal_cancer.cost_first_year_usd.s2"
+value = 70000.0
+low = 35000.0
+high = 126000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.colorectal_cancer.cost_first_year_usd.s3"
+value = 150000.0
+low = 75000.0
+high = 270000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.colorectal_cancer.cost_followup_annual_usd"
+value = 3500.0
+low = 1750.0
+high = 6300.0
+unit = "USD per year"
+source = "SEER-Medicare, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.adjuvant_drug_months"
+value = 6.0
+low = 0
+high = 12
+unit = "months"
+source = "Guideline adjuvant durations"
+evidence = "estimated"
+
+[[param]]
+key = "health.colorectal_cancer.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.lung_cancer.inc.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a25"
+value = 0.00952381
+low = 0.00666667
+high = 0.01238095
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a35"
+value = 0.02857143
+low = 0.02
+high = 0.03714286
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a45"
+value = 0.19047619
+low = 0.13333333
+high = 0.24761905
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a55"
+value = 0.71428571
+low = 0.5
+high = 0.92857143
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a65"
+value = 1.80952381
+low = 1.26666667
+high = 2.35238095
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a75"
+value = 3.04761905
+low = 2.13333333
+high = 3.96190476
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a85"
+value = 3.61904762
+low = 2.53333333
+high = 4.7047619
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.a95"
+value = 2.85714286
+low = 2.0
+high = 3.71428571
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.inc.male_ratio"
+value = 1.1
+low = 0.77
+high = 1.54
+unit = "ratio male/female"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Sex-specific sites (breast, prostate) use only their own sex; ratio is for the other sex and is not applied."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a25"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a35"
+value = 0.00019048
+low = 0.00013333
+high = 0.00024762
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a45"
+value = 0.00095238
+low = 0.00066667
+high = 0.0012381
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a55"
+value = 0.00380952
+low = 0.00266667
+high = 0.00495238
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a65"
+value = 0.00857143
+low = 0.006
+high = 0.01114286
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a75"
+value = 0.01047619
+low = 0.00733333
+high = 0.01361905
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a85"
+value = 0.00761905
+low = 0.00533333
+high = 0.00990476
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.a95"
+value = 0.0047619
+low = 0.00333333
+high = 0.00619048
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.lung_cancer.prevalence.male_ratio"
+value = 1.1
+low = 0.77
+high = 1.54
+unit = "ratio male/female"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.lung_cancer.prevalence_stage_weight.s1"
+value = 0.55
+low = 0.275
+high = 0.88
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.lung_cancer.prevalence_stage_weight.s2"
+value = 0.3
+low = 0.15
+high = 0.48
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.lung_cancer.prevalence_stage_weight.s3"
+value = 0.15
+low = 0.075
+high = 0.24
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.lung_cancer.progression_annual.s1"
+value = 0.9
+low = 0.45
+high = 1.62
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.lung_cancer.progression_annual.s2"
+value = 1.2
+low = 0.6
+high = 2.16
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.lung_cancer.presentation_annual.s1"
+value = 0.15
+low = 0.075
+high = 0.27
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.lung_cancer.presentation_annual.s2"
+value = 0.8
+low = 0.4
+high = 1.44
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.lung_cancer.presentation_annual.s3"
+value = 3.0
+low = 1.5
+high = 5.4
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.lung_cancer.screen_sensitivity.s1"
+value = 0.7
+low = 0.56
+high = 0.805
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.lung_cancer.screen_sensitivity.s2"
+value = 0.85
+low = 0.68
+high = 0.9775
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.lung_cancer.screen_sensitivity.s3"
+value = 0.9
+low = 0.72
+high = 1.0
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.lung_cancer.survival5_treated.s1"
+value = 0.64
+low = 0.544
+high = 0.704
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.lung_cancer.survival5_treated.s2"
+value = 0.35
+low = 0.2975
+high = 0.385
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.lung_cancer.survival5_treated.s3"
+value = 0.08
+low = 0.068
+high = 0.088
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.lung_cancer.survival5_untreated.s1"
+value = 0.25
+low = 0.125
+high = 0.375
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.lung_cancer.survival5_untreated.s2"
+value = 0.07
+low = 0.035
+high = 0.105
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.lung_cancer.survival5_untreated.s3"
+value = 0.01
+low = 0.005
+high = 0.015
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.lung_cancer.p_surgery.s1"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.lung_cancer.p_surgery.s2"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.lung_cancer.p_surgery.s3"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.lung_cancer.p_chemotherapy.s1"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.p_chemotherapy.s2"
+value = 0.6
+low = 0.42
+high = 0.78
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.p_chemotherapy.s3"
+value = 0.75
+low = 0.525
+high = 0.975
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.p_radiation.s1"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.p_radiation.s2"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.p_radiation.s3"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.surgery_units"
+value = 6.0
+low = 3.6
+high = 9.6
+unit = "bed-days or procedure units"
+source = "HCUP lengths of stay, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.chemo_cycles"
+value = 6.0
+low = 3.6
+high = 9.6
+unit = "cycles"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.lung_cancer.chemo_drug_units_per_cycle"
+value = 2.0
+low = 1.0
+high = 4.0
+unit = "specialty-drug units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.lung_cancer.radiation_sessions"
+value = 25.0
+low = 15.0
+high = 40.0
+unit = "sessions"
+source = "Typical fractionation schedules"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.indolent_share"
+value = 0.05
+low = 0.0
+high = 0.15
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of cases that never progress or cause harm."
+
+[[param]]
+key = "health.lung_cancer.cost_first_year_usd.s1"
+value = 50000.0
+low = 25000.0
+high = 90000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.lung_cancer.cost_first_year_usd.s2"
+value = 80000.0
+low = 40000.0
+high = 144000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.lung_cancer.cost_first_year_usd.s3"
+value = 130000.0
+low = 65000.0
+high = 234000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.lung_cancer.cost_followup_annual_usd"
+value = 6000.0
+low = 3000.0
+high = 10800.0
+unit = "USD per year"
+source = "SEER-Medicare, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.adjuvant_drug_months"
+value = 0.0
+low = 0
+high = 12
+unit = "months"
+source = "Guideline adjuvant durations"
+evidence = "estimated"
+
+[[param]]
+key = "health.lung_cancer.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prostate_cancer.inc.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a25"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a35"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a45"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a55"
+value = 2.0
+low = 1.4
+high = 2.6
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a65"
+value = 5.0
+low = 3.5
+high = 6.5
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a75"
+value = 6.5
+low = 4.55
+high = 8.45
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a85"
+value = 7.0
+low = 4.9
+high = 9.1
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.a95"
+value = 6.0
+low = 4.2
+high = 7.8
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.inc.male_ratio"
+value = 1.0
+low = 0.7
+high = 1.4
+unit = "ratio male/female"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Sex-specific sites (breast, prostate) use only their own sex; ratio is for the other sex and is not applied."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a25"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a35"
+value = 0.001
+low = 0.0007
+high = 0.0013
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a45"
+value = 0.005
+low = 0.0035
+high = 0.0065
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a55"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a65"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a75"
+value = 0.09
+low = 0.063
+high = 0.117
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a85"
+value = 0.09
+low = 0.063
+high = 0.117
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.a95"
+value = 0.07
+low = 0.049
+high = 0.091
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.prostate_cancer.prevalence.male_ratio"
+value = 1.0
+low = 0.7
+high = 1.4
+unit = "ratio male/female"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.prostate_cancer.prevalence_stage_weight.s1"
+value = 0.9
+low = 0.45
+high = 1.44
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.prostate_cancer.prevalence_stage_weight.s2"
+value = 0.08
+low = 0.04
+high = 0.128
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.prostate_cancer.prevalence_stage_weight.s3"
+value = 0.02
+low = 0.01
+high = 0.032
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.prostate_cancer.progression_annual.s1"
+value = 0.08
+low = 0.04
+high = 0.144
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.prostate_cancer.progression_annual.s2"
+value = 0.05
+low = 0.025
+high = 0.09
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.prostate_cancer.presentation_annual.s1"
+value = 0.05
+low = 0.025
+high = 0.09
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.prostate_cancer.presentation_annual.s2"
+value = 0.3
+low = 0.15
+high = 0.54
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.prostate_cancer.presentation_annual.s3"
+value = 1.5
+low = 0.75
+high = 2.7
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.prostate_cancer.screen_sensitivity.s1"
+value = 0.6
+low = 0.48
+high = 0.69
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.prostate_cancer.screen_sensitivity.s2"
+value = 0.75
+low = 0.6
+high = 0.8625
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.prostate_cancer.screen_sensitivity.s3"
+value = 0.8
+low = 0.64
+high = 0.92
+unit = "probability"
+source = "Screening trial sensitivities, rounded"
+evidence = "estimated"
+note = "Chance a received screen finds a preclinical cancer of this stage."
+
+[[param]]
+key = "health.prostate_cancer.survival5_treated.s1"
+value = 0.99
+low = 0.8415
+high = 1.0
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.prostate_cancer.survival5_treated.s2"
+value = 0.99
+low = 0.8415
+high = 1.0
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.prostate_cancer.survival5_treated.s3"
+value = 0.32
+low = 0.272
+high = 0.352
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.prostate_cancer.survival5_untreated.s1"
+value = 0.95
+low = 0.475
+high = 1.0
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.prostate_cancer.survival5_untreated.s2"
+value = 0.85
+low = 0.425
+high = 1.0
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.prostate_cancer.survival5_untreated.s3"
+value = 0.15
+low = 0.075
+high = 0.225
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.prostate_cancer.p_surgery.s1"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.prostate_cancer.p_surgery.s2"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.prostate_cancer.p_surgery.s3"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.prostate_cancer.p_chemotherapy.s1"
+value = 0.0
+low = 0.0
+high = 0.05
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.p_chemotherapy.s2"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.p_chemotherapy.s3"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.p_radiation.s1"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.p_radiation.s2"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.p_radiation.s3"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.surgery_units"
+value = 3.0
+low = 1.8
+high = 4.8
+unit = "bed-days or procedure units"
+source = "HCUP lengths of stay, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.chemo_cycles"
+value = 4.0
+low = 2.4
+high = 6.4
+unit = "cycles"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prostate_cancer.chemo_drug_units_per_cycle"
+value = 1.0
+low = 0.5
+high = 2.0
+unit = "specialty-drug units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.prostate_cancer.radiation_sessions"
+value = 30.0
+low = 18.0
+high = 48.0
+unit = "sessions"
+source = "Typical fractionation schedules"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.indolent_share"
+value = 0.35
+low = 0.0
+high = 0.75
+unit = "fraction"
+source = "Overdiagnosis estimates (screening trials), rounded"
+evidence = "assumption"
+note = "Share of cases that never progress or cause harm."
+
+[[param]]
+key = "health.prostate_cancer.cost_first_year_usd.s1"
+value = 20000.0
+low = 10000.0
+high = 36000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.prostate_cancer.cost_first_year_usd.s2"
+value = 40000.0
+low = 20000.0
+high = 72000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.prostate_cancer.cost_first_year_usd.s3"
+value = 110000.0
+low = 55000.0
+high = 198000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.prostate_cancer.cost_followup_annual_usd"
+value = 2500.0
+low = 1250.0
+high = 4500.0
+unit = "USD per year"
+source = "SEER-Medicare, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.adjuvant_drug_months"
+value = 24.0
+low = 0
+high = 43.2
+unit = "months"
+source = "Guideline adjuvant durations"
+evidence = "estimated"
+
+[[param]]
+key = "health.prostate_cancer.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.other_cancer.inc.a0"
+value = 0.0372093
+low = 0.02604651
+high = 0.04837209
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a15"
+value = 0.0744186
+low = 0.05209302
+high = 0.09674419
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a25"
+value = 0.27906977
+low = 0.19534884
+high = 0.3627907
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a35"
+value = 0.51162791
+low = 0.35813953
+high = 0.66511628
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a45"
+value = 0.8372093
+low = 0.58604651
+high = 1.08837209
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a55"
+value = 1.76744186
+low = 1.2372093
+high = 2.29767442
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a65"
+value = 7.44186047
+low = 5.20930233
+high = 9.6744186
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a75"
+value = 12.09302326
+low = 8.46511628
+high = 15.72093023
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a85"
+value = 13.95348837
+low = 9.76744186
+high = 18.13953488
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.a95"
+value = 11.1627907
+low = 7.81395349
+high = 14.51162791
+unit = "per 1000 per year (female base; prostate: male)"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Age-specific incidence, all sexes combined shapes rounded; relative risks are normalised. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.inc.male_ratio"
+value = 1.15
+low = 0.805
+high = 1.61
+unit = "ratio male/female"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "Sex-specific sites (breast, prostate) use only their own sex; ratio is for the other sex and is not applied."
+
+[[param]]
+key = "health.other_cancer.prevalence.a0"
+value = 0.00093023
+low = 0.00065116
+high = 0.0012093
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a15"
+value = 0.00186047
+low = 0.00130233
+high = 0.0024186
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a25"
+value = 0.0027907
+low = 0.00195349
+high = 0.00362791
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a35"
+value = 0.0055814
+low = 0.00390698
+high = 0.00725581
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a45"
+value = 0.01116279
+low = 0.00781395
+high = 0.01451163
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a55"
+value = 0.02325581
+low = 0.01627907
+high = 0.03023256
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a65"
+value = 0.04651163
+low = 0.03255814
+high = 0.06046512
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a75"
+value = 0.06976744
+low = 0.04883721
+high = 0.09069767
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a85"
+value = 0.0744186
+low = 0.05209302
+high = 0.09674419
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.a95"
+value = 0.06511628
+low = 0.0455814
+high = 0.08465116
+unit = "fraction of the population (diagnosed cases and survivors)"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.other_cancer.prevalence.male_ratio"
+value = 1.15
+low = 0.805
+high = 1.61
+unit = "ratio male/female"
+source = "SEER cancer prevalence (survivors), rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.other_cancer.prevalence_stage_weight.s1"
+value = 0.68
+low = 0.34
+high = 1.088
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.other_cancer.prevalence_stage_weight.s2"
+value = 0.26
+low = 0.13
+high = 0.416
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.other_cancer.prevalence_stage_weight.s3"
+value = 0.06
+low = 0.03
+high = 0.096
+unit = "relative weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Stage mix of prevalent cases."
+
+[[param]]
+key = "health.other_cancer.progression_annual.s1"
+value = 0.4
+low = 0.2
+high = 0.72
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.other_cancer.progression_annual.s2"
+value = 0.4
+low = 0.2
+high = 0.72
+unit = "per year"
+source = "Preclinical sojourn-time studies (screening trials), converted to hazards"
+evidence = "assumption"
+note = "Hazard of moving to the next stage while untreated."
+
+[[param]]
+key = "health.other_cancer.presentation_annual.s1"
+value = 0.25
+low = 0.125
+high = 0.45
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.other_cancer.presentation_annual.s2"
+value = 0.8
+low = 0.4
+high = 1.44
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.other_cancer.presentation_annual.s3"
+value = 2.0
+low = 1.0
+high = 3.6
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Hazard of presenting with symptoms while undiagnosed."
+
+[[param]]
+key = "health.other_cancer.screen_sensitivity.s1"
+value = 0.0
+low = 0.0
+high = 0.05
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+note = "No organised screening programme for this group."
+
+[[param]]
+key = "health.other_cancer.screen_sensitivity.s2"
+value = 0.0
+low = 0.0
+high = 0.05
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+note = "No organised screening programme for this group."
+
+[[param]]
+key = "health.other_cancer.screen_sensitivity.s3"
+value = 0.0
+low = 0.0
+high = 0.05
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+note = "No organised screening programme for this group."
+
+[[param]]
+key = "health.other_cancer.survival5_treated.s1"
+value = 0.85
+low = 0.7225
+high = 0.935
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.other_cancer.survival5_treated.s2"
+value = 0.55
+low = 0.4675
+high = 0.605
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.other_cancer.survival5_treated.s3"
+value = 0.2
+low = 0.17
+high = 0.22
+unit = "5-year survival"
+source = "SEER Cancer Statistics (NCI), incidence and 5-year relative survival by stage, rounded"
+evidence = "estimated"
+note = "5-year relative survival with guideline treatment."
+
+[[param]]
+key = "health.other_cancer.survival5_untreated.s1"
+value = 0.6
+low = 0.3
+high = 0.9
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.other_cancer.survival5_untreated.s2"
+value = 0.2
+low = 0.1
+high = 0.3
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.other_cancer.survival5_untreated.s3"
+value = 0.03
+low = 0.015
+high = 0.045
+unit = "5-year survival"
+source = "Natural-history and historical series; no direct source"
+evidence = "assumption"
+note = "5-year survival with no treatment."
+
+[[param]]
+key = "health.other_cancer.p_surgery.s1"
+value = 0.6
+low = 0.42
+high = 0.78
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.other_cancer.p_surgery.s2"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.other_cancer.p_surgery.s3"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+note = "Share of treated cases whose plan includes surgery."
+
+[[param]]
+key = "health.other_cancer.p_chemotherapy.s1"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.p_chemotherapy.s2"
+value = 0.45
+low = 0.315
+high = 0.585
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.p_chemotherapy.s3"
+value = 0.7
+low = 0.49
+high = 0.91
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.p_radiation.s1"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.p_radiation.s2"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.p_radiation.s3"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "probability"
+source = "NCDB treatment patterns, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.surgery_units"
+value = 5.0
+low = 3.0
+high = 8.0
+unit = "bed-days or procedure units"
+source = "HCUP lengths of stay, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.chemo_cycles"
+value = 8.0
+low = 4.8
+high = 12.8
+unit = "cycles"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.other_cancer.chemo_drug_units_per_cycle"
+value = 1.5
+low = 0.75
+high = 3.0
+unit = "specialty-drug units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.other_cancer.radiation_sessions"
+value = 20.0
+low = 12.0
+high = 32.0
+unit = "sessions"
+source = "Typical fractionation schedules"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.indolent_share"
+value = 0.1
+low = 0.0
+high = 0.25
+unit = "fraction"
+source = "Overdiagnosis estimates (screening trials), rounded"
+evidence = "assumption"
+note = "Share of cases that never progress or cause harm."
+
+[[param]]
+key = "health.other_cancer.cost_first_year_usd.s1"
+value = 35000.0
+low = 17500.0
+high = 63000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.other_cancer.cost_first_year_usd.s2"
+value = 70000.0
+low = 35000.0
+high = 126000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.other_cancer.cost_first_year_usd.s3"
+value = 130000.0
+low = 65000.0
+high = 234000.0
+unit = "USD"
+source = "SEER-Medicare/MarketScan cost-of-care studies, rounded"
+evidence = "estimated"
+note = "Treatment cost in the first year after diagnosis, by stage."
+
+[[param]]
+key = "health.other_cancer.cost_followup_annual_usd"
+value = 3500.0
+low = 1750.0
+high = 6300.0
+unit = "USD per year"
+source = "SEER-Medicare, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.adjuvant_drug_months"
+value = 12.0
+low = 0
+high = 21.6
+unit = "months"
+source = "Guideline adjuvant durations"
+evidence = "estimated"
+
+[[param]]
+key = "health.other_cancer.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.cancer.plan_weight.surgery"
+value = 0.5
+low = 0.3
+high = 0.7
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of the treatment benefit carried by surgery when all three are in the plan; renormalised over the planned modalities."
+
+[[param]]
+key = "health.cancer.plan_weight.chemotherapy"
+value = 0.3
+low = 0.1
+high = 0.5
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "... by chemotherapy when all three are in the plan; renormalised over the planned modalities."
+
+[[param]]
+key = "health.cancer.plan_weight.radiation"
+value = 0.2
+low = 0.05
+high = 0.4
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "... by radiation when all three are in the plan; renormalised over the planned modalities."
+
+[[param]]
+key = "health.cancer.radiation_months"
+value = 2.0
+low = 1
+high = 3
+unit = "months"
+source = "Typical radiation courses"
+evidence = "estimated"
+
+[[param]]
+key = "health.cancer.palliative_months"
+value = 14.0
+low = 6
+high = 24
+unit = "months"
+source = "Median survival of treated distant cancers, rounded"
+evidence = "assumption"
+note = "Months of palliative systemic treatment."
+
+[[param]]
+key = "health.cancer.cure_months"
+value = 60.0
+low = 36
+high = 120
+unit = "months"
+source = "Convention of 5-year cure"
+evidence = "estimated"
+
+[[param]]
+key = "health.cancer.represent_annual"
+value = 0.5
+low = 0.2
+high = 1.5
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.cancer.disability.treatment"
+value = 0.288
+low = 0.2
+high = 0.4
+unit = "disability weight"
+source = "GBD 2019 cancer: diagnosis and primary therapy"
+evidence = "measured"
+
+[[param]]
+key = "health.cancer.disability.metastatic"
+value = 0.451
+low = 0.3
+high = 0.6
+unit = "disability weight"
+source = "GBD 2019 cancer: metastatic"
+evidence = "measured"
+
+[[param]]
+key = "health.cancer.disability.survivor"
+value = 0.049
+low = 0.02
+high = 0.1
+unit = "disability weight"
+source = "GBD 2019 cancer: controlled phase / remission"
+evidence = "measured"
+
+[[param]]
+key = "health.cancer.progression_untreated_mult"
+value = 1.0
+low = 0.5
+high = 2.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.cancer.colonoscopy_incidence_reduction"
+value = 0.4
+low = 0.2
+high = 0.7
+unit = "fraction"
+source = "Zauber 2012 (National Polyp Study mortality) and cohort studies on incidence, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.cancer.late_treatment_cost_mult"
+value = 1.5
+low = 1.1
+high = 2.5
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.cancer.surveillance_interval_months"
+value = 6.0
+low = 3
+high = 12
+unit = "months"
+source = "NCCN surveillance schedules"
+evidence = "estimated"
+

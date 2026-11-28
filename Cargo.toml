@@ -1,0 +1,54 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/hs-core",
+    "crates/hs-market-api",
+    "crates/hs-health",
+    "crates/hs-population",
+    "crates/hs-delivery",
+    "crates/hs-coverage",
+    "crates/hs-llm",
+    "crates/hs-market",
+    "crates/hs-sim",
+    "crates/hs-cli",
+    "crates/hs-app",
+]
+default-members = ["crates/hs-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+authors = ["Connor Avila"]
+publish = false
+
+[workspace.dependencies]
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.154"
+toml = "=0.8.23"
+rand = { version = "=0.9.5", default-features = false, features = ["std"] }
+rand_chacha = "=0.9.0"
+rayon = "=1.12.0"
+thiserror = "=2.0.21"
+smallvec = { version = "=1.16.5", features = ["serde"] }
+
+# Internal crates
+hs-core = { path = "crates/hs-core" }
+hs-market-api = { path = "crates/hs-market-api" }
+hs-health = { path = "crates/hs-health" }
+hs-population = { path = "crates/hs-population" }
+hs-delivery = { path = "crates/hs-delivery" }
+hs-coverage = { path = "crates/hs-coverage" }
+hs-llm = { path = "crates/hs-llm" }
+hs-market = { path = "crates/hs-market" }
+hs-sim = { path = "crates/hs-sim" }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"

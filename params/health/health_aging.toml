@@ -1,0 +1,382 @@
+# healthsim health model parameters: health_aging
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.ltc.frailty_threshold.l1"
+value = 0.4
+low = 0.24
+high = 0.64
+unit = "frailty index"
+source = "none; guess"
+evidence = "assumption"
+note = "Frailty at which a dependency level begins."
+
+[[param]]
+key = "health.ltc.frailty_threshold.l2"
+value = 0.55
+low = 0.33
+high = 0.88
+unit = "frailty index"
+source = "none; guess"
+evidence = "assumption"
+note = "Frailty at which a dependency level begins."
+
+[[param]]
+key = "health.ltc.frailty_threshold.l3"
+value = 0.7
+low = 0.42
+high = 1.0
+unit = "frailty index"
+source = "none; guess"
+evidence = "assumption"
+note = "Frailty at which a dependency level begins."
+
+[[param]]
+key = "health.ltc.dementia_min_level.s1"
+value = 0.0
+low = 0
+high = 1
+unit = "level 0..3"
+source = "none; guess"
+evidence = "assumption"
+note = "Minimum dependency level by dementia stage."
+
+[[param]]
+key = "health.ltc.dementia_min_level.s2"
+value = 2.0
+low = 1
+high = 3
+unit = "level 0..3"
+source = "none; guess"
+evidence = "assumption"
+note = "Minimum dependency level by dementia stage."
+
+[[param]]
+key = "health.ltc.dementia_min_level.s3"
+value = 3.0
+low = 2
+high = 3
+unit = "level 0..3"
+source = "none; guess"
+evidence = "assumption"
+note = "Minimum dependency level by dementia stage."
+
+[[param]]
+key = "health.ltc.care_days_per_month.l1"
+value = 4.0
+low = 2.4
+high = 6.4
+unit = "care days per month"
+source = "none; guess"
+evidence = "assumption"
+note = "Care-days of long-term support per month by level."
+
+[[param]]
+key = "health.ltc.care_days_per_month.l2"
+value = 12.0
+low = 7.2
+high = 19.2
+unit = "care days per month"
+source = "none; guess"
+evidence = "assumption"
+note = "Care-days of long-term support per month by level."
+
+[[param]]
+key = "health.ltc.care_days_per_month.l3"
+value = 30.0
+low = 18.0
+high = 48.0
+unit = "care days per month"
+source = "none; guess"
+evidence = "assumption"
+note = "Care-days of long-term support per month by level."
+
+[[param]]
+key = "health.ltc.forgone_annual_mortality.l1"
+value = 0.01
+low = 0.006
+high = 0.016
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual death probability from neglect if formal care is forgone and nobody helps."
+
+[[param]]
+key = "health.ltc.forgone_annual_mortality.l2"
+value = 0.04
+low = 0.024
+high = 0.064
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual death probability from neglect if formal care is forgone and nobody helps."
+
+[[param]]
+key = "health.ltc.forgone_annual_mortality.l3"
+value = 0.12
+low = 0.072
+high = 0.192
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual death probability from neglect if formal care is forgone and nobody helps."
+
+[[param]]
+key = "health.ltc.forgone_disability.l1"
+value = 0.02
+low = 0.012
+high = 0.032
+unit = "disability weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Disability if care is forgone and nobody helps."
+
+[[param]]
+key = "health.ltc.forgone_disability.l2"
+value = 0.08
+low = 0.048
+high = 0.128
+unit = "disability weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Disability if care is forgone and nobody helps."
+
+[[param]]
+key = "health.ltc.forgone_disability.l3"
+value = 0.2
+low = 0.12
+high = 0.32
+unit = "disability weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Disability if care is forgone and nobody helps."
+
+[[param]]
+key = "health.ltc.informal_care_efficacy"
+value = 0.6
+low = 0.3
+high = 0.85
+unit = "fraction of harm avoided"
+source = "Informal-care outcome studies (mixed), loosely"
+evidence = "assumption"
+note = "Share of the harm of forgone paid care avoided when family provides care."
+
+[[param]]
+key = "health.ltc.caregiver_min_age"
+value = 18.0
+low = 16
+high = 25
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.ltc.caregiver_max_age"
+value = 79.0
+low = 65
+high = 90
+unit = "years"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.osteoarthritis.replacement_referral_annual"
+value = 0.12
+low = 0.05
+high = 0.3
+unit = "per year at stage 3"
+source = "Joint replacement utilisation relative to symptomatic OA prevalence (rough)"
+evidence = "assumption"
+
+[[param]]
+key = "health.osteoarthritis.replacement_outpatient_share"
+value = 0.3
+low = 0.1
+high = 0.6
+unit = "fraction"
+source = "HCUP/AAOS trends toward outpatient arthroplasty, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.osteoarthritis.replacement_surgery_units"
+value = 3.0
+low = 2
+high = 5
+unit = "bed-days"
+source = "HCUP typical length of stay for joint replacement"
+evidence = "estimated"
+
+[[param]]
+key = "health.osteoarthritis.disability_if_surgery_forgone"
+value = 0.1
+low = 0.03
+high = 0.2
+unit = "disability weight added"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.osteoarthritis.replacement_complication"
+value = 0.03
+low = 0.01
+high = 0.08
+unit = "probability"
+source = "Registry data on revision and major complications, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.osteoarthritis.replacement_quality_sensitivity"
+value = 1.0
+low = 0.3
+high = 2.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.osteoarthritis.replacement_rehab_units"
+value = 8.0
+low = 4
+high = 14
+unit = "sessions"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.osteoarthritis.replacement_deferrable_months"
+value = 4.0
+low = 1
+high = 12
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.back_pain.episode_rehab_units"
+value = 4.0
+low = 0
+high = 10
+unit = "sessions"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.back_pain.episode_imaging_share"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "fraction"
+source = "Choosing Wisely: imaging in early low back pain, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a0"
+value = 5.26315789
+low = 3.68421053
+high = 6.84210526
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a15"
+value = 63.15789474
+low = 44.21052632
+high = 82.10526316
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a25"
+value = 105.26315789
+low = 73.68421053
+high = 136.84210526
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a35"
+value = 115.78947368
+low = 81.05263158
+high = 150.52631579
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a45"
+value = 115.78947368
+low = 81.05263158
+high = 150.52631579
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a55"
+value = 105.26315789
+low = 73.68421053
+high = 136.84210526
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a65"
+value = 84.21052632
+low = 58.94736842
+high = 109.47368421
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a75"
+value = 63.15789474
+low = 44.21052632
+high = 82.10526316
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a85"
+value = 52.63157895
+low = 36.84210526
+high = 68.42105263
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.a95"
+value = 42.10526316
+low = 29.47368421
+high = 54.73684211
+unit = "care-seeking episodes per 1000 per year (female)"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Acute episodes of care for back pain. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.back_pain.episodes_per1000.male_ratio"
+value = 0.9
+low = 0.63
+high = 1.26
+unit = "ratio male/female"
+source = "MEPS/NAMCS back pain visit rates, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+

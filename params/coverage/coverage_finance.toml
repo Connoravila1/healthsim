@@ -1,0 +1,461 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.fin.liquid_floor"
+value = 500
+low = 0
+high = 3000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Cash a household keeps back rather than paying a bill."
+
+[[param]]
+key = "coverage.fin.card_apr"
+value = 0.22
+low = 0.15
+high = 0.3
+unit = "per year"
+source = "Federal Reserve G.19 credit card interest rate (about 21-22% in 2024)"
+evidence = "estimated"
+note = "Interest on revolving credit."
+
+[[param]]
+key = "coverage.fin.lender_margin"
+value = 0.07
+low = 0.02
+high = 0.15
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Medical lender's margin over the policy rate plus credit spread."
+
+[[param]]
+key = "coverage.fin.credit_limit_income_share"
+value = 0.25
+low = 0.05
+high = 0.6
+unit = "share of annual income"
+source = "Fed SCF: credit card limits about 20-40% of income for typical households"
+evidence = "estimated"
+note = "Credit line available."
+
+[[param]]
+key = "coverage.fin.credit_max_use"
+value = 0.8
+low = 0.5
+high = 1.0
+unit = "share of limit"
+source = "none; guess"
+evidence = "assumption"
+note = "Households do not borrow to the limit."
+
+[[param]]
+key = "coverage.fin.credit_spread_sensitivity"
+value = 4.0
+low = 0.0
+high = 10.0
+unit = "limit reduction per unit of spread above normal"
+source = "none; guess"
+evidence = "assumption"
+note = "Credit tightens when spreads widen."
+
+[[param]]
+key = "coverage.fin.credit_spread_normal"
+value = 0.02
+low = 0.01
+high = 0.03
+unit = "per year"
+source = "Moody's BAA-Treasury long-run average"
+evidence = "estimated"
+note = "Normal credit spread."
+
+[[param]]
+key = "coverage.fin.equity_share_of_assets"
+value = 0.4
+low = 0.1
+high = 0.7
+unit = "share"
+source = "Fed SCF: liquid and retirement assets equity share about 40% for the median holder"
+evidence = "estimated"
+note = "Share of household assets exposed to equity returns; used to erode usable buffers when markets fall."
+
+[[param]]
+key = "coverage.fin.sold_share"
+value = 0.4
+low = 0.0
+high = 1.0
+unit = "share of medical debt"
+source = "CFPB 2022 medical debt report (providers sell or refer a large share to collectors)"
+evidence = "assumption"
+note = "Share of unpaid medical bills a provider sells to a collector."
+
+[[param]]
+key = "coverage.fin.sale_price_ratio"
+value = 0.07
+low = 0.02
+high = 0.2
+unit = "share of face value"
+source = "Debt-buyer price surveys (medical debt portfolios sell for a few cents on the dollar)"
+evidence = "estimated"
+note = "Price a collector pays."
+
+[[param]]
+key = "coverage.fin.carry_recovery"
+value = 0.55
+low = 0.3
+high = 0.8
+unit = "share of face value"
+source = "Dobkin et al. 2018 (unpaid medical bills mostly not recovered); guess"
+evidence = "assumption"
+note = "Share of provider-carried payment plans that is eventually collected."
+
+[[param]]
+key = "coverage.fin.collections_after_months"
+value = 6
+low = 3
+high = 12
+unit = "months"
+source = "Credit bureaus wait one year before reporting medical collections since 2022 (legal); sold debt is older"
+evidence = "estimated"
+note = "Months before unpaid medical debt is in collections."
+
+[[param]]
+key = "coverage.fin.paydown_share"
+value = 0.04
+low = 0.01
+high = 0.1
+unit = "share of balance per month"
+source = "none; guess"
+evidence = "assumption"
+note = "Monthly payment on medical debt when the household has surplus cash."
+
+[[param]]
+key = "coverage.fin.paydown_income_share"
+value = 0.1
+low = 0.02
+high = 0.2
+unit = "share of monthly income"
+source = "none; guess"
+evidence = "assumption"
+note = "Largest monthly debt payment as a share of income."
+
+[[param]]
+key = "coverage.fin.collector_recovery"
+value = 0.5
+low = 0.2
+high = 0.9
+unit = "share of payments passed to collectors"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of repayments that reaches the debt owner after collection costs."
+
+[[param]]
+key = "coverage.fin.collections_hours"
+value = 3.0
+low = 0.0
+high = 10.0
+unit = "consumer hours per collected bill"
+source = "none; guess"
+evidence = "assumption"
+note = "Time spent dealing with collectors."
+
+[[param]]
+key = "coverage.fin.financing_hours"
+value = 1.0
+low = 0.0
+high = 5.0
+unit = "consumer hours"
+source = "none; guess"
+evidence = "assumption"
+note = "Time to arrange credit."
+
+[[param]]
+key = "coverage.fin.interest_medical"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "per year"
+source = "CFPB 2022 (provider payment plans typically interest-free)"
+evidence = "estimated"
+note = "Interest on medical debt."
+
+[[param]]
+key = "coverage.bk.filing_cost"
+value = 1500
+low = 500
+high = 4000
+unit = "USD"
+source = "US Courts / typical Chapter 7 attorney and filing fees (about $1,500)"
+evidence = "measured"
+note = "Cost of filing."
+
+[[param]]
+key = "coverage.bk.credit_penalty_share"
+value = 0.15
+low = 0.0
+high = 0.4
+unit = "share of discharged debt"
+source = "Gross, Notowidigdo and Wang 2020 (credit access effects of bankruptcy); share is a guess"
+evidence = "assumption"
+note = "Lasting cost of worse credit."
+
+[[param]]
+key = "coverage.bk.stigma"
+value = 2000
+low = 0
+high = 10000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Non-monetary cost of filing."
+
+[[param]]
+key = "coverage.bk.asset_exemption"
+value = 10000
+low = 1000
+high = 60000
+unit = "USD"
+source = "State exemptions range from a few thousand dollars to unlimited homestead; guess for liquid assets"
+evidence = "assumption"
+note = "Assets a filer keeps."
+
+[[param]]
+key = "coverage.bk.bar_months"
+value = 96
+low = 96
+high = 96
+unit = "months"
+source = "11 USC 727(a)(8) (eight years between Chapter 7 discharges)"
+evidence = "measured"
+note = "Minimum months between filings."
+
+[[param]]
+key = "coverage.bk.credit_barred_months"
+value = 48
+low = 12
+high = 96
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Months of no new credit after filing."
+
+[[param]]
+key = "coverage.bk.medical_share"
+value = 0.3
+low = 0.1
+high = 0.6
+unit = "share of total debt"
+source = "Himmelstein, Thorne, Warren and Woolhandler 2009 (medical causes); definition varies widely"
+evidence = "assumption"
+note = "Share of debt that must be medical for the filing to count as medical."
+
+[[param]]
+key = "coverage.bk.min_debt"
+value = 3000
+low = 1000
+high = 10000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Debt below this never triggers a filing."
+
+[[param]]
+key = "coverage.charity.fap_free_fpl"
+value = 2.0
+low = 1.0
+high = 3.0
+unit = "x FPL"
+source = "Nonprofit hospital financial assistance policies (free care typically below 200% FPL)"
+evidence = "estimated"
+note = "Full discount up to this income."
+
+[[param]]
+key = "coverage.charity.fap_max_fpl"
+value = 4.0
+low = 2.5
+high = 6.0
+unit = "x FPL"
+source = "Nonprofit hospital financial assistance policies (sliding to 300-400% FPL)"
+evidence = "estimated"
+note = "Discount reaches zero at this income."
+
+[[param]]
+key = "coverage.charity.fap_takeup"
+value = 0.55
+low = 0.2
+high = 0.9
+unit = "share of eligible"
+source = "Hospital charity care take-up studies (many eligible patients never apply)"
+evidence = "estimated"
+note = "Share of eligible patients who get assistance."
+
+[[param]]
+key = "coverage.charity.fap_min_bill"
+value = 500
+low = 0
+high = 2000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Bills below this are not assisted."
+
+[[param]]
+key = "coverage.charity.pool_income_fpl"
+value = 3.0
+low = 1.5
+high = 5.0
+unit = "x FPL"
+source = "none; guess"
+evidence = "assumption"
+note = "Income limit of charity pools."
+
+[[param]]
+key = "coverage.charity.pool_apply"
+value = 0.25
+low = 0.05
+high = 0.6
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+note = "Chance an eligible person with a large bill applies to a pool."
+
+[[param]]
+key = "coverage.charity.pool_min_bill"
+value = 1000
+low = 200
+high = 5000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Smallest bill that prompts an application."
+
+[[param]]
+key = "coverage.charity.pool_approval"
+value = 0.5
+low = 0.1
+high = 0.9
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of applications approved when funds exist."
+
+[[param]]
+key = "coverage.charity.pool_max_grant"
+value = 10000
+low = 1000
+high = 50000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Largest charity grant."
+
+[[param]]
+key = "coverage.charity.donation_share_income"
+value = 0.0015
+low = 0.0003
+high = 0.004
+unit = "share of income per year"
+source = "Giving USA 2023 (giving to health organizations about 0.1-0.2% of personal income)"
+evidence = "estimated"
+note = "Donations to health charity pools, as a share of income."
+
+[[param]]
+key = "coverage.charity.recession_sensitivity"
+value = 1.5
+low = 0.0
+high = 4.0
+unit = "fractional fall per unit rise in unemployment"
+source = "Giving USA / Indiana University Lilly School (giving falls 2-7% in recessions)"
+evidence = "estimated"
+note = "Donations fall with unemployment above normal."
+
+[[param]]
+key = "coverage.charity.normal_unemployment"
+value = 0.045
+low = 0.03
+high = 0.06
+unit = "rate"
+source = "CBO natural rate estimates"
+evidence = "estimated"
+note = "Reference unemployment rate for donation sensitivity."
+
+[[param]]
+key = "coverage.cf.min_bill"
+value = 3000
+low = 500
+high = 10000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Smallest bill that prompts a crowdfunding appeal."
+
+[[param]]
+key = "coverage.cf.attempt_prob"
+value = 0.12
+low = 0.02
+high = 0.4
+unit = "probability"
+source = "GoFundMe and Kaiser Family Foundation 2019: about 1 in 5 adults has contributed or created a medical campaign"
+evidence = "estimated"
+note = "Chance of an appeal for a large bill."
+
+[[param]]
+key = "coverage.cf.donor_rate"
+value = 0.06
+low = 0.01
+high = 0.2
+unit = "donors per network member"
+source = "Kubo, Kostyk et al. and Snyder et al. 2017 (campaign donations scale with network size)"
+evidence = "estimated"
+note = "Expected donors per unit of network size."
+
+[[param]]
+key = "coverage.cf.mean_gift"
+value = 60
+low = 25
+high = 120
+unit = "USD"
+source = "GoFundMe public statistics (average gift about $60-$80)"
+evidence = "estimated"
+note = "Mean donation."
+
+[[param]]
+key = "coverage.cf.platform_fee"
+value = 0.029
+low = 0.0
+high = 0.05
+unit = "share"
+source = "GoFundMe payment processing fee 2.9% plus $0.30"
+evidence = "measured"
+note = "Fee on money raised."
+
+[[param]]
+key = "coverage.cf.platform_fixed"
+value = 0.3
+low = 0.3
+high = 0.3
+unit = "USD per gift"
+source = "GoFundMe payment processing fee"
+evidence = "measured"
+note = "Fixed fee per donation."
+
+[[param]]
+key = "coverage.cf.recession_gift_penalty"
+value = 3.0
+low = 0.0
+high = 8.0
+unit = "fractional fall per unit rise in unemployment"
+source = "none; guess"
+evidence = "assumption"
+note = "Donations are smaller in downturns."
+
+[[param]]
+key = "coverage.cf.hours"
+value = 8.0
+low = 1.0
+high = 30.0
+unit = "consumer hours"
+source = "none; guess"
+evidence = "assumption"
+note = "Time spent on an appeal."

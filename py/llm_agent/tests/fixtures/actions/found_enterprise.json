@@ -1,0 +1,44 @@
+{
+  "action": {
+    "enterprise": {
+      "capital": 100000000,
+      "conduct": {
+        "honesty": 1.0,
+        "margin_aggressiveness": 0.3
+      },
+      "latent_quality": 0.5,
+      "model": {
+        "capabilities": [
+          {
+            "capability": "deliver_care",
+            "capacity_units": 500.0,
+            "services": [
+              "primary_care",
+              "telehealth"
+            ]
+          },
+          {
+            "capability": "advise",
+            "fee_basis": "fee_only"
+          }
+        ],
+        "legal_form": "for_profit",
+        "name": "Open Door Clinics",
+        "revenue_basis": "subscription",
+        "target_segment": {
+          "age_band": "young_adult",
+          "income_quintile": 2,
+          "regions": [
+            1
+          ],
+          "risk_band": "low"
+        }
+      },
+      "regions": [
+        1
+      ]
+    },
+    "type": "found"
+  },
+  "reason": "unmet demand"
+}

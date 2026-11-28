@@ -1,0 +1,20 @@
+[package]
+name = "hs-sim"
+description = "The simulation runner: world construction, the monthly loop, metrics, Monte Carlo, snapshot and fork"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+hs-core.workspace = true
+hs-market-api.workspace = true
+hs-health.workspace = true
+hs-population.workspace = true
+hs-market.workspace = true
+hs-llm.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true

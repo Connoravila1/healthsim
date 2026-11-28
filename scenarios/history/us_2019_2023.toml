@@ -1,0 +1,194 @@
+# History: the US system as it actually evolved, 2019 through 2023.
+#
+# Timeline. Simulation month 0 is January 2017 (two warm-up years, 2017 and 2018, run under the 2019 law
+# and the real 2017-2018 macro path). The five measured years are calendar 2019..2023:
+#   measured year 0 = 2019, 1 = 2020, 2 = 2021, 3 = 2022, 4 = 2023.
+#   simulation month m  <->  calendar (2017 + m / 12), month (m % 12) + 1.
+# `start_year = 2019` is the calendar year of measured year 0 (month 0 = January of start_year - warmup_years).
+#
+# The macro CSV is data/macro/us_2017_2024.csv, whose first row is 2017-01 so that `start = 0` aligns it
+# with simulation month 0 (data/macro/us_2015_2024.csv is the same path starting two years earlier; use
+# `start = 0` with it only if the runner shifts the base). Both are built by data/macro/build_us_path.py.
+#
+# Use for: calibrate to calibration/targets_2019.toml (measured year 0), then compare years 1-4 with
+# calibration/targets_2020_2023.toml WITHOUT retuning. See calibration/README.md.
+#
+# Dated parameter changes (ARPA credits, Medicaid continuous enrollment, expansion share) are encoded at the end of the file.
+# Still open: FPL by year, applicable-percentage tables and similar parameters whose range is a single point.
+
+name = "us_2019_2023"
+description = "Historical US system, 2019-2023: real macro path, COVID-19 pandemic shock in March 2020, dated policy changes (employer mandate indexing, hospital price transparency 2021, No Surprises Act 2022). Calibrate on 2019, validate on 2020-2023."
+start_year = 2019
+
+seed = 20261127
+population_size = 100000
+years = 5
+warmup_years = 2
+runs = 50
+regions = 20
+life_history_sample = 200
+
+[policy.initial.coverage]
+kind = "current_us"
+medicare = true
+medicaid = true
+aca_subsidies = true
+
+[policy.initial.emergency]
+emtala = true
+
+[policy.initial.safety_net]
+kind = "charity_only"
+
+# Employer shared-responsibility payment and affordability threshold for 2019 (IRS: $2,500 per full-time employee
+# under 4980H(a); Rev. Proc. 2018-34: 9.86%). Money is cents.
+[policy.initial.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 250000
+affordability_pct = 0.0986
+
+# Before 2021 hospitals were not required to post prices (CMS price transparency rule effective 1 January 2021) and
+# before 2022 federal protection against surprise out-of-network bills did not exist (No Surprises Act, 1 January 2022).
+[policy.initial.prices]
+posted_prices = false
+surprise_billing_protection = false
+
+[deciders.consumer]
+kind = "rule_based"
+
+[deciders.insurer]
+kind = "rule_based"
+
+[deciders.provider]
+kind = "rule_based"
+
+[deciders.employer]
+kind = "rule_based"
+
+[deciders.firm]
+kind = "rule_based"
+
+[macro_spec.mode]
+kind = "historical"
+path = "data/macro/us_2017_2024.csv"
+start = 0
+
+# COVID-19: March 2020 = simulation month 38 (2017-01 is month 0). The parameters below are knobs, not measurements.
+# They are meant to be set so that simulated pandemic deaths over 2020-2022 are about 954,000 per 330M people
+# (NCHS underlying-cause COVID-19 deaths: 350,831 + 416,893 + 186,552) and elective care falls sharply for about
+# two months. UNVERIFIED: attack_rate 0.6 and the 36-month duration are placeholders for the calibrator; the
+# IFR age table is params/health/health_infection.toml (health.pandemic.ifr.*), which has no vaccine effect.
+[[macro_spec.shocks]]
+month = 38
+[macro_spec.shocks.kind]
+type = "pandemic"
+attack_rate = 0.6
+ifr_by_age_ref = "health.pandemic.ifr"
+duration_months = 36
+elective_suspension_months = 2
+capacity_surge = 0.1
+
+# 2020-01 (month 36): employer mandate indexed: $2,570; affordability 9.78% (Rev. Proc. 2019-29).
+[[policy.changes]]
+month = 36
+label = "2020: employer shared-responsibility payment $2,570, affordability 9.78%"
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 257000
+affordability_pct = 0.0978
+
+# 2020-03 (month 38): Medicaid continuous enrollment begins; see the param_overrides entries at the end.
+
+# 2021-01 (month 48): hospital price transparency rule takes effect; employer mandate $2,700, 9.83% (Rev. Proc. 2020-36).
+[[policy.changes]]
+month = 48
+label = "2021: hospital price transparency rule in force; employer payment $2,700, affordability 9.83%"
+[policy.changes.patch.prices]
+posted_prices = true
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 270000
+affordability_pct = 0.0983
+
+# 2021-04 (month 51): ARPA enhanced premium credits take effect for 2021 and 2022 (see the param_overrides entries at the end).
+
+# 2022-01 (month 60): No Surprises Act protections; employer mandate $2,750, 9.61% (Rev. Proc. 2021-36).
+[[policy.changes]]
+month = 60
+label = "2022: No Surprises Act in force; employer payment $2,750, affordability 9.61%"
+[policy.changes.patch.prices]
+surprise_billing_protection = true
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 275000
+affordability_pct = 0.0961
+
+# 2023-01 (month 72): employer mandate $2,880, affordability 9.12% (Rev. Proc. 2022-34).
+# 2023-04 (month 75): Medicaid continuous enrollment ends, unwinding begins (see the param_overrides entries at the end).
+[[policy.changes]]
+month = 72
+label = "2023: employer shared-responsibility payment $2,880, affordability 9.12%"
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 288000
+affordability_pct = 0.0912
+
+# ---------------------------------------------------------------------------------------------------------
+# Time-varying parameters (policy.changes may carry `param_overrides`; `param_schedule` gives values by
+# calendar year, from January of that year). Components re-read their parameters when a change fires.
+# ---------------------------------------------------------------------------------------------------------
+
+# 2020-03 (month 38): Medicaid continuous enrollment (FFCRA) begins, so procedural disenrollment all but stops
+# (the parameter's lower bound is 0.002 a month). 2023-04 (month 75): the unwinding restores the usual rate.
+[[policy.changes]]
+month = 38
+label = "2020-03: Medicaid continuous enrollment (FFCRA)"
+[policy.changes.param_overrides]
+"coverage.medicaid.procedural_loss_monthly" = 0.002
+
+[[policy.changes]]
+month = 75
+label = "2023-04: Medicaid continuous enrollment ends, unwinding begins"
+[policy.changes.param_overrides]
+"coverage.medicaid.procedural_loss_monthly" = 0.006
+
+# 2021-04 (month 51): ARPA enhanced premium credits (no 400% FPL cliff, 8.5% cap), extended by the IRA.
+[[policy.changes]]
+month = 51
+label = "2021-04: ARPA enhanced premium tax credits"
+[policy.changes.param_overrides]
+"coverage.aca.enhanced_subsidies" = 1.0
+
+# Medicaid expansion adds states (ID, UT, NE 2020; OK, MO 2021; SD, NC 2023): the share of regions that expanded.
+[[param_schedule]]
+key = "coverage.medicaid.expansion_share"
+[param_schedule.values]
+"2019" = 0.67
+"2020" = 0.71
+"2021" = 0.75
+"2023" = 0.80
+
+# Not encoded because the parameter's [low, high] is a single point today (widen the range, then enable):
+#   coverage.fpl.single_dollars / coverage.fpl.per_additional_dollars: poverty guidelines 2019 12,490 / 4,420;
+#     2020 12,760 / 4,480; 2021 12,880 / 4,540; 2022 13,590 / 4,720; 2023 14,580 / 5,140 (the 2019 coverage year
+#     uses the 2018 guidelines for marketplace subsidies).
+#   coverage.aca.pct_orig_0..6 / pct_enh_0..6: applicable-percentage tables by year.
+#   coverage.aca.mandate_penalty: $0 throughout.
+# [[param_schedule]]
+# key = "coverage.fpl.single_dollars"
+# [param_schedule.values]
+# "2019" = 12490
+# "2020" = 12760
+# "2021" = 12880
+# "2022" = 13590
+# "2023" = 14580

@@ -1,0 +1,154 @@
+# healthsim health model parameters: health_frailty
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.frailty.mean_by_age.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a25"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a35"
+value = 0.04
+low = 0.028
+high = 0.052
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a45"
+value = 0.07
+low = 0.049
+high = 0.091
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a55"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a65"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a75"
+value = 0.25
+low = 0.175
+high = 0.325
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a85"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.mean_by_age.a95"
+value = 0.55
+low = 0.385
+high = 0.715
+unit = "frailty index 0..1"
+source = "Frailty index by age (population surveys, e.g. NHANES/HRS deficit-accumulation indices), rounded"
+evidence = "estimated"
+note = "Mean frailty index for the age."
+
+[[param]]
+key = "health.frailty.trait_sd"
+value = 0.03
+low = 0.01
+high = 0.08
+unit = "index units"
+source = "none; guess"
+evidence = "assumption"
+note = "Standard deviation of the persistent personal frailty trait."
+
+[[param]]
+key = "health.frailty.relaxation_monthly"
+value = 0.1
+low = 0.03
+high = 0.3
+unit = "per month"
+source = "none; guess"
+evidence = "assumption"
+note = "Monthly relaxation of excess frailty towards its target."
+
+[[param]]
+key = "health.frailty.excess_per_serious_condition"
+value = 0.04
+low = 0.01
+high = 0.1
+unit = "index units"
+source = "none; guess"
+evidence = "assumption"
+note = "Frailty added per serious active condition."
+
+[[param]]
+key = "health.frailty.excess_per_dementia_stage"
+value = 0.08
+low = 0.03
+high = 0.15
+unit = "index units"
+source = "none; guess"
+evidence = "assumption"
+note = "Frailty added per dementia stage."
+
+[[param]]
+key = "health.frailty.excess_per_disability"
+value = 0.2
+low = 0.05
+high = 0.4
+unit = "index per unit disability"
+source = "none; guess"
+evidence = "assumption"
+note = "Frailty added per unit of permanent disability weight."
+

@@ -1,0 +1,91 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.adj.resubmission_success"
+value = 0.7
+low = 0.0
+high = 0.95
+unit = "share of administrative denials"
+source = "KFF 2023 (most initial denials are administrative and resolved without the patient); guess"
+evidence = "assumption"
+note = "Share of administrative denials the provider resolves before the patient is involved."
+
+[[param]]
+key = "coverage.adj.policy_reference_multiple"
+value = 1.5
+low = 1.0
+high = 3.0
+unit = "x Medicare"
+source = "Reference-based pricing employer plans typically pay 120-250% of Medicare; guess"
+evidence = "assumption"
+note = "Cap on shoppable private claims when the policy imposes reference pricing."
+
+[[param]]
+key = "coverage.adj.fraud_shutter_rate"
+value = 0.005
+low = 0.001
+high = 0.05
+unit = "share of claims"
+source = "none; guess"
+evidence = "assumption"
+note = "A bearer is shut only if the catches are also at least this share of its claims (a rate, so size does not matter)."
+
+[[param]]
+key = "coverage.cap.adjust_r2"
+value = 0.25
+low = 0.1
+high = 0.5
+unit = "R-squared"
+source = "CMS-HCC risk adjustment explains roughly 10-30% of individual cost variation (Pope et al. 2011); range as in task"
+evidence = "assumption"
+note = "How well capitation payments track expected cost; the rest is room for favorable selection."
+
+[[param]]
+key = "coverage.choice.care_value_share"
+value = 1.0
+low = 0.3
+high = 2.0
+unit = "value per dollar of extra care"
+source = "Finkelstein, Hendren and Luttmer 2019 value Medicaid at a fraction of its cost for the poor, while effective care is worth more than it costs; midpoint is a guess"
+evidence = "assumption"
+note = "Value to the household of care it would not get uninsured, per dollar of that care."
+
+[[param]]
+key = "coverage.choice.risk_perception"
+value = 0.5
+low = 0.2
+high = 1.0
+unit = "share of own risk deviation perceived"
+source = "Handel and Kolstad 2015 (consumers misperceive own risk and plan value); Bundorf et al. on risk-type knowledge; the value is a guess"
+evidence = "assumption"
+note = "People expect their own cost to differ from the average by this share of its true difference; 1 means perfect foresight."
+
+[[param]]
+key = "coverage.adj.overhead_share"
+value = 0.6
+low = 0.3
+high = 0.9
+unit = "share of administrative load"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of the premium's administrative load incurred as monthly overhead; the rest is incurred per claim."
+
+[[param]]
+key = "coverage.fin.median_income"
+value = 80000
+low = 60000
+high = 100000
+unit = "USD per household"
+source = "Census Bureau, Income in the United States 2023: median household income $80,610"
+evidence = "measured"
+note = "Reference income for income-scaled cost sharing."
+
+[[param]]
+key = "coverage.adj.pa_services"
+value = 1
+low = 0
+high = 1
+unit = "0 or 1"
+source = "none; guess"
+evidence = "assumption"
+note = "Prior authorization applies to imaging, surgery, brand and specialty drugs, chemotherapy and rehabilitation (a fixed service list); 0 turns it off."

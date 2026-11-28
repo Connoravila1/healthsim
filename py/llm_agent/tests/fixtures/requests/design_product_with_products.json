@@ -1,0 +1,54 @@
+{
+  "type": "design_product",
+  "firm": {
+    "id": 2,
+    "capital": 2500000000,
+    "products": [
+      {
+        "id": 11,
+        "terms": "major medical, broad network",
+        "enrollees": 18000,
+        "annual_premium": 540000,
+        "loss_ratio": 0.93,
+        "profit": -120000000
+      }
+    ],
+    "launch_cost": 50000000,
+    "competitors": 3
+  },
+  "legal_notes": [],
+  "template": {
+    "name": "Template",
+    "scope": {
+      "services": [],
+      "conditions": [],
+      "network": {
+        "kind": "broad"
+      },
+      "regions": []
+    },
+    "payment": {
+      "kind": "fee_for_service"
+    },
+    "trigger": {
+      "kind": "medical_bill"
+    },
+    "cost_sharing": {
+      "deductible": 150000,
+      "coinsurance": 0.2,
+      "copay_primary": 3000,
+      "oop_max": 800000,
+      "income_scaled": false
+    },
+    "duration": {
+      "kind": "annual"
+    },
+    "pricing": {
+      "kind": "age_banded",
+      "max_ratio": 3.0
+    },
+    "portability": "none",
+    "warranty_days": 0,
+    "bundled": []
+  }
+}

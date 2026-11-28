@@ -1,0 +1,35 @@
+{
+  "type": "set_price",
+  "provider": {
+    "id": 3,
+    "kind": "independent primary care",
+    "region": 1,
+    "utilization": 1.15,
+    "cash": 24000000,
+    "payer_mix": [
+      0.55,
+      0.3,
+      0.1,
+      0.05
+    ]
+  },
+  "service": "primary_care",
+  "current_price": 18000,
+  "cost_per_unit": 12000,
+  "units_last_year": 5200,
+  "competitors": [
+    {
+      "price": 16500,
+      "utilization": 0.8
+    },
+    {
+      "price": 21000,
+      "utilization": null
+    }
+  ],
+  "constraints": {
+    "max_price": 40000,
+    "must_post": true,
+    "single_price": false
+  }
+}

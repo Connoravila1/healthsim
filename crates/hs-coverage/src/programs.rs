@@ -1,0 +1,421 @@
+//! Public programs: eligibility, fee schedules, enrollment and the state budget squeeze.
+//!
+//! Programs are products with `Owner::Program`, created once at start. Which of them are *active* depends on
+//! the policy in force this month (so a timeline switching from the current system to single payer changes who
+//! is enrolled in the transition month). Enrollment is a holding that is renewed monthly while the person
+//! stays eligible, which is what makes Medicaid churn a visible mechanism.
+
+use crate::Coverage;
+use crate::actuarial::Terms;
+use crate::state::Source;
+use crate::util::{interp, money, salt, u01};
+use hs_core::care::ServiceLine;
+use hs_core::ctx::Ctx;
+use hs_core::ids::{PersonId, ProductId};
+use hs_core::macroecon::Regime;
+use hs_core::people::{HolderRole, Holding, People, PersonFlags};
+use hs_core::policy::{PublicCoverage, RateSetting, SafetyNet};
+use hs_core::rng::StreamKind;
+use hs_core::units::{Money, Month};
+use hs_market_api::PublicProgram;
+
+impl Coverage {
+    /// Is a public program running under the policy in force?
+    pub fn program_active(&self, program: PublicProgram) -> bool {
+        match program {
+            PublicProgram::Medicare => matches!(self.pol.coverage, PublicCoverage::CurrentUs { medicare: true, .. }),
+            PublicProgram::Medicaid => self.medicaid_on(),
+            PublicProgram::SinglePayer => matches!(self.pol.coverage, PublicCoverage::SinglePayer),
+            PublicProgram::UniversalBasic => matches!(self.pol.coverage, PublicCoverage::UniversalBasic),
+            PublicProgram::UniversalCatastrophic => matches!(self.pol.coverage, PublicCoverage::UniversalCatastrophic { .. }),
+            PublicProgram::Backstop => matches!(self.pol.safety_net, SafetyNet::BornSickBackstop),
+            PublicProgram::OtherDirect => true,
+        }
+    }
+
+    /// Medicaid (or the Medicaid-like safety net) is running.
+    pub(crate) fn medicaid_on(&self) -> bool {
+        matches!(self.pol.coverage, PublicCoverage::CurrentUs { medicaid: true, .. }) || self.medicaid_like_only()
+    }
+
+    /// The Medicaid-like safety net runs without a Medicaid program of its own (so it is expanded everywhere).
+    pub(crate) fn medicaid_like_only(&self) -> bool {
+        matches!(self.pol.safety_net, SafetyNet::MedicaidLike) && !matches!(self.pol.coverage, PublicCoverage::CurrentUs { medicaid: true, .. } | PublicCoverage::SinglePayer)
+    }
+
+    /// ACA credits and cost-sharing reductions are on.
+    pub(crate) fn aca_on(&self) -> bool {
+        matches!(self.pol.coverage, PublicCoverage::CurrentUs { aca_subsidies: true, .. })
+    }
+
+    /// How accessible coverage is to a person without a job, `0..=1`, for the population crate's retirement
+    /// hook (job lock before 65). Universal regimes give 1 (0.9 for a catastrophic-only tier); Medicaid-eligible
+    /// people get 1; otherwise it is the affordability of the regional benchmark individual premium after any
+    /// premium tax credit: `1 - premium / (unaffordable_share x household income)`, clamped, and halved
+    /// where insurers need not issue to everyone.
+    pub fn pre65_access(&self, people: &People, person: PersonId, now: Month, unaffordable_share: f64) -> f32 {
+        match self.pol.coverage {
+            PublicCoverage::SinglePayer | PublicCoverage::UniversalBasic | PublicCoverage::MandateSubsidy => return 1.0,
+            PublicCoverage::UniversalCatastrophic { .. } => return 0.9,
+            _ => {}
+        }
+        if self.medicaid_on() && self.medicaid_eligible(people, person, now) {
+            return 1.0;
+        }
+        let income = people.household_income(people.household[person.idx()]).dollars();
+        if income <= 1.0 {
+            return 0.0;
+        }
+        let bench = self.benchmark.get(self.region_of(people, person)).copied().unwrap_or(0.0);
+        let net = match self.ptc_contribution(self.fpl_ratio(people, person)) {
+            Some(share) => (share * income).min(bench),
+            None => bench,
+        };
+        let mut a = (1.0 - net / (unaffordable_share.max(0.01) * income)).clamp(0.0, 1.0);
+        if !self.pol.insurance.guaranteed_issue {
+            a *= 0.5;
+        }
+        a as f32
+    }
+
+    /// Federal poverty level for a household of `size` (dollars), indexed with consumer prices.
+    pub fn fpl(&self, size: usize) -> f64 {
+        (self.p.fpl_single_dollars + self.p.fpl_per_additional_dollars * (size.max(1) - 1) as f64) * self.cpi_level
+    }
+
+    /// Household income relative to the poverty level of the household.
+    pub(crate) fn fpl_ratio(&self, people: &People, person: PersonId) -> f64 {
+        let h = people.household[person.idx()];
+        let size = people.living_members(h).count().max(1);
+        people.household_income(h).dollars().max(0.0) / self.fpl(size)
+    }
+
+    /// The Medicare price of one resource unit (dollars) in a region.
+    pub(crate) fn medicare_unit(&self, service: ServiceLine, region: usize) -> f64 {
+        self.p.sched_medicare[service.index()] * self.geo.get(region).copied().unwrap_or(1.0) * self.public_price_level()
+    }
+
+    /// Price level of administered schedules: market inflation less the update drag.
+    pub(crate) fn public_price_level(&self) -> f64 {
+        self.price_level * self.drag_level
+    }
+
+    /// Fee schedule multiple of a program relative to Medicare, or `None` if the program is not running.
+    pub(crate) fn schedule_multiple(&self, program: PublicProgram) -> Option<f64> {
+        if !self.program_active(program) {
+            return None;
+        }
+        let rate_multiple = match self.pol.prices.all_payer_rate_setting {
+            RateSetting::MedicareMultiple { multiple } => Some(multiple as f64),
+            RateSetting::Off => None,
+        };
+        Some(match program {
+            PublicProgram::Medicare => 1.0,
+            PublicProgram::Medicaid => self.p.sched_medicaid_to_medicare * (1.0 - self.squeeze),
+            PublicProgram::SinglePayer => rate_multiple.unwrap_or(self.p.sched_single_payer_multiple),
+            PublicProgram::UniversalBasic => self.p.sched_universal_basic_to_medicare,
+            PublicProgram::UniversalCatastrophic => self.p.sched_catastrophic_to_medicare,
+            PublicProgram::Backstop => self.p.sched_backstop_to_medicare,
+            PublicProgram::OtherDirect => self.p.sched_direct_to_medicare,
+        })
+    }
+
+    /// Administered unit price (dollars) of a program's fee schedule.
+    pub(crate) fn admin_price(&self, program: PublicProgram, service: ServiceLine, region: usize) -> Option<f64> {
+        self.schedule_multiple(program).map(|m| self.medicare_unit(service, region) * m)
+    }
+
+    /// Administrative cost ratio of a program (share of benefits).
+    pub(crate) fn program_admin_ratio(&self, program: PublicProgram) -> f64 {
+        match program {
+            PublicProgram::Medicare => self.p.medicare_admin_ratio,
+            PublicProgram::Medicaid => self.p.public_admin_ratio_medicaid,
+            PublicProgram::SinglePayer => self.p.public_admin_ratio_single_payer,
+            _ => self.p.public_admin_ratio_other,
+        }
+    }
+
+    /// Nominal cost sharing of a public program, with the primary-care copay in dollars.
+    pub(crate) fn program_terms(&self, program: PublicProgram, fpl_ratio: f64, household_income: Money) -> (Terms, f64) {
+        match program {
+            PublicProgram::Medicare => (Terms { ded: self.p.medicare_deductible * self.cpi_level, coins: self.p.medicare_coinsurance, oop_max: f64::INFINITY }, 0.0),
+            PublicProgram::Medicaid => (Terms::FULL, if fpl_ratio > 1.0 { self.p.medicaid_copay } else { 0.0 }),
+            PublicProgram::SinglePayer => (Terms::FULL, self.p.public_single_payer_copay),
+            PublicProgram::UniversalBasic => (Terms { ded: self.p.public_basic_deductible, coins: self.p.public_basic_coinsurance, oop_max: self.p.public_basic_oop_max }, 0.0),
+            PublicProgram::UniversalCatastrophic => {
+                let d = match &self.pol.coverage {
+                    PublicCoverage::UniversalCatastrophic { deductible } => deductible.amount_for(household_income).dollars(),
+                    _ => 0.0,
+                };
+                (Terms { ded: d, coins: self.p.public_catastrophic_coinsurance, oop_max: f64::INFINITY }, 0.0)
+            }
+            PublicProgram::Backstop | PublicProgram::OtherDirect => (Terms::FULL, 0.0),
+        }
+    }
+
+    // ------------------------------------------------------------------ eligibility
+
+    /// Medicare: age, disability after the waiting period, or end-stage renal disease after its waiting period.
+    pub(crate) fn medicare_eligible(&self, people: &People, person: PersonId, now: Month) -> bool {
+        if !self.program_active(PublicProgram::Medicare) {
+            return false;
+        }
+        let i = person.idx();
+        if people.age_years(person, now) >= hs_core_age(&self.medicare_age) {
+            return true;
+        }
+        let wait = |since: Option<Month>, months: f64| since.is_some_and(|s| now.since(s) as f64 >= months);
+        wait(self.pc.disability_since[i], self.p.medicare_disability_wait_months) || wait(self.pc.esrd_since[i], self.p.medicare_esrd_wait_months)
+    }
+
+    /// Medicaid or CHIP by age group, household income, region expansion and (for the aged and disabled) assets.
+    pub(crate) fn medicaid_eligible(&self, people: &People, person: PersonId, now: Month) -> bool {
+        if !self.medicaid_on() {
+            return false;
+        }
+        let i = person.idx();
+        let age = people.age_years(person, now);
+        let ratio = self.fpl_ratio(people, person);
+        let region = people.region[i].idx().min(self.n_regions - 1);
+        let cut = 1.0 - self.squeeze;
+        if age < 19 {
+            return ratio <= self.p.medicaid_child_fpl * cut;
+        }
+        if age >= 65 || people.disability[i] as f64 >= self.p.medicare_disability_threshold {
+            return ratio <= self.p.medicaid_aged_disabled_fpl && people.assets[i].dollars() <= self.p.medicaid_aged_disabled_asset_limit;
+        }
+        let expanded = self.expansion.get(region).copied().unwrap_or(false) || self.medicaid_like_only();
+        let limit = if expanded {
+            self.p.medicaid_adult_fpl_expansion * cut
+        } else if self.has_child_in_household(people, person, now) {
+            self.p.medicaid_parent_fpl_non_expansion * cut
+        } else {
+            0.0
+        };
+        ratio <= limit
+    }
+
+    pub(crate) fn has_child_in_household(&self, people: &People, person: PersonId, now: Month) -> bool {
+        people.living_members(people.household[person.idx()]).any(|m| m != person && people.age_years(m, now) < 19)
+    }
+
+    /// Medicaid take-up draw for a person in a given period: eligible people enroll with the group's participation rate.
+    pub(crate) fn medicaid_takes_up(&self, ctx: &Ctx, people: &People, person: PersonId, period: u32) -> bool {
+        let child = people.age_years(person, ctx.month) < 19;
+        let rate = if child { self.p.medicaid_takeup_child } else { self.p.medicaid_takeup_adult };
+        u01(&ctx.seeds, StreamKind::Decision, person.raw(), period, salt::MEDICAID_TAKEUP) < rate
+    }
+
+    /// A deterministic person-level flag for a direct-care program (veterans, IHS, military).
+    pub(crate) fn has_direct_care(&self, ctx: &Ctx, people: &People, person: PersonId, now: Month) -> bool {
+        people.age_years(person, now) >= 18 && u01(&ctx.seeds, StreamKind::Population, person.raw(), 0, salt::AFFINITY) < self.p.public_other_direct_share
+    }
+
+    // ------------------------------------------------------------------ ACA
+
+    /// Expected contribution as a share of income for a household at `ratio` of the poverty level, or `None`
+    /// if no premium tax credit is available.
+    pub(crate) fn ptc_contribution(&self, ratio: f64) -> Option<f64> {
+        if !self.aca_on() || ratio < 1.0 {
+            return None;
+        }
+        let enhanced = self.p.aca_enhanced_subsidies >= 0.5;
+        let (xs, ys) = if enhanced { (&self.p.aca_fpl_enh, &self.p.aca_pct_enh) } else { (&self.p.aca_fpl_orig, &self.p.aca_pct_orig) };
+        if !enhanced && ratio > xs[xs.len() - 1] {
+            return None;
+        }
+        Some(interp(xs, ys, ratio))
+    }
+
+    /// Cost-sharing reduction actuarial-value target (percent) for the household, if any.
+    pub(crate) fn csr_target(&self, ratio: f64) -> u8 {
+        if !self.aca_on() || ratio < 1.0 {
+            return 0;
+        }
+        if ratio <= 1.5 {
+            (self.p.aca_csr_av_150 * 100.0).round() as u8
+        } else if ratio <= 2.0 {
+            (self.p.aca_csr_av_200 * 100.0).round() as u8
+        } else if ratio <= 2.5 {
+            (self.p.aca_csr_av_250 * 100.0).round() as u8
+        } else {
+            0
+        }
+    }
+
+    // ------------------------------------------------------------------ holdings
+
+    /// The product id of a program.
+    pub fn program_product(&self, program: PublicProgram) -> ProductId {
+        self.prog_product[crate::program_index(program)]
+    }
+
+    /// Give a person (or extend) coverage by `product` through month `through` (exclusive).
+    pub(crate) fn grant(&self, people: &mut People, person: PersonId, product: ProductId, role: HolderRole, now: Month, through: Month) {
+        let i = person.idx();
+        if let Some(h) = people.coverage[i].iter_mut().find(|h| h.product == product && h.holder_role == role && h.paid_through >= now) {
+            if through > h.paid_through {
+                h.paid_through = through;
+            }
+            return;
+        }
+        people.add_holding(person, Holding { product, holder_role: role, start: now, paid_through: through });
+    }
+
+    /// End the person's coverage by `product` effective `now` (the person is no longer covered this month).
+    pub(crate) fn revoke(&self, people: &mut People, person: PersonId, product: ProductId, now: Month) {
+        for h in people.coverage[person.idx()].iter_mut().filter(|h| h.product == product) {
+            if h.paid_through > now {
+                h.paid_through = now.max(h.start);
+            }
+        }
+    }
+
+    /// Is there a holding of `product` that is current or ran out exactly now (the renewal case)?
+    pub(crate) fn renewable(&self, people: &People, person: PersonId, product: ProductId, now: Month) -> bool {
+        people.coverage[person.idx()].iter().any(|h| h.product == product && h.start <= now && h.paid_through >= now && h.paid_through > h.start)
+    }
+
+    // ------------------------------------------------------------------ monthly program maintenance
+
+    /// Enroll, renew or drop one person's public coverage for this month. Returns `true` if the person ends
+    /// the step with public coverage that pays as primary or secondary.
+    pub(crate) fn program_step(&mut self, ctx: &Ctx, people: &mut People, person: PersonId, annual: bool) -> bool {
+        let now = ctx.month;
+        let i = person.idx();
+        let next = now + 1;
+        let mut covered = false;
+        let year = ctx.year().0;
+        // Universal programs: automatic enrollment of every resident while the program runs.
+        for (prog, on) in [
+            (PublicProgram::SinglePayer, matches!(self.pol.coverage, PublicCoverage::SinglePayer)),
+            (PublicProgram::UniversalBasic, matches!(self.pol.coverage, PublicCoverage::UniversalBasic)),
+            (PublicProgram::UniversalCatastrophic, matches!(self.pol.coverage, PublicCoverage::UniversalCatastrophic { .. })),
+        ] {
+            let pid = self.program_product(prog);
+            if on {
+                self.grant(people, person, pid, HolderRole::Primary, now, next);
+                covered = true;
+            } else if self.renewable(people, person, pid, now) {
+                self.revoke(people, person, pid, now);
+            }
+        }
+        // Medicare.
+        let mcp = self.program_product(PublicProgram::Medicare);
+        if self.medicare_eligible(people, person, now) {
+            self.grant(people, person, mcp, HolderRole::Primary, now, next);
+            covered = true;
+        } else if self.renewable(people, person, mcp, now) {
+            self.revoke(people, person, mcp, now);
+        }
+        // Medicaid: renewal needs an income check; new enrollment needs eligibility, take-up and no private primary coverage.
+        let mdp = self.program_product(PublicProgram::Medicaid);
+        let enrolled = self.renewable(people, person, mdp, now);
+        if enrolled {
+            let procedural = u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_CHURN) < self.p.medicaid_procedural_loss_monthly;
+            if self.medicaid_eligible(people, person, now) && !procedural {
+                self.grant(people, person, mdp, HolderRole::Primary, now, next);
+                covered = true;
+            } else {
+                self.revoke(people, person, mdp, now);
+            }
+        } else if self.medicaid_on() {
+            let has_private = people.active_holdings(person, now).any(|h| {
+                let p = &self.products[h.product.idx()];
+                p.segment != crate::product::Segment::Public
+            });
+            if !has_private {
+                let eligible = self.medicaid_eligible(people, person, now);
+                let prior_covered = self.pc.uninsured_months[i] > 0 || annual;
+                if eligible && prior_covered {
+                    let draw = if annual {
+                        self.medicaid_takes_up(ctx, people, person, year)
+                    } else {
+                        u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_REENROLL) < self.p.medicaid_reenroll_monthly
+                    };
+                    if draw {
+                        self.grant(people, person, mdp, HolderRole::Primary, now, next);
+                        covered = true;
+                    }
+                }
+            }
+        } else if self.renewable(people, person, mdp, now) {
+            self.revoke(people, person, mdp, now);
+        }
+        // Direct-care programs.
+        let odp = self.program_product(PublicProgram::OtherDirect);
+        if self.has_direct_care(ctx, people, person, now) {
+            self.grant(people, person, odp, HolderRole::Primary, now, next);
+            covered = true;
+        }
+        // Backstop account.
+        let bsp = self.program_product(PublicProgram::Backstop);
+        if self.renewable(people, person, bsp, now) && !self.program_active(PublicProgram::Backstop) {
+            self.revoke(people, person, bsp, now);
+        } else if self.program_active(PublicProgram::Backstop)
+            && self.backstop_funded.get(i).copied().unwrap_or(false)
+            && self.pc.status_acct[i].0 > 0
+        {
+            self.grant(people, person, bsp, HolderRole::Primary, now, next);
+            covered = true;
+        }
+        if covered {
+            self.pc.source[i] = match self.pc.source[i] {
+                Source::None => Source::Public,
+                s => s,
+            };
+        }
+        covered
+    }
+
+    /// Fund backstop accounts for children born with a congenital condition. Returns how many were funded.
+    pub(crate) fn fund_backstop(&mut self, ctx: &mut Ctx, people: &People) -> usize {
+        if !self.program_active(PublicProgram::Backstop) {
+            return 0;
+        }
+        if self.backstop_funded.len() < people.len() {
+            self.backstop_funded.resize(people.len(), false);
+        }
+        let deposit = money(self.p.public_backstop_deposit * self.cpi_level);
+        let mut n = 0;
+        for id in people.alive_ids() {
+            let i = id.idx();
+            if self.backstop_funded[i] || !people.flags[i].contains(PersonFlags::CONGENITAL) || people.age_years(id, ctx.month) >= 18 {
+                continue;
+            }
+            self.backstop_funded[i] = true;
+            self.pc.status_acct[i] += deposit;
+            self.gov.deposit_month += deposit;
+            ctx.sink.life_event(id, ctx.month, hs_core::metrics::LifeEventKind::CoverageChange, "backstop account funded at birth", Some(deposit));
+            n += 1;
+        }
+        n
+    }
+
+    // ------------------------------------------------------------------ state budget squeeze
+
+    /// Update the state-budget squeeze from the macro regime: states must balance budgets, so recessions cut
+    /// optional eligibility and provider rates, partly offset by federal aid.
+    pub(crate) fn update_squeeze(&mut self, ctx: &Ctx) {
+        let raw = match ctx.macro_state().regime {
+            Regime::Expansion => 0.0,
+            Regime::Recession => self.p.medicaid_squeeze_recession,
+            Regime::Crisis => self.p.medicaid_squeeze_crisis,
+            Regime::Recovery => 0.5 * self.p.medicaid_squeeze_recession,
+        };
+        let target = raw * (1.0 - self.p.medicaid_federal_backstop);
+        // Budgets adjust gradually, faster on the way down than back up.
+        let speed = if target > self.squeeze { 0.25 } else { 0.08 };
+        self.squeeze += (target - self.squeeze) * speed;
+    }
+
+    /// Region of a person as a checked index.
+    pub(crate) fn region_of(&self, people: &People, person: PersonId) -> usize {
+        people.region[person.idx()].idx().min(self.n_regions - 1)
+    }
+
+}
+
+fn hs_core_age(a: &f64) -> u32 {
+    *a as u32
+}

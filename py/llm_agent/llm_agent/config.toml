@@ -1,0 +1,58 @@
+# Defaults of the LLM decision service. Command-line flags override [service];
+# a scenario's `DeciderKind::Llm.model` is passed as `--model`.
+# Use `--config PATH` for another file, `--pricing PATH` for another price table only.
+
+[service]
+# Default model when neither the scenario nor --model names one. Any model id
+# works; pick a cheaper one for large samples, a stronger one for small runs.
+# Exact IDs (no date suffixes): claude-sonnet-5-5, claude-opus-5-5, claude-fable-5-2, claude-haiku-5-5.
+model = "claude-sonnet-5-5"
+# Reasoning depth: low | medium | high | xhigh | max. Sent as output_config.effort
+# (thinking itself is never configured: Opus/Sonnet/Fable 5.x always think adaptively).
+effort = "medium"
+# Maximum API calls in flight at once.
+concurrency = 8
+# Output budget per call (thinking + the answer).
+max_tokens = 16000
+# Stop issuing calls once the estimated cost reaches this many USD (0 = no limit).
+max_cost_usd = 0.0
+# Model-name prefixes that get server-side refusal fallbacks
+# (beta server-side-fallback-2026-07-01, fallbacks="default"). Haiku 5.5 has
+# no server-side fallback and returns a 400 if it is sent, so it is not listed.
+fallback_prefixes = ["claude-opus-5", "claude-sonnet-5", "claude-fable-5"]
+
+# Price table, US dollars per million tokens. Approximate: used only by the
+# cost guard and the usage report, never to bill. Evidence grade: Measured from
+# the published price list at the time of writing (cache multipliers likewise);
+# the server-side fallback model's cost on a refusal is not separated out.
+#   cache_read_multiplier / cache_write_multiplier scale the input price.
+[prices."claude-sonnet-5-5"]
+input = 2.00
+output = 10.00
+cache_read_multiplier = 0.05
+cache_write_multiplier = 1.25
+
+[prices."claude-opus-5-5"]
+input = 4.00
+output = 20.00
+cache_read_multiplier = 0.05
+cache_write_multiplier = 1.25
+
+[prices."claude-fable-5-2"]
+input = 8.00
+output = 40.00
+cache_read_multiplier = 0.025
+cache_write_multiplier = 1.25
+
+[prices."claude-haiku-5-5"]
+input = 0.10
+output = 0.50
+cache_read_multiplier = 0.10
+cache_write_multiplier = 1.25
+
+# Used for any model id not listed above. Set high on purpose, so the guard errs on the safe side.
+[prices."default"]
+input = 8.00
+output = 40.00
+cache_read_multiplier = 0.10
+cache_write_multiplier = 1.25

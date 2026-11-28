@@ -1,0 +1,623 @@
+# healthsim health model parameters: health_injury
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.injury.minor_per1000.a0"
+value = 109.09090909
+low = 76.36363636
+high = 141.81818182
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a15"
+value = 136.36363636
+low = 95.45454545
+high = 177.27272727
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a25"
+value = 109.09090909
+low = 76.36363636
+high = 141.81818182
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a35"
+value = 90.90909091
+low = 63.63636364
+high = 118.18181818
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a45"
+value = 81.81818182
+low = 57.27272727
+high = 106.36363636
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a55"
+value = 72.72727273
+low = 50.90909091
+high = 94.54545455
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a65"
+value = 63.63636364
+low = 44.54545455
+high = 82.72727273
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a75"
+value = 72.72727273
+low = 50.90909091
+high = 94.54545455
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a85"
+value = 90.90909091
+low = 63.63636364
+high = 118.18181818
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.a95"
+value = 90.90909091
+low = 63.63636364
+high = 118.18181818
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Care-seeking minor injuries. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.minor_per1000.male_ratio"
+value = 1.2
+low = 0.84
+high = 1.68
+unit = "ratio male/female"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.injury.moderate_per1000.a0"
+value = 13.04347826
+low = 9.13043478
+high = 16.95652174
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a15"
+value = 17.39130435
+low = 12.17391304
+high = 22.60869565
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a25"
+value = 13.04347826
+low = 9.13043478
+high = 16.95652174
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a35"
+value = 10.43478261
+low = 7.30434783
+high = 13.56521739
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a45"
+value = 8.69565217
+low = 6.08695652
+high = 11.30434783
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a55"
+value = 8.69565217
+low = 6.08695652
+high = 11.30434783
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a65"
+value = 8.69565217
+low = 6.08695652
+high = 11.30434783
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a75"
+value = 10.43478261
+low = 7.30434783
+high = 13.56521739
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a85"
+value = 13.04347826
+low = 9.13043478
+high = 16.95652174
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.a95"
+value = 13.04347826
+low = 9.13043478
+high = 16.95652174
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.moderate_per1000.male_ratio"
+value = 1.3
+low = 0.91
+high = 1.82
+unit = "ratio male/female"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.injury.major_per1000.a0"
+value = 1.42857143
+low = 1.0
+high = 1.85714286
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a15"
+value = 2.85714286
+low = 2.0
+high = 3.71428571
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a25"
+value = 3.33333333
+low = 2.33333333
+high = 4.33333333
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a35"
+value = 2.85714286
+low = 2.0
+high = 3.71428571
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a45"
+value = 3.33333333
+low = 2.33333333
+high = 4.33333333
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a55"
+value = 3.80952381
+low = 2.66666667
+high = 4.95238095
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a65"
+value = 4.76190476
+low = 3.33333333
+high = 6.19047619
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a75"
+value = 9.52380952
+low = 6.66666667
+high = 12.38095238
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a85"
+value = 20.95238095
+low = 14.66666667
+high = 27.23809524
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.a95"
+value = 26.66666667
+low = 18.66666667
+high = 34.66666667
+unit = "per 1000 per year (female)"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Hospitalised injuries, including hip fracture. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.injury.major_per1000.male_ratio"
+value = 1.1
+low = 0.77
+high = 1.54
+unit = "ratio male/female"
+source = "NEISS/NHAMCS/HCUP injury visit and hospitalisation rates, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.injury.minor_share_primary_care"
+value = 0.25
+low = 0.1
+high = 0.4
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.minor_share_telehealth"
+value = 0.05
+low = 0.0
+high = 0.2
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.minor_share_urgent_care"
+value = 0.4
+low = 0.2
+high = 0.55
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+note = "The rest go to the emergency department."
+
+[[param]]
+key = "health.injury.moderate_surgery_share"
+value = 0.25
+low = 0.1
+high = 0.4
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.hip_fracture_share_65plus"
+value = 0.35
+low = 0.2
+high = 0.5
+unit = "fraction of major injuries"
+source = "HCUP hip fracture shares, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a0"
+value = 0.04
+low = 0.028
+high = 0.052
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a15"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a25"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a35"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a45"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a55"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a65"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a75"
+value = 0.06
+low = 0.042
+high = 0.078
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a85"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_treated.a95"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "death probability"
+source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a0"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a15"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a25"
+value = 0.4
+low = 0.28
+high = 0.52
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a35"
+value = 0.42
+low = 0.294
+high = 0.546
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a45"
+value = 0.45
+low = 0.315
+high = 0.585
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a55"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a65"
+value = 0.55
+low = 0.385
+high = 0.715
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a75"
+value = 0.65
+low = 0.455
+high = 0.845
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a85"
+value = 0.75
+low = 0.525
+high = 0.975
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_case_fatality_untreated.a95"
+value = 0.85
+low = 0.595
+high = 0.99
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_inpatient_days"
+value = 7.0
+low = 4
+high = 10
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.hip_inpatient_days"
+value = 6.0
+low = 4
+high = 9
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.injury.rehab_units"
+value = 10.0
+low = 4
+high = 20
+unit = "sessions"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_disability_treated"
+value = 0.03
+low = 0.01
+high = 0.08
+unit = "disability weight"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.major_disability_failed"
+value = 0.1
+low = 0.04
+high = 0.25
+unit = "disability weight"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.injury.hip_fracture_frailty"
+value = 0.08
+low = 0.02
+high = 0.2
+unit = "frailty index units"
+source = "none; guess"
+evidence = "assumption"
+

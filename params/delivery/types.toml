@@ -1,0 +1,1918 @@
+# hs-delivery parameters: types. See ../README.md. Generated from a table; edit freely afterwards.
+
+[[param]]
+key = "delivery.type.independent_practice.agents_per_100k"
+value = 6.0
+low = 3.0
+high = 9.600000000000001
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.independent_practice.urban_bias"
+value = 0.0
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.size_sigma"
+value = 0.5
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.medicaid_accept"
+value = 0.72
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.independent_practice.medicare_accept"
+value = 0.93
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.independent_practice.admin_frac_base"
+value = 0.06
+low = 0.03
+high = 0.096
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.contract_cost_annual"
+value = 2500
+low = 1250.0
+high = 4000.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.debt_to_assets"
+value = 0.2
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.quality_mean"
+value = 0.58
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.quality_sd"
+value = 0.12
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.chargemaster_mult"
+value = 1.8
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.group_practice.agents_per_100k"
+value = 2.0
+low = 1.0
+high = 3.2
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.group_practice.urban_bias"
+value = 0.4
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.size_sigma"
+value = 0.5
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.medicaid_accept"
+value = 0.8
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.group_practice.medicare_accept"
+value = 0.97
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.group_practice.admin_frac_base"
+value = 0.055
+low = 0.0275
+high = 0.08800000000000001
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.contract_cost_annual"
+value = 6000
+low = 3000.0
+high = 9600.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.debt_to_assets"
+value = 0.3
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.quality_mean"
+value = 0.6
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.quality_sd"
+value = 0.12
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.chargemaster_mult"
+value = 1.8
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.community_hospital.agents_per_100k"
+value = 1.4
+low = 0.7
+high = 2.2399999999999998
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.community_hospital.urban_bias"
+value = 0.2
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.size_sigma"
+value = 0.6
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.medicaid_accept"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.community_hospital.medicare_accept"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.community_hospital.admin_frac_base"
+value = 0.035
+low = 0.0175
+high = 0.05600000000000001
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.contract_cost_annual"
+value = 25000
+low = 12500.0
+high = 40000.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.debt_to_assets"
+value = 0.35
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.quality_mean"
+value = 0.6
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.quality_sd"
+value = 0.12
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.chargemaster_mult"
+value = 3.2
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.academic_hospital.agents_per_100k"
+value = 0.12
+low = 0.06
+high = 0.192
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.academic_hospital.urban_bias"
+value = 1.0
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.size_sigma"
+value = 0.3
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.medicaid_accept"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.academic_hospital.medicare_accept"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.academic_hospital.admin_frac_base"
+value = 0.035
+low = 0.0175
+high = 0.05600000000000001
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.contract_cost_annual"
+value = 60000
+low = 30000.0
+high = 96000.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.debt_to_assets"
+value = 0.35
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.quality_mean"
+value = 0.7
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.quality_sd"
+value = 0.1
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.chargemaster_mult"
+value = 3.5
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.agents_per_100k"
+value = 0.4
+low = 0.2
+high = 0.6400000000000001
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.critical_access_hospital.urban_bias"
+value = -1.0
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.size_sigma"
+value = 0.3
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.medicaid_accept"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.critical_access_hospital.medicare_accept"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.admin_frac_base"
+value = 0.035
+low = 0.0175
+high = 0.05600000000000001
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.contract_cost_annual"
+value = 8000
+low = 4000.0
+high = 12800.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.debt_to_assets"
+value = 0.25
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.quality_mean"
+value = 0.55
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.quality_sd"
+value = 0.12
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.chargemaster_mult"
+value = 2.8
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.agents_per_100k"
+value = 1.8
+low = 0.9
+high = 2.8800000000000003
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.urban_bias"
+value = 0.5
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.size_sigma"
+value = 0.5
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.medicaid_accept"
+value = 0.55
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.medicare_accept"
+value = 0.85
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.admin_frac_base"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.contract_cost_annual"
+value = 6000
+low = 3000.0
+high = 9600.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.debt_to_assets"
+value = 0.4
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.quality_mean"
+value = 0.65
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.quality_sd"
+value = 0.1
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.chargemaster_mult"
+value = 2.5
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.urgent_care.agents_per_100k"
+value = 1.0
+low = 0.5
+high = 1.6
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.urgent_care.urban_bias"
+value = 0.4
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.size_sigma"
+value = 0.5
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.medicaid_accept"
+value = 0.8
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.urgent_care.medicare_accept"
+value = 0.9
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.urgent_care.admin_frac_base"
+value = 0.05
+low = 0.025
+high = 0.08000000000000002
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.contract_cost_annual"
+value = 3000
+low = 1500.0
+high = 4800.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.debt_to_assets"
+value = 0.35
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.quality_mean"
+value = 0.58
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.quality_sd"
+value = 0.12
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.chargemaster_mult"
+value = 1.8
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.retail_clinic.agents_per_100k"
+value = 3.0
+low = 1.5
+high = 4.800000000000001
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.retail_clinic.urban_bias"
+value = 0.3
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.size_sigma"
+value = 0.5
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.medicaid_accept"
+value = 0.85
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.retail_clinic.medicare_accept"
+value = 0.95
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.retail_clinic.admin_frac_base"
+value = 0.02
+low = 0.01
+high = 0.032
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.contract_cost_annual"
+value = 3000
+low = 1500.0
+high = 4800.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.debt_to_assets"
+value = 0.3
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.posts_prices"
+value = 1
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.quality_mean"
+value = 0.58
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.quality_sd"
+value = 0.1
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.chargemaster_mult"
+value = 1.5
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.telehealth.agents_per_100k"
+value = 0.2
+low = 0.1
+high = 0.32000000000000006
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.telehealth.urban_bias"
+value = 0.0
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.size_sigma"
+value = 0.8
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.medicaid_accept"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.telehealth.medicare_accept"
+value = 0.7
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.telehealth.admin_frac_base"
+value = 0.03
+low = 0.015
+high = 0.048
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.contract_cost_annual"
+value = 3000
+low = 1500.0
+high = 4800.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.debt_to_assets"
+value = 0.2
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.posts_prices"
+value = 1
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.quality_mean"
+value = 0.58
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.quality_sd"
+value = 0.12
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.chargemaster_mult"
+value = 1.5
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.ai_clinic.agents_per_100k"
+value = 0.0
+low = 0.0
+high = 0.5
+unit = "model provider agents per 100,000 market population"
+source = "none; AI clinics are absent at the start of the baseline; a scenario may seed some"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.urban_bias"
+value = 0.0
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.size_sigma"
+value = 0.8
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.medicaid_accept"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.ai_clinic.medicare_accept"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.ai_clinic.admin_frac_base"
+value = 0.01
+low = 0.005
+high = 0.016
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.contract_cost_annual"
+value = 2000
+low = 1000.0
+high = 3200.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.debt_to_assets"
+value = 0.2
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.posts_prices"
+value = 1
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.quality_mean"
+value = 0.55
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.quality_sd"
+value = 0.15
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.chargemaster_mult"
+value = 1.5
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.dialysis_center.agents_per_100k"
+value = 1.5
+low = 0.75
+high = 2.4000000000000004
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.dialysis_center.urban_bias"
+value = 0.2
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.size_sigma"
+value = 0.4
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.medicaid_accept"
+value = 0.95
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.dialysis_center.medicare_accept"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.dialysis_center.admin_frac_base"
+value = 0.03
+low = 0.015
+high = 0.048
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.contract_cost_annual"
+value = 6000
+low = 3000.0
+high = 9600.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.debt_to_assets"
+value = 0.45
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.quality_mean"
+value = 0.62
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.quality_sd"
+value = 0.1
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.chargemaster_mult"
+value = 2.0
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.agents_per_100k"
+value = 3.0
+low = 1.5
+high = 4.800000000000001
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.long_term_care_facility.urban_bias"
+value = 0.0
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.size_sigma"
+value = 0.5
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.medicaid_accept"
+value = 0.9
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.long_term_care_facility.medicare_accept"
+value = 0.95
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.admin_frac_base"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.contract_cost_annual"
+value = 4000
+low = 2000.0
+high = 6400.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.debt_to_assets"
+value = 0.4
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.quality_mean"
+value = 0.55
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.quality_sd"
+value = 0.12
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.chargemaster_mult"
+value = 1.8
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.agents_per_100k"
+value = 1.5
+low = 0.75
+high = 2.4000000000000004
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.imaging_lab_center.urban_bias"
+value = 0.5
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.size_sigma"
+value = 0.6
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.medicaid_accept"
+value = 0.8
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.imaging_lab_center.medicare_accept"
+value = 0.9
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.admin_frac_base"
+value = 0.04
+low = 0.02
+high = 0.064
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.contract_cost_annual"
+value = 6000
+low = 3000.0
+high = 9600.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.debt_to_assets"
+value = 0.4
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.warranty_days"
+value = 0
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.posts_prices"
+value = 0
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.quality_mean"
+value = 0.62
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.quality_sd"
+value = 0.1
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.chargemaster_mult"
+value = 1.8
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.agents_per_100k"
+value = 0.03
+low = 0.015
+high = 0.048
+unit = "model provider agents per 100,000 market population"
+source = "AHA Annual Survey / Fast Facts (hospital counts), CMS provider of services files, MedPAC; per-type agent counts are scaled to model agents (each agent aggregates several real small organisations), figures rounded from memory, verify"
+evidence = "estimated"
+note = "Real counts per 100k: hospitals ~1.8 total, ASCs ~1.8, dialysis ~2.3, nursing homes ~4.4, retail pharmacies ~18 (aggregated). Agents aggregate small practices."
+
+[[param]]
+key = "delivery.type.cash_surgical_center.urban_bias"
+value = 0.5
+low = -1.0
+high = 1.0
+unit = "-1 = rural only, +1 = urban skew; scales agents by exp(2*bias*(urbanicity-0.5))"
+source = "none; guess from AHA rural/urban hospital distributions"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.size_sigma"
+value = 0.4
+low = 0.1
+high = 1.2
+unit = "lognormal sigma of provider size within a type"
+source = "none; guess (hospital size distribution is heavy-tailed)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.medicaid_accept"
+value = 0.02
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicaid at the start"
+source = "Decker, Health Affairs 2012 / KFF: about 70-75% of office physicians accept new Medicaid patients; hospitals nearly all"
+evidence = "estimated"
+note = "Annual participation then responds to the administered rate relative to marginal cost."
+
+[[param]]
+key = "delivery.type.cash_surgical_center.medicare_accept"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "probability a provider participates in Medicare at the start"
+source = "KFF: ~93-95% of physicians accept Medicare; hospitals by condition of participation"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.admin_frac_base"
+value = 0.015
+low = 0.0075
+high = 0.024
+unit = "provider billing and collections cost as fraction of revenue when dealing with one payer"
+source = "Himmelstein et al., Health Affairs 2014 (billing and insurance related costs of ~12-14% for practices, ~7-8% hospital revenue under multi-payer); split into base and per-payer parts is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.contract_cost_annual"
+value = 500
+low = 250.0
+high = 800.0
+unit = "USD per payer contract per year (credentialing, contracting, rate loading)"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.debt_to_assets"
+value = 0.35
+low = 0.0
+high = 0.8
+unit = "initial debt as a share of the capital stock"
+source = "AHA / Moody's median hospital debt-to-capitalisation ~0.3-0.4, other types guesses"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.warranty_days"
+value = 90
+low = 0
+high = 365
+unit = "days of complication warranty offered by default"
+source = "Bundled-price surgical centers (e.g. Surgery Center of Oklahoma) post all-inclusive prices; 90 days is a guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.posts_prices"
+value = 1
+low = 0
+high = 1
+unit = "1 if the type posts its prices by choice (cash-price models, retail)"
+source = "structural choice"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.quality_mean"
+value = 0.7
+low = 0.3
+high = 0.85
+unit = "mean latent quality of new providers of the type"
+source = "none; quality is a latent index with no natural unit"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.quality_sd"
+value = 0.1
+low = 0.02
+high = 0.25
+unit = "sd of latent quality within the type"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.chargemaster_mult"
+value = 1.0
+low = 1.0
+high = 5.0
+unit = "chargemaster as a multiple of unit cost"
+source = "RAND hospital price transparency studies and Health Affairs analyses of charge-to-cost ratios (~3-4x for hospitals)"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.independent_practice.target_utilization"
+value = 0.58
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.target_utilization"
+value = 0.76
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.target_utilization"
+value = 0.84
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.target_utilization"
+value = 0.85
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.target_utilization"
+value = 0.38
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.target_utilization"
+value = 0.64
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.urgent_care.target_utilization"
+value = 0.78
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.target_utilization"
+value = 0.78
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.target_utilization"
+value = 0.78
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.target_utilization"
+value = 0.78
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.target_utilization"
+value = 0.82
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.target_utilization"
+value = 0.8
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.target_utilization"
+value = 0.75
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.target_utilization"
+value = 0.65
+low = 0.3
+high = 0.95
+unit = "utilisation at which average cost per unit (and so the price floor) is struck"
+source = "AHA Annual Survey (staffed-bed occupancy about 64%, rural about 40-45%); MGMA (practice capacity use 70-80%); ASC Association (case-room use); rounded and tuned so year-1 margins sit in published ranges"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.independent_practice.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.group_practice.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.community_hospital.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.academic_hospital.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.critical_access_hospital.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ambulatory_surgery_center.cost_level"
+value = 0.62
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.type.urgent_care.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.retail_clinic.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.telehealth.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.ai_clinic.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.dialysis_center.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.long_term_care_facility.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.imaging_lab_center.cost_level"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.type.cash_surgical_center.cost_level"
+value = 0.75
+low = 0.5
+high = 1.5
+unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
+source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+evidence = "estimated"

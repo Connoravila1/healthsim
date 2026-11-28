@@ -1,0 +1,54 @@
+# Baseline: the current US system with every setting at its default.
+# Policy fields not listed here keep the defaults documented in
+# crates/hs-core/src/policy.rs. Money amounts in this file are cents.
+
+name = "baseline_us"
+# Measured year 0 is calendar 2019 (warm-up years 2014 to 2018), so calibration targets for 2019 apply to it.
+start_year = 2026
+description = "The current US system with default settings: the reference every other scenario is compared against."
+
+# Scenarios with the same seed see the same illnesses for the same people
+# (common random numbers), so differences between them come from the system.
+seed = 20261127
+population_size = 100000
+years = 10
+warmup_years = 5
+runs = 100
+regions = 20
+life_history_sample = 200
+
+[policy.initial.coverage]
+kind = "current_us"
+medicare = true
+medicaid = true
+aca_subsidies = true
+
+[policy.initial.emergency]
+emtala = true
+
+[policy.initial.safety_net]
+kind = "charity_only"
+
+[deciders.consumer]
+kind = "rule_based"
+
+[deciders.insurer]
+kind = "rule_based"
+
+[deciders.provider]
+kind = "rule_based"
+
+[deciders.employer]
+kind = "rule_based"
+
+[deciders.firm]
+kind = "rule_based"
+
+# Dated policy changes (month counted from month 0 including warm-up) can be
+# added to simulate a transition, for example:
+#
+# [[policy.changes]]
+# month = 120
+# label = "switch to single payer"
+# [policy.changes.patch.coverage]
+# kind = "single_payer"

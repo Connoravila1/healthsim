@@ -1,0 +1,31 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.sched.update_drag"
+value = 0.015
+low = 0.0
+high = 0.04
+unit = "per year"
+source = "MedPAC: Medicare payment updates have lagged input-cost inflation by about 1-2 points a year"
+evidence = "estimated"
+note = "Medicare schedules grow slower than market prices by this amount each year."
+
+[[param]]
+key = "coverage.public.other_direct_share"
+value = 0.03
+low = 0.01
+high = 0.06
+unit = "share of people"
+source = "VA enrollees about 9 million and Indian Health Service about 2.5 million of 335 million"
+evidence = "estimated"
+note = "Share of people with a direct-care program (veterans, IHS, military) as primary coverage."
+
+[[param]]
+key = "coverage.public.universal_takeup"
+value = 1.0
+low = 0.8
+high = 1.0
+unit = "share"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of residents automatically enrolled in a universal public program."

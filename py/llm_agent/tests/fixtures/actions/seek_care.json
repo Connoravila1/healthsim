@@ -1,0 +1,8 @@
+{
+  "action": {
+    "kind": "go",
+    "option": 0,
+    "type": "care"
+  },
+  "reason": "in network"
+}

@@ -1,0 +1,164 @@
+{
+  "type": "offer_benefits",
+  "employer": {
+    "id": 1,
+    "size_band": "mid",
+    "industry": 4,
+    "sector": "private",
+    "unionized_share": 0.0,
+    "workforce": {
+      "headcount": 80,
+      "full_time": 0,
+      "part_time": 0,
+      "median_wage": 0,
+      "wage_dispersion": 0.0,
+      "age_mix": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_risk_score": 1.0
+    },
+    "finances": {
+      "revenue": 0,
+      "payroll": 0,
+      "health_cost_ytd": 0,
+      "profit_margin": 0.0,
+      "cash": 0
+    },
+    "labor_market": {
+      "vacancy_rate": 0.0,
+      "quit_rate": 0.0,
+      "wage_premium_vs_market": 0.0,
+      "benefits_as_recruiting_weight": 0.0
+    },
+    "objectives": {
+      "cost_weight": 0.2,
+      "retention_weight": 0.2,
+      "productivity_weight": 0.2,
+      "worker_welfare_weight": 0.2,
+      "compliance_risk_aversion": 0.2
+    },
+    "current": {
+      "funding": {
+        "kind": "fully_insured",
+        "carrier": 7
+      },
+      "plan_menu": [
+        {
+          "product": 101,
+          "tier": "ppo",
+          "hsa_contribution": 0
+        }
+      ],
+      "contribution": {
+        "single_share": 0.75,
+        "family_share": 0.5,
+        "flat_amounts": null
+      },
+      "eligibility": {
+        "min_hours": 30,
+        "covers_part_time": false,
+        "covers_spouses": true,
+        "covers_retirees": false
+      },
+      "waiting_period_days": 60,
+      "enrolled": 52,
+      "annual_cost": 31000000
+    },
+    "pass_through": {
+      "last_premium_change": 0.0,
+      "last_wage_adjustment": 0.0,
+      "pass_through_estimate": 0.0
+    },
+    "mandate_penalty_if_no_offer": 10000000
+  },
+  "quotes": [
+    {
+      "source": 7,
+      "funding": {
+        "kind": "fully_insured",
+        "carrier": 7
+      },
+      "option": {
+        "id": 1,
+        "product": 101,
+        "source": "employer",
+        "name": "group plan 1",
+        "terms": "silver: deductible, coinsurance, out-of-pocket maximum",
+        "annual_premium_net": 360000,
+        "deductible": 250000,
+        "coinsurance": 0.2,
+        "oop_max": 800000,
+        "network_breadth": 0.8,
+        "is_current": false
+      },
+      "tier": "ppo",
+      "annual_cost_single": 720000,
+      "annual_cost_family": 1900000,
+      "admin_fee_per_member_month": 0,
+      "stop_loss_premium": 0,
+      "note": "renewal rates depend on last year's claims"
+    },
+    {
+      "source": 8,
+      "funding": {
+        "kind": "self_funded",
+        "tpa": 9,
+        "pbm": null,
+        "stop_loss": 10,
+        "attachment_point": 7500000
+      },
+      "option": {
+        "id": 2,
+        "product": 102,
+        "source": "employer",
+        "name": "group plan 2",
+        "terms": "silver: deductible, coinsurance, out-of-pocket maximum",
+        "annual_premium_net": 360000,
+        "deductible": 250000,
+        "coinsurance": 0.2,
+        "oop_max": 800000,
+        "network_breadth": 0.8,
+        "is_current": false
+      },
+      "tier": "hdhp",
+      "annual_cost_single": 610000,
+      "annual_cost_family": 1640000,
+      "admin_fee_per_member_month": 0,
+      "stop_loss_premium": 0,
+      "note": "renewal rates depend on last year's claims"
+    },
+    {
+      "source": 11,
+      "funding": {
+        "kind": "ichra",
+        "allowance": 480000
+      },
+      "option": {
+        "id": 3,
+        "product": 103,
+        "source": "employer",
+        "name": "group plan 3",
+        "terms": "silver: deductible, coinsurance, out-of-pocket maximum",
+        "annual_premium_net": 360000,
+        "deductible": 250000,
+        "coinsurance": 0.2,
+        "oop_max": 800000,
+        "network_breadth": 0.8,
+        "is_current": false
+      },
+      "tier": "ppo",
+      "annual_cost_single": 480000,
+      "annual_cost_family": 480000,
+      "admin_fee_per_member_month": 0,
+      "stop_loss_premium": 0,
+      "note": "renewal rates depend on last year's claims"
+    }
+  ],
+  "ichra_allowed": true,
+  "erisa_preemption": true
+}

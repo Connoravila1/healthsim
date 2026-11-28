@@ -1,0 +1,546 @@
+#![allow(clippy::needless_range_loop, clippy::field_reassign_with_default)]
+mod common;
+use common::*;
+
+use hs_core::care::{CareNeed, HealthModel};
+use hs_core::ids::PersonId;
+use hs_core::macroecon::{Shock, ShockKind};
+use hs_core::people::Sex;
+use hs_core::sink::keys as core_keys;
+use hs_core::units::Month;
+use hs_health::{Cause, Cond, Intervention};
+use std::collections::HashSet;
+
+fn sum_expected(r: &Run, bands: &[u32], exp: &mut [f64], deaths: &mut [f64], prev_alive: &mut Vec<bool>) {
+    let now = r.ctx.month;
+    let p = r.hs.params();
+    prev_alive.resize(r.people.len(), true);
+    for i in 0..r.people.len() {
+        if !prev_alive[i] {
+            continue;
+        }
+        let id = PersonId::from_idx(i);
+        let age = r.people.age_years(id, now);
+        let b = bands.iter().rposition(|&a| a <= age).unwrap();
+        exp[b] += p.mort.life_table_monthly(r.people.age_months(id, now).0, r.people.sex[i] == Sex::Female) as f64;
+        if !r.people.alive[i] {
+            deaths[b] += 1.0;
+            prev_alive[i] = false;
+        }
+    }
+}
+
+#[test]
+fn all_care_reproduces_life_table() {
+    let bands = [0u32, 15, 45, 65, 85];
+    let (mut exp, mut obs) = ([0.0; 5], [0.0; 5]);
+    let mut prev = Vec::new();
+    let r = run_with(100_000, 36, Care::All, 5, "baseline_us", false, |r| sum_expected(r, &bands, &mut exp, &mut obs, &mut prev));
+    for b in 1..5 {
+        let ratio = obs[b] / exp[b];
+        eprintln!("age {}+: observed {} expected {:.0} ratio {:.3}", bands[b], obs[b], exp[b], ratio);
+        let tol = if b == 1 { 0.2 } else { 0.12 };
+        assert!((ratio - 1.0).abs() < tol, "age band {}+: observed/life-table {ratio:.3}", bands[b]);
+    }
+    let st = r.hs.stats();
+    assert!(st.attributable < 0.01 * st.deaths as f64, "with all care received almost no deaths are attributable to care failure: {} of {}", st.attributable, st.deaths);
+}
+
+#[test]
+fn forgone_care_raises_deaths() {
+    let all = run(60_000, 36, Care::All, 21, false);
+    let none = run(60_000, 36, Care::None, 21, false);
+    let (a, n) = (all.hs.stats(), none.hs.stats());
+    eprintln!("deaths all-care {} none {}; attributable {:.1} vs {:.1}; yll {:.0} vs {:.0}", a.deaths, n.deaths, a.attributable, n.attributable, a.yll, n.yll);
+    assert!(n.deaths as f64 > 1.15 * a.deaths as f64, "forgone care must raise deaths: {} vs {}", n.deaths, a.deaths);
+    assert!(n.attributable > 10.0 * a.attributable.max(1.0), "attribution tracks forgone care");
+    assert!(n.attrib_forgone > 0.9 * n.attributable, "forgone dominates when everything is forgone");
+    assert!(none.ctx.sink.counter(core_keys::DEATHS_ATTRIBUTABLE) > 0.0);
+    // Emergencies: heart attacks and strokes kill far more when untreated.
+    let mi = |s: &hs_health::HealthStats| s.deaths_by_cause[Cause::AcuteMi.idx()];
+    assert!(mi(n) > 2 * mi(a).max(1), "heart-attack deaths {} vs {}", mi(n), mi(a));
+    // The harm is not only deaths: disability and DALYs rise too.
+    assert!(n.yll + n.yld > a.yll + a.yld);
+    assert!(n.forgone > 100 && a.forgone == 0);
+}
+
+#[test]
+fn delayed_care_is_between_timely_and_forgone() {
+    // Same as all care but everything arrives 3 months late.
+    let late = |n: &CareNeed| {
+        let mut r = answer(Care::All, n);
+        r.delay_months = 3;
+        r
+    };
+    let run_late = {
+        let ps = params();
+        let mut ctx = ctx_for(21, "baseline_us", ps.clone());
+        let mut people = population(60_000, 21);
+        let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+        hs.on_start(&mut ctx, &mut people);
+        for _ in 0..36 {
+            let needs = hs.step_month(&mut ctx, &mut people);
+            let res: Vec<_> = needs.iter().map(late).collect();
+            hs.apply_results(&mut ctx, &mut people, &needs, &res);
+            ctx.advance();
+        }
+        hs.stats().clone()
+    };
+    let all = run(60_000, 36, Care::All, 21, false);
+    let none = run(60_000, 36, Care::None, 21, false);
+    let (a, n) = (all.hs.stats().deaths, none.hs.stats().deaths);
+    eprintln!("deaths: timely {a}, 3 months late {}, forgone {n}", run_late.deaths);
+    assert!(run_late.deaths >= a, "late care is not better than timely care");
+    assert!(run_late.deaths <= n, "late care is not worse than none");
+    assert!(run_late.delayed > 100, "delays are recorded");
+    assert!(run_late.attrib_delayed + run_late.attrib_forgone >= 0.0);
+}
+
+#[test]
+fn low_quality_raises_deaths() {
+    let ps = params();
+    let go = |q: f32| {
+        let mut ctx = ctx_for(33, "baseline_us", ps.clone());
+        let mut people = population(60_000, 33);
+        let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+        hs.on_start(&mut ctx, &mut people);
+        for _ in 0..36 {
+            let needs = hs.step_month(&mut ctx, &mut people);
+            let res: Vec<_> = needs
+                .iter()
+                .map(|n| {
+                    let mut r = answer(Care::All, n);
+                    r.quality = q;
+                    r
+                })
+                .collect();
+            hs.apply_results(&mut ctx, &mut people, &needs, &res);
+            ctx.advance();
+        }
+        hs.stats().clone()
+    };
+    let good = go(0.95);
+    let poor = go(0.3);
+    eprintln!("deaths good-quality {} poor-quality {}; attributable to quality {:.1} vs {:.1}", good.deaths, poor.deaths, good.attrib_quality, poor.attrib_quality);
+    assert!(poor.deaths > good.deaths);
+    assert!(poor.attrib_quality > good.attrib_quality + 5.0);
+}
+
+#[test]
+fn deterministic_under_identical_seeds() {
+    let a = run(8_000, 30, Care::All, 77, false);
+    let b = run(8_000, 30, Care::All, 77, false);
+    assert_eq!(format!("{:?}", a.hs.stats()), format!("{:?}", b.hs.stats()));
+    assert_eq!(a.people.len(), b.people.len());
+    assert_eq!(a.people.alive, b.people.alive);
+    assert_eq!(a.people.risk_score, b.people.risk_score);
+    let c = run(8_000, 30, Care::All, 78, false);
+    assert_ne!(format!("{:?}", a.hs.stats()), format!("{:?}", c.hs.stats()));
+}
+
+#[test]
+fn births_add_people_to_the_mothers_household() {
+    let n0 = 30_000;
+    let r = run(n0, 36, Care::All, 9, false);
+    let born = r.people.len() - n0;
+    let st = r.hs.stats();
+    assert_eq!(born as u64, st.births);
+    assert_eq!(r.ctx.sink.counter(core_keys::BIRTHS) as u64, st.births);
+    // 3 years of births for 30k people at a US-like fertility: about 3 x 30k x 11.5 per 1000.
+    assert!((650..1500).contains(&born), "births {born}");
+    let mut congenital = 0;
+    for i in n0..r.people.len() {
+        let id = PersonId::from_idx(i);
+        assert!(r.people.birth_month[i] >= 0, "born during the run");
+        assert_eq!(r.people.health_slot[i], i as u32);
+        let hh = r.people.household[i];
+        let mother_in_house = r.people.households.members[hh.idx()].iter().any(|m| m.idx() < n0 && r.people.sex[m.idx()] == Sex::Female);
+        assert!(mother_in_house, "newborn {id} lives with a woman");
+        if r.people.flags[i].contains(hs_core::people::PersonFlags::CONGENITAL) {
+            congenital += 1;
+        }
+    }
+    let share = congenital as f64 / born as f64;
+    assert!((0.005..0.08).contains(&share), "congenital share {share}");
+    assert!(r.people.is_consistent());
+}
+
+#[test]
+fn common_random_numbers_across_scenarios() {
+    // Two scenarios that differ only in preventive care. The same people fall ill in the same months
+    // except where the difference in care changes their risk; a different seed shares almost nothing.
+    let events = |care: Care, seed: u64, name: &str| -> HashSet<(u32, u16)> {
+        let mut r = run_full(25_000, 6, care, seed, name, true, |_| {}, |_| {});
+        r.hs.take_trace().into_iter().collect()
+    };
+    let a = events(Care::All, 3, "baseline_us");
+    let b = events(Care::NoPreventive, 3, "other_scenario");
+    let c = events(Care::All, 4, "baseline_us");
+    let jac = |x: &HashSet<(u32, u16)>, y: &HashSet<(u32, u16)>| x.intersection(y).count() as f64 / x.union(y).count().max(1) as f64;
+    eprintln!("onsets: {} / {} / {}; jaccard same seed {:.3}, other seed {:.3}", a.len(), b.len(), c.len(), jac(&a, &b), jac(&a, &c));
+    assert!(a.len() > 500);
+    assert!(jac(&a, &b) > 0.85, "same seed, different scenario: {}", jac(&a, &b));
+    assert!(jac(&a, &c) < 0.2, "different seed: {}", jac(&a, &c));
+}
+
+#[test]
+fn incidence_matches_parameters() {
+    let mut exp_mi = 0.0f64;
+    let mut exp_breast = 0.0f64;
+    let mut exp_t2 = 0.0f64;
+    let months = 24;
+    let mut r = run_full(150_000, months, Care::All, 12, "baseline_us", true, |_| {}, |r| {
+        let p = r.hs.params();
+        let now = r.ctx.month;
+        for i in 0..r.people.len() {
+            if !r.people.alive[i] {
+                continue;
+            }
+            let id = PersonId::from_idx(i);
+            let (age, female) = (r.people.age_years(id, now), r.people.sex[i] == Sex::Female);
+            exp_mi += p.cvd.mi_inc.at(age, female) as f64;
+            if female && age >= 1 {
+                exp_breast += p.cancer.site[0].inc.at(age, true) as f64;
+            }
+            if let Some(ph) = r.hs.person_state(id)
+                && !ph.cond(Cond::Diabetes2).has()
+            {
+                let cp = p.chron.iter().find(|c| c.spec().cond == Cond::Diabetes2).expect("diabetes parameters");
+                exp_t2 += cp.inc.as_ref().expect("incidence curve").at(age, female) as f64;
+            }
+        }
+    });
+    let trace = r.hs.take_trace();
+    let count = |code: u16| trace.iter().filter(|(_, c)| *c == code).count() as f64;
+    let (mi, br, t2) = (count(100), count(Cond::Breast.code().0), count(Cond::Diabetes2.code().0));
+    eprintln!("MI {mi} vs expected {exp_mi:.0}; breast {br} vs {exp_breast:.0}; type 2 diabetes {t2} vs {exp_t2:.0}");
+    for (name, obs, exp) in [("MI", mi, exp_mi), ("breast cancer", br, exp_breast), ("type 2 diabetes", t2, exp_t2)] {
+        let ratio = obs / exp;
+        assert!((0.75..1.3).contains(&ratio), "{name}: observed/expected {ratio:.2}");
+    }
+}
+
+#[test]
+fn summary_fields_and_invariants_hold() {
+    let r = run(40_000, 36, Care::All, 14, false);
+    let st = r.hs.stats();
+    assert!(r.people.is_consistent());
+    let dead = (0..r.people.len()).filter(|&i| !r.people.alive[i]).count() as u64;
+    assert_eq!(dead, st.deaths, "every death is counted exactly once");
+    assert_eq!(r.ctx.sink.counter(core_keys::DEATHS_TOTAL) as u64, st.deaths);
+    assert_eq!(st.deaths_by_cause.iter().sum::<u64>(), st.deaths);
+    assert!(st.attributable <= st.deaths as f64 + 1e-9);
+    assert!((st.attrib_forgone + st.attrib_delayed + st.attrib_quality - st.attributable).abs() < 1e-6 || st.attributable <= st.attrib_forgone + st.attrib_delayed + st.attrib_quality + 1e-6);
+    assert!(r.ctx.sink.counter(core_keys::DALYS_LOST) > 0.0);
+    let mut classes = [0usize; 11];
+    for i in 0..r.people.len() {
+        if !r.people.alive[i] {
+            continue;
+        }
+        let id = PersonId::from_idx(i);
+        let w = r.hs.work_capacity(id);
+        assert!((0.0..=1.0).contains(&w), "work capacity {w}");
+        let d = r.people.disability[i];
+        assert!((0.0..=1.0).contains(&d), "disability {d}");
+        let rs = r.people.risk_score[i];
+        assert!(rs.is_finite() && rs > 0.0, "risk score {rs}");
+        assert!(r.hs.expected_annual_cost(id) >= 0.0);
+        assert!((0.0..=1.0).contains(&r.hs.prevention_score(id)));
+        classes[r.people.risk_class[i] as usize] += 1;
+    }
+    // Risk classes (deciles) are all used, not collapsed into one.
+    assert!(classes[1..].iter().all(|c| *c > 0), "{classes:?}");
+    // Sicker people have higher scores: a diabetic with heart failure vs the average.
+    let mut sick = Vec::new();
+    let mut all = Vec::new();
+    for i in 0..r.people.len() {
+        if r.people.alive[i] {
+            let id = PersonId::from_idx(i);
+            all.push(r.people.risk_score[i]);
+            if r.hs.has_condition(id, Cond::HeartFailure) && r.hs.has_condition(id, Cond::Diabetes2) {
+                sick.push(r.people.risk_score[i]);
+            }
+        }
+    }
+    let mean = |v: &[f32]| v.iter().sum::<f32>() / v.len().max(1) as f32;
+    assert!(!sick.is_empty());
+    assert!(mean(&sick) > 3.0 * mean(&all), "sick {} vs all {}", mean(&sick), mean(&all));
+}
+
+#[test]
+fn needs_are_sorted_and_carry_consequences() {
+    let ps = params();
+    let mut ctx = ctx_for(2, "baseline_us", ps.clone());
+    let mut people = population(30_000, 2);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    let (mut emergent_mortality, mut maint_mortality, mut preventive_none) = (0, 0, 0);
+    for _ in 0..12 {
+        let needs = hs.step_month(&mut ctx, &mut people);
+        assert!(needs.windows(2).all(|w| (w[0].person, w[0].episode_id, w[0].service) <= (w[1].person, w[1].episode_id, w[1].service)), "needs sorted");
+        for n in &needs {
+            assert!(n.base_units.is_finite() && n.base_units >= 0.0);
+            let c = n.consequence_if_forgone;
+            assert!(c.added_mortality_hazard.is_finite() && (0.0..=1.0).contains(&c.added_mortality_hazard));
+            assert!((0.0..=1.0).contains(&c.added_disability) && c.later_cost_multiplier >= 1.0 && c.progression_acceleration >= 0.0);
+            match n.urgency {
+                hs_core::care::Urgency::Emergent if c.added_mortality_hazard > 0.01 => emergent_mortality += 1,
+                hs_core::care::Urgency::Maintenance if c.added_mortality_hazard > 0.0 => maint_mortality += 1,
+                hs_core::care::Urgency::Preventive if c.added_mortality_hazard == 0.0 => preventive_none += 1,
+                _ => {}
+            }
+        }
+        let res: Vec<_> = needs.iter().map(|n| answer(Care::All, n)).collect();
+        hs.apply_results(&mut ctx, &mut people, &needs, &res);
+        ctx.advance();
+    }
+    assert!(emergent_mortality > 0 && maint_mortality > 0 && preventive_none > 0, "{emergent_mortality} {maint_mortality} {preventive_none}");
+}
+
+#[test]
+fn pandemic_shock_infects_and_suspends_elective_care() {
+    let shock = Shock {
+        month: Month(2),
+        kind: ShockKind::Pandemic { attack_rate: 0.3, ifr_by_age_ref: "health.pandemic.ifr".into(), duration_months: 4, elective_suspension_months: 3, capacity_surge: 0.2 },
+    };
+    let n = 60_000;
+    let mut preventive_per_month = Vec::new();
+    let r = run_full(
+        n,
+        10,
+        Care::All,
+        8,
+        "pandemic",
+        false,
+        |s| s.macro_spec.shocks.push(shock.clone()),
+        |_| {},
+    );
+    let calm = run(n, 10, Care::All, 8, false);
+    let st = r.hs.stats();
+    let infected = st.pandemic_infections as f64 / n as f64;
+    eprintln!("infected share {infected:.3}; pandemic deaths {}; calm deaths {} vs {}", st.deaths_by_cause[Cause::Pandemic.idx()], calm.hs.stats().deaths, st.deaths);
+    assert!((0.15..0.45).contains(&infected), "attack rate {infected}");
+    assert!(st.deaths_by_cause[Cause::Pandemic.idx()] > 5);
+    assert_eq!(calm.hs.stats().pandemic_infections, 0);
+    assert!(st.deaths > calm.hs.stats().deaths);
+    // Preventive care is suspended in the suspension window.
+    for care_run in [("pandemic", true), ("calm", false)] {
+        let mut per_month = Vec::new();
+        let mut cnt = 0usize;
+        let ps = params();
+        let mut ctx = ctx_with(8, care_run.0, ps.clone(), |s| {
+            if care_run.1 {
+                s.macro_spec.shocks.push(shock.clone());
+            }
+        });
+        let mut people = population(20_000, 8);
+        let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+        hs.on_start(&mut ctx, &mut people);
+        for _ in 0..8 {
+            let needs = hs.step_month(&mut ctx, &mut people);
+            cnt = needs.iter().filter(|n| n.urgency == hs_core::care::Urgency::Preventive).count();
+            per_month.push(cnt);
+            let res: Vec<_> = needs.iter().map(|n| answer(Care::All, n)).collect();
+            hs.apply_results(&mut ctx, &mut people, &needs, &res);
+            ctx.advance();
+        }
+        let _ = cnt;
+        preventive_per_month.push(per_month);
+    }
+    let (p, c) = (&preventive_per_month[0], &preventive_per_month[1]);
+    let in_window: usize = p[2..5].iter().sum();
+    let calm_window: usize = c[2..5].iter().sum();
+    assert!(in_window * 2 < calm_window, "preventive needs during suspension {in_window} vs {calm_window}");
+}
+
+#[test]
+fn offer_prevention_raises_the_prevention_score() {
+    let ps = params();
+    let mut ctx = ctx_for(6, "baseline_us", ps.clone());
+    let mut people = population(5_000, 6);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    let adult = (0..people.len()).map(PersonId::from_idx).find(|id| people.age_years(*id, ctx.month) == 45).unwrap();
+    let before = hs.prevention_score(adult);
+    let need = hs.offer_prevention(&ctx, &people, adult, Intervention::HealthCoaching).expect("offer");
+    assert_eq!(Intervention::from_code(need.condition), Some(Intervention::HealthCoaching));
+    assert_eq!(need.person, adult);
+    let mut needs = hs.step_month(&mut ctx, &mut people);
+    needs.push(need.clone());
+    needs.sort_by_key(|n| (n.person, n.episode_id, n.service));
+    let res: Vec<_> = needs.iter().map(|n| answer(Care::All, n)).collect();
+    hs.apply_results(&mut ctx, &mut people, &needs, &res);
+    assert!(hs.prevention_score(adult) > before, "{} -> {}", before, hs.prevention_score(adult));
+    // Forgone: no effect from the programme itself.
+    let none = hs.offer_prevention(&ctx, &people, adult, Intervention::WeightManagement).unwrap();
+    let before2 = hs.prevention_score(adult);
+    let r = answer(Care::None, &none);
+    hs.apply_results(&mut ctx, &mut people, std::slice::from_ref(&none), std::slice::from_ref(&r));
+    assert!(hs.prevention_score(adult) <= before2 + 1e-6);
+}
+
+#[test]
+fn long_term_care_is_needed_by_the_frail_and_informal_care_is_recorded() {
+    let r = run(60_000, 36, Care::None, 41, false);
+    let informal = r.ctx.sink.counter("health.informal_care_months");
+    let levels: usize = (0..r.people.len()).filter(|&i| r.people.alive[i] && r.hs.ltc_level(PersonId::from_idx(i)) > 0).count();
+    assert!(levels > 100, "dependent people exist: {levels}");
+    assert!(informal > 0.0, "forgone long-term care with a caregiver at home is recorded as informal care");
+}
+
+#[test]
+fn condition_accessor_and_cost_function() {
+    let ps = params();
+    let mut ctx = ctx_for(1, "baseline_us", ps.clone());
+    let mut people = population(20_000, 1);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    let mut checked = 0;
+    for i in 0..people.len() {
+        let id = PersonId::from_idx(i);
+        let cs = hs.conditions(id);
+        if cs.iter().any(|c| c.cond == Cond::Esrd) {
+            assert!(hs.expected_annual_cost(id) > 40_000.0, "dialysis patient cost {}", hs.expected_annual_cost(id));
+            checked += 1;
+        }
+        if cs.is_empty() && people.age_years(id, ctx.month) > 20 && hs.ltc_level(id) == 0 {
+            assert!(hs.expected_annual_cost(id) < 30_000.0, "healthy adult cost {}", hs.expected_annual_cost(id));
+        }
+    }
+    assert!(checked > 0);
+    let sick = (0..people.len()).filter(|&i| people.flags[i].contains(hs_core::people::PersonFlags::SICK_AT_START)).count();
+    assert!(sick > people.len() / 20, "SICK_AT_START is set for people with serious conditions: {sick}");
+}
+
+/// Prints death rates by cause and age band against the life table and US cause shares.
+/// Run with `cargo test -p hs-health --test sim calibration_report -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn calibration_report() {
+    let n: usize = std::env::var("N").ok().and_then(|s| s.parse().ok()).unwrap_or(100_000);
+    let months: u32 = std::env::var("MONTHS").ok().and_then(|s| s.parse().ok()).unwrap_or(36);
+    let care = if std::env::var("CARE").as_deref() == Ok("none") { Care::None } else { Care::All };
+    let bands = [0u32, 1, 15, 45, 65, 85, 200];
+    let mut pm = [0.0f64; 6];
+    let mut exp = [0.0f64; 6];
+    let mut obs = [0.0f64; 6];
+    let mut prev_alive: Vec<bool> = Vec::new();
+    let t = std::time::Instant::now();
+    let r = run_with(n, months, care, 5, "baseline_us", false, |r| {
+        let now = r.ctx.month;
+        let p = r.hs.params();
+        if prev_alive.is_empty() {
+            prev_alive = vec![true; r.people.len()];
+        }
+        prev_alive.resize(r.people.len(), true);
+        for i in 0..r.people.len() {
+            let id = hs_core::ids::PersonId::from_idx(i);
+            let age = r.people.age_years(id, now);
+            let b = bands.iter().rposition(|&a| a <= age).unwrap().min(5);
+            if prev_alive[i] {
+                pm[b] += 1.0 / 12.0;
+                exp[b] += p.mort.life_table_monthly(r.people.age_months(id, now).0, r.people.sex[i] == hs_core::people::Sex::Female) as f64;
+                if !r.people.alive[i] {
+                    obs[b] += 1.0;
+                    prev_alive[i] = false;
+                }
+            }
+        }
+    });
+    let st = r.hs.stats();
+    let py: f64 = pm.iter().sum();
+    eprintln!("elapsed {:?}, person-years {:.0}, deaths {} -> crude {:.1} per 100k (US ~ 870)", t.elapsed(), py, st.deaths, st.deaths as f64 / py * 1e5);
+    for b in 0..6 {
+        let e = exp[b];
+        let sh = r.hs.params().mort.share[b];
+        eprintln!("band {:>3}+: py {:>9.0} life-table deaths {:>7.1} observed {:>7} ratio {:.2}  share now {:.2}", bands[b], pm[b], e, obs[b], obs[b] / e.max(1e-9), sh);
+    }
+    for b in 0..6 {
+        let bg: f64 = st.deaths_by_cause_band[0][b] as f64;
+        let modeled = obs[b] - bg;
+        let share = r.hs.params().mort.share[b] as f64;
+        let m = bg / (exp[b].max(1e-9) * (1.0 - share));
+        let sugg = 1.0 - (1.0 - modeled / exp[b].max(1e-9)) / m;
+        eprintln!("band {:>3}+: modeled/LT {:.3}, background frailty multiplier {:.3}, suggested modeled_share {:.3}", bands[b], modeled / exp[b].max(1e-9), m, sugg);
+    }
+    let names: Vec<&str> = hs_health::Cause::ALL.iter().map(|c| c.label()).collect();
+    for (i, nme) in names.iter().enumerate() {
+        let by: Vec<String> = (0..6).map(|b| format!("{:>6.1}", st.deaths_by_cause_band[i][b] as f64 / pm[b].max(1.0) * 1e5)).collect();
+        eprintln!("{:>18}: {:>7.1} per 100k  by band (0,1,15,45,65,85): {}", nme, st.deaths_by_cause[i] as f64 / py * 1e5, by.join(" "));
+    }
+    for (i, nme) in names.iter().enumerate() {
+        if st.attributable_by_cause[i] > 0.0 {
+            eprintln!("  attributable {:>18}: {:.1}", nme, st.attributable_by_cause[i]);
+        }
+    }
+    eprintln!("attributable {:.1} ({:.2}% of deaths)  yll {:.0} yld {:.0} births {}", st.attributable, 100.0 * st.attributable / st.deaths.max(1) as f64, st.yll, st.yld, st.births);
+    eprintln!("needs/person-year {:.2}  forgone {} delayed {} diagnoses {}", r.needs_total as f64 / py, st.forgone, st.delayed, st.diagnoses);
+}
+
+/// Initial-state diagnostic: expected annual death rate by cause from the hazards of the seeded population.
+#[test]
+#[ignore]
+fn initial_hazard_report() {
+    let ps = params();
+    let mut ctx = ctx_for(5, "baseline_us", ps.clone());
+    let mut people = population(100_000, 5);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    use hs_core::care::HealthModel;
+    hs.on_start(&mut ctx, &mut people);
+    let bands = [0u32, 1, 15, 45, 65, 85];
+    let mut sum = vec![[0.0f64; 6]; hs_health::common::N_CAUSE];
+    let mut py = [0.0f64; 6];
+    let mut prev = vec![[0.0f64; 6]; hs_health::common::NC];
+    for i in 0..people.len() {
+        let id = hs_core::ids::PersonId::from_idx(i);
+        let age_m = people.age_months(id, ctx.month).0;
+        let age = age_m / 12;
+        let b = bands.iter().rposition(|&a| a <= age).unwrap();
+        let who = hs_health::common::Who { id, idx: i, age_m, age, female: people.sex[i] == hs_core::people::Sex::Female, care_seeking: 0.5, literacy: 0.5 };
+        let ph = hs.person_state(id).unwrap();
+        let hz = hs.params().hazards(&who, ph);
+        py[b] += 1.0;
+        for c in 0..hs_health::common::N_CAUSE {
+            sum[c][b] += hz.by[c].total() as f64 * 12.0;
+        }
+        for c in 0..hs_health::common::NC {
+            if ph.c[c].has() {
+                prev[c][b] += 1.0;
+            }
+        }
+    }
+    for c in 0..hs_health::common::N_CAUSE {
+        let by: Vec<String> = (0..6).map(|b| format!("{:>7.1}", sum[c][b] / py[b].max(1.0) * 1e5)).collect();
+        eprintln!("{:>18}: {}", hs_health::Cause::ALL[c].label(), by.join(" "));
+    }
+    for c in 0..hs_health::common::NC {
+        let by: Vec<String> = (0..6).map(|b| format!("{:>6.2}%", prev[c][b] / py[b].max(1.0) * 100.0)).collect();
+        eprintln!("prev {:>18}: {}", hs_health::Cond::ALL[c].name(), by.join(" "));
+    }
+}
+
+/// Timing at scale. Run with `N=1000000 cargo test -p hs-health --test sim perf_scale -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn perf_scale() {
+    let n: usize = std::env::var("N").ok().and_then(|s| s.parse().ok()).unwrap_or(1_000_000);
+    let ps = params();
+    let mut ctx = ctx_for(1, "baseline_us", ps.clone());
+    let t = std::time::Instant::now();
+    let mut people = population(n, 1);
+    eprintln!("population {:?}", t.elapsed());
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    let t = std::time::Instant::now();
+    hs.on_start(&mut ctx, &mut people);
+    eprintln!("on_start {:?}", t.elapsed());
+    for _ in 0..6 {
+        let t = std::time::Instant::now();
+        let needs = hs.step_month(&mut ctx, &mut people);
+        let t1 = t.elapsed();
+        let res: Vec<_> = needs.iter().map(|n| answer(Care::All, n)).collect();
+        let t = std::time::Instant::now();
+        hs.apply_results(&mut ctx, &mut people, &needs, &res);
+        eprintln!("month {}: step_month {:?} ({} needs), apply_results {:?}", ctx.month.0, t1, needs.len(), t.elapsed());
+        ctx.advance();
+    }
+}

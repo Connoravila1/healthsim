@@ -1,0 +1,46 @@
+{
+  "type": "found_enterprise",
+  "signals": [
+    {
+      "segment": {
+        "age_band": "young_adult",
+        "income_quintile": 2,
+        "risk_band": "low",
+        "regions": [
+          1
+        ]
+      },
+      "segment_size": 120000,
+      "unmet_demand": 0.35,
+      "observed_margin": 0.04,
+      "incumbents": 2,
+      "note": "many in this group have no coverage and no regular source of care"
+    }
+  ],
+  "legal_capabilities": [
+    {
+      "kind": "deliver_care",
+      "legality": {
+        "status": "legal"
+      }
+    },
+    {
+      "kind": "bear_risk",
+      "legality": {
+        "status": "licensed",
+        "requirement": "capital reserve"
+      }
+    },
+    {
+      "kind": "reinsure",
+      "legality": {
+        "status": "illegal",
+        "reason": "not permitted"
+      }
+    }
+  ],
+  "founder_capital": 200000000,
+  "existing_models": [
+    "\"Metro Health\" (ForProfit, revenue from Premiums) serving everyone: bears risk"
+  ]
+}

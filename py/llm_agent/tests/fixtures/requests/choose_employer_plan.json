@@ -1,0 +1,82 @@
+{
+  "type": "choose_employer_plan",
+  "person": {
+    "age_years": 41,
+    "sex": "male",
+    "region": 2,
+    "household_size": 3,
+    "dependents": 2,
+    "household_income": 7200000,
+    "assets": 400000,
+    "medical_debt": 0,
+    "other_debt": 900000,
+    "employment": "employed",
+    "health": {
+      "risk_class": 6,
+      "disability": 0.0,
+      "conditions": [
+        "type 2 diabetes"
+      ],
+      "expected_annual_spend": 600000
+    },
+    "traits": {
+      "risk_aversion": 2.0,
+      "present_bias": 1.0,
+      "health_literacy": 0.5,
+      "inertia": 0.5,
+      "network_size": 50.0,
+      "care_seeking": 0.5
+    }
+  },
+  "job": {
+    "wage_annual": 5000000,
+    "hours_per_week": 40,
+    "tenure_months": 30,
+    "occupation_class": 3,
+    "union_member": false,
+    "marginal_tax_rate": 0.22,
+    "employer_size": "mid"
+  },
+  "options": [
+    {
+      "id": 0,
+      "product": null,
+      "source": "none",
+      "name": "uninsured",
+      "terms": "no coverage",
+      "annual_premium_net": 0,
+      "deductible": 0,
+      "coinsurance": 1.0,
+      "oop_max": 0,
+      "network_breadth": 0.0,
+      "is_current": true
+    },
+    {
+      "id": 1,
+      "product": 1,
+      "source": "marketplace",
+      "name": "silver",
+      "terms": "silver: deductible, coinsurance, out-of-pocket maximum",
+      "annual_premium_net": 360000,
+      "deductible": 250000,
+      "coinsurance": 0.2,
+      "oop_max": 800000,
+      "network_breadth": 0.8,
+      "is_current": false
+    },
+    {
+      "id": 2,
+      "product": 2,
+      "source": "marketplace",
+      "name": "bronze",
+      "terms": "bronze: deductible, coinsurance, out-of-pocket maximum",
+      "annual_premium_net": 240000,
+      "deductible": 600000,
+      "coinsurance": 0.4,
+      "oop_max": 900000,
+      "network_breadth": 0.7,
+      "is_current": false
+    }
+  ],
+  "family": true
+}

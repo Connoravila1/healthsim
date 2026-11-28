@@ -1,0 +1,847 @@
+# hs-delivery parameters: shares. See ../README.md. Generated from a table; edit freely afterwards.
+
+[[param]]
+key = "delivery.share.independent_practice.primary_care"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.primary_care"
+value = 0.38
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.primary_care"
+value = 0.04
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.primary_care"
+value = 0.03
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.primary_care"
+value = 0.06
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.retail_clinic.primary_care"
+value = 0.08
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.telehealth.primary_care"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.ai_clinic.primary_care"
+value = 0.03
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.long_term_care_facility.primary_care"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.urgent_care.urgent_care"
+value = 0.72
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.retail_clinic.urgent_care"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.telehealth.urgent_care"
+value = 0.06
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.ai_clinic.urgent_care"
+value = 0.03
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.urgent_care"
+value = 0.04
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.emergency"
+value = 0.62
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.emergency"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.emergency"
+value = 0.13
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.urgent_care.emergency"
+value = 0.0
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.inpatient_medical"
+value = 0.7
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.inpatient_medical"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.inpatient_medical"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.inpatient_surgical"
+value = 0.65
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.inpatient_surgical"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.inpatient_surgical"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.outpatient_surgery"
+value = 0.45
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.outpatient_surgery"
+value = 0.12
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.ambulatory_surgery_center.outpatient_surgery"
+value = 0.38
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.cash_surgical_center.outpatient_surgery"
+value = 0.02
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.outpatient_surgery"
+value = 0.03
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.imaging"
+value = 0.4
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.imaging"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.imaging"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.imaging"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.imaging_lab_center.imaging"
+value = 0.32
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.imaging"
+value = 0.03
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.lab"
+value = 0.35
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.lab"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.imaging_lab_center.lab"
+value = 0.45
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.lab"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.lab"
+value = 0.02
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.lab"
+value = 0.03
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.specialist_visit"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.specialist_visit"
+value = 0.45
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.specialist_visit"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.specialist_visit"
+value = 0.12
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.specialist_visit"
+value = 0.03
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.oncology_chemotherapy"
+value = 0.35
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.oncology_chemotherapy"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.oncology_chemotherapy"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.oncology_chemotherapy"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.oncology_chemotherapy"
+value = 0.02
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.oncology_radiation"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.oncology_radiation"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.oncology_radiation"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.oncology_radiation"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.dialysis_center.dialysis"
+value = 0.9
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.dialysis"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.mental_health"
+value = 0.35
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.mental_health"
+value = 0.35
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.mental_health"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.mental_health"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.telehealth.mental_health"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.ai_clinic.mental_health"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.substance_use"
+value = 0.25
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.substance_use"
+value = 0.25
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.substance_use"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.substance_use"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.long_term_care_facility.substance_use"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.maternity"
+value = 0.85
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.maternity"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.critical_access_hospital.maternity"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.neonatal"
+value = 0.6
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.neonatal"
+value = 0.4
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.rehab"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.rehab"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.rehab"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.long_term_care_facility.rehab"
+value = 0.15
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.rehab"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.long_term_care_facility.long_term_care"
+value = 0.95
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.long_term_care"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.retail_clinic.pharmacy_generic"
+value = 0.85
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.pharmacy_generic"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.pharmacy_generic"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.retail_clinic.pharmacy_brand"
+value = 0.85
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.pharmacy_brand"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.pharmacy_brand"
+value = 0.05
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.retail_clinic.pharmacy_specialty"
+value = 0.55
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.academic_hospital.pharmacy_specialty"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.pharmacy_specialty"
+value = 0.25
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.telehealth.telehealth"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.telehealth"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.telehealth"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.ai_clinic.telehealth"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.retail_clinic.telehealth"
+value = 0.1
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
+evidence = "assumption"

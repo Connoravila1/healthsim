@@ -1,0 +1,846 @@
+# Monthly life course: labor flows, retirement, household change, firm dynamics, health and work.
+
+[[param]]
+key = "population.life.u_ref"
+value = 0.045
+low = 0.035
+high = 0.06
+unit = "unemployment rate at which base flows apply"
+source = "BLS: average unemployment in expansions about 4.5 percent"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.layoff_rate_monthly"
+value = 0.0095
+low = 0.005
+high = 0.016
+unit = "layoffs and discharges per month as a fraction of employment, at u_ref"
+source = "BLS JOLTS (Job Openings and Labor Turnover Survey) 2023 annual rates and BLS CPS labor force flows (gross flows tables)."
+evidence = "estimated"
+note = "JOLTS layoffs and discharges rate about 1.1 percent per month in 2023. This is a flow into unemployment or non-participation."
+
+[[param]]
+key = "population.life.quit_rate_monthly"
+value = 0.023
+low = 0.015
+high = 0.03
+unit = "quits per month as a fraction of employment, at u_ref"
+source = "BLS JOLTS (Job Openings and Labor Turnover Survey) 2023 annual rates and BLS CPS labor force flows (gross flows tables)."
+evidence = "estimated"
+note = "Industry detail is in population.industry.*.quit_rate_annual; this is the economy-wide scale used with age multipliers."
+
+[[param]]
+key = "population.life.layoff_elasticity"
+value = 0.7
+low = 0.3
+high = 1.2
+unit = "elasticity of layoffs to u / u_ref"
+source = "none; fitted so that recessions produce unemployment near the macro path"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.quit_elasticity"
+value = 0.8
+low = 0.3
+high = 1.5
+unit = "elasticity of quits to u_ref / u"
+source = "JOLTS: quits fall sharply in recessions"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.find_elasticity"
+value = 0.5
+low = 0.2
+high = 1
+unit = "elasticity of the job-finding probability to u_ref / u"
+source = "CPS gross flows: job-finding rate falls as unemployment rises"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.tracking_kappa"
+value = 0.15
+low = 0.0
+high = 0.5
+unit = "per month: change in the log of the layoff and job-finding correction per unit relative unemployment error (integral gain)"
+source = "none; modelling device"
+evidence = "assumption"
+note = "The macro unemployment rate is an input; an integral controller nudges layoffs up and job finding down (or the reverse) so that the simulated rate tracks it without a steady-state error."
+
+[[param]]
+key = "population.life.layoff_regime_mult.expansion"
+value = 1
+low = 0.8
+high = 1.4
+unit = "multiplier on layoffs by regime"
+source = "none; guess (on top of the unemployment-rate elasticity)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.layoff_regime_mult.recession"
+value = 1.1
+low = 0.8800000000000001
+high = 1.54
+unit = "multiplier on layoffs by regime"
+source = "none; guess (on top of the unemployment-rate elasticity)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.layoff_regime_mult.crisis"
+value = 1.3
+low = 1.04
+high = 1.8199999999999998
+unit = "multiplier on layoffs by regime"
+source = "none; guess (on top of the unemployment-rate elasticity)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.layoff_regime_mult.recovery"
+value = 0.95
+low = 0.76
+high = 1.3299999999999998
+unit = "multiplier on layoffs by regime"
+source = "none; guess (on top of the unemployment-rate elasticity)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.new_hire_layoff_mult"
+value = 2
+low = 1
+high = 3.5
+unit = "layoff multiplier for workers with under 12 months of tenure"
+source = "Last-in-first-out layoff patterns (Farber 2017)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.quit_age_mult.u25"
+value = 1.8
+low = 1.26
+high = 2.34
+unit = "quit multiplier by age"
+source = "BLS JOLTS / CPS job-to-job flows by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.quit_age_mult.25_34"
+value = 1.2
+low = 0.84
+high = 1.56
+unit = "quit multiplier by age"
+source = "BLS JOLTS / CPS job-to-job flows by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.quit_age_mult.35_54"
+value = 0.8
+low = 0.56
+high = 1.04
+unit = "quit multiplier by age"
+source = "BLS JOLTS / CPS job-to-job flows by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.quit_age_mult.55plus"
+value = 0.5
+low = 0.35
+high = 0.65
+unit = "quit multiplier by age"
+source = "BLS JOLTS / CPS job-to-job flows by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.quit_to_job_share"
+value = 0.8
+low = 0.5
+high = 0.95
+unit = "share of quits that move directly to another employer"
+source = "Fallick and Fleischman 2004 (employer-to-employer flows are about half of separations)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.job_find_prob"
+value = 0.32
+low = 0.15
+high = 0.45
+unit = "monthly probability an unemployed person finds a job at u_ref"
+source = "CPS gross flows: unemployment-to-employment about 25-30 percent per month"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.job_find_duration_scale"
+value = 12
+low = 4
+high = 30
+unit = "months; finding probability is divided by 1 + duration / scale"
+source = "Kroft et al 2013 (duration dependence)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.unemp_to_nilf_monthly"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "monthly probability an unemployed person leaves the labor force"
+source = "BLS CPS labor force gross flows: about 20 to 25 percent of the unemployed leave the labor force each month (many are marginally attached and return)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.emp_to_nilf_monthly.u25"
+value = 0.015
+low = 0.009
+high = 0.020999999999999998
+unit = "monthly probability a worker leaves the labor force (not retirement)"
+source = "CPS gross flows (approximate)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.emp_to_nilf_monthly.25_54"
+value = 0.006
+low = 0.0036
+high = 0.008400000000000001
+unit = "monthly probability a worker leaves the labor force (not retirement)"
+source = "CPS gross flows (approximate)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.emp_to_nilf_monthly.55plus"
+value = 0.008
+low = 0.0048000000000000004
+high = 0.0112
+unit = "monthly probability a worker leaves the labor force (not retirement)"
+source = "CPS gross flows (approximate)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.emp_to_nilf_female_mult"
+value = 1.5
+low = 1
+high = 2.2
+unit = "multiplier for women"
+source = "CPS gross flows: women move out of the labor force more (caregiving)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.displacement_wage_loss"
+value = 0.1
+low = 0
+high = 0.25
+unit = "wage drop on re-employment after a layoff"
+source = "Jacobson, LaLonde, Sullivan 1993; Davis and von Wachter 2011 (large long-run losses)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.retire_annual.55"
+value = 0.01
+low = 0.006
+high = 0.014
+unit = "annual retirement probability of a worker at the start of the age band (55-57, 58-61, 62-64, 65, 66-69, 70+)"
+source = "Social Security claiming ages and CPS retirement flows (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.retire_annual.58"
+value = 0.03
+low = 0.018
+high = 0.041999999999999996
+unit = "annual retirement probability of a worker at the start of the age band (55-57, 58-61, 62-64, 65, 66-69, 70+)"
+source = "Social Security claiming ages and CPS retirement flows (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.retire_annual.62"
+value = 0.09
+low = 0.054
+high = 0.126
+unit = "annual retirement probability of a worker at the start of the age band (55-57, 58-61, 62-64, 65, 66-69, 70+)"
+source = "Social Security claiming ages and CPS retirement flows (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.retire_annual.65"
+value = 0.15
+low = 0.09
+high = 0.21
+unit = "annual retirement probability of a worker at the start of the age band (55-57, 58-61, 62-64, 65, 66-69, 70+)"
+source = "Social Security claiming ages and CPS retirement flows (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.retire_annual.66"
+value = 0.12
+low = 0.072
+high = 0.16799999999999998
+unit = "annual retirement probability of a worker at the start of the age band (55-57, 58-61, 62-64, 65, 66-69, 70+)"
+source = "Social Security claiming ages and CPS retirement flows (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.retire_annual.70"
+value = 0.2
+low = 0.12
+high = 0.28
+unit = "annual retirement probability of a worker at the start of the age band (55-57, 58-61, 62-64, 65, 66-69, 70+)"
+source = "Social Security claiming ages and CPS retirement flows (approximate)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.retire_access_ref"
+value = 0.5
+low = 0
+high = 1
+unit = "reference value of the pre-65 coverage access signal at which retirement hazards apply as written"
+source = "none; modelling convention"
+evidence = "assumption"
+note = "LifeCourse::step_month passes a signal in 0..1 (0 = no access to coverage before 65, 1 = full access). With the default signal (equal to this reference) retirement is unaffected."
+
+[[param]]
+key = "population.life.retire_access_elasticity"
+value = 0.8
+low = 0
+high = 2
+unit = "relative change in the retirement hazard per unit of access above reference, ages 55-64"
+source = "Gruber and Madrian 1995; French and Jones 2011: coverage availability shifts retirement timing"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.student_exit_monthly.18"
+value = 0.004
+low = 0.002
+high = 0.006
+unit = "monthly probability a student finishes (ages 18-21, 22-24, 25+)"
+source = "none; guess matching school-leaving ages"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.student_exit_monthly.22"
+value = 0.03
+low = 0.015
+high = 0.045
+unit = "monthly probability a student finishes (ages 18-21, 22-24, 25+)"
+source = "none; guess matching school-leaving ages"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.student_exit_monthly.25"
+value = 0.05
+low = 0.025
+high = 0.07500000000000001
+unit = "monthly probability a student finishes (ages 18-21, 22-24, 25+)"
+source = "none; guess matching school-leaving ages"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.marriage_annual.18"
+value = 0.04
+low = 0.024
+high = 0.056
+unit = "annual probability an unpartnered adult (head of a household with no partner) forms a partnership, by age band"
+source = "ACS 2022 marriage rates per 1,000 unmarried (about 30 per 1,000 overall) plus cohabitation; approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.marriage_annual.25"
+value = 0.1
+low = 0.06
+high = 0.14
+unit = "annual probability an unpartnered adult (head of a household with no partner) forms a partnership, by age band"
+source = "ACS 2022 marriage rates per 1,000 unmarried (about 30 per 1,000 overall) plus cohabitation; approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.marriage_annual.35"
+value = 0.06
+low = 0.036
+high = 0.08399999999999999
+unit = "annual probability an unpartnered adult (head of a household with no partner) forms a partnership, by age band"
+source = "ACS 2022 marriage rates per 1,000 unmarried (about 30 per 1,000 overall) plus cohabitation; approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.marriage_annual.45"
+value = 0.035
+low = 0.021
+high = 0.049
+unit = "annual probability an unpartnered adult (head of a household with no partner) forms a partnership, by age band"
+source = "ACS 2022 marriage rates per 1,000 unmarried (about 30 per 1,000 overall) plus cohabitation; approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.marriage_annual.55"
+value = 0.025
+low = 0.015
+high = 0.035
+unit = "annual probability an unpartnered adult (head of a household with no partner) forms a partnership, by age band"
+source = "ACS 2022 marriage rates per 1,000 unmarried (about 30 per 1,000 overall) plus cohabitation; approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.marriage_annual.65"
+value = 0.01
+low = 0.006
+high = 0.014
+unit = "annual probability an unpartnered adult (head of a household with no partner) forms a partnership, by age band"
+source = "ACS 2022 marriage rates per 1,000 unmarried (about 30 per 1,000 overall) plus cohabitation; approximate"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.marriage_max_age_gap"
+value = 10
+low = 5
+high = 15
+unit = "years"
+source = "none; modelling bound"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.divorce_annual.u35"
+value = 0.035
+low = 0.021
+high = 0.049
+unit = "annual probability a partnership ends"
+source = "CDC NVSS divorce rate about 2.4 per 1,000 population; ACS divorces per 1,000 married women by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.divorce_annual.35_54"
+value = 0.022
+low = 0.013199999999999998
+high = 0.0308
+unit = "annual probability a partnership ends"
+source = "CDC NVSS divorce rate about 2.4 per 1,000 population; ACS divorces per 1,000 married women by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.divorce_annual.55plus"
+value = 0.01
+low = 0.006
+high = 0.014
+unit = "annual probability a partnership ends"
+source = "CDC NVSS divorce rate about 2.4 per 1,000 population; ACS divorces per 1,000 married women by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.divorce_children_with_mother"
+value = 0.8
+low = 0.6
+high = 0.95
+unit = "probability children stay with the mother"
+source = "Census CPS: about 80 percent of custodial parents are mothers"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.leave_home_monthly.18"
+value = 0.006
+low = 0.0036
+high = 0.008400000000000001
+unit = "monthly probability an adult child leaves the parental household (ages 18-21, 22-25, 26+)"
+source = "ACS: about 56 percent of 18-24 and 18 percent of 25-34 live with parents"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.leave_home_monthly.22"
+value = 0.012
+low = 0.0072
+high = 0.016800000000000002
+unit = "monthly probability an adult child leaves the parental household (ages 18-21, 22-25, 26+)"
+source = "ACS: about 56 percent of 18-24 and 18 percent of 25-34 live with parents"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.leave_home_monthly.26"
+value = 0.015
+low = 0.009
+high = 0.020999999999999998
+unit = "monthly probability an adult child leaves the parental household (ages 18-21, 22-25, 26+)"
+source = "ACS: about 56 percent of 18-24 and 18 percent of 25-34 live with parents"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.experience_growth.u30"
+value = 0.025
+low = 0
+high = 0.05
+unit = "annual real wage growth from experience, age under 30"
+source = "none; guess consistent with the wage profile"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.experience_growth.30_44"
+value = 0.008
+low = 0
+high = 0.02
+unit = "annual real wage growth, age 30-44"
+source = "as above"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.experience_growth.45plus"
+value = 0
+low = -0.01
+high = 0.01
+unit = "annual real wage growth, age 45+"
+source = "as above"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.wage_pass_through"
+value = 1
+low = 0.5
+high = 1.2
+unit = "share of macro nominal wage growth that reaches wages"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.offer_monthly"
+value = 0.025
+low = 0.01
+high = 0.05
+unit = "monthly probability a worker receives an outside offer, at u_ref"
+source = "JOLTS/CPS employer-to-employer flows (about 2 percent per month); offers are a superset of acceptances"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.offer_tightness_elasticity"
+value = 1
+low = 0.3
+high = 2
+unit = "elasticity of offers to u_ref / u"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.offer_young_mult"
+value = 1.5
+low = 1
+high = 2.5
+unit = "multiplier for ages under 30"
+source = "CPS job-to-job flows by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.offer_old_mult"
+value = 0.5
+low = 0.2
+high = 1
+unit = "multiplier for ages 55+"
+source = "CPS job-to-job flows by age"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.offer_wage_uplift_mean"
+value = 0.05
+low = 0
+high = 0.12
+unit = "mean log wage change of an outside offer"
+source = "Topel and Ward 1992; Fallick et al: job-to-job moves raise wages a few percent"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.offer_wage_uplift_sd"
+value = 0.12
+low = 0.05
+high = 0.25
+unit = "sd of the log wage change"
+source = "as above"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.firm_exit_annual.micro"
+value = 0.1
+low = 0.06
+high = 0.14
+unit = "annual firm death probability by size band at u_ref"
+source = "Census Business Dynamics Statistics: exit rates of about 8-10 percent overall, near 3 percent for firms with 100+ employees"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_exit_annual.small"
+value = 0.07
+low = 0.042
+high = 0.098
+unit = "annual firm death probability by size band at u_ref"
+source = "Census Business Dynamics Statistics: exit rates of about 8-10 percent overall, near 3 percent for firms with 100+ employees"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_exit_annual.mid"
+value = 0.04
+low = 0.024
+high = 0.056
+unit = "annual firm death probability by size band at u_ref"
+source = "Census Business Dynamics Statistics: exit rates of about 8-10 percent overall, near 3 percent for firms with 100+ employees"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_exit_annual.large"
+value = 0.02
+low = 0.012
+high = 0.028
+unit = "annual firm death probability by size band at u_ref"
+source = "Census Business Dynamics Statistics: exit rates of about 8-10 percent overall, near 3 percent for firms with 100+ employees"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_exit_annual.jumbo"
+value = 0.005
+low = 0.003
+high = 0.007
+unit = "annual firm death probability by size band at u_ref"
+source = "Census Business Dynamics Statistics: exit rates of about 8-10 percent overall, near 3 percent for firms with 100+ employees"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_exit_regime_mult.expansion"
+value = 1
+low = 0.8
+high = 1.5
+unit = "multiplier on firm death by regime"
+source = "BDS: firm exit rises in recessions (2008-2010)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_exit_regime_mult.recession"
+value = 1.15
+low = 0.9199999999999999
+high = 1.7249999999999999
+unit = "multiplier on firm death by regime"
+source = "BDS: firm exit rises in recessions (2008-2010)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_exit_regime_mult.crisis"
+value = 1.5
+low = 1.2000000000000002
+high = 2.25
+unit = "multiplier on firm death by regime"
+source = "BDS: firm exit rises in recessions (2008-2010)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_exit_regime_mult.recovery"
+value = 0.95
+low = 0.76
+high = 1.4249999999999998
+unit = "multiplier on firm death by regime"
+source = "BDS: firm exit rises in recessions (2008-2010)"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_birth_annual"
+value = 0.09
+low = 0.05
+high = 0.13
+unit = "annual firm births as a fraction of active firms at expansion"
+source = "BDS: establishment and firm birth rates about 8-10 percent"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_birth_regime_mult.expansion"
+value = 1
+low = 0.6
+high = 1.5
+unit = "multiplier on firm births by regime"
+source = "BDS: births fall in recessions"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_birth_regime_mult.recession"
+value = 0.85
+low = 0.51
+high = 1.275
+unit = "multiplier on firm births by regime"
+source = "BDS: births fall in recessions"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_birth_regime_mult.crisis"
+value = 0.6
+low = 0.36
+high = 0.8999999999999999
+unit = "multiplier on firm births by regime"
+source = "BDS: births fall in recessions"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_birth_regime_mult.recovery"
+value = 1.1
+low = 0.66
+high = 1.6500000000000001
+unit = "multiplier on firm births by regime"
+source = "BDS: births fall in recessions"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_growth_sd_annual.micro"
+value = 0.3
+low = 0.18
+high = 0.42
+unit = "annual sd of firm-specific headcount growth by size band"
+source = "BDS: smaller firms have more volatile growth"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_growth_sd_annual.small"
+value = 0.2
+low = 0.12
+high = 0.28
+unit = "annual sd of firm-specific headcount growth by size band"
+source = "BDS: smaller firms have more volatile growth"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_growth_sd_annual.mid"
+value = 0.12
+low = 0.072
+high = 0.16799999999999998
+unit = "annual sd of firm-specific headcount growth by size band"
+source = "BDS: smaller firms have more volatile growth"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_growth_sd_annual.large"
+value = 0.07
+low = 0.042
+high = 0.098
+unit = "annual sd of firm-specific headcount growth by size band"
+source = "BDS: smaller firms have more volatile growth"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.firm_growth_sd_annual.jumbo"
+value = 0.03
+low = 0.018
+high = 0.041999999999999996
+unit = "annual sd of firm-specific headcount growth by size band"
+source = "BDS: smaller firms have more volatile growth"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.employment_beta"
+value = 0.5
+low = 0.2
+high = 0.9
+unit = "elasticity of employment target growth to GDP growth gap"
+source = "Okun's law: about 0.5 for employment"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.trend_gdp_growth"
+value = 0.025
+low = 0.015
+high = 0.035
+unit = "annual real GDP growth that keeps firm headcount targets constant"
+source = "CBO long-run potential growth about 1.8 percent plus labor force growth; here simplified"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.trend_target_growth"
+value = 0.004
+low = -0.005
+high = 0.01
+unit = "annual growth of employment targets at trend"
+source = "BLS: employment growth about 0.5 percent per year"
+evidence = "assumption"
+note = "Keeps total openings in line with population growth."
+
+[[param]]
+key = "population.life.quit_ema_months"
+value = 12
+low = 3
+high = 36
+unit = "months of smoothing for the firm quit-rate statistic"
+source = "none; modelling choice"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.capacity_hours_cut"
+value = 0.75
+low = 0.5
+high = 0.9
+unit = "work capacity below which hours are reduced"
+source = "none; guess (health-related work limitation)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.capacity_exit"
+value = 0.35
+low = 0.1
+high = 0.6
+unit = "work capacity below which a worker leaves work"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.capacity_exit_monthly"
+value = 0.2
+low = 0.05
+high = 0.5
+unit = "monthly exit probability when capacity is below the exit threshold"
+source = "none; guess (people often hold on for months)"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.capacity_return"
+value = 0.85
+low = 0.6
+high = 1
+unit = "capacity needed to return to work or restore hours"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.capacity_return_monthly"
+value = 0.12
+low = 0.03
+high = 0.4
+unit = "monthly probability of resuming job search once capacity is restored"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.life.ssdi_wait_months"
+value = 5
+low = 0
+high = 24
+unit = "months after a health exit before disability income starts"
+source = "SSA: five-month waiting period (statute); approval often takes longer"
+evidence = "estimated"
+note = "The statutory waiting period is five months; approval delays are not modelled."
+
+[[param]]
+key = "population.life.ssdi_replacement"
+value = 0.4
+low = 0.25
+high = 0.6
+unit = "disability income as a fraction of the last wage"
+source = "SSA: replacement about 40 percent at median earnings"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.ssdi_cap_annual"
+value = 42000
+low = 30000
+high = 60000
+unit = "USD"
+source = "SSA: maximum disabled-worker benefit about $3,800 per month (2024), capped lower here"
+evidence = "estimated"
+
+[[param]]
+key = "population.life.ui_duration_months"
+value = 6
+low = 3
+high = 12
+unit = "months"
+source = "US DOL / CRS: standard state unemployment insurance lasts up to 26 weeks (a few states fewer, extended benefits in recessions)"
+evidence = "estimated"
+note = "Benefits end after this many months of unemployment; extended recession benefits are not modelled."
+
+[[param]]
+key = "population.life.job_find_wage_noise_sd"
+value = 0.10
+low = 0.03
+high = 0.2
+unit = "log sd"
+source = "none; guess"
+evidence = "assumption"
+note = "Dispersion of the wage on re-employment around the displaced wage."

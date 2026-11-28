@@ -1,0 +1,42 @@
+{
+  "action": {
+    "annual_premium": 480000,
+    "kind": "launch",
+    "spec": {
+      "bundled": [],
+      "cost_sharing": {
+        "coinsurance": 0.3,
+        "copay_primary": 3000,
+        "deductible": 300000,
+        "income_scaled": false,
+        "oop_max": 700000
+      },
+      "duration": {
+        "kind": "annual"
+      },
+      "name": "Plain Plan",
+      "payment": {
+        "kind": "fee_for_service"
+      },
+      "portability": "none",
+      "pricing": {
+        "kind": "age_banded",
+        "max_ratio": 3.0
+      },
+      "scope": {
+        "conditions": [],
+        "network": {
+          "kind": "broad"
+        },
+        "regions": [],
+        "services": []
+      },
+      "trigger": {
+        "kind": "medical_bill"
+      },
+      "warranty_days": 0
+    },
+    "type": "product"
+  },
+  "reason": "fill a gap"
+}

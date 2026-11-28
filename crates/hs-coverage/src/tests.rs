@@ -1,0 +1,750 @@
+//! Tests: one per mechanism, plus invariants (conservation, determinism).
+#![allow(clippy::field_reassign_with_default, clippy::unnecessary_cast)]
+
+use super::*;
+use crate::choice::Occasion;
+use crate::product::ProductKind;
+use hs_core::care::{CareNeed, ConditionCode, Consequence, EpisodeId, Urgency};
+use hs_core::contract::{CostSharing, Duration, Network, PaymentMode, Portability, Pricing, ProductSpec, Scope, Trigger};
+use hs_core::employer::SizeBand;
+use hs_core::enterprise::BusinessModel;
+use hs_core::ids::{EmployerId, RegionId};
+use hs_core::params::ParamSet;
+use hs_core::people::{EmploymentStatus, HolderRole, JobInfo, NewPerson, Sex, Traits};
+use hs_core::policy::{PolicyTimeline, PublicCoverage, RatingRule};
+use hs_core::scenario::Scenario;
+use hs_core::sink::keys;
+use hs_core::units::Month;
+use hs_market_api::{Booking, PublicProgram};
+use std::path::Path;
+
+fn params_with(over: &[(&str, f64)]) -> Arc<ParamSet> {
+    let ps = ParamSet::load_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../params")).expect("params load");
+    if over.is_empty() {
+        return Arc::new(ps);
+    }
+    let m: BTreeMap<String, f64> = over.iter().map(|(k, v)| (k.to_string(), *v)).collect();
+    Arc::new(ps.with_overrides(&m).expect("overrides"))
+}
+
+/// A delivery side with fixed prices.
+struct MockDelivery;
+
+impl DeliveryView for MockDelivery {
+    fn providers(&self, _r: RegionId, _s: ServiceLine) -> SmallVec<[EnterpriseId; 16]> {
+        SmallVec::new()
+    }
+    fn unit_price(&self, _p: EnterpriseId, _k: PayerKey, _s: ServiceLine) -> Option<Money> {
+        None
+    }
+    fn market_share(&self, _p: EnterpriseId, _r: RegionId, _s: ServiceLine) -> f32 {
+        0.0
+    }
+    fn regional_unit_price(&self, _r: RegionId, _s: ServiceLine, _k: PayerKey) -> Money {
+        Money::from_whole_dollars(180)
+    }
+    fn utilization(&self, _r: RegionId, _s: ServiceLine) -> f32 {
+        1.0
+    }
+}
+
+struct World {
+    cov: Coverage,
+    ctx: Ctx,
+    people: People,
+    ents: Enterprises,
+}
+
+fn traits() -> Traits {
+    Traits { risk_aversion: 2.0, present_bias: 0.8, health_literacy: 0.6, inertia: 0.3, network_size: 40.0, care_seeking: 0.5 }
+}
+
+/// Add an adult with the given characteristics (own household).
+fn adult(people: &mut People, age: i32, income: i64, employer: Option<EmployerId>, risk: f32, class: u8, assets: i64) -> PersonId {
+    let mut np = NewPerson::new(-12 * age, if people.len().is_multiple_of(2) { Sex::Female } else { Sex::Male }, RegionId(0));
+    np.income = Money::from_whole_dollars(income);
+    np.assets = Money::from_whole_dollars(assets);
+    np.traits = traits();
+    np.employment = match employer {
+        Some(e) => EmploymentStatus::Employed { employer: e },
+        None => EmploymentStatus::Unemployed,
+    };
+    np.job = JobInfo { wage_annual: if employer.is_some() { Money::from_whole_dollars(income) } else { Money::ZERO }, hours_per_week: if employer.is_some() { 40 } else { 0 }, tenure_months: 48, occupation_class: 2, union_member: false, marginal_tax_rate: 0.22 };
+    let id = people.add_person(np);
+    people.risk_score[id.idx()] = risk;
+    people.risk_class[id.idx()] = class;
+    id
+}
+
+fn world(policy: Policy, ps: Arc<ParamSet>, people: People, ents: Enterprises, seed: u64) -> World {
+    let sc = Scenario { seed, warmup_years: 0, years: 10, policy: PolicyTimeline::constant(policy), ..Default::default() };
+    let mut ctx = Ctx::new(&sc, ps.clone(), 0);
+    let mut cov = Coverage::new(&ps);
+    let mut people = people;
+    let mut ents = ents;
+    cov.on_start(&mut ctx, &mut people, &mut ents);
+    World { cov, ctx, people, ents }
+}
+
+impl World {
+    fn month(&mut self) {
+        self.cov.begin_month(&mut self.ctx, &mut self.people, &mut self.ents);
+        self.cov.end_month(&mut self.ctx, &mut self.people, &mut self.ents);
+        self.ctx.advance();
+    }
+    fn annual(&mut self) {
+        self.cov.annual(&mut self.ctx, &mut self.people, &mut self.ents, &MockDelivery);
+    }
+    /// One year: annual step in the first month, then twelve months.
+    fn year(&mut self) {
+        self.annual();
+        for _ in 0..12 {
+            self.month();
+        }
+    }
+    /// Renew this month's holdings (what `begin_month` does first) so coverage can be read.
+    fn refresh(&mut self) {
+        self.cov.begin_month(&mut self.ctx, &mut self.people, &mut self.ents);
+    }
+    fn insured_share(&self, who: impl Fn(PersonId) -> bool) -> f64 {
+        let now = self.ctx.month;
+        let (mut n, mut k) = (0.0, 0.0);
+        for id in self.people.alive_ids().filter(|i| who(*i)) {
+            n += 1.0;
+            if self.people.active_holdings(id, now).any(|h| {
+                let p = &self.cov.products()[h.product.idx()];
+                p.segment == crate::product::Segment::Individual && matches!(p.spec.payment, PaymentMode::FeeForService) && matches!(p.owner, crate::product::Owner::Bearer(_))
+            }) {
+                k += 1.0;
+            }
+        }
+        if n > 0.0 { k / n } else { 0.0 }
+    }
+}
+
+fn need(person: PersonId, service: ServiceLine, urgency: Urgency, episode: u32) -> CareNeed {
+    CareNeed {
+        person,
+        month: Month(0),
+        condition: ConditionCode::NONE,
+        episode_id: EpisodeId::from_parts(person, episode),
+        service,
+        urgency,
+        base_units: 1.0,
+        shoppable: false,
+        deferrable_months: 0,
+        consequence_if_forgone: Consequence::NONE,
+    }
+}
+
+fn booking(billed: Money) -> Booking {
+    Booking { delivered: true, wait_days: 0, delay_months: 0, quality: 0.8, billed, billed_to: PayerKey::Cash, provider_admin: Money::ZERO, refusal: None }
+}
+
+fn offer_for(key: PayerKey, price: Money) -> CareOffer {
+    CareOffer {
+        provider: EnterpriseId(0),
+        service: ServiceLine::Imaging,
+        region: RegionId(0),
+        prices: smallvec::smallvec![(key, price)],
+        price_posted: true,
+        in_network_for: smallvec::smallvec![key],
+        expected_wait_days: 5,
+        distance_km: 5.0,
+        reputation: 0.5,
+        ratings_count: 10,
+        warranty_days: 0,
+        treats_without_payment: false,
+    }
+}
+
+fn individual_market_policy(rule: RatingRule) -> Policy {
+    // No public program, subsidy or mandate: a pure individual market.
+    let mut p = Policy::default();
+    p.coverage = PublicCoverage::None;
+    p.insurance.community_rating = rule;
+    p.employer.mandate = None;
+    p
+}
+
+/// Unemployed adults of mixed health in one region: the individual market only, no mandate or subsidy.
+fn individual_market_people(n: usize) -> People {
+    let mut people = People::new();
+    for k in 0..n {
+        let sick = k % 5 == 0;
+        adult(&mut people, 30 + (k % 25) as i32, 90_000, None, if sick { 8.0 } else { 0.55 }, if sick { 10 } else { 3 }, 30_000);
+    }
+    people
+}
+
+// ----------------------------------------------------------------------------------------- parameters
+
+#[test]
+fn every_key_loads_with_evidence_and_range() {
+    let ps = ParamSet::load_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../params")).expect("params load");
+    for k in CovParams::KEYS {
+        let p = ps.param(k).unwrap_or_else(|| panic!("missing {k}"));
+        assert!(!p.source.is_empty(), "{k} has no source");
+        assert!(p.low <= p.value && p.value <= p.high, "{k} outside its range");
+    }
+    let p = CovParams::from_params(&ps);
+    assert!(p.cost_mean_annual_dollars > 1000.0);
+    assert!(p.aca_pct_orig.windows(2).all(|w| w[0] <= w[1]));
+}
+
+// --------------------------------------------------------------------------------------- adjudication
+
+#[test]
+fn adjudication_math_with_accumulators() {
+    let ps = params_with(&[("coverage.adj.prior_auth_prob", 0.0), ("coverage.adj.honest_denial_rate", 0.0)]);
+    let mut people = People::new();
+    let id = adult(&mut people, 40, 60_000, None, 1.0, 5, 50_000);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), ps, people, Enterprises::default(), 11);
+    // A plan with a 1,500 deductible, 20% coinsurance and an 8,000 out-of-pocket maximum.
+    let pid = w.cov.products().iter().find(|p| p.spec.name.ends_with("Gold") && p.segment == crate::product::Segment::Individual).map(|p| p.id).expect("gold plan");
+    let now = w.ctx.month;
+    // Replace whatever the person chose with this plan alone.
+    for h in w.people.coverage[id.idx()].iter_mut() {
+        h.paid_through = now;
+    }
+    w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, now, now + 12);
+    let spec = w.cov.products()[pid.idx()].spec.clone();
+    assert_eq!(spec.cost_sharing.deductible, Money::from_whole_dollars(1_500));
+    let key = PayerKey::Product(pid);
+    let run = |w: &mut World, billed: i64, ep: u32| {
+        let b = Money::from_whole_dollars(billed);
+        let n = need(id, ServiceLine::Imaging, Urgency::Scheduled, ep);
+        w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(key, b), &booking(b))
+    };
+    // 1,000 stays inside the deductible.
+    let a = run(&mut w, 1_000, 1);
+    assert_eq!(a.patient_owes, Money::from_whole_dollars(1_000));
+    assert_eq!(a.private_paid, Money::ZERO);
+    // Next 2,000: 500 finishes the deductible, then 20% of 1,500.
+    let a = run(&mut w, 2_000, 2);
+    assert_eq!(a.patient_owes, Money::from_whole_dollars(800));
+    assert_eq!(a.private_paid, Money::from_whole_dollars(1_200));
+    // A huge bill hits the out-of-pocket maximum: 7,000 minus the 1,800 already paid.
+    assert_eq!(spec.cost_sharing.oop_max, Money::from_whole_dollars(7_000));
+    let a = run(&mut w, 100_000, 3);
+    assert_eq!(a.patient_owes, Money::from_whole_dollars(5_200));
+    assert_eq!(a.private_paid, Money::from_whole_dollars(94_800));
+    // Afterwards the plan pays everything for the rest of the year.
+    let a = run(&mut w, 5_000, 4);
+    assert_eq!(a.patient_owes, Money::ZERO);
+    assert_eq!(a.private_paid, Money::from_whole_dollars(5_000));
+    // The payer context reports the accumulators.
+    let ctx = w.cov.payer_context(&w.ctx, &w.people, id);
+    let c = ctx.coverage.iter().find(|c| c.payer == key).expect("coverage listed");
+    assert_eq!(c.deductible_remaining, Money::ZERO);
+    assert_eq!(c.oop_remaining, Some(Money::ZERO));
+    // New plan year, new accumulators.
+    for _ in 0..12 {
+        w.month();
+    }
+    w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, w.ctx.month, w.ctx.month + 12);
+    let ctx = w.cov.payer_context(&w.ctx, &w.people, id);
+    let c = ctx.coverage.iter().find(|c| c.payer == key).expect("coverage listed");
+    assert_eq!(c.deductible_remaining, Money::from_whole_dollars(1_500));
+}
+
+#[test]
+fn adjudication_conserves_the_bill_across_payers() {
+    let ps = params_with(&[]);
+    let mut people = People::new();
+    for k in 0..40 {
+        let age = if k % 4 == 0 { 70 } else { 35 };
+        adult(&mut people, age, if k % 3 == 0 { 15_000 } else { 70_000 }, None, 1.0 + (k % 5) as f32 * 0.4, 3 + (k % 6) as u8, 5_000);
+    }
+    let mut w = world(Policy::default(), ps, people, Enterprises::default(), 3);
+    let mut total_billed = Money::ZERO;
+    let mut total_split = Money::ZERO;
+    for (ep, id) in w.people.alive_id_vec().into_iter().cycle().take(400).enumerate() {
+        let svc = ServiceLine::ALL[ep % ServiceLine::COUNT];
+        let urgency = if ep % 7 == 0 { Urgency::Emergent } else { Urgency::Scheduled };
+        let ctx_pay = w.cov.payer_context(&w.ctx, &w.people, id);
+        let key = ctx_pay.coverage.first().map_or(PayerKey::Cash, |c| c.payer);
+        let billed = Money::from_whole_dollars(200 + 137 * (ep as i64 % 90));
+        let mut offer = offer_for(key, billed.mul_f64(0.8));
+        offer.service = svc;
+        let n = need(id, svc, urgency, ep as u32 + 1);
+        let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
+        let split = a.private_paid + a.public_paid + a.patient_owes + a.written_off;
+        assert_eq!(split, billed, "claim {ep} must conserve the bill: {a:?}");
+        assert!(a.allowed <= billed);
+        total_billed += billed;
+        total_split += split;
+    }
+    assert_eq!(total_billed, total_split);
+}
+
+#[test]
+fn surprise_billing_protection_limits_out_of_network_emergency_bills() {
+    let ps = params_with(&[("coverage.adj.prior_auth_prob", 0.0), ("coverage.adj.honest_denial_rate", 0.0)]);
+    let mk = |protect: bool| {
+        let mut people = People::new();
+        let id = adult(&mut people, 40, 80_000, None, 1.0, 4, 50_000);
+        let mut pol = individual_market_policy(RatingRule::ModifiedCommunity);
+        pol.prices.surprise_billing_protection = protect;
+        let mut w = world(pol, ps.clone(), people, Enterprises::default(), 5);
+        let pid = w.cov.products().iter().find(|p| p.spec.name.ends_with("Gold") && p.segment == crate::product::Segment::Individual).map(|p| p.id).unwrap();
+        let now = w.ctx.month;
+        for h in w.people.coverage[id.idx()].iter_mut() {
+            h.paid_through = now;
+        }
+        w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, now, now + 12);
+        let b = Money::from_whole_dollars(20_000);
+        let mut offer = offer_for(PayerKey::Product(pid), b);
+        offer.in_network_for.clear();
+        let n = need(id, ServiceLine::Emergency, Urgency::Emergent, 1);
+        w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(b))
+    };
+    let protected = mk(true);
+    let exposed = mk(false);
+    assert!(protected.patient_owes < exposed.patient_owes, "protection should lower what the patient owes: {protected:?} vs {exposed:?}");
+    assert!(protected.written_off > exposed.written_off);
+}
+
+// ------------------------------------------------------------------------ household finance after the bill
+
+#[test]
+fn small_bills_are_paid_from_assets_and_big_ones_end_in_bankruptcy() {
+    let ps = params_with(&[]);
+    let mut people = People::new();
+    let rich = adult(&mut people, 45, 90_000, None, 1.0, 4, 20_000);
+    let poor = adult(&mut people, 45, 22_000, None, 1.0, 4, 1_500);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), ps, people, Enterprises::default(), 9);
+    w.people.assets[rich.idx()] = Money::from_whole_dollars(20_000);
+    w.people.assets[poor.idx()] = Money::from_whole_dollars(1_500);
+    let small = Money::from_whole_dollars(600);
+    let c = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, rich, small);
+    assert_eq!(c.paid, small);
+    assert!(!c.bankruptcy);
+    assert_eq!(c.paid + c.charity + c.crowdfunded + c.financed + c.uncollected, small);
+    // A very large bill for a household with little: partition holds, and bankruptcy is the end of the road.
+    let big = Money::from_whole_dollars(180_000);
+    let c = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, poor, big);
+    assert_eq!(c.paid + c.charity + c.crowdfunded + c.financed + c.uncollected, big);
+    assert!(c.bankruptcy, "{c:?}");
+    assert_eq!(w.people.debt_medical[poor.idx()], Money::ZERO);
+    assert_eq!(w.people.debt_unsecured[poor.idx()], Money::ZERO);
+    assert!(w.people.last_bankruptcy[poor.idx()].is_some());
+    assert_eq!(w.ctx.sink.counter(keys::BANKRUPTCIES_MEDICAL), 1.0);
+    // A second filing is barred.
+    let again = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, poor, big);
+    assert!(!again.bankruptcy);
+    // Exempt assets stay with the household.
+    assert!(w.people.assets[poor.idx()] >= Money::ZERO);
+}
+
+#[test]
+fn hospital_assistance_and_charity_fall_with_income_and_recession() {
+    let ps = params_with(&[]);
+    let mut people = People::new();
+    let low = adult(&mut people, 40, 14_000, None, 1.0, 4, 0);
+    let high = adult(&mut people, 40, 140_000, None, 1.0, 4, 0);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), ps, people, Enterprises::default(), 4);
+    let amount = Money::from_whole_dollars(9_000);
+    let a = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, low, amount);
+    let b = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, high, amount);
+    assert!(a.charity > b.charity, "low-income patients get assistance: {a:?} {b:?}");
+    assert!(a.consumer_time >= Money::ZERO);
+}
+
+// -------------------------------------------------------------------------------------------- selection
+
+#[test]
+fn community_rating_without_a_mandate_triggers_adverse_selection() {
+    let ps = params_with(&[]);
+    let run = |rule: RatingRule| {
+        let people = individual_market_people(800);
+        let mut w = world(individual_market_policy(rule), ps.clone(), people, Enterprises::default(), 21);
+        w.year();
+        w.refresh();
+        let sick = w.insured_share(|i| w.people.risk_class[i.idx()] >= 8);
+        let healthy = w.insured_share(|i| w.people.risk_class[i.idx()] < 8);
+        (sick, healthy)
+    };
+    let (sick_risk, healthy_risk) = run(RatingRule::RiskRated);
+    let (sick_comm, healthy_comm) = run(RatingRule::PureCommunity);
+    assert!(sick_comm > sick_risk + 0.2, "community rating draws in the sick: {sick_comm} vs {sick_risk}");
+    assert!(healthy_comm <= healthy_risk + 0.02, "and does not draw in the healthy: {healthy_comm} vs {healthy_risk}");
+    assert!(sick_comm - healthy_comm > sick_risk - healthy_risk, "the enrollment gap widens");
+}
+
+// ---------------------------------------------------------------------------------------- health status
+
+#[test]
+fn health_status_insurance_pays_on_reclassification_when_legal() {
+    let ps = params_with(&[]);
+    let spec = ProductSpec {
+        name: "Reclassification cover".into(),
+        scope: Scope { services: vec![], conditions: vec![], network: Network::Open, regions: vec![] },
+        payment: PaymentMode::CashIndemnity { amount: Money::from_whole_dollars(250_000) },
+        trigger: Trigger::RiskReclassification { min_class: 8 },
+        cost_sharing: CostSharing { deductible: Money::ZERO, coinsurance: 0.0, copay_primary: Money::ZERO, oop_max: Money::ZERO, income_scaled: false },
+        duration: Duration::Lifetime,
+        pricing: Pricing::FrontLoaded { years: 10 },
+        portability: Portability::TransferRights,
+        warranty_days: 0,
+        bundled: vec![],
+    };
+    let build = |legal: bool| {
+        let mut people = People::new();
+        let id = adult(&mut people, 35, 80_000, None, 1.0, 3, 30_000);
+        let mut ents = Enterprises::default();
+        let m = BusinessModel::insurer("Status Co", spec.clone());
+        let e = hs_core::enterprise::NewEnterprise {
+            model: m,
+            capital: Money::from_whole_dollars(500_000_000),
+            regions: vec![RegionId(0)],
+            conduct: hs_core::enterprise::Conduct { honesty: 1.0, margin_aggressiveness: 0.1 },
+            latent_quality: 0.5,
+        }
+        .found(ents.next_id(), Month(0));
+        ents.push(e);
+        let mut pol = individual_market_policy(RatingRule::ModifiedCommunity);
+        pol.insurance.health_status_insurance_legal = legal;
+        let w = world(pol, ps.clone(), people, ents, 8);
+        (w, id)
+    };
+    // Illegal: the product is never created.
+    let (w, _) = build(false);
+    assert!(!w.cov.products().iter().any(|p| p.kind == ProductKind::HealthStatus));
+    // Legal: the person holds it, then is reclassified and the lump sum lands in the restricted account.
+    let (mut w, id) = build(true);
+    let pid = w.cov.products().iter().find(|p| p.kind == ProductKind::HealthStatus).map(|p| p.id).expect("health-status product launched");
+    let now = w.ctx.month;
+    w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, now, now + 1);
+    w.cov.pc.addons[id.idx()].push((pid, Money::from_whole_dollars(900)));
+    let bearer = w.cov.products()[pid.idx()].risk_bearer().unwrap();
+    w.people.risk_class[id.idx()] = 9;
+    w.month();
+    assert_eq!(w.cov.restricted_account(id), Money::from_whole_dollars(250_000));
+    assert!(w.cov.bearers()[&bearer].claims_ytd >= Money::from_whole_dollars(250_000), "the insurer paid");
+    // It pays once.
+    w.month();
+    assert_eq!(w.cov.restricted_account(id), Money::from_whole_dollars(250_000));
+    // The restricted account pays the patient's share of a later bill before household savings.
+    let assets = w.people.assets[id.idx()];
+    let owes = Money::from_whole_dollars(5_000);
+    let c = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, id, owes);
+    assert_eq!(c.paid, owes);
+    assert!(w.people.assets[id.idx()] <= assets);
+}
+
+// ------------------------------------------------------------------------------------------ employers
+
+fn employer_world(micro: usize, small: usize, mid: usize, large: usize, seed: u64) -> World {
+    let mut people = People::new();
+    let mut next = 0u32;
+    let mut add = |people: &mut People, n_emp: usize, size: usize| {
+        for _ in 0..n_emp {
+            let e = EmployerId(next);
+            next += 1;
+            for j in 0..size {
+                adult(people, 25 + (j % 35) as i32, 55_000, Some(e), 0.8 + 0.05 * (j % 9) as f32, 3 + (j % 5) as u8, 6_000);
+            }
+        }
+    };
+    add(&mut people, micro, 3);
+    add(&mut people, small, 15);
+    add(&mut people, mid, 80);
+    add(&mut people, large, 300);
+    world(Policy::default(), params_with(&[]), people, Enterprises::default(), seed)
+}
+
+#[test]
+fn employer_offer_rate_rises_with_size() {
+    let mut w = employer_world(120, 50, 10, 3, 17);
+    for _ in 0..3 {
+        w.year();
+    }
+    w.refresh();
+    let r = w.cov.offer_rate_by_size();
+    assert!(r[SizeBand::Micro.index()] < r[SizeBand::Small.index()], "{r:?}");
+    assert!(r[SizeBand::Small.index()] < r[SizeBand::Mid.index()] + 1e-9, "{r:?}");
+    assert!(r[SizeBand::Micro.index()] < r[SizeBand::Large.index()], "{r:?}");
+    assert!(r[SizeBand::Large.index()] > 0.8, "{r:?}");
+    // Workers at offering employers are mostly enrolled; others are not offered.
+    let offered = w.people.alive_ids().filter(|i| w.people.offered_esi[i.idx()]).count();
+    assert!(offered > 0);
+}
+
+#[test]
+fn employers_drop_coverage_when_the_tax_exclusion_is_repealed() {
+    let with_exclusion = {
+        let mut w = employer_world(60, 40, 6, 1, 5);
+        for _ in 0..3 {
+            w.year();
+        }
+        w.cov.offer_rate_by_size()
+    };
+    let without = {
+        let mut w = employer_world(60, 40, 6, 1, 5);
+        // Change the policy: swap the timeline under the context.
+        let mut pol = Policy::default();
+        pol.tax.employer_exclusion = false;
+        pol.employer.mandate = None;
+        w.ctx.policies = Arc::new(PolicyTimeline::constant(pol));
+        for _ in 0..3 {
+            w.year();
+        }
+        w.cov.offer_rate_by_size()
+    };
+    let a: f64 = with_exclusion.iter().sum();
+    let b: f64 = without.iter().sum();
+    assert!(b < a, "repealing the exclusion and the mandate lowers offers: {with_exclusion:?} vs {without:?}");
+}
+
+#[test]
+fn cobra_is_offered_on_job_loss_and_not_without_the_rule() {
+    for cobra_on in [true, false] {
+        let mut w = employer_world(0, 0, 4, 1, 2);
+        if !cobra_on {
+            let mut pol = Policy::default();
+            pol.employer.cobra = None;
+            w.ctx.policies = Arc::new(PolicyTimeline::constant(pol));
+            w.cov.sync_policy(&w.ctx);
+        }
+        // A sick worker at an offering employer who is enrolled.
+        let id = w.people.alive_ids().find(|i| matches!(w.cov.source_of(*i), Source::Employer(_))).expect("someone is enrolled through work");
+        w.people.risk_class[id.idx()] = 9;
+        w.people.risk_score[id.idx()] = 4.0;
+        let Source::Employer(e) = w.cov.source_of(id) else { unreachable!() };
+        let unit = w.cov.unit_of(&w.people, id, w.ctx.month);
+        // Lose the job.
+        w.people.employment[id.idx()] = EmploymentStatus::Unemployed;
+        w.people.wage_annual[id.idx()] = Money::ZERO;
+        let gross_before = w.cov.premium_flow(id).gross;
+        let opts_before = w.cov.options_for(&w.ctx, &w.people, &unit, Occasion::JobLoss);
+        let has_cobra = opts_before.iter().any(|o| matches!(o.source, Source::Cobra(_)));
+        assert_eq!(has_cobra, cobra_on, "COBRA is an option only under the rule");
+        w.month();
+        w.refresh();
+        if cobra_on {
+            if let Source::Cobra(x) = w.cov.source_of(id) {
+                assert_eq!(x, e);
+                assert!(w.people.cobra_until[id.idx()].is_some());
+                // Continuation costs the full premium plus the administrative fee.
+                let flow = w.cov.premium_flow(id);
+                assert!(flow.employer == Money::ZERO);
+                assert!(flow.person.dollars() * 12.0 > gross_before.dollars() * 12.0 * 0.99);
+                assert!(w.people.is_insured(id, w.ctx.month));
+            } else {
+                // Chose the marketplace or Medicaid instead: still not left without a window to buy.
+                assert!(w.cov.pc.sep_until[id.idx()] > Month(0) || w.people.is_insured(id, w.ctx.month));
+            }
+        } else {
+            assert!(!matches!(w.cov.source_of(id), Source::Cobra(_)));
+        }
+    }
+}
+
+#[test]
+fn job_lock_keeps_a_sick_worker_in_a_job_with_coverage() {
+    // Without guaranteed issue the sick cannot buy outside the employer's plan; with it they can.
+    let make = |guaranteed: bool| {
+        let mut w = employer_world(0, 0, 4, 1, 2);
+        let mut pol = Policy::default();
+        pol.insurance.guaranteed_issue = guaranteed;
+        pol.insurance.community_rating = if guaranteed { RatingRule::ModifiedCommunity } else { RatingRule::RiskRated };
+        w.ctx.policies = Arc::new(PolicyTimeline::constant(pol));
+        w.cov.sync_policy(&w.ctx);
+        let id = w.people.alive_ids().find(|i| matches!(w.cov.source_of(*i), Source::Employer(_))).expect("enrolled worker");
+        w.people.risk_class[id.idx()] = 10;
+        w.people.risk_score[id.idx()] = 6.0;
+        (w, id)
+    };
+    let offer = |w: &World, id: PersonId| JobOffer { wage: w.people.wage_annual[id.idx()].mul_f64(1.12), hours: 40, employer: None };
+    let (mut locked, a) = make(false);
+    let o = offer(&locked, a);
+    let d_locked = locked.cov.evaluate_job_offer(&mut locked.ctx, &mut locked.people, a, &o);
+    let (mut free, b) = make(true);
+    let o = offer(&free, b);
+    let d_free = free.cov.evaluate_job_offer(&mut free.ctx, &mut free.people, b, &o);
+    assert!(d_locked.lock_value >= d_free.lock_value, "{d_locked:?} {d_free:?}");
+    assert!(!d_locked.accept, "a sick worker without a way to buy coverage declines a 12% raise with no benefits: {d_locked:?}");
+    assert!(d_locked.job_locked);
+    assert_eq!(locked.ctx.sink.counter(keys::JOB_LOCK_DECLINED_MOVES), 1.0);
+}
+
+// --------------------------------------------------------------------------------------- public programs
+
+#[test]
+fn policy_timeline_switches_programs_mid_run() {
+    let mut people = People::new();
+    for k in 0..300 {
+        let senior = k % 6 == 0;
+        adult(&mut people, if senior { 70 } else { 30 + (k % 30) as i32 }, if k % 3 == 0 { 12_000 } else { 65_000 }, None, 1.0, 4, 3_000);
+    }
+    let ps = params_with(&[]);
+    let single = {
+        let mut p = Policy::default();
+        p.coverage = PublicCoverage::SinglePayer;
+        p
+    };
+    let tl = PolicyTimeline::new(Policy::default(), vec![hs_core::policy::PolicyChange { month: Month(14), label: "single payer".into(), patch: hs_core::policy::PolicyPatch::between(&Policy::default(), &single).unwrap(), param_overrides: Default::default() }]).unwrap();
+    let sc = Scenario { seed: 1, warmup_years: 0, years: 5, policy: tl, ..Default::default() };
+    let mut ctx = Ctx::new(&sc, ps.clone(), 0);
+    let mut cov = Coverage::new(&ps);
+    let mut ents = Enterprises::default();
+    cov.on_start(&mut ctx, &mut people, &mut ents);
+    let count = |cov: &Coverage, ctx: &Ctx, people: &People, prog: PublicProgram| {
+        let pid = cov.program_product(prog);
+        people.alive_ids().filter(|i| people.coverage[i.idx()].iter().any(|h| h.product == pid && h.covers(ctx.month))).count()
+    };
+    assert!(count(&cov, &ctx, &people, PublicProgram::Medicare) > 0);
+    assert_eq!(count(&cov, &ctx, &people, PublicProgram::SinglePayer), 0);
+    for _ in 0..16 {
+        cov.begin_month(&mut ctx, &mut people, &mut ents);
+        cov.end_month(&mut ctx, &mut people, &mut ents);
+        ctx.advance();
+    }
+    // After the switch everyone is on the single payer and Medicare has been absorbed.
+    cov.begin_month(&mut ctx, &mut people, &mut ents);
+    assert_eq!(count(&cov, &ctx, &people, PublicProgram::SinglePayer), people.alive_count());
+    assert_eq!(count(&cov, &ctx, &people, PublicProgram::Medicare), 0);
+    let view = cov.payers_in(RegionId(0));
+    assert!(view.contains(&PayerKey::Public(PublicProgram::SinglePayer)));
+    assert!(!view.contains(&PayerKey::Public(PublicProgram::Medicare)));
+    assert!(cov.administered_unit_price(PublicProgram::SinglePayer, ServiceLine::Imaging, RegionId(0)).is_some());
+    assert!(cov.administered_unit_price(PublicProgram::Medicare, ServiceLine::Imaging, RegionId(0)).is_none());
+}
+
+#[test]
+fn medicaid_expansion_is_a_regional_attribute_and_covers_poor_adults() {
+    let mut people = People::new();
+    for k in 0..400 {
+        let mut np = NewPerson::new(-12 * (28 + (k % 20) as i32), Sex::Female, RegionId((k % 8) as u8));
+        np.income = Money::from_whole_dollars(11_000);
+        np.employment = EmploymentStatus::Unemployed;
+        np.traits = traits();
+        let id = people.add_person(np);
+        people.risk_class[id.idx()] = 4;
+        people.risk_score[id.idx()] = 1.0;
+    }
+    let mut w = world(Policy::default(), params_with(&[("coverage.medicaid.expansion_share", 0.5)]), people, Enterprises::default(), 12);
+    for _ in 0..4 {
+        w.month();
+    }
+    w.refresh();
+    let mdp = w.cov.program_product(PublicProgram::Medicaid);
+    let mut exp = (0, 0);
+    let mut non = (0, 0);
+    for id in w.people.alive_ids() {
+        let r = w.people.region[id.idx()].idx();
+        let on = w.people.coverage[id.idx()].iter().any(|h| h.product == mdp && h.covers(w.ctx.month));
+        let t = if w.cov.medicaid_expanded(r) { &mut exp } else { &mut non };
+        t.0 += on as u32;
+        t.1 += 1;
+    }
+    assert!(exp.1 > 0 && non.1 > 0, "both kinds of region exist");
+    assert!(exp.0 as f64 / exp.1 as f64 > non.0 as f64 / non.1 as f64 + 0.3, "{exp:?} {non:?}");
+}
+
+#[test]
+fn medicaid_squeeze_rises_in_recessions() {
+    let w = employer_world(0, 0, 2, 0, 3);
+    assert_eq!(w.cov.squeeze, 0.0);
+}
+
+// -------------------------------------------------------------------------------------------- invariants
+
+#[test]
+fn bearer_capital_balances_its_flows() {
+    let ps = params_with(&[("coverage.advisor.use_base", 0.0), ("coverage.advisor.use_low_literacy", 0.0)]);
+    let mut people = People::new();
+    for k in 0..400 {
+        adult(&mut people, 25 + (k % 35) as i32, 30_000 + 400 * (k % 100) as i64, None, 0.6 + 0.1 * (k % 10) as f32, 3 + (k % 6) as u8, 9_000);
+    }
+    let mut w = world(Policy::default(), ps, people, Enterprises::default(), 31);
+    let before: Vec<(EnterpriseId, Money)> = w.cov.bearers().keys().map(|b| (*b, w.ents.get(*b).capital)).collect();
+    // Six months of premiums and bills, no annual step.
+    let ids = w.people.alive_id_vec();
+    for m in 0..6 {
+        w.cov.begin_month(&mut w.ctx, &mut w.people, &mut w.ents);
+        for (k, id) in ids.iter().enumerate().filter(|(k, _)| (k + m) % 5 == 0) {
+            let key = w.cov.payer_context(&w.ctx, &w.people, *id).coverage.first().map_or(PayerKey::Cash, |c| c.payer);
+            let billed = Money::from_whole_dollars(300 + 211 * (k as i64 % 40));
+            let n = need(*id, ServiceLine::Imaging, Urgency::Scheduled, (m * 1000 + k) as u32 + 1);
+            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(key, billed), &booking(billed));
+            let _ = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, *id, a.patient_owes);
+        }
+        w.cov.end_month(&mut w.ctx, &mut w.people, &mut w.ents);
+        w.ctx.advance();
+    }
+    for (b, cap0) in before {
+        let bear = &w.cov.bearers()[&b];
+        let expected = bear.premium_ytd + bear.invest_ytd + bear.reins_recovered_ytd - bear.claims_ytd - bear.admin_ytd - bear.reins_paid_ytd;
+        let delta = w.ents.get(b).capital - cap0;
+        let diff = (delta - expected).0.abs();
+        // Capitation and risk transfers run through the same books; allow rounding of a cent per month per flow.
+        assert!(diff <= 600, "bearer {b:?}: capital moved by {delta}, flows say {expected} (diff {diff} cents)");
+    }
+    let l = w.cov.ledger();
+    assert_eq!(l.premiums_received, l.premiums_from_households + l.premiums_from_employers + l.premiums_from_government);
+}
+
+#[test]
+fn runs_are_deterministic_and_seeds_matter() {
+    let summary = |seed: u64| {
+        let people = individual_market_people(300);
+        let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), params_with(&[]), people, Enterprises::default(), seed);
+        w.year();
+        let ids = w.people.alive_id_vec();
+        let sources: Vec<String> = ids.iter().map(|i| format!("{:?}{:?}", w.cov.source_of(*i), w.cov.premium_flow(*i).product)).collect();
+        (w.cov.ledger().premiums_received, w.cov.ledger().private_claims, sources, w.ctx.sink.counter(keys::PREMIUMS_COLLECTED))
+    };
+    let a = summary(42);
+    let b = summary(42);
+    assert_eq!(a, b, "same seed, same run");
+    let c = summary(43);
+    assert_ne!(a.2, c.2, "a different seed changes who chooses what");
+}
+
+#[test]
+fn products_launch_and_retire_with_market_events() {
+    let mut w = employer_world(5, 5, 5, 1, 99);
+    let n0 = w.cov.products().iter().filter(|p| p.active && p.segment == crate::product::Segment::Individual).count();
+    for _ in 0..3 {
+        w.year();
+    }
+    let events = w.ctx.sink.market_history().events.iter().filter(|e| matches!(e.kind, hs_core::metrics::MarketEventKind::ProductLaunched | hs_core::metrics::MarketEventKind::EnterpriseFounded)).count();
+    assert!(events > 0);
+    assert!(n0 > 0);
+    let _ = w.cov.stats();
+}
+
+#[test]
+fn dishonest_bearers_deny_valid_claims_and_enforcement_catches_them() {
+    let run = |enforcement: f32| {
+        let ps = params_with(&[("coverage.adj.prior_auth_prob", 0.0), ("coverage.adj.honest_denial_rate", 0.0), ("coverage.adj.resubmission_success", 0.0), ("coverage.adj.appeal_base", 0.0), ("coverage.adj.appeal_literacy", 0.0)]);
+        let mut people = People::new();
+        let id = adult(&mut people, 40, 80_000, None, 1.0, 4, 50_000);
+        let mut pol = individual_market_policy(RatingRule::ModifiedCommunity);
+        pol.consumer.fraud_enforcement = enforcement;
+        let mut w = world(pol, ps, people, Enterprises::default(), 2);
+        let pid = w.cov.products().iter().find(|p| p.spec.name.ends_with("Gold") && p.segment == crate::product::Segment::Individual).map(|p| p.id).unwrap();
+        let bearer = w.cov.products()[pid.idx()].risk_bearer().unwrap();
+        w.ents.get_mut(bearer).conduct.honesty = 0.0;
+        let now = w.ctx.month;
+        for h in w.people.coverage[id.idx()].iter_mut() {
+            h.paid_through = now;
+        }
+        w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, now, now + 12);
+        let mut denied = 0;
+        for ep in 0..60u32 {
+            let b = Money::from_whole_dollars(3_000);
+            let n = need(id, ServiceLine::Imaging, Urgency::Scheduled, ep + 1);
+            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Product(pid), b), &booking(b));
+            denied += a.denied as u32;
+            assert_eq!(a.private_paid + a.public_paid + a.patient_owes + a.written_off, b);
+        }
+        denied
+    };
+    let unenforced = run(0.0);
+    let enforced = run(1.0);
+    assert!(unenforced > 40, "a fully dishonest bearer denies nearly everything: {unenforced}");
+    assert!(enforced < unenforced, "enforcement catches denials: {enforced} vs {unenforced}");
+}

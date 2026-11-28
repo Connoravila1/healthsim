@@ -1,0 +1,9 @@
+{
+  "action": {
+    "annual_premium": 590000,
+    "kind": "reprice",
+    "product": 11,
+    "type": "product"
+  },
+  "reason": "loss ratio 93%"
+}

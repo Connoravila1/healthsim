@@ -1,0 +1,233 @@
+//! Premium setting: rating factors, expected claims, indicated rates, underwriting.
+//!
+//! A product's annual premium for a person is `manual x factor x regional index` for medical-bill products, where
+//! `manual` is the premium at factor 1.0 and the factor comes from the effective rating rule (risk-rated: the
+//! person's expected cost relative to the mean; age-banded: the age curve capped at the maximum ratio; community:
+//! 1). For cash, status and death products the premium is the expected payout loaded, times a calibration
+//! multiplier kept in `manual`.
+
+use crate::Coverage;
+use crate::actuarial::Terms;
+use crate::product::{Product, ProductKind, Segment, effective_pricing, pays_bills};
+use hs_core::contract::{PaymentMode, Pricing, Trigger};
+use hs_core::ids::PersonId;
+use hs_core::people::People;
+use hs_core::units::{Month};
+use crate::util::{interp};
+
+/// What an underwriter looks at.
+#[derive(Clone, Copy, Debug)]
+pub struct Rating {
+    /// Age in years.
+    pub age: u32,
+    /// Region index.
+    pub region: usize,
+    /// Expected annual cost (dollars, reference price level).
+    pub cost: f64,
+    /// Expected cost as the person perceives it (people cannot predict their own spending perfectly).
+    pub perceived: f64,
+    /// Spending dispersion.
+    pub sigma: f64,
+    /// Risk decile.
+    pub class: u8,
+}
+
+const AGE_ANCHORS: [f64; 8] = [0.0, 14.0, 21.0, 30.0, 40.0, 50.0, 60.0, 64.0];
+
+impl Coverage {
+    /// The expected-cost model (the default if none was supplied).
+    pub(crate) fn model(&self) -> &dyn crate::expected::ExpectedCostModel {
+        self.expected.as_deref().expect("coverage started")
+    }
+
+    /// Underwriting view of a person.
+    pub(crate) fn rating_of(&self, people: &People, person: PersonId, now: Month) -> Rating {
+        let i = person.idx();
+        let cost = self.model().annual_cost(people, person, now);
+        let mean = self.p.cost_mean_annual_dollars;
+        Rating {
+            age: people.age_years(person, now),
+            region: (people.region[i].idx()).min(self.n_regions - 1),
+            cost,
+            perceived: mean + self.p.choice_risk_perception * (cost - mean),
+            sigma: self.model().sigma(people, person).unwrap_or(self.p.cost_sigma_lognormal),
+            class: people.risk_class[i],
+        }
+    }
+
+    /// ACA-style age curve (ratio to age 21).
+    pub fn age_factor(&self, age: u32) -> f64 {
+        interp(&AGE_ANCHORS, &self.p.rating_age_curve, age as f64)
+    }
+
+    /// Regional premium index (1.0 = reference).
+    #[inline]
+    pub(crate) fn region_factor(&self, region: usize) -> f64 {
+        self.snap.price_rel.get(region).copied().unwrap_or(1.0)
+    }
+
+    /// Effective pricing rule of a product under the current policy.
+    pub(crate) fn pricing_of(&self, prod: &Product) -> Pricing {
+        effective_pricing(&self.pol, &prod.spec, prod.kind, &self.p)
+    }
+
+    /// The share of premium that is not claims: administration, commission and margin.
+    pub(crate) fn loads(&self, prod: &Product) -> f64 {
+        let admin = match prod.segment {
+            Segment::Group => self.p.rating_admin_ratio_large_group,
+            _ => self.p.rating_admin_ratio_individual,
+        };
+        admin + prod.commission + self.p.rating_target_margin
+    }
+
+    /// Target loss ratio of a product: from the loads, but never below the policy's MLR floor plus a buffer.
+    pub(crate) fn target_loss_ratio(&self, prod: &Product, large_group: bool) -> f64 {
+        let floor = self.mlr_floor(prod.segment, large_group) as f64 + 0.01;
+        (1.0 - self.loads(prod)).max(floor).min(0.99)
+    }
+
+    /// The minimum medical loss ratio the policy requires for a market segment.
+    pub(crate) fn mlr_floor(&self, segment: Segment, large_group: bool) -> f32 {
+        if self.pol.insurance.mlr_min <= 0.0 {
+            return 0.0;
+        }
+        let add = if segment == Segment::Group && large_group { self.p.rating_large_group_mlr_add as f32 } else { 0.0 };
+        (self.pol.insurance.mlr_min + add).min(0.99)
+    }
+
+    /// Rating factor of a person for a product under the effective rating rule.
+    pub(crate) fn rate_factor(&self, prod: &Product, r: &Rating) -> f64 {
+        match self.pricing_of(prod) {
+            Pricing::CommunityRated => 1.0,
+            Pricing::AgeBanded { max_ratio } => self.age_factor(r.age).min(max_ratio as f64),
+            Pricing::RiskRated => (r.cost / self.p.cost_mean_annual_dollars).clamp(0.05, 25.0),
+            Pricing::FrontLoaded { years } => {
+                let g = self.front_load_growth(years);
+                (r.cost / self.p.cost_mean_annual_dollars).clamp(0.05, 25.0) * g
+            }
+        }
+    }
+
+    /// Average growth of cost over `years` of level pricing: the over-charge of a level premium relative to the first year.
+    pub(crate) fn front_load_growth(&self, years: u8) -> f64 {
+        let n = years.max(1) as f64;
+        (0..years.max(1)).map(|t| (1.0 + self.p.cost_age_growth).powf(t as f64)).sum::<f64>() / n
+    }
+
+    /// Expected annual payment (dollars) of the risk bearer for this person under the product, excluding the regional index.
+    pub(crate) fn expected_claims(&self, prod: &Product, r: &Rating, people: &People, person: PersonId, now: Month) -> f64 {
+        let mut scratch = Vec::with_capacity(32);
+        self.expected_claims_with(prod, r, people, person, now, &mut scratch)
+    }
+
+    /// As [`Coverage::expected_claims`] with a reusable scratch buffer.
+    pub(crate) fn expected_claims_with(&self, prod: &Product, r: &Rating, people: &People, person: PersonId, now: Month, scratch: &mut Vec<f64>) -> f64 {
+        let score_rel = (r.cost / self.p.cost_mean_annual_dollars).max(0.01);
+        match prod.kind {
+            ProductKind::HealthStatus => {
+                let (min_class, amount) = match (&prod.spec.trigger, &prod.spec.payment) {
+                    (Trigger::RiskReclassification { min_class }, PaymentMode::CashIndemnity { amount }) => (*min_class, amount.dollars()),
+                    (Trigger::RiskReclassification { min_class }, _) => (*min_class, self.p.status_default_lump),
+                    _ => (10, self.p.status_default_lump),
+                };
+                self.model().reclassification_hazard(people, person, min_class, now) * amount * (1.0 + self.p.status_load)
+            }
+            ProductKind::DeathBenefit => self.death_hazard(r) * self.cash_amount(prod),
+            ProductKind::Disability => self.p.cost_disability_rate * score_rel * self.cash_amount(prod),
+            ProductKind::CashIndemnity => {
+                let rate = match prod.spec.trigger {
+                    Trigger::Diagnosis { .. } => self.p.cost_diagnosis_rate,
+                    _ => self.p.cost_episode_rate,
+                };
+                rate * score_rel * self.cash_amount(prod)
+            }
+            ProductKind::Lmo => {
+                let death = prod.spec.bundled.iter().find(|b| matches!(b.trigger, Trigger::Death)).map_or(self.p.lmo_death_benefit, |b| match b.payment {
+                    PaymentMode::CashIndemnity { amount } => amount.dollars(),
+                    _ => self.p.lmo_death_benefit,
+                });
+                let care = r.cost * self.p.lmo_function_spend_share * self.p.lmo_function_share * self.price_level * prod.price_mult;
+                care + self.death_hazard(r) * death
+            }
+            ProductKind::Capitated => match prod.spec.payment {
+                PaymentMode::Capitation { per_member_month } => per_member_month.dollars() * 12.0 * self.price_level,
+                _ => 0.0,
+            },
+            ProductKind::Wraparound => {
+                let base = Terms { ded: self.p.medicare_deductible, coins: self.p.medicare_coinsurance, oop_max: f64::INFINITY };
+                let mean = r.cost * self.medicare_allowed_ratio() * self.price_level * prod.util_mult;
+                self.grid.exposure(mean, r.sigma, &base, f64::INFINITY, scratch).oop_mean
+            }
+            ProductKind::Sharing | ProductKind::Public(_) => 0.0,
+            _ => {
+                let mean = r.cost * prod.util_mult * prod.price_mult * self.price_level;
+                self.grid.exposure(mean, r.sigma, &prod.terms, f64::INFINITY, scratch).plan_paid
+            }
+        }
+    }
+
+    /// Medicare allowed amounts relative to commercial (reference) allowed amounts.
+    pub(crate) fn medicare_allowed_ratio(&self) -> f64 {
+        1.0 / self.p.cost_commercial_to_medicare
+    }
+
+    fn cash_amount(&self, prod: &Product) -> f64 {
+        match prod.spec.payment {
+            PaymentMode::CashIndemnity { amount } => amount.dollars(),
+            _ => self.p.status_default_lump,
+        }
+    }
+
+    /// Annual death probability from age and risk class (Gompertz around the age-40 level).
+    pub(crate) fn death_hazard(&self, r: &Rating) -> f64 {
+        (self.p.lmo_mortality_per_class * r.class as f64 * (self.p.lmo_age_growth * (r.age as f64 - 40.0)).exp()).clamp(0.0, 0.9)
+    }
+
+    /// Annual premium (dollars) charged to a person for a product before subsidies; `None` if the bearer declines the applicant.
+    pub(crate) fn premium_for(&self, prod: &Product, r: &Rating, people: &People, person: PersonId, now: Month) -> Option<f64> {
+        if self.declines(prod, r) {
+            return None;
+        }
+        Some(self.premium_unchecked(prod, r, people, person, now))
+    }
+
+    pub(crate) fn premium_unchecked(&self, prod: &Product, r: &Rating, people: &People, person: PersonId, now: Month) -> f64 {
+        if prod.segment == Segment::Public {
+            return self.public_premium(prod);
+        }
+        if pays_bills(prod.kind) && !matches!(prod.kind, ProductKind::Lmo | ProductKind::Capitated | ProductKind::Sharing) {
+            return prod.manual * self.rate_factor(prod, r) * self.region_factor(r.region);
+        }
+        if let ProductKind::Sharing = prod.kind {
+            return prod.manual;
+        }
+        // Expected-payout products and those whose cost is not bill-driven.
+        let exp = self.expected_claims(prod, r, people, person, now);
+        let lr = self.target_loss_ratio(prod, false).max(0.5);
+        let level = match self.pricing_of(prod) {
+            Pricing::FrontLoaded { years } => self.front_load_growth(years),
+            _ => 1.0,
+        };
+        prod.manual.max(0.01) * exp * level / lr * if prod.kind == ProductKind::Capitated || prod.kind == ProductKind::Lmo { self.region_factor(r.region) } else { 1.0 }
+    }
+
+    /// Monthly premium of a public program per enrollee (Medicare Part B), dollars per year.
+    pub(crate) fn public_premium(&self, prod: &Product) -> f64 {
+        match prod.program() {
+            Some(hs_market_api::PublicProgram::Medicare) => self.p.medicare_partb_premium_monthly * 12.0 * self.cpi_level,
+            _ => 0.0,
+        }
+    }
+
+    /// Does the underwriter decline the applicant (no guaranteed issue and a risk-rated product)?
+    pub(crate) fn declines(&self, prod: &Product, r: &Rating) -> bool {
+        if self.pol.insurance.guaranteed_issue || prod.segment != Segment::Individual {
+            return false;
+        }
+        if !matches!(prod.kind, ProductKind::MajorMedical | ProductKind::Hdhp | ProductKind::Catastrophic | ProductKind::Capitated | ProductKind::ReferencePriced) {
+            return false;
+        }
+        r.class as f64 >= self.p.rating_decline_class
+    }
+
+}

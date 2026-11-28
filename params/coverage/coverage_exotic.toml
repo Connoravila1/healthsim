@@ -1,0 +1,101 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.status.hazard_base"
+value = 0.01
+low = 0.002
+high = 0.05
+unit = "per year"
+source = "Cochrane 1995 / Handel, Hendel and Whinston 2015 (reclassification risk is a large share of long-run premium risk); numbers here are guesses"
+evidence = "assumption"
+note = "Annual probability that a person under the trigger class reaches it."
+
+[[param]]
+key = "coverage.status.hazard_age_slope"
+value = 0.0012
+low = 0.0
+high = 0.01
+unit = "per year of age over 30"
+source = "none; guess"
+evidence = "assumption"
+note = "Reclassification hazard rises with age."
+
+[[param]]
+key = "coverage.status.hazard_class_slope"
+value = 0.012
+low = 0.0
+high = 0.05
+unit = "per class step towards the trigger"
+source = "none; guess"
+evidence = "assumption"
+note = "Reclassification hazard is higher for those near the trigger class."
+
+[[param]]
+key = "coverage.status.default_lump"
+value = 100000
+low = 10000
+high = 500000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Lump sum when a contract does not specify one."
+
+[[param]]
+key = "coverage.status.load"
+value = 0.2
+low = 0.0
+high = 0.5
+unit = "share of expected payout"
+source = "none; guess"
+evidence = "assumption"
+note = "Loading on health-status insurance."
+
+[[param]]
+key = "coverage.lmo.death_benefit"
+value = 100000
+low = 10000
+high = 500000
+unit = "USD"
+source = "Hanson 2014 (life-maintenance organizations); guess"
+evidence = "assumption"
+note = "Default death benefit of an LMO bundle."
+
+[[param]]
+key = "coverage.lmo.function_share"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "share of allowed paid"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of life- or function-preserving care paid by the LMO."
+
+[[param]]
+key = "coverage.lmo.mortality_per_class"
+value = 0.003
+low = 0.0005
+high = 0.01
+unit = "annual death probability per risk class at age 40"
+source = "none; guess"
+evidence = "assumption"
+note = "Used to price the death benefit."
+
+[[param]]
+key = "coverage.lmo.mdc_share"
+value = 0.35
+low = 0.1
+high = 0.8
+unit = "share of premium"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of an LMO premium that funds the death benefit counterparty."
+
+[[param]]
+key = "coverage.hanson.disability_payout_share"
+value = 1.0
+low = 0.0
+high = 1.0
+unit = "share"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of a disability cash benefit paid out."

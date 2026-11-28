@@ -1,0 +1,644 @@
+# healthsim health model parameters: health_risk
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.risk.smoking.prev_current.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a15"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a25"
+value = 0.1
+low = 0.07
+high = 0.13
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a35"
+value = 0.12
+low = 0.084
+high = 0.156
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a45"
+value = 0.12
+low = 0.084
+high = 0.156
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a55"
+value = 0.12
+low = 0.084
+high = 0.156
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a65"
+value = 0.09
+low = 0.063
+high = 0.117
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a75"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a85"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_current.a95"
+value = 0.02
+low = 0.014
+high = 0.026
+unit = "fraction (female)"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Current smokers by age, female; men use the male ratio."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a15"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a25"
+value = 0.03
+low = 0.021
+high = 0.039
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a35"
+value = 0.08
+low = 0.056
+high = 0.104
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a45"
+value = 0.15
+low = 0.105
+high = 0.195
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a55"
+value = 0.22
+low = 0.154
+high = 0.286
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a65"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a75"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a85"
+value = 0.35
+low = 0.245
+high = 0.455
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.prev_former.a95"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Former smokers by age (both sexes)."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a0"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a15"
+value = 25.0
+low = 17.5
+high = 32.5
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a25"
+value = 12.0
+low = 8.4
+high = 15.6
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a35"
+value = 3.0
+low = 2.1
+high = 3.9
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a45"
+value = 1.0
+low = 0.7
+high = 1.3
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a55"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a65"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a75"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a85"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.initiation_per1000.a95"
+value = 0.0
+low = 0.0
+high = 0.0005
+unit = "per 1000 never-smokers per year"
+source = "NSDUH/NHIS age at initiation, rounded"
+evidence = "estimated"
+note = "Smoking initiation hazard."
+
+[[param]]
+key = "health.risk.smoking.male_ratio"
+value = 1.3
+low = 1.0
+high = 1.6
+unit = "ratio"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Male initiation relative to female."
+
+[[param]]
+key = "health.risk.smoking.quit_annual"
+value = 0.06
+low = 0.03
+high = 0.1
+unit = "per year"
+source = "NHIS quit ratios, converted to an annual rate"
+evidence = "estimated"
+note = "Annual probability that a current smoker quits."
+
+[[param]]
+key = "health.risk.smoking.relapse_annual"
+value = 0.05
+low = 0.02
+high = 0.1
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual probability that a former smoker relapses."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a0"
+value = 0.12
+low = 0.084
+high = 0.156
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a15"
+value = 0.16
+low = 0.112
+high = 0.208
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a25"
+value = 0.28
+low = 0.196
+high = 0.364
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a35"
+value = 0.31
+low = 0.217
+high = 0.403
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a45"
+value = 0.31
+low = 0.217
+high = 0.403
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a55"
+value = 0.32
+low = 0.224
+high = 0.416
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a65"
+value = 0.34
+low = 0.238
+high = 0.442
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a75"
+value = 0.36
+low = 0.252
+high = 0.468
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a85"
+value = 0.38
+low = 0.266
+high = 0.494
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_overweight.a95"
+value = 0.36
+low = 0.252
+high = 0.468
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Overweight (BMI 25-30; children at or above the 85th percentile) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a0"
+value = 0.05
+low = 0.035
+high = 0.065
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a15"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a25"
+value = 0.3
+low = 0.21
+high = 0.39
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a35"
+value = 0.38
+low = 0.266
+high = 0.494
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a45"
+value = 0.42
+low = 0.294
+high = 0.546
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a55"
+value = 0.43
+low = 0.301
+high = 0.559
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a65"
+value = 0.42
+low = 0.294
+high = 0.546
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a75"
+value = 0.38
+low = 0.266
+high = 0.494
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a85"
+value = 0.28
+low = 0.196
+high = 0.364
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.prev_obese.a95"
+value = 0.2
+low = 0.14
+high = 0.26
+unit = "fraction"
+source = "NHIS 2021 smoking and BMI by age (CDC), rounded; NHANES 2017-2020 BMI"
+evidence = "estimated"
+note = "Obese (BMI 30+) by age."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a0"
+value = 10.0
+low = 7.0
+high = 13.0
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a15"
+value = 40.0
+low = 28.0
+high = 52.0
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a25"
+value = 50.0
+low = 35.0
+high = 65.0
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a35"
+value = 50.0
+low = 35.0
+high = 65.0
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a45"
+value = 50.0
+low = 35.0
+high = 65.0
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a55"
+value = 50.0
+low = 35.0
+high = 65.0
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a65"
+value = 40.0
+low = 28.0
+high = 52.0
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a75"
+value = 25.0
+low = 17.5
+high = 32.5
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a85"
+value = 10.0
+low = 7.0
+high = 13.0
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.up_per1000.a95"
+value = 5.0
+low = 3.5
+high = 6.5
+unit = "per 1000 per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual hazard of moving up one weight class. Chosen with the down rate so prevalences stay near the NHANES shares."
+
+[[param]]
+key = "health.risk.bmi.down_annual"
+value = 0.04
+low = 0.02
+high = 0.08
+unit = "per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Annual probability of moving down one weight class."
+

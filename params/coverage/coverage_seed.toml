@@ -1,0 +1,201 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.seed.n_carriers"
+value = 6
+low = 2
+high = 20
+unit = "insurers"
+source = "Illustrative; the US market has a few large national carriers and many regional ones"
+evidence = "assumption"
+note = "Risk bearers seeded at start."
+
+[[param]]
+key = "coverage.seed.carriers_per_region"
+value = 3
+low = 1
+high = 6
+unit = "insurers"
+source = "KFF marketplace insurer participation (average about 9 insurers per state in 2024, fewer per rating area)"
+evidence = "assumption"
+note = "Carriers selling in each region."
+
+[[param]]
+key = "coverage.seed.n_commission_brokers"
+value = 3
+low = 0
+high = 10
+unit = "enterprises"
+source = "none; guess"
+evidence = "assumption"
+note = "Commission-based advisors at start."
+
+[[param]]
+key = "coverage.seed.n_fee_only_advisors"
+value = 1
+low = 0
+high = 5
+unit = "enterprises"
+source = "none; guess"
+evidence = "assumption"
+note = "Fee-only advisors at start."
+
+[[param]]
+key = "coverage.seed.n_sharing_ministries"
+value = 1
+low = 0
+high = 3
+unit = "enterprises"
+source = "Health care sharing ministries cover about 1 million people (Alliance of Health Care Sharing Ministries)"
+evidence = "assumption"
+note = "Sharing pools at start."
+
+[[param]]
+key = "coverage.seed.n_charity_pools"
+value = 2
+low = 0
+high = 5
+unit = "enterprises"
+source = "none; guess"
+evidence = "assumption"
+note = "Charity pools at start."
+
+[[param]]
+key = "coverage.seed.n_lenders"
+value = 1
+low = 0
+high = 3
+unit = "enterprises"
+source = "none; guess"
+evidence = "assumption"
+note = "Medical credit lenders at start."
+
+[[param]]
+key = "coverage.seed.n_reinsurers"
+value = 1
+low = 0
+high = 3
+unit = "enterprises"
+source = "none; guess"
+evidence = "assumption"
+note = "Reinsurers and stop-loss insurers at start."
+
+[[param]]
+key = "coverage.seed.honesty_carrier"
+value = 0.999
+low = 0.9
+high = 1.0
+unit = "probability of honouring a valid claim"
+source = "none; guess"
+evidence = "assumption"
+note = "Honesty of seeded carriers."
+
+[[param]]
+key = "coverage.seed.honesty_ministry"
+value = 0.9
+low = 0.5
+high = 1.0
+unit = "probability of honouring a promise"
+source = "Press reports of sharing ministries denying or delaying shares; guess"
+evidence = "assumption"
+note = "Honesty of the seeded sharing ministry."
+
+[[param]]
+key = "coverage.seed.ministry_contribution"
+value = 220
+low = 100
+high = 500
+unit = "USD per member per month"
+source = "Medi-Share and Christian Healthcare Ministries published monthly shares (about $150-$450 per family)"
+evidence = "estimated"
+note = "Monthly dues."
+
+[[param]]
+key = "coverage.seed.ministry_promised_share"
+value = 0.85
+low = 0.5
+high = 1.0
+unit = "share of eligible requests paid"
+source = "none; guess"
+evidence = "assumption"
+note = "Promised payment rate."
+
+[[param]]
+key = "coverage.seed.ministry_max_grant"
+value = 250000
+low = 50000
+high = 1000000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Largest sharing grant."
+
+[[param]]
+key = "coverage.seed.ministry_overhead"
+value = 0.12
+low = 0.05
+high = 0.25
+unit = "share of dues"
+source = "none; guess"
+evidence = "assumption"
+note = "Administrative overhead of a ministry."
+
+[[param]]
+key = "coverage.seed.carrier_capital_floor"
+value = 20000000
+low = 1000000
+high = 200000000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Smallest starting capital of a carrier."
+
+[[param]]
+key = "coverage.seed.pool_capital"
+value = 5000000
+low = 100000
+high = 50000000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Starting funds of a charity pool."
+
+[[param]]
+key = "coverage.seed.lender_capital"
+value = 50000000
+low = 1000000
+high = 500000000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Starting capital of a medical lender."
+
+[[param]]
+key = "coverage.seed.reinsurer_capital"
+value = 500000000
+low = 10000000
+high = 5000000000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Starting capital of a reinsurer."
+
+[[param]]
+key = "coverage.seed.advisor_capital"
+value = 200000
+low = 10000
+high = 5000000
+unit = "USD"
+source = "none; guess"
+evidence = "assumption"
+note = "Starting capital of an advisor."
+
+[[param]]
+key = "coverage.seed.region_price_sd"
+value = 0.1
+low = 0.0
+high = 0.2
+unit = "fractional sd"
+source = "none; guess"
+evidence = "assumption"
+note = "Regional variation in premium price index before delivery data are available."

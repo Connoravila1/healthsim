@@ -1,0 +1,353 @@
+# Approximate federal, state and payroll tax schedule for marginal rates (tax year 2024).
+
+[[param]]
+key = "population.tax.fed.single.threshold.0"
+value = 0
+low = 0
+high = 0
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.single.threshold.1"
+value = 11600
+low = 11600
+high = 11600
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.single.threshold.2"
+value = 47150
+low = 47150
+high = 47150
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.single.threshold.3"
+value = 100525
+low = 100525
+high = 100525
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.single.threshold.4"
+value = 191950
+low = 191950
+high = 191950
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.single.threshold.5"
+value = 243725
+low = 243725
+high = 243725
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.single.threshold.6"
+value = 609350
+low = 609350
+high = 609350
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.joint.threshold.0"
+value = 0
+low = 0
+high = 0
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.joint.threshold.1"
+value = 23200
+low = 23200
+high = 23200
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.joint.threshold.2"
+value = 94300
+low = 94300
+high = 94300
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.joint.threshold.3"
+value = 201050
+low = 201050
+high = 201050
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.joint.threshold.4"
+value = 383900
+low = 383900
+high = 383900
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.joint.threshold.5"
+value = 487450
+low = 487450
+high = 487450
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.joint.threshold.6"
+value = 731200
+low = 731200
+high = 731200
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.hoh.threshold.0"
+value = 0
+low = 0
+high = 0
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.hoh.threshold.1"
+value = 16550
+low = 16550
+high = 16550
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.hoh.threshold.2"
+value = 63100
+low = 63100
+high = 63100
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.hoh.threshold.3"
+value = 100500
+low = 100500
+high = 100500
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.hoh.threshold.4"
+value = 191950
+low = 191950
+high = 191950
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.hoh.threshold.5"
+value = 243700
+low = 243700
+high = 243700
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.hoh.threshold.6"
+value = 609350
+low = 609350
+high = 609350
+unit = "USD taxable income"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.rate.0"
+value = 0.1
+low = 0.1
+high = 0.1
+unit = "marginal rate"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.rate.1"
+value = 0.12
+low = 0.12
+high = 0.12
+unit = "marginal rate"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.rate.2"
+value = 0.22
+low = 0.22
+high = 0.22
+unit = "marginal rate"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.rate.3"
+value = 0.24
+low = 0.24
+high = 0.24
+unit = "marginal rate"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.rate.4"
+value = 0.32
+low = 0.32
+high = 0.32
+unit = "marginal rate"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.rate.5"
+value = 0.35
+low = 0.35
+high = 0.35
+unit = "marginal rate"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.rate.6"
+value = 0.37
+low = 0.37
+high = 0.37
+unit = "marginal rate"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.standard_deduction.single"
+value = 14600
+low = 14600
+high = 14600
+unit = "USD"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.standard_deduction.joint"
+value = 29200
+low = 29200
+high = 29200
+unit = "USD"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fed.standard_deduction.hoh"
+value = 21900
+low = 21900
+high = 21900
+unit = "USD"
+source = "IRS Revenue Procedure 2023-34 (tax year 2024 brackets and standard deductions)."
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fica.ss_rate"
+value = 0.062
+low = 0.062
+high = 0.062
+unit = "rate (employee share)"
+source = "26 USC 3101(a)"
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fica.ss_wage_base"
+value = 168600
+low = 168600
+high = 168600
+unit = "USD"
+source = "SSA 2024 contribution and benefit base"
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fica.medicare_rate"
+value = 0.0145
+low = 0.0145
+high = 0.0145
+unit = "rate (employee share)"
+source = "26 USC 3101(b)"
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fica.addl_medicare_rate"
+value = 0.009
+low = 0.009
+high = 0.009
+unit = "rate"
+source = "26 USC 3101(b)(2)"
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fica.addl_medicare_threshold_single"
+value = 200000
+low = 200000
+high = 200000
+unit = "USD"
+source = "26 USC 3101(b)(2)"
+evidence = "measured"
+
+[[param]]
+key = "population.tax.fica.addl_medicare_threshold_joint"
+value = 250000
+low = 250000
+high = 250000
+unit = "USD"
+source = "26 USC 3101(b)(2)"
+evidence = "measured"
+
+[[param]]
+key = "population.tax.self_employment_factor"
+value = 0.9235
+low = 0.9235
+high = 0.9235
+unit = "fraction of net earnings subject to SE tax"
+source = "26 USC 1402(a)(12)"
+evidence = "measured"
+note = "Self-employed pay both halves of FICA: marginal payroll rate is twice the employee rate times this factor."
+
+[[param]]
+key = "population.tax.state_taxable_threshold"
+value = 15000
+low = 0
+high = 40000
+unit = "USD income below which no state marginal rate applies"
+source = "none; guess (standard deductions and exemptions)"
+evidence = "assumption"

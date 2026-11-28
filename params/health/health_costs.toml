@@ -1,0 +1,161 @@
+# healthsim health model parameters: health_costs
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a0"
+value = 2500.0
+low = 1750.0
+high = 3250.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a15"
+value = 1300.0
+low = 910.0
+high = 1690.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a25"
+value = 1600.0
+low = 1120.0
+high = 2080.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a35"
+value = 2000.0
+low = 1400.0
+high = 2600.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a45"
+value = 2400.0
+low = 1680.0
+high = 3120.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a55"
+value = 2800.0
+low = 1960.0
+high = 3640.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a65"
+value = 3300.0
+low = 2310.0
+high = 4290.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a75"
+value = 3800.0
+low = 2660.0
+high = 4940.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a85"
+value = 4200.0
+low = 2940.0
+high = 5460.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.a95"
+value = 4200.0
+low = 2940.0
+high = 5460.0
+unit = "USD per year"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Annual spending of a person with none of the modelled conditions (routine and minor care)."
+
+[[param]]
+key = "health.costs.healthy_baseline_usd.male_ratio"
+value = 0.85
+low = 0.595
+high = 1.19
+unit = "ratio male/female"
+source = "MEPS spending by age, reduced to routine care, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.costs.pregnancy_usd"
+value = 18000.0
+low = 12000
+high = 28000
+unit = "USD per pregnancy"
+source = "Peterson-KFF / Health Care Cost Institute maternity cost studies, rounded"
+evidence = "estimated"
+note = "Spread over the pregnancy months."
+
+[[param]]
+key = "health.costs.long_term_care_usd.l1"
+value = 8000.0
+low = 4800.0
+high = 12800.0
+unit = "USD per year"
+source = "Genworth/ASPE long-term care cost surveys, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.costs.long_term_care_usd.l2"
+value = 35000.0
+low = 21000.0
+high = 56000.0
+unit = "USD per year"
+source = "Genworth/ASPE long-term care cost surveys, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.costs.long_term_care_usd.l3"
+value = 90000.0
+low = 54000.0
+high = 144000.0
+unit = "USD per year"
+source = "Genworth/ASPE long-term care cost surveys, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.costs.frailty_multiplier"
+value = 1.0
+low = 0.0
+high = 3.0
+unit = "per unit frailty"
+source = "none; guess"
+evidence = "assumption"
+note = "Spending multiplier (1 + m x frailty) on routine care."
+

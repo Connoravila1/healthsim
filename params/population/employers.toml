@@ -1,0 +1,502 @@
+# Employer population: firm sizes, finances, labor market position and objectives.
+
+[[param]]
+key = "population.firm.employment_share.private.micro"
+value = 0.105
+low = 0.08399999999999999
+high = 0.126
+unit = "share of private-sector (non-government) employment by firm size band (<10, 10-49, 50-199, 200-999, 1000+)"
+source = "Census Statistics of US Businesses (SUSB) 2021, firms and employment by enterprise employment size."
+evidence = "estimated"
+note = "Collapsed from the SUSB enterprise-size classes onto the model's five bands; rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.firm.employment_share.private.small"
+value = 0.155
+low = 0.124
+high = 0.186
+unit = "share of private-sector (non-government) employment by firm size band (<10, 10-49, 50-199, 200-999, 1000+)"
+source = "Census Statistics of US Businesses (SUSB) 2021, firms and employment by enterprise employment size."
+evidence = "estimated"
+note = "Collapsed from the SUSB enterprise-size classes onto the model's five bands; rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.firm.employment_share.private.mid"
+value = 0.145
+low = 0.11599999999999999
+high = 0.174
+unit = "share of private-sector (non-government) employment by firm size band (<10, 10-49, 50-199, 200-999, 1000+)"
+source = "Census Statistics of US Businesses (SUSB) 2021, firms and employment by enterprise employment size."
+evidence = "estimated"
+note = "Collapsed from the SUSB enterprise-size classes onto the model's five bands; rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.firm.employment_share.private.large"
+value = 0.145
+low = 0.11599999999999999
+high = 0.174
+unit = "share of private-sector (non-government) employment by firm size band (<10, 10-49, 50-199, 200-999, 1000+)"
+source = "Census Statistics of US Businesses (SUSB) 2021, firms and employment by enterprise employment size."
+evidence = "estimated"
+note = "Collapsed from the SUSB enterprise-size classes onto the model's five bands; rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.firm.employment_share.private.jumbo"
+value = 0.45
+low = 0.36
+high = 0.54
+unit = "share of private-sector (non-government) employment by firm size band (<10, 10-49, 50-199, 200-999, 1000+)"
+source = "Census Statistics of US Businesses (SUSB) 2021, firms and employment by enterprise employment size."
+evidence = "estimated"
+note = "Collapsed from the SUSB enterprise-size classes onto the model's five bands; rounded. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+
+[[param]]
+key = "population.firm.employment_share.public.micro"
+value = 0.01
+low = 0.006
+high = 0.014
+unit = "share of government employment by employer size band"
+source = "none; guess (small towns and districts up to state and federal agencies; Census of Governments employment is concentrated in large units)"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.firm.employment_share.public.small"
+value = 0.05
+low = 0.03
+high = 0.07
+unit = "share of government employment by employer size band"
+source = "none; guess (small towns and districts up to state and federal agencies; Census of Governments employment is concentrated in large units)"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.firm.employment_share.public.mid"
+value = 0.14
+low = 0.084
+high = 0.196
+unit = "share of government employment by employer size band"
+source = "none; guess (small towns and districts up to state and federal agencies; Census of Governments employment is concentrated in large units)"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.firm.employment_share.public.large"
+value = 0.3
+low = 0.18
+high = 0.42
+unit = "share of government employment by employer size band"
+source = "none; guess (small towns and districts up to state and federal agencies; Census of Governments employment is concentrated in large units)"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.firm.employment_share.public.jumbo"
+value = 0.5
+low = 0.3
+high = 0.7
+unit = "share of government employment by employer size band"
+source = "none; guess (small towns and districts up to state and federal agencies; Census of Governments employment is concentrated in large units)"
+evidence = "assumption"
+note = "Normalised in code."
+
+[[param]]
+key = "population.firm.size_exponent.micro"
+value = 1.17
+low = 0.9944999999999999
+high = 1.3455
+unit = "density exponent a of firm size within the band (density proportional to size^-a)"
+source = "Solved so that within-band mean sizes are about 2.9, 20, 95, 400 and 4,800 employees, matching SUSB implied mean firm sizes"
+evidence = "estimated"
+note = "Mean firm size = employment / firms in SUSB, by band; within-band shape is an assumption."
+
+[[param]]
+key = "population.firm.size_exponent.small"
+value = 1.87
+low = 1.5895000000000001
+high = 2.1505
+unit = "density exponent a of firm size within the band (density proportional to size^-a)"
+source = "Solved so that within-band mean sizes are about 2.9, 20, 95, 400 and 4,800 employees, matching SUSB implied mean firm sizes"
+evidence = "estimated"
+note = "Mean firm size = employment / firms in SUSB, by band; within-band shape is an assumption."
+
+[[param]]
+key = "population.firm.size_exponent.mid"
+value = 1.78
+low = 1.513
+high = 2.047
+unit = "density exponent a of firm size within the band (density proportional to size^-a)"
+source = "Solved so that within-band mean sizes are about 2.9, 20, 95, 400 and 4,800 employees, matching SUSB implied mean firm sizes"
+evidence = "estimated"
+note = "Mean firm size = employment / firms in SUSB, by band; within-band shape is an assumption."
+
+[[param]]
+key = "population.firm.size_exponent.large"
+value = 2.02
+low = 1.717
+high = 2.323
+unit = "density exponent a of firm size within the band (density proportional to size^-a)"
+source = "Solved so that within-band mean sizes are about 2.9, 20, 95, 400 and 4,800 employees, matching SUSB implied mean firm sizes"
+evidence = "estimated"
+note = "Mean firm size = employment / firms in SUSB, by band; within-band shape is an assumption."
+
+[[param]]
+key = "population.firm.size_exponent.jumbo"
+value = 1.83
+low = 1.5555
+high = 2.1045000000000003
+unit = "density exponent a of firm size within the band (density proportional to size^-a)"
+source = "Solved so that within-band mean sizes are about 2.9, 20, 95, 400 and 4,800 employees, matching SUSB implied mean firm sizes"
+evidence = "estimated"
+note = "Mean firm size = employment / firms in SUSB, by band; within-band shape is an assumption."
+
+[[param]]
+key = "population.firm.jumbo_max_size"
+value = 60000
+low = 10000
+high = 200000
+unit = "employees"
+source = "Largest US private employers have 1-2 million workers; capped well below that so a sampled population can carry them"
+evidence = "assumption"
+note = "The sampled population cannot hold a million workers at one firm; large employers are truncated to what the simulated population can supply."
+
+[[param]]
+key = "population.firm.self_employed_owner_share"
+value = 0.9
+low = 0.5
+high = 1
+unit = "fraction of self-employed workers who found a micro or small firm as its owner"
+source = "none; modelling choice"
+evidence = "assumption"
+note = "Self-employed workers are placed as the owner member of a micro or small firm (in the model each firm has at most one owner-operator)."
+
+[[param]]
+key = "population.firm.union_size_mult.micro"
+value = 0.3
+low = 0.18
+high = 0.45
+unit = "relative probability that a firm is unionised, by size band"
+source = "BLS Union Members: union coverage rises with establishment size (approximate)"
+evidence = "assumption"
+note = "Applied on top of industry union rates."
+
+[[param]]
+key = "population.firm.union_size_mult.small"
+value = 0.5
+low = 0.3
+high = 0.75
+unit = "relative probability that a firm is unionised, by size band"
+source = "BLS Union Members: union coverage rises with establishment size (approximate)"
+evidence = "assumption"
+note = "Applied on top of industry union rates."
+
+[[param]]
+key = "population.firm.union_size_mult.mid"
+value = 0.8
+low = 0.48
+high = 1.2
+unit = "relative probability that a firm is unionised, by size band"
+source = "BLS Union Members: union coverage rises with establishment size (approximate)"
+evidence = "assumption"
+note = "Applied on top of industry union rates."
+
+[[param]]
+key = "population.firm.union_size_mult.large"
+value = 1.2
+low = 0.72
+high = 1.8
+unit = "relative probability that a firm is unionised, by size band"
+source = "BLS Union Members: union coverage rises with establishment size (approximate)"
+evidence = "assumption"
+note = "Applied on top of industry union rates."
+
+[[param]]
+key = "population.firm.union_size_mult.jumbo"
+value = 1.5
+low = 0.8999999999999999
+high = 2.2
+unit = "relative probability that a firm is unionised, by size band"
+source = "BLS Union Members: union coverage rises with establishment size (approximate)"
+evidence = "assumption"
+note = "Applied on top of industry union rates."
+
+[[param]]
+key = "population.firm.union_coverage_mean"
+value = 0.8
+low = 0.5
+high = 1
+unit = "share of workers covered when a firm is unionised"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.margin_sd"
+value = 0.06
+low = 0.02
+high = 0.12
+unit = "firm-to-firm standard deviation of profit margin"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.revenue_sigma_ln"
+value = 0.35
+low = 0.15
+high = 0.6
+unit = "log sd of revenue per worker across firms"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.cash_months_mean"
+value = 2
+low = 0.5
+high = 6
+unit = "months of revenue held as cash (mean)"
+source = "Federal Reserve Small Business Credit Survey: median small firms hold weeks to a few months of cash"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.wage_premium_size.micro"
+value = -0.05
+low = -0.09
+high = -0.010000000000000002
+unit = "wage premium relative to market by size band (log points)"
+source = "Brown and Medoff 1989 and later firm-size wage literature: premium of about 5-10 percent in the largest firms"
+evidence = "estimated"
+
+[[param]]
+key = "population.firm.wage_premium_size.small"
+value = -0.02
+low = -0.06
+high = 0.02
+unit = "wage premium relative to market by size band (log points)"
+source = "Brown and Medoff 1989 and later firm-size wage literature: premium of about 5-10 percent in the largest firms"
+evidence = "estimated"
+
+[[param]]
+key = "population.firm.wage_premium_size.mid"
+value = 0
+low = -0.04
+high = 0.04
+unit = "wage premium relative to market by size band (log points)"
+source = "Brown and Medoff 1989 and later firm-size wage literature: premium of about 5-10 percent in the largest firms"
+evidence = "estimated"
+
+[[param]]
+key = "population.firm.wage_premium_size.large"
+value = 0.03
+low = -0.010000000000000002
+high = 0.07
+unit = "wage premium relative to market by size band (log points)"
+source = "Brown and Medoff 1989 and later firm-size wage literature: premium of about 5-10 percent in the largest firms"
+evidence = "estimated"
+
+[[param]]
+key = "population.firm.wage_premium_size.jumbo"
+value = 0.07
+low = 0.030000000000000006
+high = 0.11000000000000001
+unit = "wage premium relative to market by size band (log points)"
+source = "Brown and Medoff 1989 and later firm-size wage literature: premium of about 5-10 percent in the largest firms"
+evidence = "estimated"
+
+[[param]]
+key = "population.firm.wage_premium_sd"
+value = 0.08
+low = 0.03
+high = 0.15
+unit = "log sd of firm wage premium"
+source = "Card, Heining, Kline 2013 (firm effects explain a modest share of wage variance)"
+evidence = "estimated"
+
+[[param]]
+key = "population.firm.quit_rate_noise_sd"
+value = 0.2
+low = 0.05
+high = 0.4
+unit = "log sd of firm quit rate around the industry rate"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.benefits_recruiting_weight_mean"
+value = 0.3
+low = 0.1
+high = 0.6
+unit = "mean weight applicants place on benefits relative to wages"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.benefits_recruiting_weight_sd"
+value = 0.1
+low = 0.03
+high = 0.2
+unit = "sd across firms"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.private.cost"
+value = 0.34
+low = 0.20400000000000001
+high = 0.47600000000000003
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.private.retention"
+value = 0.22
+low = 0.132
+high = 0.308
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.private.productivity"
+value = 0.22
+low = 0.132
+high = 0.308
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.private.worker_welfare"
+value = 0.1
+low = 0.06
+high = 0.14
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.private.compliance"
+value = 0.12
+low = 0.072
+high = 0.16799999999999998
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.public.cost"
+value = 0.18
+low = 0.108
+high = 0.252
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.public.retention"
+value = 0.2
+low = 0.12
+high = 0.28
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.public.productivity"
+value = 0.14
+low = 0.084
+high = 0.196
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.public.worker_welfare"
+value = 0.18
+low = 0.108
+high = 0.252
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.public.compliance"
+value = 0.3
+low = 0.18
+high = 0.42
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.nonprofit.cost"
+value = 0.24
+low = 0.144
+high = 0.33599999999999997
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.nonprofit.retention"
+value = 0.22
+low = 0.132
+high = 0.308
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.nonprofit.productivity"
+value = 0.16
+low = 0.096
+high = 0.224
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.nonprofit.worker_welfare"
+value = 0.26
+low = 0.156
+high = 0.364
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives.nonprofit.compliance"
+value = 0.12
+low = 0.072
+high = 0.16799999999999998
+unit = "mean weight (normalised to sum 1 after firm-level noise)"
+source = "none; guess (private firms weigh cost more, public employers compliance, nonprofits worker welfare)"
+evidence = "assumption"
+
+[[param]]
+key = "population.firm.objectives_noise_sd"
+value = 0.5
+low = 0.2
+high = 0.9
+unit = "log sd of firm-level objective weights"
+source = "none; guess"
+evidence = "assumption"
+note = "Heterogeneity of objectives across employers."
+
+[[param]]
+key = "population.firm.ft_hours_threshold"
+value = 30
+low = 30
+high = 30
+unit = "hours/week"
+source = "ACA employer mandate full-time definition (26 USC 4980H)"
+evidence = "measured"
+
+[[param]]
+key = "population.firm.dormant_slot_share"
+value = 0.06
+low = 0
+high = 0.2
+unit = "extra empty employer slots (as a fraction of employers) kept for firm births"
+source = "none; modelling choice"
+evidence = "assumption"
+note = "Slots are reused for firm births because the life course works on a fixed slice of employers."

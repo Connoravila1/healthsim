@@ -1,0 +1,531 @@
+# hs-coverage parameters. Money is in dollars here (the code converts to cents). See params/README.md for the schema.
+
+[[param]]
+key = "coverage.aca.pct_orig_0"
+value = 0.021
+low = 0.0168
+high = 0.025200001
+unit = "share of income"
+source = "IRS Rev. Proc. 2025-25 applicable percentage table (2026), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 1.00 x FPL; linear between points; no credit above the last point (the 400% cliff)."
+
+[[param]]
+key = "coverage.aca.pct_orig_1"
+value = 0.0314
+low = 0.02512
+high = 0.037680001
+unit = "share of income"
+source = "IRS Rev. Proc. 2025-25 applicable percentage table (2026), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 1.33 x FPL; linear between points; no credit above the last point (the 400% cliff)."
+
+[[param]]
+key = "coverage.aca.pct_orig_2"
+value = 0.0419
+low = 0.03352
+high = 0.050280001
+unit = "share of income"
+source = "IRS Rev. Proc. 2025-25 applicable percentage table (2026), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 1.50 x FPL; linear between points; no credit above the last point (the 400% cliff)."
+
+[[param]]
+key = "coverage.aca.pct_orig_3"
+value = 0.066
+low = 0.0528
+high = 0.079200001
+unit = "share of income"
+source = "IRS Rev. Proc. 2025-25 applicable percentage table (2026), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 2.00 x FPL; linear between points; no credit above the last point (the 400% cliff)."
+
+[[param]]
+key = "coverage.aca.pct_orig_4"
+value = 0.0844
+low = 0.06752
+high = 0.101280001
+unit = "share of income"
+source = "IRS Rev. Proc. 2025-25 applicable percentage table (2026), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 2.50 x FPL; linear between points; no credit above the last point (the 400% cliff)."
+
+[[param]]
+key = "coverage.aca.pct_orig_5"
+value = 0.0996
+low = 0.07968
+high = 0.119520001
+unit = "share of income"
+source = "IRS Rev. Proc. 2025-25 applicable percentage table (2026), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 3.00 x FPL; linear between points; no credit above the last point (the 400% cliff)."
+
+[[param]]
+key = "coverage.aca.pct_orig_6"
+value = 0.0996
+low = 0.07968
+high = 0.119520001
+unit = "share of income"
+source = "IRS Rev. Proc. 2025-25 applicable percentage table (2026), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 4.00 x FPL; linear between points; no credit above the last point (the 400% cliff)."
+
+[[param]]
+key = "coverage.aca.pct_enh_0"
+value = 0.0
+low = 0.0
+high = 1e-09
+unit = "share of income"
+source = "American Rescue Plan 2021 / Inflation Reduction Act 2022 enhanced applicable percentages (through 2025), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 1.00 x FPL; no cliff."
+
+[[param]]
+key = "coverage.aca.pct_enh_1"
+value = 0.0
+low = 0.0
+high = 1e-09
+unit = "share of income"
+source = "American Rescue Plan 2021 / Inflation Reduction Act 2022 enhanced applicable percentages (through 2025), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 1.50 x FPL; no cliff."
+
+[[param]]
+key = "coverage.aca.pct_enh_2"
+value = 0.02
+low = 0.016
+high = 0.024000001
+unit = "share of income"
+source = "American Rescue Plan 2021 / Inflation Reduction Act 2022 enhanced applicable percentages (through 2025), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 2.00 x FPL; no cliff."
+
+[[param]]
+key = "coverage.aca.pct_enh_3"
+value = 0.04
+low = 0.032
+high = 0.048000001
+unit = "share of income"
+source = "American Rescue Plan 2021 / Inflation Reduction Act 2022 enhanced applicable percentages (through 2025), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 2.50 x FPL; no cliff."
+
+[[param]]
+key = "coverage.aca.pct_enh_4"
+value = 0.06
+low = 0.048
+high = 0.072000001
+unit = "share of income"
+source = "American Rescue Plan 2021 / Inflation Reduction Act 2022 enhanced applicable percentages (through 2025), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 3.00 x FPL; no cliff."
+
+[[param]]
+key = "coverage.aca.pct_enh_5"
+value = 0.085
+low = 0.068
+high = 0.102000001
+unit = "share of income"
+source = "American Rescue Plan 2021 / Inflation Reduction Act 2022 enhanced applicable percentages (through 2025), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 4.00 x FPL; no cliff."
+
+[[param]]
+key = "coverage.aca.pct_enh_6"
+value = 0.085
+low = 0.068
+high = 0.102000001
+unit = "share of income"
+source = "American Rescue Plan 2021 / Inflation Reduction Act 2022 enhanced applicable percentages (through 2025), as recalled; verify"
+evidence = "measured"
+note = "Required contribution at 9.99 x FPL; no cliff."
+
+[[param]]
+key = "coverage.aca.fpl_orig_0"
+value = 1.0
+low = 1.0
+high = 1.0
+unit = "x FPL"
+source = "IRS Rev. Proc. 2025-25 / ACA section 36B"
+evidence = "measured"
+note = "Income breakpoint of the original applicable-percentage table."
+
+[[param]]
+key = "coverage.aca.fpl_orig_1"
+value = 1.33
+low = 1.33
+high = 1.33
+unit = "x FPL"
+source = "IRS Rev. Proc. 2025-25 / ACA section 36B"
+evidence = "measured"
+note = "Income breakpoint of the original applicable-percentage table."
+
+[[param]]
+key = "coverage.aca.fpl_orig_2"
+value = 1.5
+low = 1.5
+high = 1.5
+unit = "x FPL"
+source = "IRS Rev. Proc. 2025-25 / ACA section 36B"
+evidence = "measured"
+note = "Income breakpoint of the original applicable-percentage table."
+
+[[param]]
+key = "coverage.aca.fpl_orig_3"
+value = 2.0
+low = 2.0
+high = 2.0
+unit = "x FPL"
+source = "IRS Rev. Proc. 2025-25 / ACA section 36B"
+evidence = "measured"
+note = "Income breakpoint of the original applicable-percentage table."
+
+[[param]]
+key = "coverage.aca.fpl_orig_4"
+value = 2.5
+low = 2.5
+high = 2.5
+unit = "x FPL"
+source = "IRS Rev. Proc. 2025-25 / ACA section 36B"
+evidence = "measured"
+note = "Income breakpoint of the original applicable-percentage table."
+
+[[param]]
+key = "coverage.aca.fpl_orig_5"
+value = 3.0
+low = 3.0
+high = 3.0
+unit = "x FPL"
+source = "IRS Rev. Proc. 2025-25 / ACA section 36B"
+evidence = "measured"
+note = "Income breakpoint of the original applicable-percentage table."
+
+[[param]]
+key = "coverage.aca.fpl_orig_6"
+value = 4.0
+low = 4.0
+high = 4.0
+unit = "x FPL"
+source = "IRS Rev. Proc. 2025-25 / ACA section 36B"
+evidence = "measured"
+note = "Income breakpoint of the original applicable-percentage table."
+
+[[param]]
+key = "coverage.aca.fpl_enh_0"
+value = 1.0
+low = 1.0
+high = 1.0
+unit = "x FPL"
+source = "ARPA / IRA enhanced table"
+evidence = "measured"
+note = "Income breakpoint of the enhanced table."
+
+[[param]]
+key = "coverage.aca.fpl_enh_1"
+value = 1.5
+low = 1.5
+high = 1.5
+unit = "x FPL"
+source = "ARPA / IRA enhanced table"
+evidence = "measured"
+note = "Income breakpoint of the enhanced table."
+
+[[param]]
+key = "coverage.aca.fpl_enh_2"
+value = 2.0
+low = 2.0
+high = 2.0
+unit = "x FPL"
+source = "ARPA / IRA enhanced table"
+evidence = "measured"
+note = "Income breakpoint of the enhanced table."
+
+[[param]]
+key = "coverage.aca.fpl_enh_3"
+value = 2.5
+low = 2.5
+high = 2.5
+unit = "x FPL"
+source = "ARPA / IRA enhanced table"
+evidence = "measured"
+note = "Income breakpoint of the enhanced table."
+
+[[param]]
+key = "coverage.aca.fpl_enh_4"
+value = 3.0
+low = 3.0
+high = 3.0
+unit = "x FPL"
+source = "ARPA / IRA enhanced table"
+evidence = "measured"
+note = "Income breakpoint of the enhanced table."
+
+[[param]]
+key = "coverage.aca.fpl_enh_5"
+value = 4.0
+low = 4.0
+high = 4.0
+unit = "x FPL"
+source = "ARPA / IRA enhanced table"
+evidence = "measured"
+note = "Income breakpoint of the enhanced table."
+
+[[param]]
+key = "coverage.aca.fpl_enh_6"
+value = 9.99
+low = 9.99
+high = 9.99
+unit = "x FPL"
+source = "ARPA / IRA enhanced table"
+evidence = "measured"
+note = "Income breakpoint of the enhanced table."
+
+[[param]]
+key = "coverage.aca.enhanced_subsidies"
+value = 0
+low = 0
+high = 1
+unit = "0 or 1"
+source = "Congressional extension of enhanced credits is uncertain at the time of writing"
+evidence = "assumption"
+note = "1 uses the enhanced table, 0 the original table."
+
+[[param]]
+key = "coverage.aca.csr_av_150"
+value = 0.94
+low = 0.94
+high = 0.94
+unit = "actuarial value"
+source = "ACA section 1402, silver 94 plan up to 150% FPL"
+evidence = "measured"
+note = "Cost-sharing reduction level."
+
+[[param]]
+key = "coverage.aca.csr_av_200"
+value = 0.87
+low = 0.87
+high = 0.87
+unit = "actuarial value"
+source = "ACA section 1402, silver 87 plan to 200% FPL"
+evidence = "measured"
+note = "Cost-sharing reduction level."
+
+[[param]]
+key = "coverage.aca.csr_av_250"
+value = 0.73
+low = 0.73
+high = 0.73
+unit = "actuarial value"
+source = "ACA section 1402, silver 73 plan to 250% FPL"
+evidence = "measured"
+note = "Cost-sharing reduction level."
+
+[[param]]
+key = "coverage.aca.silver_av"
+value = 0.7
+low = 0.7
+high = 0.7
+unit = "actuarial value"
+source = "ACA metal tiers"
+evidence = "measured"
+note = "Base silver actuarial value."
+
+[[param]]
+key = "coverage.aca.mandate_penalty"
+value = 0
+low = 0
+high = 695
+unit = "USD per adult per year"
+source = "Tax Cuts and Jobs Act 2017 set the penalty to $0 from 2019; the original was $695 or 2.5% of income"
+evidence = "measured"
+note = "Individual mandate penalty."
+
+[[param]]
+key = "coverage.aca.catastrophic_max_age"
+value = 30
+low = 30
+high = 30
+unit = "years"
+source = "ACA section 1302(e)"
+evidence = "measured"
+note = "Catastrophic plans are restricted to people under 30 or with a hardship exemption."
+
+[[param]]
+key = "coverage.aca.catastrophic_min_deductible"
+value = 8500
+low = 6000
+high = 9200
+unit = "USD"
+source = "ACA catastrophic plan out-of-pocket limit $9,200 in 2025"
+evidence = "estimated"
+note = "Classification boundary of a catastrophic plan."
+
+[[param]]
+key = "coverage.aca.hdhp_min_deductible"
+value = 1650
+low = 1650
+high = 1650
+unit = "USD"
+source = "IRS Rev. Proc. 2024-25, HDHP minimum deductible 2025 (self-only)"
+evidence = "measured"
+note = "Classification boundary of an HSA-eligible plan."
+
+[[param]]
+key = "coverage.aca.short_term_months"
+value = 4
+low = 3
+high = 12
+unit = "months"
+source = "2024 federal rule limited short-term plans to 4 months total"
+evidence = "estimated"
+note = "Restricted short-term plans are terminated after this many months."
+
+[[param]]
+key = "coverage.aca.short_term_enrollment_share"
+value = 0.5
+low = 0.2
+high = 0.9
+unit = "share"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of short-term plan seats exposed to the limits (used only when restrictions are on)."
+
+[[param]]
+key = "coverage.medicaid.expansion_share"
+value = 0.8
+low = 0.0
+high = 1.0
+unit = "share of regions"
+source = "KFF: 41 of 51 jurisdictions had adopted expansion in 2025"
+evidence = "measured"
+note = "Share of regions that expanded Medicaid; expansion is a regional attribute drawn once per run."
+
+[[param]]
+key = "coverage.medicaid.child_fpl"
+value = 2.55
+low = 1.4
+high = 3.2
+unit = "x FPL"
+source = "KFF Jan 2025: median Medicaid/CHIP income limit for children 255% FPL"
+evidence = "measured"
+note = "Children up to 18."
+
+[[param]]
+key = "coverage.medicaid.parent_fpl_non_expansion"
+value = 0.41
+low = 0.1
+high = 0.9
+unit = "x FPL"
+source = "KFF Jan 2025: median parent limit in non-expansion states about 41% FPL"
+evidence = "measured"
+note = "Parents in non-expansion regions."
+
+[[param]]
+key = "coverage.medicaid.adult_fpl_expansion"
+value = 1.38
+low = 1.38
+high = 1.38
+unit = "x FPL"
+source = "ACA section 2001 (133% plus 5% disregard)"
+evidence = "measured"
+note = "Adults under 65 in expansion regions."
+
+[[param]]
+key = "coverage.medicaid.aged_disabled_fpl"
+value = 0.75
+low = 0.74
+high = 1.0
+unit = "x FPL"
+source = "SSI federal benefit rate is about 74% FPL; states may go to 100%"
+evidence = "measured"
+note = "Aged and disabled people."
+
+[[param]]
+key = "coverage.medicaid.aged_disabled_asset_limit"
+value = 2000
+low = 2000
+high = 10000
+unit = "USD"
+source = "SSI resource limit $2,000 (individual)"
+evidence = "measured"
+note = "Asset test for the aged and disabled group."
+
+[[param]]
+key = "coverage.medicaid.takeup_child"
+value = 0.94
+low = 0.85
+high = 0.98
+unit = "share of eligible"
+source = "Kenney et al. / Urban Institute participation estimates"
+evidence = "estimated"
+note = "Participation among eligible children."
+
+[[param]]
+key = "coverage.medicaid.takeup_adult"
+value = 0.78
+low = 0.6
+high = 0.9
+unit = "share of eligible"
+source = "Urban Institute / ASPE participation estimates for adults"
+evidence = "estimated"
+note = "Participation among eligible adults."
+
+[[param]]
+key = "coverage.medicaid.procedural_loss_monthly"
+value = 0.006
+low = 0.002
+high = 0.02
+unit = "per month"
+source = "Sommers et al.; the 2023-24 unwinding showed most disenrollments were procedural"
+evidence = "assumption"
+note = "Monthly chance an enrolled eligible person loses coverage on paperwork."
+
+[[param]]
+key = "coverage.medicaid.reenroll_monthly"
+value = 0.08
+low = 0.02
+high = 0.2
+unit = "per month"
+source = "none; guess"
+evidence = "assumption"
+note = "Monthly chance an eligible uninsured person re-enrolls."
+
+[[param]]
+key = "coverage.medicaid.copay"
+value = 3
+low = 0
+high = 8
+unit = "USD per visit"
+source = "Medicaid nominal cost-sharing limits (42 CFR 447.52)"
+evidence = "estimated"
+note = "Cost sharing for adults above 100% FPL."
+
+[[param]]
+key = "coverage.medicaid.squeeze_recession"
+value = 0.04
+low = 0.0
+high = 0.2
+unit = "fraction"
+source = "Holahan and Garrett 2009 (state budget cuts in recessions); parameterized"
+evidence = "assumption"
+note = "Cut to optional eligibility thresholds and provider rates in a recession before federal aid."
+
+[[param]]
+key = "coverage.medicaid.squeeze_crisis"
+value = 0.12
+low = 0.0
+high = 0.3
+unit = "fraction"
+source = "Holahan and Garrett 2009 (state budget cuts in recessions); parameterized"
+evidence = "assumption"
+note = "Cut in a financial crisis before federal aid."
+
+[[param]]
+key = "coverage.medicaid.federal_backstop"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "share of squeeze offset"
+source = "ARRA 2009 raised the federal match about 6-12 points, offsetting roughly half of state shortfalls (GAO-11-713)"
+evidence = "estimated"
+note = "Share of the state squeeze offset by federal aid."

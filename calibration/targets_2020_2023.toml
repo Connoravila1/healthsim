@@ -1,0 +1,1102 @@
+# Out-of-sample validation targets for 2020-2023. Do NOT retune parameters on these (see calibration/README.md).
+# Money-valued targets whose metric is a YearMetrics field are in cents; derived:*_usd targets are in US dollars.
+
+[[target]]
+id = "spending_per_capita_phc_2020"
+metric = "spending_per_capita"
+year = 2020
+value = 1023700
+low = 992989
+high = 1054411
+tolerance = 0.08
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (PHC per capita $10,237)"
+note = "Cents. Personal health care per capita."
+
+[[target]]
+id = "nhe_per_capita_2020"
+metric = "derived:nhe_per_capita_usd"
+year = 2020
+value = 12637
+low = 12511
+high = 12763
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (NHE per capita $12,637)"
+note = "US dollars."
+
+[[target]]
+id = "nhe_growth_2020"
+metric = "derived:nhe_growth_rate"
+year = 2020
+value = 0.105
+low = 0.105
+high = 0.105
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (NHE growth 10.5%)"
+note = "Nominal change in total NHE from the prior year."
+
+[[target]]
+id = "spending_per_capita_phc_2021"
+metric = "spending_per_capita"
+year = 2021
+value = 1087000
+low = 1054390
+high = 1119610
+tolerance = 0.08
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (PHC per capita $10,870)"
+note = "Cents. Personal health care per capita."
+
+[[target]]
+id = "nhe_per_capita_2021"
+metric = "derived:nhe_per_capita_usd"
+year = 2021
+value = 13137
+low = 13006
+high = 13268
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (NHE per capita $13,137)"
+note = "US dollars."
+
+[[target]]
+id = "nhe_growth_2021"
+metric = "derived:nhe_growth_rate"
+year = 2021
+value = 0.041
+low = 0.041
+high = 0.041
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (NHE growth 4.1%)"
+note = "Nominal change in total NHE from the prior year."
+
+[[target]]
+id = "spending_per_capita_phc_2022"
+metric = "spending_per_capita"
+year = 2022
+value = 1136000
+low = 1101920
+high = 1170080
+tolerance = 0.08
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (PHC per capita $11,360)"
+note = "Cents. Personal health care per capita."
+
+[[target]]
+id = "nhe_per_capita_2022"
+metric = "derived:nhe_per_capita_usd"
+year = 2022
+value = 13689
+low = 13552
+high = 13826
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (NHE per capita $13,689)"
+note = "US dollars."
+
+[[target]]
+id = "nhe_growth_2022"
+metric = "derived:nhe_growth_rate"
+year = 2022
+value = 0.048
+low = 0.048
+high = 0.048
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (NHE growth 4.8%)"
+note = "Nominal change in total NHE from the prior year."
+
+[[target]]
+id = "spending_per_capita_phc_2023"
+metric = "spending_per_capita"
+year = 2023
+value = 1232300
+low = 1195331
+high = 1269269
+tolerance = 0.08
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (PHC per capita $12,323)"
+note = "Cents. Personal health care per capita."
+
+[[target]]
+id = "nhe_per_capita_2023"
+metric = "derived:nhe_per_capita_usd"
+year = 2023
+value = 14580
+low = 14434
+high = 14726
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (NHE per capita $14,580)"
+note = "US dollars."
+
+[[target]]
+id = "nhe_growth_2023"
+metric = "derived:nhe_growth_rate"
+year = 2023
+value = 0.074
+low = 0.074
+high = 0.074
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (NHE growth 7.4%)"
+note = "Nominal change in total NHE from the prior year."
+
+[[target]]
+id = "phc_share_out_of_pocket_2020"
+metric = "derived:phc_share_out_of_pocket"
+year = 2020
+value = 0.121
+low = 0.1174
+high = 0.1246
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2020 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_private_insurance_2020"
+metric = "derived:phc_share_private_insurance"
+year = 2020
+value = 0.3
+low = 0.291
+high = 0.309
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2020 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_medicare_2020"
+metric = "derived:phc_share_medicare"
+year = 2020
+value = 0.224
+low = 0.2173
+high = 0.2307
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2020 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_medicaid_2020"
+metric = "derived:phc_share_medicaid"
+year = 2020
+value = 0.174
+low = 0.1688
+high = 0.1792
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2020 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_out_of_pocket_2021"
+metric = "derived:phc_share_out_of_pocket"
+year = 2021
+value = 0.126
+low = 0.1222
+high = 0.1298
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2021 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_private_insurance_2021"
+metric = "derived:phc_share_private_insurance"
+year = 2021
+value = 0.309
+low = 0.2997
+high = 0.3183
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2021 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_medicare_2021"
+metric = "derived:phc_share_medicare"
+year = 2021
+value = 0.231
+low = 0.2241
+high = 0.2379
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2021 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_medicaid_2021"
+metric = "derived:phc_share_medicaid"
+year = 2021
+value = 0.18
+low = 0.1746
+high = 0.1854
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2021 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_out_of_pocket_2022"
+metric = "derived:phc_share_out_of_pocket"
+year = 2022
+value = 0.129
+low = 0.1251
+high = 0.1329
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2022 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_private_insurance_2022"
+metric = "derived:phc_share_private_insurance"
+year = 2022
+value = 0.317
+low = 0.3075
+high = 0.3265
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2022 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_medicare_2022"
+metric = "derived:phc_share_medicare"
+year = 2022
+value = 0.231
+low = 0.2241
+high = 0.2379
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2022 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_medicaid_2022"
+metric = "derived:phc_share_medicaid"
+year = 2022
+value = 0.19
+low = 0.1843
+high = 0.1957
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2022 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_out_of_pocket_2023"
+metric = "derived:phc_share_out_of_pocket"
+year = 2023
+value = 0.126
+low = 0.1222
+high = 0.1298
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2023 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_private_insurance_2023"
+metric = "derived:phc_share_private_insurance"
+year = 2023
+value = 0.322
+low = 0.3123
+high = 0.3317
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2023 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_medicare_2023"
+metric = "derived:phc_share_medicare"
+year = 2023
+value = 0.231
+low = 0.2241
+high = 0.2379
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2023 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "phc_share_medicaid_2023"
+metric = "derived:phc_share_medicaid"
+year = 2023
+value = 0.188
+low = 0.1824
+high = 0.1936
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2023 percent distribution"
+note = "Share of personal health care. 2020: the private-insurance share fell because elective care collapsed while Medicaid and public programs rose."
+
+[[target]]
+id = "nhe_public_health_2020"
+metric = "derived:government_public_health_activities_usd_bn"
+year = 2020
+value = 243.4
+low = 243.4
+high = 243.4
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02: Government Public Health Activities $243.4B in 2020 vs $108.6B in 2019 (+124%)"
+note = "COVID-19 response funding (components are not itemised in the tables used). A policy/exogenous shock; not driven by the sim's care loop. About $135B of the $399B total NHE increase in 2020."
+
+[[target]]
+id = "nhe_nonmedical_ins_2020"
+metric = "derived:non_medical_insurance_usd_bn"
+year = 2020
+value = 307.1
+low = 307.1
+high = 307.1
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02: Non-Medical Insurance Expenditures $307.1B in 2020 vs $244.6B in 2019"
+note = "Includes the net cost of insurance; composition of the 2020 jump was not examined; informational."
+
+[[target]]
+id = "nhe_growth_private_insurance_2020"
+metric = "derived:nhe_growth_private_insurance"
+year = 2020
+value = 0.004
+low = 0.004
+high = 0.004
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02/03 2020 percent change: Private health insurance (+0.4%, from $1,179.3B to $1,184.3B)"
+note = "Annual percent change 2019 to 2020 (fraction). The spending jump had two parts: a spending collapse in utilization-driven payers (private insurance, out of pocket, dental) and large government-funded increases (public health, Medicaid with the FMAP increase). In the sim the second part is exogenous."
+
+[[target]]
+id = "nhe_growth_medicare_2020"
+metric = "derived:nhe_growth_medicare"
+year = 2020
+value = 0.036
+low = 0.036
+high = 0.036
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02/03 2020 percent change: Medicare (+3.6%)"
+note = "Annual percent change 2019 to 2020 (fraction). The spending jump had two parts: a spending collapse in utilization-driven payers (private insurance, out of pocket, dental) and large government-funded increases (public health, Medicaid with the FMAP increase). In the sim the second part is exogenous."
+
+[[target]]
+id = "nhe_growth_medicaid_2020"
+metric = "derived:nhe_growth_medicaid"
+year = 2020
+value = 0.093
+low = 0.093
+high = 0.093
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02/03 2020 percent change: Medicaid (+9.3%; federal +18.7%, state and local -6.8%, consistent with the temporary federal FMAP increase, which is not itemised in the tables used)"
+note = "Annual percent change 2019 to 2020 (fraction). The spending jump had two parts: a spending collapse in utilization-driven payers (private insurance, out of pocket, dental) and large government-funded increases (public health, Medicaid with the FMAP increase). In the sim the second part is exogenous."
+
+[[target]]
+id = "nhe_growth_out_of_pocket_2020"
+metric = "derived:nhe_growth_out_of_pocket"
+year = 2020
+value = -0.019
+low = -0.019
+high = -0.019
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02/03 2020 percent change: Out of pocket (-1.9%)"
+note = "Annual percent change 2019 to 2020 (fraction). The spending jump had two parts: a spending collapse in utilization-driven payers (private insurance, out of pocket, dental) and large government-funded increases (public health, Medicaid with the FMAP increase). In the sim the second part is exogenous."
+
+[[target]]
+id = "nhe_growth_hospital_care_2020"
+metric = "derived:nhe_growth_hospital_care"
+year = 2020
+value = 0.059
+low = 0.059
+high = 0.059
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02/03 2020 percent change: Hospital care (+5.9%)"
+note = "Annual percent change 2019 to 2020 (fraction). The spending jump had two parts: a spending collapse in utilization-driven payers (private insurance, out of pocket, dental) and large government-funded increases (public health, Medicaid with the FMAP increase). In the sim the second part is exogenous."
+
+[[target]]
+id = "nhe_growth_dental_2020"
+metric = "derived:nhe_growth_dental"
+year = 2020
+value = -0.028
+low = -0.028
+high = -0.028
+abs_tolerance = 0.015
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02/03 2020 percent change: Dental services (-2.8%)"
+note = "Annual percent change 2019 to 2020 (fraction). The spending jump had two parts: a spending collapse in utilization-driven payers (private insurance, out of pocket, dental) and large government-funded increases (public health, Medicaid with the FMAP increase). In the sim the second part is exogenous."
+
+[[target]]
+id = "elective_volume_spring2020"
+metric = "derived:elective_volume_change_spring_2020"
+year = 2020
+value = -0.62
+low = -0.71
+high = -0.5
+abs_tolerance = 0.1
+source = "Pirracchio et al., 'Response of US hospitals to elective surgical cases in the COVID-19 pandemic', Br J Anaesth 126(1):e46-e48 (2020): elective cases fell 62% (10,237 vs 27,122 per week) comparing 16 Mar-31 May 2020 with the same weeks of 2019; Crowe via Law360 (outpatient surgery -71% in an average 350-bed Illinois hospital, 1 Mar-15 Apr); Strata via HFMA (hip, knee, spine procedures -79% to -99% in mid-spring)"
+note = "UNVERIFIED (partly): peak-weeks drop, not an annual figure. The annual 2020 effect is far smaller. The high bound -0.50 is a judgment, not a source; the 62% figure was read from the paper's abstract page. Sim analogue: change in delivered elective/preventive episodes in the pandemic's elective_suspension months vs the same months a year earlier."
+
+[[target]]
+id = "uninsured_rate_2020"
+metric = "uninsured_rate"
+year = 2020
+value = 0.0915
+low = 0.086
+high = 0.097
+tolerance = 0.12
+source = "Midpoint of Census CPS ASEC whole-year rate (8.6% or 9.7%) and NHIS point-in-time rate; CPS ASEC P60-274 (2020: 8.6%), P60-278 (2021: 8.3%), P60-281 (2022: 7.9%), P60-284 (2023: 8.0%); NHIS Early Release 2023 Table I (2020 9.7%, 2021 9.2%, 2022 8.4%, 2023 7.6%)"
+note = "The surveys disagree about 2020: CPS ASEC shows the rate rising (8.0% to 8.6%; pandemic data collection, whole-year definition) while NHIS shows it falling (10.3% to 9.7%). Both agree it was falling by 2022. 2023 is 8.0% (CPS) and 7.6% (NHIS), not 7.7%. Value is the midpoint of the two series; validate against the range and the sign of the 2021-2023 change, not the point."
+
+[[target]]
+id = "uninsured_rate_2021"
+metric = "uninsured_rate"
+year = 2021
+value = 0.0875
+low = 0.083
+high = 0.092
+tolerance = 0.12
+source = "Midpoint of Census CPS ASEC whole-year rate (8.3% or 9.2%) and NHIS point-in-time rate; CPS ASEC P60-274 (2020: 8.6%), P60-278 (2021: 8.3%), P60-281 (2022: 7.9%), P60-284 (2023: 8.0%); NHIS Early Release 2023 Table I (2020 9.7%, 2021 9.2%, 2022 8.4%, 2023 7.6%)"
+note = "The surveys disagree about 2020: CPS ASEC shows the rate rising (8.0% to 8.6%; pandemic data collection, whole-year definition) while NHIS shows it falling (10.3% to 9.7%). Both agree it was falling by 2022. 2023 is 8.0% (CPS) and 7.6% (NHIS), not 7.7%. Value is the midpoint of the two series; validate against the range and the sign of the 2021-2023 change, not the point."
+
+[[target]]
+id = "uninsured_rate_2022"
+metric = "uninsured_rate"
+year = 2022
+value = 0.0815
+low = 0.079
+high = 0.084
+tolerance = 0.12
+source = "Midpoint of Census CPS ASEC whole-year rate (7.9% or 8.4%) and NHIS point-in-time rate; CPS ASEC P60-274 (2020: 8.6%), P60-278 (2021: 8.3%), P60-281 (2022: 7.9%), P60-284 (2023: 8.0%); NHIS Early Release 2023 Table I (2020 9.7%, 2021 9.2%, 2022 8.4%, 2023 7.6%)"
+note = "The surveys disagree about 2020: CPS ASEC shows the rate rising (8.0% to 8.6%; pandemic data collection, whole-year definition) while NHIS shows it falling (10.3% to 9.7%). Both agree it was falling by 2022. 2023 is 8.0% (CPS) and 7.6% (NHIS), not 7.7%. Value is the midpoint of the two series; validate against the range and the sign of the 2021-2023 change, not the point."
+
+[[target]]
+id = "uninsured_rate_2023"
+metric = "uninsured_rate"
+year = 2023
+value = 0.078
+low = 0.076
+high = 0.08
+tolerance = 0.12
+source = "Midpoint of Census CPS ASEC whole-year rate (7.6% or 8.0%) and NHIS point-in-time rate; CPS ASEC P60-274 (2020: 8.6%), P60-278 (2021: 8.3%), P60-281 (2022: 7.9%), P60-284 (2023: 8.0%); NHIS Early Release 2023 Table I (2020 9.7%, 2021 9.2%, 2022 8.4%, 2023 7.6%)"
+note = "The surveys disagree about 2020: CPS ASEC shows the rate rising (8.0% to 8.6%; pandemic data collection, whole-year definition) while NHIS shows it falling (10.3% to 9.7%). Both agree it was falling by 2022. 2023 is 8.0% (CPS) and 7.6% (NHIS), not 7.7%. Value is the midpoint of the two series; validate against the range and the sign of the 2021-2023 change, not the point."
+
+[[target]]
+id = "uninsured_change_2019_to_2020"
+metric = "derived:uninsured_rate_change_vs_2019"
+year = 2020
+value = 0.0
+low = -0.006
+high = 0.006
+abs_tolerance = 0.01
+source = "NHIS (ER 2023 Table I) change from 10.3% in 2019: -0.6 pp; Census CPS ASEC change from 8.0%: +0.6 pp (P60-271, 274, 278, 281, 284)"
+note = "Percentage points as a fraction. Value is the mean of the two surveys' changes; the band is the span between them. Protocol: validate that the sim falls (with the Medicaid continuous-enrollment and ARPA subsidy changes in scenarios/history/us_2019_2023.toml) by roughly 0 to 3 points by 2023 without retuning."
+
+[[target]]
+id = "uninsured_change_2019_to_2021"
+metric = "derived:uninsured_rate_change_vs_2019"
+year = 2021
+value = -0.004
+low = -0.011
+high = 0.003
+abs_tolerance = 0.01
+source = "NHIS (ER 2023 Table I) change from 10.3% in 2019: -1.1 pp; Census CPS ASEC change from 8.0%: +0.3 pp (P60-271, 274, 278, 281, 284)"
+note = "Percentage points as a fraction. Value is the mean of the two surveys' changes; the band is the span between them. Protocol: validate that the sim falls (with the Medicaid continuous-enrollment and ARPA subsidy changes in scenarios/history/us_2019_2023.toml) by roughly 0 to 3 points by 2023 without retuning."
+
+[[target]]
+id = "uninsured_change_2019_to_2022"
+metric = "derived:uninsured_rate_change_vs_2019"
+year = 2022
+value = -0.01
+low = -0.019
+high = -0.001
+abs_tolerance = 0.01
+source = "NHIS (ER 2023 Table I) change from 10.3% in 2019: -1.9 pp; Census CPS ASEC change from 8.0%: -0.1 pp (P60-271, 274, 278, 281, 284)"
+note = "Percentage points as a fraction. Value is the mean of the two surveys' changes; the band is the span between them. Protocol: validate that the sim falls (with the Medicaid continuous-enrollment and ARPA subsidy changes in scenarios/history/us_2019_2023.toml) by roughly 0 to 3 points by 2023 without retuning."
+
+[[target]]
+id = "uninsured_change_2019_to_2023"
+metric = "derived:uninsured_rate_change_vs_2019"
+year = 2023
+value = -0.0135
+low = -0.027
+high = 0.0
+abs_tolerance = 0.01
+source = "NHIS (ER 2023 Table I) change from 10.3% in 2019: -2.7 pp; Census CPS ASEC change from 8.0%: +0.0 pp (P60-271, 274, 278, 281, 284)"
+note = "Percentage points as a fraction. Value is the mean of the two surveys' changes; the band is the span between them. Protocol: validate that the sim falls (with the Medicaid continuous-enrollment and ARPA subsidy changes in scenarios/history/us_2019_2023.toml) by roughly 0 to 3 points by 2023 without retuning."
+
+[[target]]
+id = "uninsured_rate_age_0_18_2020"
+metric = "derived:uninsured_rate_age_0_18"
+year = 2020
+value = 0.051
+low = 0.044
+high = 0.058
+tolerance = 0.15
+source = "NHIS ER 2023, Table I, ages 0-17: 5.1% (95% CI roughly +/-0.6 pp)"
+note = "NHIS point-in-time, ages 0-17 (sim band is 0-18). CPS ASEC under-19 whole-year: 2023 5.8% (P60-284)."
+
+[[target]]
+id = "uninsured_rate_age_19_64_2020"
+metric = "derived:uninsured_rate_age_19_64"
+year = 2020
+value = 0.139
+low = 0.131
+high = 0.147
+tolerance = 0.12
+source = "NHIS ER 2023, Table I, ages 18-64: 13.9% (95% CI about +/-0.8 pp)"
+note = "NHIS point-in-time, ages 18-64 (sim band 19-64)."
+
+[[target]]
+id = "uninsured_rate_age_0_18_2021"
+metric = "derived:uninsured_rate_age_0_18"
+year = 2021
+value = 0.041
+low = 0.034
+high = 0.048
+tolerance = 0.15
+source = "NHIS ER 2023, Table I, ages 0-17: 4.1% (95% CI roughly +/-0.6 pp)"
+note = "NHIS point-in-time, ages 0-17 (sim band is 0-18). CPS ASEC under-19 whole-year: 2023 5.8% (P60-284)."
+
+[[target]]
+id = "uninsured_rate_age_19_64_2021"
+metric = "derived:uninsured_rate_age_19_64"
+year = 2021
+value = 0.135
+low = 0.127
+high = 0.143
+tolerance = 0.12
+source = "NHIS ER 2023, Table I, ages 18-64: 13.5% (95% CI about +/-0.8 pp)"
+note = "NHIS point-in-time, ages 18-64 (sim band 19-64)."
+
+[[target]]
+id = "uninsured_rate_age_0_18_2022"
+metric = "derived:uninsured_rate_age_0_18"
+year = 2022
+value = 0.042
+low = 0.035
+high = 0.049
+tolerance = 0.15
+source = "NHIS ER 2023, Table I, ages 0-17: 4.2% (95% CI roughly +/-0.6 pp)"
+note = "NHIS point-in-time, ages 0-17 (sim band is 0-18). CPS ASEC under-19 whole-year: 2023 5.8% (P60-284)."
+
+[[target]]
+id = "uninsured_rate_age_19_64_2022"
+metric = "derived:uninsured_rate_age_19_64"
+year = 2022
+value = 0.122
+low = 0.114
+high = 0.13
+tolerance = 0.12
+source = "NHIS ER 2023, Table I, ages 18-64: 12.2% (95% CI about +/-0.8 pp)"
+note = "NHIS point-in-time, ages 18-64 (sim band 19-64)."
+
+[[target]]
+id = "uninsured_rate_age_0_18_2023"
+metric = "derived:uninsured_rate_age_0_18"
+year = 2023
+value = 0.039
+low = 0.032
+high = 0.046
+tolerance = 0.15
+source = "NHIS ER 2023, Table I, ages 0-17: 3.9% (95% CI roughly +/-0.6 pp)"
+note = "NHIS point-in-time, ages 0-17 (sim band is 0-18). CPS ASEC under-19 whole-year: 2023 5.8% (P60-284)."
+
+[[target]]
+id = "uninsured_rate_age_19_64_2023"
+metric = "derived:uninsured_rate_age_19_64"
+year = 2023
+value = 0.109
+low = 0.101
+high = 0.117
+tolerance = 0.12
+source = "NHIS ER 2023, Table I, ages 18-64: 10.9% (95% CI about +/-0.8 pp)"
+note = "NHIS point-in-time, ages 18-64 (sim band 19-64)."
+
+[[target]]
+id = "medicaid_chip_index_2020"
+metric = "derived:medicaid_chip_enrollment_index_2019"
+year = 2020
+value = 1.041
+low = 1.011
+high = 1.071
+abs_tolerance = 0.04
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: Medicaid+CHIP enrollment {2019: 80.1M, 2020: 83.4M, 2021: 91.9M, 2022: 98.3M, 2023: 99.5M}; index = year / 2019"
+note = "Calendar-year enrollment relative to 2019 = 1.0. NHE counts differ from CMS monthly point-in-time counts. The 2023 value is flat vs 2022 because unwinding began 1 April 2023."
+
+[[target]]
+id = "medicaid_chip_index_2021"
+metric = "derived:medicaid_chip_enrollment_index_2019"
+year = 2021
+value = 1.147
+low = 1.117
+high = 1.177
+abs_tolerance = 0.04
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: Medicaid+CHIP enrollment {2019: 80.1M, 2020: 83.4M, 2021: 91.9M, 2022: 98.3M, 2023: 99.5M}; index = year / 2019"
+note = "Calendar-year enrollment relative to 2019 = 1.0. NHE counts differ from CMS monthly point-in-time counts. The 2023 value is flat vs 2022 because unwinding began 1 April 2023."
+
+[[target]]
+id = "medicaid_chip_index_2022"
+metric = "derived:medicaid_chip_enrollment_index_2019"
+year = 2022
+value = 1.227
+low = 1.197
+high = 1.257
+abs_tolerance = 0.04
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: Medicaid+CHIP enrollment {2019: 80.1M, 2020: 83.4M, 2021: 91.9M, 2022: 98.3M, 2023: 99.5M}; index = year / 2019"
+note = "Calendar-year enrollment relative to 2019 = 1.0. NHE counts differ from CMS monthly point-in-time counts. The 2023 value is flat vs 2022 because unwinding began 1 April 2023."
+
+[[target]]
+id = "medicaid_chip_index_2023"
+metric = "derived:medicaid_chip_enrollment_index_2019"
+year = 2023
+value = 1.242
+low = 1.212
+high = 1.272
+abs_tolerance = 0.04
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: Medicaid+CHIP enrollment {2019: 80.1M, 2020: 83.4M, 2021: 91.9M, 2022: 98.3M, 2023: 99.5M}; index = year / 2019"
+note = "Calendar-year enrollment relative to 2019 = 1.0. NHE counts differ from CMS monthly point-in-time counts. The 2023 value is flat vs 2022 because unwinding began 1 April 2023."
+
+[[target]]
+id = "medicaid_peak_growth"
+metric = "derived:medicaid_chip_enrollment_growth_feb2020_to_apr2023"
+year = 2023
+value = 0.324
+low = 0.3
+high = 0.34
+abs_tolerance = 0.05
+source = "KFF Medicaid Enrollment and Unwinding Tracker (CMS monthly reports): about 71M in Feb 2020 rising 32.4% to a peak of 94.5M in April 2023 under the continuous-enrollment requirement (FFCRA, from March 2020; ended 1 April 2023)"
+note = "Peak growth over about 38 months. The sim should show Medicaid enrollment rising monotonically through March 2023 in the scenario; the unwinding itself (April 2023 on) is not modelled in the scenario file. KFF pages give the peak month as March or April 2023."
+
+[[target]]
+id = "marketplace_share_2020"
+metric = "derived:marketplace_enrollment_share"
+year = 2020
+value = 0.0313
+low = 0.0313
+high = 0.0343
+tolerance = 0.12
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: marketplace enrollees 10.4M of 332.7M; CMS OEP plan selections 11.4M (CMS Health Insurance Exchanges 2023 Open Enrollment Report, Figure 1)"
+note = "Enrollment grew 65% from 2019 (9.8M) to 2023 (16.2M) after ARPA (March 2021, enhanced credits from April 2021, no 400% FPL cap, 8.5% of income contribution cap) and the IRA extension (Aug 2022, through 2025); Medicaid-unwinding spillover in 2023. Low = effectuated, high = OEP plan selections."
+
+[[target]]
+id = "marketplace_share_2021"
+metric = "derived:marketplace_enrollment_share"
+year = 2021
+value = 0.0354
+low = 0.0354
+high = 0.036
+tolerance = 0.12
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: marketplace enrollees 11.8M of 333.2M; CMS OEP plan selections 12.0M (CMS Health Insurance Exchanges 2023 Open Enrollment Report, Figure 1)"
+note = "Enrollment grew 65% from 2019 (9.8M) to 2023 (16.2M) after ARPA (March 2021, enhanced credits from April 2021, no 400% FPL cap, 8.5% of income contribution cap) and the IRA extension (Aug 2022, through 2025); Medicaid-unwinding spillover in 2023. Low = effectuated, high = OEP plan selections."
+
+[[target]]
+id = "marketplace_share_2022"
+metric = "derived:marketplace_enrollment_share"
+year = 2022
+value = 0.0403
+low = 0.0403
+high = 0.0433
+tolerance = 0.12
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: marketplace enrollees 13.5M of 335.1M; CMS OEP plan selections 14.5M (CMS Health Insurance Exchanges 2023 Open Enrollment Report, Figure 1)"
+note = "Enrollment grew 65% from 2019 (9.8M) to 2023 (16.2M) after ARPA (March 2021, enhanced credits from April 2021, no 400% FPL cap, 8.5% of income contribution cap) and the IRA extension (Aug 2022, through 2025); Medicaid-unwinding spillover in 2023. Low = effectuated, high = OEP plan selections."
+
+[[target]]
+id = "marketplace_share_2023"
+metric = "derived:marketplace_enrollment_share"
+year = 2023
+value = 0.048
+low = 0.048
+high = 0.0485
+tolerance = 0.12
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: marketplace enrollees 16.2M of 337.8M; CMS OEP plan selections 16.4M (CMS Health Insurance Exchanges 2023 Open Enrollment Report, Figure 1)"
+note = "Enrollment grew 65% from 2019 (9.8M) to 2023 (16.2M) after ARPA (March 2021, enhanced credits from April 2021, no 400% FPL cap, 8.5% of income contribution cap) and the IRA extension (Aug 2022, through 2025); Medicaid-unwinding spillover in 2023. Low = effectuated, high = OEP plan selections."
+
+[[target]]
+id = "benchmark_premium_2020"
+metric = "derived:marketplace_benchmark_premium_monthly_usd"
+year = 2020
+value = 462
+low = 462
+high = 462
+tolerance = 0.05
+source = "KFF, Average Marketplace Benchmark Premiums (state indicator): US average second-lowest-cost silver, 40-year-old"
+note = "US dollars per month. Benchmark premiums fell 2019 to 2022 (478 to 438) and rose in 2023."
+
+[[target]]
+id = "benchmark_premium_2021"
+metric = "derived:marketplace_benchmark_premium_monthly_usd"
+year = 2021
+value = 452
+low = 452
+high = 452
+tolerance = 0.05
+source = "KFF, Average Marketplace Benchmark Premiums (state indicator): US average second-lowest-cost silver, 40-year-old"
+note = "US dollars per month. Benchmark premiums fell 2019 to 2022 (478 to 438) and rose in 2023."
+
+[[target]]
+id = "benchmark_premium_2022"
+metric = "derived:marketplace_benchmark_premium_monthly_usd"
+year = 2022
+value = 438
+low = 438
+high = 438
+tolerance = 0.05
+source = "KFF, Average Marketplace Benchmark Premiums (state indicator): US average second-lowest-cost silver, 40-year-old"
+note = "US dollars per month. Benchmark premiums fell 2019 to 2022 (478 to 438) and rose in 2023."
+
+[[target]]
+id = "benchmark_premium_2023"
+metric = "derived:marketplace_benchmark_premium_monthly_usd"
+year = 2023
+value = 456
+low = 456
+high = 456
+tolerance = 0.05
+source = "KFF, Average Marketplace Benchmark Premiums (state indicator): US average second-lowest-cost silver, 40-year-old"
+note = "US dollars per month. Benchmark premiums fell 2019 to 2022 (478 to 438) and rose in 2023."
+
+[[target]]
+id = "marketplace_net_premium_2021"
+metric = "derived:marketplace_avg_premium_after_aptc_monthly_usd"
+year = 2021
+value = 164
+low = 164
+high = 164
+tolerance = 0.1
+source = "CMS, Health Insurance Exchanges 2023 Open Enrollment Report: average monthly premium after APTC $164 in 2021"
+note = "US dollars per month among plan selectors; fell 21% to $129 in 2023 (the ARPA/IRA effect)."
+
+[[target]]
+id = "marketplace_net_premium_2023"
+metric = "derived:marketplace_avg_premium_after_aptc_monthly_usd"
+year = 2023
+value = 129
+low = 129
+high = 129
+tolerance = 0.1
+source = "CMS, Health Insurance Exchanges 2023 Open Enrollment Report: average monthly premium after APTC $129 in 2023"
+note = ""
+
+[[target]]
+id = "esi_enrollment_index_2020"
+metric = "derived:esi_enrollment_index_2019"
+year = 2020
+value = 0.986
+low = 0.976
+high = 0.996
+abs_tolerance = 0.01
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: employer-sponsored enrollment {2019: 176.4M, 2020: 174.0M, 2021: 173.6M, 2022: 175.1M, 2023: 175.6M}; index = year / 2019"
+note = "Employer-sponsored coverage fell about 1.5% in 2020 (job losses; unemployment peaked at 14.8% in April) and recovered by 2022-2023. Sim analogue: ESI coverage counts under the historical macro path."
+
+[[target]]
+id = "esi_enrollment_index_2021"
+metric = "derived:esi_enrollment_index_2019"
+year = 2021
+value = 0.984
+low = 0.974
+high = 0.994
+abs_tolerance = 0.01
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: employer-sponsored enrollment {2019: 176.4M, 2020: 174.0M, 2021: 173.6M, 2022: 175.1M, 2023: 175.6M}; index = year / 2019"
+note = "Employer-sponsored coverage fell about 1.5% in 2020 (job losses; unemployment peaked at 14.8% in April) and recovered by 2022-2023. Sim analogue: ESI coverage counts under the historical macro path."
+
+[[target]]
+id = "esi_enrollment_index_2022"
+metric = "derived:esi_enrollment_index_2019"
+year = 2022
+value = 0.993
+low = 0.983
+high = 1.003
+abs_tolerance = 0.01
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: employer-sponsored enrollment {2019: 176.4M, 2020: 174.0M, 2021: 173.6M, 2022: 175.1M, 2023: 175.6M}; index = year / 2019"
+note = "Employer-sponsored coverage fell about 1.5% in 2020 (job losses; unemployment peaked at 14.8% in April) and recovered by 2022-2023. Sim analogue: ESI coverage counts under the historical macro path."
+
+[[target]]
+id = "esi_enrollment_index_2023"
+metric = "derived:esi_enrollment_index_2019"
+year = 2023
+value = 0.996
+low = 0.986
+high = 1.006
+abs_tolerance = 0.01
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 22: employer-sponsored enrollment {2019: 176.4M, 2020: 174.0M, 2021: 173.6M, 2022: 175.1M, 2023: 175.6M}; index = year / 2019"
+note = "Employer-sponsored coverage fell about 1.5% in 2020 (job losses; unemployment peaked at 14.8% in April) and recovered by 2022-2023. Sim analogue: ESI coverage counts under the historical macro path."
+
+[[target]]
+id = "esi_premium_single_2023"
+metric = "derived:esi_avg_premium_single_usd"
+year = 2023
+value = 8435
+low = 8435
+high = 8435
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2023 (summary of findings): average single premium $8,435 (+7% from 2022)"
+note = "US dollars. 17.4% growth since 2019 ($7,188)."
+
+[[target]]
+id = "esi_premium_family_2023"
+metric = "derived:esi_avg_premium_family_usd"
+year = 2023
+value = 23968
+low = 23968
+high = 23968
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2023 (summary of findings): average family premium $23,968 (+7% from 2022)"
+note = "US dollars. 16.5% growth since 2019 ($20,576)."
+
+[[target]]
+id = "esi_worker_contrib_family_2023"
+metric = "derived:esi_worker_contribution_family_usd"
+year = 2023
+value = 6575
+low = 6575
+high = 6575
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2023 (summary of findings): family worker contribution $6,575 (about 29% of premium); single $1,401 (17%)"
+note = ""
+
+[[target]]
+id = "esi_offer_firms_2023"
+metric = "derived:esi_offer_rate_firms_overall"
+year = 2023
+value = 0.53
+low = 0.53
+high = 0.53
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2023 (summary of findings): 53% of firms offer (51% in 2022)"
+note = ""
+
+[[target]]
+id = "esi_self_funded_2023"
+metric = "derived:self_funded_share_of_covered_workers"
+year = 2023
+value = 0.65
+low = 0.65
+high = 0.65
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2023 (summary of findings): 65% of covered workers in self-funded plans"
+note = ""
+
+[[target]]
+id = "esi_hdhp_2023"
+metric = "derived:hdhp_savings_option_share_of_covered_workers"
+year = 2023
+value = 0.29
+low = 0.29
+high = 0.29
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2023 (summary of findings): 29% of covered workers in an HDHP/SO"
+note = ""
+
+[[target]]
+id = "deaths_ratio_2020"
+metric = "derived:deaths_ratio_to_2019"
+year = 2020
+value = 1.185
+low = 1.175
+high = 1.195
+abs_tolerance = 0.03
+source = "NCHS Data Brief 427 (Mortality in the United States, 2020): 3,383,729 resident deaths vs 2,854,838 in 2019 (NVSR 70(8))"
+note = "Raw ratio of deaths, includes population growth and ageing (about +0.5%/yr), so it overstates excess. Excess deaths proper depend on the counterfactual; a CDC/NCHS excess-death series was not retrieved. Compare with deaths_total in the sim relative to the sim's 2019."
+
+[[target]]
+id = "covid_deaths_2020"
+metric = "derived:covid19_underlying_cause_deaths"
+year = 2020
+value = 350831
+low = 350831
+high = 350831
+tolerance = 0.15
+source = "NCHS Data Brief 427 (Mortality in the United States, 2020): COVID-19 as underlying cause of death 350,831"
+note = "Count, whole US (about 330M). Scale by sim population / 330M. Compare with the pandemic shock's excess deaths in the sim; note that deaths_attributable_to_forgone_care is a separate model-based estimate. 2020-2022 total: 954,276."
+
+[[target]]
+id = "age_adj_death_rate_2020"
+metric = "derived:age_adjusted_death_rate_per_100k"
+year = 2020
+value = 835.4
+low = 835.4
+high = 835.4
+tolerance = 0.05
+source = "NCHS Data Brief 427 (Mortality in the United States, 2020): age-adjusted death rate 835.4 per 100,000 (715.2 in 2019)"
+note = "Age-adjusted to the 2000 US standard population."
+
+[[target]]
+id = "deaths_ratio_2021"
+metric = "derived:deaths_ratio_to_2019"
+year = 2021
+value = 1.213
+low = 1.203
+high = 1.223
+abs_tolerance = 0.03
+source = "NCHS Data Brief 456 (2021): 3,464,231 resident deaths vs 2,854,838 in 2019 (NVSR 70(8))"
+note = "Raw ratio of deaths, includes population growth and ageing (about +0.5%/yr), so it overstates excess. Excess deaths proper depend on the counterfactual; a CDC/NCHS excess-death series was not retrieved. Compare with deaths_total in the sim relative to the sim's 2019."
+
+[[target]]
+id = "covid_deaths_2021"
+metric = "derived:covid19_underlying_cause_deaths"
+year = 2021
+value = 416893
+low = 416893
+high = 416893
+tolerance = 0.15
+source = "NCHS Data Brief 456 (2021): COVID-19 as underlying cause of death 416,893"
+note = "Count, whole US (about 330M). Scale by sim population / 330M. Compare with the pandemic shock's excess deaths in the sim; note that deaths_attributable_to_forgone_care is a separate model-based estimate. 2020-2022 total: 954,276."
+
+[[target]]
+id = "age_adj_death_rate_2021"
+metric = "derived:age_adjusted_death_rate_per_100k"
+year = 2021
+value = 879.7
+low = 879.7
+high = 879.7
+tolerance = 0.05
+source = "NCHS Data Brief 456 (2021): age-adjusted death rate 879.7 per 100,000 (715.2 in 2019)"
+note = "Age-adjusted to the 2000 US standard population."
+
+[[target]]
+id = "deaths_ratio_2022"
+metric = "derived:deaths_ratio_to_2019"
+year = 2022
+value = 1.149
+low = 1.139
+high = 1.159
+abs_tolerance = 0.03
+source = "NCHS Data Brief 492 (2022): 3,279,857 resident deaths vs 2,854,838 in 2019 (NVSR 70(8))"
+note = "Raw ratio of deaths, includes population growth and ageing (about +0.5%/yr), so it overstates excess. Excess deaths proper depend on the counterfactual; a CDC/NCHS excess-death series was not retrieved. Compare with deaths_total in the sim relative to the sim's 2019."
+
+[[target]]
+id = "covid_deaths_2022"
+metric = "derived:covid19_underlying_cause_deaths"
+year = 2022
+value = 186552
+low = 186552
+high = 186552
+tolerance = 0.15
+source = "NCHS Data Brief 492 (2022): COVID-19 as underlying cause of death 186,552"
+note = "Count, whole US (about 330M). Scale by sim population / 330M. Compare with the pandemic shock's excess deaths in the sim; note that deaths_attributable_to_forgone_care is a separate model-based estimate. 2020-2022 total: 954,276."
+
+[[target]]
+id = "age_adj_death_rate_2022"
+metric = "derived:age_adjusted_death_rate_per_100k"
+year = 2022
+value = 798.8
+low = 798.8
+high = 798.8
+tolerance = 0.05
+source = "NCHS Data Brief 492 (2022): age-adjusted death rate 798.8 per 100,000 (715.2 in 2019)"
+note = "Age-adjusted to the 2000 US standard population."
+
+[[target]]
+id = "deaths_ratio_2023"
+metric = "derived:deaths_ratio_to_2019"
+year = 2023
+value = 1.083
+low = 1.073
+high = 1.093
+abs_tolerance = 0.03
+source = "NCHS Data Brief 521 (2023): 3,090,964 resident deaths vs 2,854,838 in 2019 (NVSR 70(8))"
+note = "Raw ratio of deaths, includes population growth and ageing (about +0.5%/yr), so it overstates excess. Excess deaths proper depend on the counterfactual; a CDC/NCHS excess-death series was not retrieved. Compare with deaths_total in the sim relative to the sim's 2019."
+
+[[target]]
+id = "covid_deaths_2023"
+metric = "derived:covid19_underlying_cause_deaths"
+year = 2023
+value = 49932
+low = 49932
+high = 49932
+tolerance = 0.15
+source = "NCHS Data Brief 521 (2023): COVID-19 as underlying cause of death 49,932"
+note = "Count, whole US (about 330M). Scale by sim population / 330M. Compare with the pandemic shock's excess deaths in the sim; note that deaths_attributable_to_forgone_care is a separate model-based estimate. 2020-2022 total: 954,276."
+
+[[target]]
+id = "age_adj_death_rate_2023"
+metric = "derived:age_adjusted_death_rate_per_100k"
+year = 2023
+value = 750.5
+low = 750.5
+high = 750.5
+tolerance = 0.05
+source = "NCHS Data Brief 521 (2023): age-adjusted death rate 750.5 per 100,000 (715.2 in 2019)"
+note = "Age-adjusted to the 2000 US standard population."
+
+[[target]]
+id = "unemployment_2020"
+metric = "avg_unemployment_rate"
+year = 2020
+value = 0.081
+low = 0.081
+high = 0.081
+abs_tolerance = 0.0005
+source = "BLS CPS series LNS14000000 via FRED UNRATE, mean of the twelve monthly values"
+note = "Exogenous input in historical macro mode. BLS published annual averages: 2020 8.1%, 2021 5.3%, 2022 3.6%, 2023 3.6%."
+
+[[target]]
+id = "unemployment_2021"
+metric = "avg_unemployment_rate"
+year = 2021
+value = 0.0535
+low = 0.0535
+high = 0.0535
+abs_tolerance = 0.0005
+source = "BLS CPS series LNS14000000 via FRED UNRATE, mean of the twelve monthly values"
+note = "Exogenous input in historical macro mode. BLS published annual averages: 2020 8.1%, 2021 5.3%, 2022 3.6%, 2023 3.6%."
+
+[[target]]
+id = "unemployment_2022"
+metric = "avg_unemployment_rate"
+year = 2022
+value = 0.0365
+low = 0.0365
+high = 0.0365
+abs_tolerance = 0.0005
+source = "BLS CPS series LNS14000000 via FRED UNRATE, mean of the twelve monthly values"
+note = "Exogenous input in historical macro mode. BLS published annual averages: 2020 8.1%, 2021 5.3%, 2022 3.6%, 2023 3.6%."
+
+[[target]]
+id = "unemployment_2023"
+metric = "avg_unemployment_rate"
+year = 2023
+value = 0.03625
+low = 0.03625
+high = 0.03625
+abs_tolerance = 0.0005
+source = "BLS CPS series LNS14000000 via FRED UNRATE, mean of the twelve monthly values"
+note = "Exogenous input in historical macro mode. BLS published annual averages: 2020 8.1%, 2021 5.3%, 2022 3.6%, 2023 3.6%."
+
+[[target]]
+id = "rural_closures_2020"
+metric = "derived:rural_hospital_closures_per_year"
+year = 2020
+value = 16
+low = 16
+high = 16
+abs_tolerance = 3.0
+source = "Sheps Center, Rural Hospital Closures (closures and conversions, 2010-2023)"
+note = "Closures plus conversions to non-inpatient. Count per year nationally."
+
+[[target]]
+id = "rural_closures_2021"
+metric = "derived:rural_hospital_closures_per_year"
+year = 2021
+value = 2
+low = 2
+high = 2
+abs_tolerance = 3.0
+source = "Sheps Center, Rural Hospital Closures (closures and conversions, 2010-2023)"
+note = "Closures plus conversions to non-inpatient. Count per year nationally."
+
+[[target]]
+id = "rural_closures_2022"
+metric = "derived:rural_hospital_closures_per_year"
+year = 2022
+value = 7
+low = 7
+high = 7
+abs_tolerance = 3.0
+source = "Sheps Center, Rural Hospital Closures (closures and conversions, 2010-2023)"
+note = "Closures plus conversions to non-inpatient. Count per year nationally."
+
+[[target]]
+id = "rural_closures_2023"
+metric = "derived:rural_hospital_closures_per_year"
+year = 2023
+value = 7
+low = 7
+high = 7
+abs_tolerance = 3.0
+source = "Sheps Center, Rural Hospital Closures (closures and conversions, 2010-2023)"
+note = "Closures plus conversions to non-inpatient. Count per year nationally."
+
+[[target]]
+id = "medical_debt_2020"
+metric = "derived:medical_debt_collections_prevalence"
+year = 2020
+value = 0.178
+low = 0.178
+high = 0.178
+tolerance = 0.15
+source = "Kluender et al., 'Medical Debt in the United States, 2009-2020', JAMA 2021: 17.8% of individuals in the TransUnion 10% credit panel had medical debt in collections in June 2020"
+note = "Share of individuals with a credit record. Fell during 2020 with the forbearance and the stimulus period; CFPB shows collections tradelines down 22% from Q2 2018 to Q2 2021 while the balance fell only 9%."
+
+[[target]]
+id = "medical_debt_balance_2021"
+metric = "derived:medical_debt_collections_outstanding_usd_per_capita"
+year = 2021
+value = 265
+low = 247
+high = 427
+tolerance = 0.35
+source = "CFPB, Medical Debt Burden in the United States (Mar 2022): $88B on consumer credit records, June 2021 (332M residents = $265 per capita); range of estimates $81B to $140B"
+note = "US dollars per resident; credit-report collections only."

@@ -1,0 +1,10 @@
+# Tax approximations.
+
+[[param]]
+key = "population.tax.retiree_taxable_share"
+value = 0.5
+low = 0
+high = 1
+unit = "fraction of retirees' non-wage income that is taxable ordinary income"
+source = "SSA/IRS: at most 85 percent of benefits are taxable and many retirees owe none; pension income is fully taxable"
+evidence = "assumption"

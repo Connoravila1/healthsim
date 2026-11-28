@@ -1,0 +1,526 @@
+//! Seeding the initial market, staffing and cost computation, and the
+//! creation of provider enterprises (used by seeding and by entry).
+//!
+//! # Sizing
+//! A region represents `scale.market_population` people (scaled by its share of the
+//! simulated people); the simulated people are a sample. Real provider counts per
+//! 100,000 (`delivery.type.*.agents_per_100k`) are multiplied by the represented
+//! population, by an urbanicity skew, and thinned so each agent serves at least
+//! `scale.min_people_per_agent` simulated people on average. Each service line's capacity
+//! is the regional demand estimate (`demand_per_1000_month` x simulated people) times
+//! `scale.capacity_slack`, split among the types present by their relative volume weights
+//! and among a type's agents by lognormal size draws.
+//!
+//! # Hospital systems
+//! A region with dominance `d` places `d x max_dominant_share` of its hospitals (the largest)
+//! in one dominant system, which also takes a share of the group practices and surgery centers;
+//! other hospitals join small systems with probability `hospital_system_share`. A system
+//! bargains for all its members in the region together (see [`crate::bargain`]).
+//!
+//! All initial draws come from `Population` streams (the initial world is the same in every scenario).
+
+use crate::params::DeliveryParams;
+use crate::provider::Provider;
+use crate::types::*;
+use crate::{Delivery, RegionState, System, N};
+use hs_core::care::ServiceLine;
+use hs_core::ctx::Ctx;
+use hs_core::enterprise::{BusinessModel, Capability, Conduct, LegalForm, NewEnterprise, RevenueBasis, SegmentSpec};
+use hs_core::ids::{EnterpriseId, RegionId};
+use hs_core::people::People;
+use hs_core::policy::{AiLicensing, NpScope, Policy};
+use hs_core::rng::{hash_combine, sample, StreamKind};
+use hs_core::units::Money;
+use hs_market_api::Enterprises;
+use smallvec::SmallVec;
+use std::collections::BTreeMap;
+
+/// Services where AI can substitute for physician work.
+pub(crate) const fn ai_service(s: ServiceLine) -> bool {
+    matches!(s, ServiceLine::PrimaryCare | ServiceLine::UrgentCare | ServiceLine::Telehealth | ServiceLine::MentalHealth)
+}
+
+/// Interest premium over the safe rate plus credit spread, by ownership.
+pub(crate) fn risk_premium(p: &DeliveryParams, own: Ownership) -> f64 {
+    match own {
+        Ownership::Nonprofit | Ownership::Public => p.finance.risk_premium_nonprofit,
+        Ownership::PrivateEquity => p.finance.risk_premium_pe,
+        _ => p.finance.risk_premium_forprofit,
+    }
+}
+
+/// Share of NP-substitutable physician work NPs can do in a region under a policy.
+pub(crate) fn np_factor(p: &DeliveryParams, policy: &Policy, np_u: f64) -> f64 {
+    match policy.supply.np_scope {
+        NpScope::Restricted => p.work.np_scope_restricted,
+        NpScope::Reduced => p.work.np_scope_reduced,
+        NpScope::Full => p.work.np_scope_full,
+        NpScope::Mixed { full_share } => {
+            if np_u < full_share as f64 { p.work.np_scope_full } else { p.work.np_scope_restricted }
+        }
+    }
+}
+
+/// Largest AI share of primary-care physician work the licensing rule allows.
+pub(crate) fn ai_ceiling(p: &DeliveryParams, policy: &Policy) -> f64 {
+    match policy.supply.ai_clinician_licensing {
+        AiLicensing::Prohibited => 0.0,
+        AiLicensing::SupervisedOnly => p.work.ai_max_share_supervised,
+        AiLicensing::Autonomous => p.work.ai_max_share_autonomous,
+    }
+}
+
+/// Staffing, cost and capital of one provider from its capacities and the region's wages.
+/// Sets `fte_demand`, `labor_month`, `capital_month`, `assets` and each service's `ac`, `mc`.
+pub(crate) fn staff(p: &DeliveryParams, reg: &RegionState, cost_index: f64, wage_index: f64, interest_rate: f64, pv: &mut Provider) {
+    let w = &reg.work.wage;
+    let dep = p.finance.depreciation_rate;
+    let dta = p.ty[pv.ptype.index()].debt_to_assets;
+    let ed_floor = pv.ptype.is_hospital() && pv.services[ServiceLine::Emergency.index()].offered;
+    let (mut fte, mut labor, mut capital, mut assets) = ([0.0f64; 5], 0.0, 0.0, 0.0);
+    for s in ServiceLine::ALL.iter().copied() {
+        let st = &mut pv.services[s.index()];
+        if !st.offered {
+            continue;
+        }
+        let sp = &p.svc[s.index()];
+        let c = st.phys_cap as f64;
+        let np_share = (sp.np_sub * reg.np_factor).clamp(0.0, 0.95);
+        let ai = if ai_service(s) { reg.ai_share } else { 0.0 };
+        let base = sp.fte_phys * c / 1000.0;
+        let mut phys = base * (1.0 - np_share - ai).max(0.0);
+        let np = base * np_share * p.work.np_per_physician_fte;
+        let mut nurse = sp.fte_nurse * c / 1000.0;
+        if s == ServiceLine::Emergency && ed_floor {
+            phys = phys.max(p.work.ed_min_fte_phys * reg.abs_scale);
+            nurse = nurse.max(p.work.ed_min_fte_nurse * reg.abs_scale);
+        }
+        let cat = physician_category(s).index();
+        fte[cat] += phys;
+        fte[Clinician::NpPa.index()] += np;
+        fte[Clinician::Nurse.index()] += nurse;
+        let ai_cost = base * ai * w[Clinician::Pcp.index()] * p.work.ai_cost_fraction / 12.0;
+        let labor_s = (phys * w[cat] + np * w[Clinician::NpPa.index()] + nurse * w[Clinician::Nurse.index()]) / 12.0
+            + c * sp.support * wage_index
+            + ai_cost;
+        let cap_s = c * sp.capital * cost_index;
+        labor += labor_s;
+        capital += cap_s;
+        assets += 12.0 * cap_s / dep;
+        let fixed_per_unit = if c > 1e-9 { (labor_s + cap_s * (1.0 + dta * interest_rate / dep)) / c } else { 0.0 };
+        let cf = pv.cost_factor as f64 * p.ty[pv.ptype.index()].cost_level;
+        st.ac = fixed_per_unit * cf / p.ty[pv.ptype.index()].target_util + sp.nonlabor * cost_index * cf;
+        st.mc = sp.nonlabor * cost_index * cf;
+    }
+    pv.fte_demand = fte;
+    let level = pv.cost_factor as f64 * p.ty[pv.ptype.index()].cost_level;
+    pv.labor_month = labor * level;
+    pv.capital_month = capital * level;
+    pv.assets = assets;
+}
+
+/// Recompute staffing and costs for every active provider homed in region `r`, refresh the
+/// region's clinician demand and its average cost per unit.
+pub(crate) fn restaff_region(d: &mut Delivery, ctx: &Ctx, r: usize) {
+    let m = ctx.macro_state();
+    let base_rate = m.policy_rate + m.credit_spread;
+    let ids: Vec<EnterpriseId> = d.active.iter().copied().filter(|id| d.providers[id.idx()].as_ref().is_some_and(|p| p.home.idx() == r)).collect();
+    let mut demand = [0.0f64; 5];
+    let (mut num, mut den) = ([0.0f64; N], [0.0f64; N]);
+    for id in ids {
+        let mut pv = d.providers[id.idx()].take().expect("active provider");
+        let rate = base_rate + risk_premium(&d.p, pv.ownership);
+        staff(&d.p, &d.regions[r], d.cost_index, d.wage_index, rate, &mut pv);
+        for c in 0..5 {
+            demand[c] += pv.fte_demand[c];
+        }
+        for s in 0..N {
+            let st = &pv.services[s];
+            if st.offered {
+                num[s] += st.ac * st.phys_cap as f64;
+                den[s] += st.phys_cap as f64;
+            }
+        }
+        d.providers[id.idx()] = Some(pv);
+    }
+    let reg = &mut d.regions[r];
+    reg.work.set_demand(demand);
+    for s in 0..N {
+        reg.avg_ac[s] = if den[s] > 0.0 { num[s] / den[s] } else { reg.avg_ac[s] };
+    }
+}
+
+/// Everything needed to create a provider.
+pub(crate) struct NewProvider {
+    pub ptype: ProviderType,
+    pub ownership: Ownership,
+    pub region: RegionId,
+    pub size: f32,
+    pub quality: f32,
+    pub taste: [f32; 2],
+    pub km: f32,
+    pub aggressiveness: f32,
+    pub voluntary_u: f64,
+    pub caps: [f32; N],
+    pub system: Option<SystemId>,
+    pub extra: Vec<Capability>,
+}
+
+/// Found the enterprise and its role state. Costs, prices and capital are set by [`finalize_provider`].
+pub(crate) fn found_provider(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, np: NewProvider, announce: bool) -> EnterpriseId {
+    let id = ents.next_id();
+    let tp = &d.p.ty[np.ptype.index()];
+    let mut pv = Provider::new(id, np.ptype, np.ownership, np.region, ctx.month);
+    pv.size = np.size;
+    pv.latent_quality = np.quality.clamp(0.0, 1.0);
+    pv.taste = np.taste;
+    pv.km = if np.ptype.is_virtual() { 0.0 } else { np.km };
+    pv.warranty_days = tp.warranty_days.round() as u16;
+    pv.posts_prices = tp.posts_prices || np.ptype == ProviderType::CashSurgicalCenter;
+    let vol_p = match np.ownership {
+        Ownership::Nonprofit => d.p.charity.emergent_voluntary_nonprofit,
+        Ownership::Public => d.p.charity.emergent_voluntary_public,
+        _ => d.p.charity.emergent_voluntary_forprofit,
+    };
+    pv.treats_emergent_voluntarily = np.voluntary_u < vol_p;
+    if np.ownership == Ownership::PrivateEquity {
+        pv.price_bump = d.p.merger.pe_price_bump as f32;
+    }
+    let mut services = vec![];
+    let mut total = 0.0;
+    for s in ServiceLine::ALL.iter().copied() {
+        let c = np.caps[s.index()];
+        if c > 0.0 {
+            let st = &mut pv.services[s.index()];
+            st.offered = true;
+            st.phys_cap = c;
+            st.cap = c;
+            services.push(s);
+            total += c;
+        }
+    }
+    let mut caps = SmallVec::new();
+    caps.push(Capability::DeliverCare { services, capacity_units: total });
+    caps.push(Capability::Employ);
+    caps.extend(np.extra.iter().cloned());
+    let legal_form = if matches!(np.ownership, Ownership::Nonprofit | Ownership::Public) { LegalForm::Nonprofit } else { LegalForm::ForProfit };
+    let regions = if np.ptype.is_virtual() { vec![] } else { vec![np.region] };
+    let model = BusinessModel {
+        name: format!("{} in {}", np.ptype.label(), np.region),
+        capabilities: caps,
+        target_segment: SegmentSpec { regions: regions.clone(), ..Default::default() },
+        revenue_basis: RevenueBasis::FeesForService,
+        legal_form,
+    };
+    let conduct = Conduct { honesty: 1.0, margin_aggressiveness: np.aggressiveness.clamp(0.0, 1.0) };
+    let ne = NewEnterprise { model, capital: Money::ZERO, regions, conduct, latent_quality: np.quality };
+    let e = ne.found(id, ctx.month);
+    if announce {
+        ctx.sink.enterprise_founded(ctx.month, &e);
+    }
+    ents.push(e);
+    if d.providers.len() <= id.idx() {
+        d.providers.resize_with(id.idx() + 1, || None);
+    }
+    pv.system = np.system;
+    if let Some(s) = np.system {
+        d.systems[s.0 as usize].members.push(id);
+    }
+    d.providers[id.idx()] = Some(pv);
+    d.active.push(id);
+    id
+}
+
+/// Costs, prices, public participation, debt and initial capital of a freshly founded provider.
+pub(crate) fn finalize_provider(d: &mut Delivery, ctx: &Ctx, ents: &mut Enterprises, id: EnterpriseId, capital: Option<Money>) {
+    let r = d.providers[id.idx()].as_ref().expect("provider").home.idx();
+    let m = ctx.macro_state();
+    let mut pv = d.providers[id.idx()].take().expect("provider");
+    let rate = m.policy_rate + m.credit_spread + risk_premium(&d.p, pv.ownership);
+    staff(&d.p, &d.regions[r], d.cost_index, d.wage_index, rate, &mut pv);
+    let dta = d.p.ty[pv.ptype.index()].debt_to_assets;
+    let lbo = if pv.ownership == Ownership::PrivateEquity { 0.15 } else { 0.0 };
+    pv.debt = Money::from_dollars(pv.assets * (dta + lbo).min(0.9));
+    let monthly = pv.labor_month + pv.capital_month + pv.debt.dollars() * rate / 12.0;
+    let cash = capital.unwrap_or_else(|| Money::from_dollars(monthly * d.p.finance.initial_cash_months));
+    ents.get_mut(id).capital = cash;
+    d.providers[id.idx()] = Some(pv);
+}
+
+fn stoch_round(x: f64, u: f64) -> usize {
+    let f = x.floor();
+    (f + if u < x - f { 1.0 } else { 0.0 }) as usize
+}
+
+/// Seed the initial market (see the module docs).
+pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &mut Enterprises) {
+    let policy = ctx.policy().clone();
+    let mut counts: Vec<u32> = vec![];
+    for id in people.alive_ids() {
+        let r = people.region[id.idx()].idx();
+        if r >= counts.len() {
+            counts.resize(r + 1, 0);
+        }
+        counts[r] += 1;
+    }
+    let nreg = counts.len().max(d.supplies.iter().map(|s| s.region.idx() + 1).max().unwrap_or(0)).max(1);
+    counts.resize(nreg, 0);
+    let total_pop: u64 = counts.iter().map(|c| *c as u64).sum();
+    let mean_pop = (total_pop as f64 / nreg as f64).max(1.0);
+    d.rating_boost = vec![0.0; nreg];
+    d.rating_manual.resize(nreg, 0.0);
+    d.regions.clear();
+    d.systems.clear();
+    d.providers.clear();
+    d.active.clear();
+
+    for r in 0..nreg {
+        let rid = RegionId::from_idx(r);
+        let mut rng = ctx.rng_at(StreamKind::Population, 0x5245_0000 + r as u64, 0, 1);
+        let supply = d.supplies.iter().find(|s| s.region == rid).copied();
+        let urb = supply.map_or_else(
+            || sample::normal(&mut rng, d.p.region.urbanicity_mean, d.p.region.urbanicity_sd).clamp(0.02, 0.98) as f32,
+            |s| s.urbanicity.clamp(0.0, 1.0),
+        );
+        let dom = supply.map_or_else(
+            || sample::normal(&mut rng, d.p.region.dominance_mean, d.p.region.dominance_sd).clamp(0.0, 1.0) as f32,
+            |s| s.hospital_dominance.clamp(0.0, 1.0),
+        );
+        let con_u = sample::uniform(&mut rng);
+        let np_u = sample::uniform(&mut rng);
+        let sim_pop = counts[r];
+        let market_pop = d.p.scale.market_population * (sim_pop as f64 / mean_pop).max(0.05);
+        let ratio = sim_pop as f64 / market_pop;
+        let mut demand = [0.0; N];
+        for s in ServiceLine::ALL.iter().copied() {
+            demand[s.index()] = sim_pop as f64 * d.p.svc[s.index()].demand_per_1000 / 1000.0;
+        }
+        d.regions.push(RegionState {
+            id: rid,
+            sim_pop,
+            market_pop,
+            ratio,
+            thin: 1.0,
+            abs_scale: ratio,
+            urbanicity: urb,
+            dominance: dom,
+            con_u,
+            np_u,
+            np_factor: np_factor(&d.p, &policy, np_u),
+            ai_share: 0.0,
+            work: crate::Workforce::new(&d.p, [0.0; 5]),
+            avg_ac: [0.0; N],
+            bench: [0.0; N],
+            demand,
+            payer_price: BTreeMap::new(),
+            public_share: 0.4,
+        });
+    }
+
+    for r in 0..nreg {
+        seed_region(d, ctx, ents, r);
+    }
+    d.rebuild_index();
+    // Clinician pools from the demand the providers generate, then costs at the pool's wages.
+    for r in 0..nreg {
+        restaff_region(d, ctx, r);
+        let demand = d.regions[r].work.demand;
+        d.regions[r].work = crate::Workforce::new(&d.p, demand);
+        restaff_region(d, ctx, r);
+    }
+    let ids: Vec<EnterpriseId> = d.active.clone();
+    for id in ids {
+        finalize_provider(d, ctx, ents, id, None);
+    }
+    for r in 0..nreg {
+        crate::pricing::update_list_prices_region(d, ctx, r);
+    }
+    crate::pricing::refresh_public_rates(d, ctx, None, None);
+    crate::pricing::set_default_rates(d);
+    for sys in d.systems.iter_mut() {
+        let mut reserve = 0.0;
+        for m in &sys.members {
+            if let Some(pv) = d.providers[m.idx()].as_ref() {
+                reserve += (pv.labor_month + pv.capital_month) * d.p.finance.reserve_months;
+            }
+        }
+        sys.reserve = Money::from_dollars(reserve * 0.5);
+    }
+    d.started = true;
+}
+
+/// Create the providers of one region and assign systems.
+fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize) {
+    let rid = RegionId::from_idx(r);
+    let (urb, dom, sim_pop, market_pop, ratio) = {
+        let reg = &d.regions[r];
+        (reg.urbanicity as f64, reg.dominance as f64, reg.sim_pop, reg.market_pop, reg.ratio)
+    };
+    if sim_pop == 0 {
+        return;
+    }
+    let mut rng = ctx.rng_at(StreamKind::Population, 0x5245_0000 + r as u64, 0, 2);
+    // Expected agents per type.
+    let mut n_exp = [0.0f64; ProviderType::COUNT];
+    for t in ProviderType::ALL {
+        let tp = &d.p.ty[t.index()];
+        let mut x = tp.agents_per_100k * market_pop / 100_000.0 * (2.0 * tp.urban_bias * (urb - 0.5)).exp();
+        if t == ProviderType::CriticalAccessHospital && urb >= d.p.region.rural_urbanicity_below {
+            x = 0.0;
+        }
+        if t == ProviderType::AcademicHospital && urb < d.p.region.academic_urbanicity_above {
+            x = 0.0;
+        }
+        n_exp[t.index()] = x;
+    }
+    let total_exp: f64 = n_exp.iter().sum();
+    let thin = (sim_pop as f64 / (d.p.scale.min_people_per_agent * total_exp.max(1.0))).clamp(0.02, 1.0);
+    {
+        let reg = &mut d.regions[r];
+        reg.thin = thin;
+        reg.abs_scale = ratio / thin;
+    }
+    let mut counts = [0usize; ProviderType::COUNT];
+    for t in ProviderType::ALL {
+        let u = sample::uniform(&mut rng);
+        counts[t.index()] = stoch_round(n_exp[t.index()] * thin, u);
+    }
+    let has_hospital = counts[ProviderType::CommunityHospital.index()] + counts[ProviderType::CriticalAccessHospital.index()] + counts[ProviderType::AcademicHospital.index()] > 0;
+    if !has_hospital {
+        let t = if urb < d.p.region.rural_urbanicity_below { ProviderType::CriticalAccessHospital } else { ProviderType::CommunityHospital };
+        counts[t.index()] = 1;
+    }
+    if counts[ProviderType::IndependentPractice.index()] + counts[ProviderType::GroupPractice.index()] == 0 {
+        counts[ProviderType::GroupPractice.index()] = 1;
+    }
+    // Draw each agent's attributes.
+    struct Draft {
+        t: ProviderType,
+        own: Ownership,
+        size: f64,
+        quality: f32,
+        taste: [f32; 2],
+        km: f32,
+        aggr: f32,
+        vol_u: f64,
+        home_system: Option<usize>,
+    }
+    let mut drafts: Vec<Draft> = vec![];
+    for t in ProviderType::ALL {
+        let tp = &d.p.ty[t.index()];
+        for k in 0..counts[t.index()] {
+            let mut g = ctx.rng_at(StreamKind::Population, hash_combine(0x5052_4f56, ((r as u64) << 24) | ((t.index() as u64) << 16) | k as u64), 0, 3);
+            let oi = sample::weighted_index(&mut g, &d.p.own[t.index()]).unwrap_or(1);
+            let own = Ownership::ALL[oi];
+            let sg = tp.size_sigma;
+            let size = sample::lognormal(&mut g, -0.5 * sg * sg, sg);
+            let quality = sample::normal(&mut g, tp.quality_mean, tp.quality_sd).clamp(0.05, 0.98) as f32;
+            let taste = [sample::uniform(&mut g) as f32, sample::uniform(&mut g) as f32];
+            let km = ((d.p.region.urban_km * urb + d.p.region.rural_km * (1.0 - urb)) * (0.7 + 0.6 * sample::uniform(&mut g))) as f32;
+            let aggr = (0.2 + 0.6 * sample::uniform(&mut g) + if own.distributes() { 0.1 } else { 0.0 }).min(1.0) as f32;
+            let vol_u = sample::uniform(&mut g);
+            drafts.push(Draft { t, own, size, quality, taste, km, aggr, vol_u, home_system: None });
+        }
+    }
+    // Systems: dominant system takes the largest hospitals, others group at random.
+    let mut hospitals: Vec<usize> = (0..drafts.len()).filter(|i| drafts[*i].t.is_hospital()).collect();
+    hospitals.sort_by(|a, b| drafts[*b].size.partial_cmp(&drafts[*a].size).unwrap().then(a.cmp(b)));
+    let mut sys_local: Vec<SystemId> = vec![];
+    let new_system = |d: &mut Delivery, rid: RegionId| -> SystemId {
+        let id = SystemId(d.systems.len() as u32);
+        d.systems.push(System { id, region: rid, members: vec![], reserve: Money::ZERO, private_equity: false });
+        id
+    };
+    let mut sys_index: Vec<Option<SystemId>> = vec![None; drafts.len()];
+    let n_h = hospitals.len();
+    let mut n_dom = (dom * d.p.merger.max_dominant_share * n_h as f64).round() as usize;
+    if n_h >= 2 && dom > 0.15 {
+        n_dom = n_dom.max(2);
+    }
+    n_dom = n_dom.min(n_h);
+    let mut dominant = None;
+    if n_dom >= 1 && (n_dom >= 2 || n_h == 1) {
+        let s = new_system(d, rid);
+        sys_local.push(s);
+        dominant = Some(s);
+        for i in &hospitals[..n_dom] {
+            sys_index[*i] = Some(s);
+        }
+    }
+    let rest = &hospitals[n_dom..];
+    let mut group: Option<SystemId> = None;
+    let mut in_group = 0;
+    for i in rest {
+        if sample::uniform(&mut rng) < d.p.merger.hospital_system_share * (0.4 + 0.6 * dom) {
+            if group.is_none() || in_group >= 3 {
+                let s = new_system(d, rid);
+                sys_local.push(s);
+                group = Some(s);
+                in_group = 0;
+            }
+            sys_index[*i] = group;
+            in_group += 1;
+        }
+    }
+    for i in 0..drafts.len() {
+        if drafts[i].t.is_hospital() || sys_local.is_empty() {
+            continue;
+        }
+        let f = match drafts[i].t {
+            ProviderType::GroupPractice => 1.0,
+            ProviderType::IndependentPractice => 0.4,
+            ProviderType::AmbulatorySurgeryCenter | ProviderType::ImagingLabCenter => 0.5,
+            ProviderType::UrgentCare => 0.3,
+            _ => 0.0,
+        };
+        if sample::uniform(&mut rng) < d.p.merger.practice_system_share * f * (0.5 + dom) {
+            let pick = match dominant {
+                Some(s) if sample::uniform(&mut rng) < dom => s,
+                _ => sys_local[(sample::uniform(&mut rng) * sys_local.len() as f64) as usize % sys_local.len()],
+            };
+            sys_index[i] = Some(pick);
+        }
+    }
+    for (i, s) in sys_index.iter().enumerate() {
+        drafts[i].home_system = s.map(|x| x.0 as usize);
+    }
+    // Capacities: regional demand x slack x type weight / sum of sizes.
+    let present: Vec<bool> = counts.iter().map(|c| *c > 0).collect();
+    let mut wsum = [0.0f64; N];
+    for t in ProviderType::ALL {
+        if present[t.index()] {
+            for s in 0..N {
+                wsum[s] += d.p.share[t.index()][s];
+            }
+        }
+    }
+    let mut size_sum = [0.0f64; ProviderType::COUNT];
+    for dr in &drafts {
+        size_sum[dr.t.index()] += dr.size;
+    }
+    let demand = d.regions[r].demand;
+    for dr in &drafts {
+        let mut caps = [0.0f32; N];
+        for s in 0..N {
+            let w = d.p.share[dr.t.index()][s];
+            if w > 0.0 && wsum[s] > 0.0 && demand[s] > 0.0 {
+                caps[s] = (demand[s] * d.p.scale.capacity_slack * (w / wsum[s]) * dr.size / size_sum[dr.t.index()]) as f32;
+            }
+        }
+        let np = NewProvider {
+            ptype: dr.t,
+            ownership: dr.own,
+            region: rid,
+            size: dr.size as f32,
+            quality: dr.quality,
+            taste: dr.taste,
+            km: dr.km,
+            aggressiveness: dr.aggr,
+            voluntary_u: dr.vol_u,
+            caps,
+            system: dr.home_system.map(|i| SystemId(i as u32)),
+            extra: vec![],
+        };
+        found_provider(d, ctx, ents, np, false);
+    }
+}

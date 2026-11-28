@@ -1,0 +1,24 @@
+{
+  "action": {
+    "contribution": {
+      "family_share": 0.0,
+      "flat_amounts": null,
+      "single_share": 0.0
+    },
+    "eligibility": {
+      "covers_part_time": false,
+      "covers_retirees": false,
+      "covers_spouses": true,
+      "min_hours": 30
+    },
+    "funding": {
+      "kind": "none"
+    },
+    "offer": false,
+    "plan_menu": [],
+    "type": "benefits",
+    "wage_adjustment": 0.0,
+    "waiting_period_days": 0
+  },
+  "reason": "cannot afford"
+}

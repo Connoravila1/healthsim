@@ -1,0 +1,118 @@
+# A mostly free market: no public coverage programs, no tax preferences, no insurance mandates or price rules, minimal supply restrictions, charity as the only safety net. EMTALA stays on.
+# Compare with the baseline: healthsim-cli compare scenarios/baseline_us.toml scenarios/free_market.toml
+# Money amounts in this file are cents.
+
+name = "free_market"
+description = "A mostly free market: no public coverage programs, no tax preferences, no insurance mandates or price rules, minimal supply restrictions, charity as the only safety net. EMTALA stays on."
+start_year = 2026
+seed = 20261127
+population_size = 100000
+years = 10
+warmup_years = 5
+runs = 100
+regions = 20
+life_history_sample = 200
+
+[policy]
+changes = []
+
+[policy.initial.coverage]
+kind = "none"
+
+[policy.initial.tax]
+employer_exclusion = false
+flat_credit = 0
+flat_credit_refundable = false
+
+[policy.initial.tax.hsa]
+enabled = true
+require_hdhp = false
+limit_multiplier = 1000.0
+
+[policy.initial.insurance]
+community_rating = "risk_rated"
+guaranteed_issue = false
+essential_benefits = false
+mlr_min = 0.0
+health_status_insurance_legal = true
+catastrophic_plan_restricted = false
+short_term_restricted = false
+rescission_banned = true
+
+[policy.initial.prices]
+posted_prices = true
+single_price_all_payers = false
+reference_pricing = false
+site_neutral = false
+surprise_billing_protection = false
+
+[policy.initial.prices.all_payer_rate_setting]
+kind = "off"
+
+[policy.initial.supply]
+certificate_of_need = 0.0
+physician_owned_hospital_ban = false
+licensing_reciprocity = "universal"
+residency_cap_multiplier = 1000.0
+ai_clinician_licensing = "autonomous"
+fda_reciprocity = true
+
+[policy.initial.supply.np_scope]
+kind = "full"
+
+[policy.initial.emergency]
+emtala = true
+
+[policy.initial.employer]
+erisa_preemption = true
+ichra_allowed = true
+nondiscrimination = false
+
+[policy.initial.employer.mandate]
+kind = "none"
+
+[policy.initial.employer.cobra]
+kind = "none"
+
+[policy.initial.consumer]
+fraud_enforcement = 0.5
+advisor_fees = "disclosed"
+
+[policy.initial.safety_net]
+kind = "charity_only"
+
+[macro_spec]
+shocks = []
+
+[macro_spec.mode]
+kind = "steady"
+
+[macro_spec.mode.state]
+unemployment_rate = 0.045
+wage_growth = 0.035
+cpi_inflation = 0.025
+medical_price_inflation = 0.035
+policy_rate = 0.03
+yield_10y = 0.04
+equity_return = 0.09
+house_price_return = 0.04
+gdp_growth = 0.03
+credit_spread = 0.015
+regime = "expansion"
+
+[param_overrides]
+
+[deciders.consumer]
+kind = "rule_based"
+
+[deciders.insurer]
+kind = "rule_based"
+
+[deciders.provider]
+kind = "rule_based"
+
+[deciders.employer]
+kind = "rule_based"
+
+[deciders.firm]
+kind = "rule_based"

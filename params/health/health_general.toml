@@ -1,0 +1,204 @@
+# healthsim health model parameters: health_general
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.general.workup_sensitivity"
+value = 0.9
+low = 0.7
+high = 0.99
+unit = "probability"
+source = "none; guess"
+evidence = "assumption"
+note = "Chance a received work-up leads to the diagnosis of a present condition."
+
+[[param]]
+key = "health.general.delay_horizon_months.emergent"
+value = 1.0
+low = 0.5
+high = 2
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Months of delay beyond the deferrable window after which late care counts as forgone."
+
+[[param]]
+key = "health.general.delay_horizon_months.urgent"
+value = 2.0
+low = 1.0
+high = 4
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Months of delay beyond the deferrable window after which late care counts as forgone."
+
+[[param]]
+key = "health.general.delay_horizon_months.scheduled"
+value = 6.0
+low = 3.0
+high = 12
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Months of delay beyond the deferrable window after which late care counts as forgone."
+
+[[param]]
+key = "health.general.delay_horizon_months.preventive"
+value = 12.0
+low = 6.0
+high = 24
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Months of delay beyond the deferrable window after which late care counts as forgone."
+
+[[param]]
+key = "health.general.delay_horizon_months.maintenance"
+value = 3.0
+low = 1.5
+high = 6
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Months of delay beyond the deferrable window after which late care counts as forgone."
+
+[[param]]
+key = "health.general.delay_efficacy"
+value = 0.5
+low = 0.2
+high = 0.8
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of the benefit that care received late still delivers."
+
+[[param]]
+key = "health.general.acceleration_months"
+value = 12.0
+low = 6
+high = 24
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "How long progression stays accelerated after a care failure."
+
+[[param]]
+key = "health.general.gap_hazard_months"
+value = 6.0
+low = 3
+high = 12
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "How long a care-gap death hazard stays in force after a forgone need."
+
+[[param]]
+key = "health.general.cost_multiplier_cap"
+value = 3.0
+low = 2.0
+high = 5.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+note = "Cap on the cost multiplier from accumulated care failures."
+
+[[param]]
+key = "health.general.permanent_disability_share"
+value = 0.1
+low = 0.03
+high = 0.3
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of an acute care failure's disability that is permanent."
+
+[[param]]
+key = "health.general.acute_work_loss_months"
+value = 2.0
+low = 1
+high = 4
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Months of reduced work capacity per unit of acute severity."
+
+[[param]]
+key = "health.general.risk_score_floor"
+value = 0.05
+low = 0.01
+high = 0.2
+unit = "relative cost"
+source = "none; guess"
+evidence = "assumption"
+note = "Lowest risk score (expected cost relative to the population mean)."
+
+[[param]]
+key = "health.general.maintenance_fill_months"
+value = 1.0
+low = 1
+high = 3
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Default months between maintenance fills."
+
+[[param]]
+key = "health.general.comorbidity_loading"
+value = 0.5
+low = 0.2
+high = 0.9
+unit = "log-sd"
+source = "none; guess"
+evidence = "assumption"
+note = "Spread of the shared morbidity factor that makes chronic conditions cluster in the same people."
+
+[[param]]
+key = "health.general.work_capacity_loss_per_disability"
+value = 1.0
+low = 0.5
+high = 1.5
+unit = "per unit"
+source = "none; guess"
+evidence = "assumption"
+note = "Work capacity lost per unit of disability weight."
+
+[[param]]
+key = "health.general.episode_weight.emergency"
+value = 0.3
+low = 0.15
+high = 0.54
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of an acute episode's benefit carried by this part of the episode, used to split outcomes when only some parts of it were received."
+
+[[param]]
+key = "health.general.episode_weight.inpatient"
+value = 0.4
+low = 0.2
+high = 0.72
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of an acute episode's benefit carried by this part of the episode, used to split outcomes when only some parts of it were received."
+
+[[param]]
+key = "health.general.episode_weight.procedure"
+value = 0.2
+low = 0.1
+high = 0.36
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of an acute episode's benefit carried by this part of the episode, used to split outcomes when only some parts of it were received."
+
+[[param]]
+key = "health.general.episode_weight.diagnostic"
+value = 0.1
+low = 0.05
+high = 0.18
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of an acute episode's benefit carried by this part of the episode, used to split outcomes when only some parts of it were received."
+

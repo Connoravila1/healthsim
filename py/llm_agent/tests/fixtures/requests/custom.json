@@ -1,0 +1,12 @@
+{
+  "type": "custom",
+  "prompt": "Which of these programs should the clinic join?",
+  "facts": {
+    "budget_dollars": 50000,
+    "patients": 1200
+  },
+  "options": [
+    "program a",
+    "program b"
+  ]
+}

@@ -1,0 +1,21 @@
+# Simulation-wide defaults. See README.md for the schema and the evidence rules.
+
+[[param]]
+key = "sim.discount_rate_annual"
+value = 0.03
+low = 0.0
+high = 0.07
+unit = "fraction per year"
+source = "Sanders et al., JAMA 2016 (Second Panel on Cost-Effectiveness in Health and Medicine), reference case"
+evidence = "measured"
+note = "Real discount rate for costs and health effects in reporting (DALYs, present value of spending). Range spans common alternatives (0%, 5%, 7%)."
+
+[[param]]
+key = "sim.annual_event_month"
+value = 0
+low = 0
+high = 11
+unit = "month of year (0 = January)"
+source = "none; modelling convention"
+evidence = "assumption"
+note = "Month in which annual market events (open enrollment, contract negotiation, firm entry and exit) run. Coverage years are calendar years in the baseline."

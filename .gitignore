@@ -1,0 +1,11 @@
+*.swp
+.DS_Store
+.pytest_cache/
+.venv/
+/data/macro/raw/
+/data/raw/
+/dist/
+/runs/
+/search/
+/target/
+__pycache__/

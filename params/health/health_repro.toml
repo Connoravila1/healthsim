@@ -1,0 +1,484 @@
+# healthsim health model parameters: health_repro
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.pregnancy.births_per1000_women.15_19"
+value = 13.9
+low = 11.12
+high = 17.375
+unit = "births per 1000 women per year"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.births_per1000_women.20_24"
+value = 56.6
+low = 45.28
+high = 70.75
+unit = "births per 1000 women per year"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.births_per1000_women.25_29"
+value = 91.7
+low = 73.36
+high = 114.625
+unit = "births per 1000 women per year"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.births_per1000_women.30_34"
+value = 97.6
+low = 78.08
+high = 122.0
+unit = "births per 1000 women per year"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.births_per1000_women.35_39"
+value = 54.1
+low = 43.28
+high = 67.625
+unit = "births per 1000 women per year"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.births_per1000_women.40_44"
+value = 12.0
+low = 9.6
+high = 15.0
+unit = "births per 1000 women per year"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.births_per1000_women.45_49"
+value = 1.1
+low = 0.88
+high = 1.375
+unit = "births per 1000 women per year"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.miscarriage_share"
+value = 0.15
+low = 0.1
+high = 0.22
+unit = "fraction of conceptions"
+source = "Clinical miscarriage rate among recognised pregnancies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.adequate_prenatal_months"
+value = 5.0
+low = 3
+high = 7
+unit = "months of prenatal care"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.birth_gap_months"
+value = 9.0
+low = 6
+high = 15
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.cesarean_base"
+value = 0.24
+low = 0.15
+high = 0.32
+unit = "fraction"
+source = "NCHS cesarean rates (32% overall), lower for low-risk pregnancies; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.cesarean_age35_add"
+value = 0.1
+low = 0.03
+high = 0.2
+unit = "fraction added"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.cesarean_complication_add"
+value = 0.2
+low = 0.1
+high = 0.35
+unit = "fraction added"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.delivery_days_vaginal"
+value = 2.0
+low = 1.5
+high = 3
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.delivery_days_cesarean"
+value = 3.5
+low = 2.5
+high = 5
+unit = "days"
+source = "HCUP"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.gestational_diabetes"
+value = 0.07
+low = 0.05
+high = 0.1
+unit = "fraction"
+source = "CDC gestational diabetes prevalence, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.gestational_diabetes_obese_mult"
+value = 2.0
+low = 1.5
+high = 3.0
+unit = "multiplier"
+source = "Cohort studies, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.hypertensive_disorder"
+value = 0.07
+low = 0.04
+high = 0.1
+unit = "fraction"
+source = "CDC hypertensive disorders of pregnancy, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.hypertensive_disorder_chronic_htn_mult"
+value = 2.5
+low = 1.5
+high = 4.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.maternal_death_per_delivery"
+value = 0.00022
+low = 0.0001
+high = 0.0004
+unit = "probability"
+source = "NCHS maternal mortality (about 22 per 100,000 live births), rounded"
+evidence = "estimated"
+note = "With timely care."
+
+[[param]]
+key = "health.pregnancy.maternal_death_per_delivery_no_care"
+value = 0.005
+low = 0.002
+high = 0.015
+unit = "probability"
+source = "Historical/low-resource maternal mortality, rounded"
+evidence = "assumption"
+note = "With no care."
+
+[[param]]
+key = "health.pregnancy.maternal_death_age35_mult"
+value = 2.0
+low = 1.2
+high = 3.5
+unit = "multiplier"
+source = "NCHS maternal mortality by age, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.maternal_death_complication_mult"
+value = 3.0
+low = 1.5
+high = 6.0
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.maternal_quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.postpartum_depression"
+value = 0.13
+low = 0.08
+high = 0.2
+unit = "fraction"
+source = "CDC PRAMS, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.prenatal_missed_visit_mortality"
+value = 5e-05
+low = 1e-05
+high = 0.0003
+unit = "per missed prenatal visit"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.preterm_birth"
+value = 0.1
+low = 0.08
+high = 0.12
+unit = "fraction"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.preterm_no_prenatal_mult"
+value = 1.5
+low = 1.1
+high = 2.5
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.stillbirth"
+value = 0.0057
+low = 0.004
+high = 0.008
+unit = "fraction of pregnancies at 20+ weeks"
+source = "NCHS fetal mortality, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.stillbirth_no_prenatal_mult"
+value = 2.0
+low = 1.3
+high = 3.5
+unit = "multiplier"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.pregnancy.twin_share"
+value = 0.031
+low = 0.025
+high = 0.04
+unit = "fraction"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.pregnancy.very_preterm_share_of_preterm"
+value = 0.15
+low = 0.1
+high = 0.25
+unit = "fraction"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.congenital_heart_defect"
+value = 0.008
+low = 0.006
+high = 0.011
+unit = "fraction of births"
+source = "CDC congenital heart defect prevalence, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.other_major_anomaly"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "fraction of births"
+source = "CDC birth defect prevalence (about 3% all major), rounded"
+evidence = "estimated"
+note = "Excluding heart defects."
+
+[[param]]
+key = "health.newborn.male_share"
+value = 0.512
+low = 0.505
+high = 0.52
+unit = "fraction"
+source = "NCHS National Vital Statistics Reports, births 2021 (final), rounded"
+evidence = "measured"
+
+[[param]]
+key = "health.newborn.term_neonatal_care_share"
+value = 0.04
+low = 0.02
+high = 0.08
+unit = "fraction of healthy term newborns"
+source = "NICU admission shares, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.heart_defect_surgery_units"
+value = 6.0
+low = 3
+high = 10
+unit = "bed-days or procedure units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.newborn.quality_sensitivity"
+value = 0.3
+low = 0.0
+high = 1.0
+unit = "per unit quality gap"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.newborn.neonatal_care_days.very_preterm"
+value = 60.0
+low = 36.0
+high = 96.0
+unit = "days"
+source = "Neonatal length-of-stay data, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_with_care.very_preterm"
+value = 0.1
+low = 0.05
+high = 0.2
+unit = "death probability"
+source = "Neonatal mortality by category (CDC linked data), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_without_care.very_preterm"
+value = 0.9
+low = 0.45
+high = 0.99
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.newborn.neonatal_care_days.late_preterm"
+value = 12.0
+low = 7.2
+high = 19.2
+unit = "days"
+source = "Neonatal length-of-stay data, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_with_care.late_preterm"
+value = 0.004
+low = 0.002
+high = 0.008
+unit = "death probability"
+source = "Neonatal mortality by category (CDC linked data), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_without_care.late_preterm"
+value = 0.15
+low = 0.075
+high = 0.225
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.newborn.neonatal_care_days.heart_defect"
+value = 20.0
+low = 12.0
+high = 32.0
+unit = "days"
+source = "Neonatal length-of-stay data, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_with_care.heart_defect"
+value = 0.06
+low = 0.03
+high = 0.12
+unit = "death probability"
+source = "Neonatal mortality by category (CDC linked data), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_without_care.heart_defect"
+value = 0.7
+low = 0.35
+high = 0.99
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.newborn.neonatal_care_days.other_anomaly"
+value = 10.0
+low = 6.0
+high = 16.0
+unit = "days"
+source = "Neonatal length-of-stay data, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_with_care.other_anomaly"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "death probability"
+source = "Neonatal mortality by category (CDC linked data), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_without_care.other_anomaly"
+value = 0.4
+low = 0.2
+high = 0.6
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.newborn.neonatal_care_days.term"
+value = 3.0
+low = 1.8
+high = 4.8
+unit = "days"
+source = "Neonatal length-of-stay data, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_with_care.term"
+value = 0.0005
+low = 0.00025
+high = 0.001
+unit = "death probability"
+source = "Neonatal mortality by category (CDC linked data), rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.newborn.neonatal_death_without_care.term"
+value = 0.02
+low = 0.01
+high = 0.03
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
