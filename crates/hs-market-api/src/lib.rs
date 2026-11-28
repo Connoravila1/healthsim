@@ -323,6 +323,10 @@ pub struct Adjudication {
     pub private_paid: Money,
     /// Amount paid by public programs.
     pub public_paid: Money,
+    /// The part of `public_paid` that Medicaid paid (as primary payer, or as secondary payer after Medicare or a
+    /// private plan), so each program is credited with what it paid rather than the claim's primary product.
+    #[serde(default)]
+    pub medicaid_paid: Money,
     /// Patient responsibility (deductible, coinsurance, copay, balance bill, non-covered).
     pub patient_owes: Money,
     /// Portion of the bill nobody owes (e.g. provider must write off above allowed under surprise-billing rules).

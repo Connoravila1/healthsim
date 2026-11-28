@@ -388,6 +388,7 @@ impl Market {
             }),
             price_paid_total: total,
             payer_split: split,
+            medicaid_paid: adj.medicaid_paid.min(split.public),
             forgone_reason: None,
             quality: booking.quality,
             queue_wait_days: booking.wait_days,

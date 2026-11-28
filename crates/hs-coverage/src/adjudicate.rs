@@ -414,6 +414,7 @@ impl Coverage {
             allowed: Money::ZERO,
             private_paid: Money::ZERO,
             public_paid: Money::ZERO,
+            medicaid_paid: Money::ZERO,
             patient_owes: Money::ZERO,
             written_off: Money::ZERO,
             denied: false,
@@ -624,6 +625,9 @@ impl Coverage {
     fn note_payment(&mut self, out: &mut Adjudication, prod: PInfo, pay: Money) {
         if prod.program.is_some() {
             out.public_paid += pay;
+            if prod.program == Some(PublicProgram::Medicaid) {
+                out.medicaid_paid += pay;
+            }
         } else {
             out.private_paid += pay;
         }

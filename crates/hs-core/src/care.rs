@@ -452,6 +452,8 @@ pub struct CareResult {
     pub price_paid_total: Money,
     /// Who bore `price_paid_total`.
     pub payer_split: PayerSplit,
+    /// The part of `payer_split.public` that Medicaid paid (primary or secondary).
+    pub medicaid_paid: Money,
     /// Why care was forgone; `None` when received.
     pub forgone_reason: Option<ForgoneReason>,
     /// Effective quality of the care delivered for this episode, `0..=1`
@@ -480,6 +482,7 @@ impl CareResult {
             product: None,
             price_paid_total: Money::ZERO,
             payer_split: PayerSplit::ZERO,
+            medicaid_paid: Money::ZERO,
             forgone_reason: Some(reason),
             quality: 0.0,
             queue_wait_days: 0,

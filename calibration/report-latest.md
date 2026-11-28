@@ -1,4 +1,4 @@
-# Calibration report 20261128-173559
+# Calibration report 20261128-174303
 
 Scenario `us_2019_2023`, 2 runs of 30000 people. 34 of 82 computed targets pass; 0 not computed; 6 not modelled.
 
@@ -12,9 +12,9 @@ A target passes when the mean over runs is within its `tolerance` (relative) or 
 | nhe_gdp_share_2019 | derived:nhe_share_of_gdp | 2019 | 0.1770 | 0.1770 to 0.1770 | not modelled |  | not modelled (no GDP level is modelled) |
 | phc_share_out_of_pocket_2019 | derived:phc_share_out_of_pocket | 2019 | 0.0976 | 0.0930 to 0.1020 | 0.1706 | 0.1704 to 0.1707 | FAIL |
 | phc_share_private_insurance_2019 | derived:phc_share_private_insurance | 2019 | 0.3445 | 0.3350 to 0.3540 | 0.4380 | 0.4371 to 0.4389 | FAIL |
-| phc_share_medicare_2019 | derived:phc_share_medicare | 2019 | 0.2459 | 0.2390 to 0.2530 | 0.2248 | 0.2219 to 0.2277 | pass |
-| phc_share_medicaid_2019 | derived:phc_share_medicaid | 2019 | 0.1851 | 0.1800 to 0.1900 | 0.0868 | 0.0846 to 0.0890 | FAIL |
-| phc_share_other_health_programs_2019 | derived:phc_share_other_health_programs | 2019 | 0.0465 | 0.0440 to 0.0490 | 0.0218 | 0.0216 to 0.0220 | FAIL |
+| phc_share_medicare_2019 | derived:phc_share_medicare | 2019 | 0.2459 | 0.2390 to 0.2530 | 0.2221 | 0.2189 to 0.2252 | pass |
+| phc_share_medicaid_2019 | derived:phc_share_medicaid | 2019 | 0.1851 | 0.1800 to 0.1900 | 0.0902 | 0.0878 to 0.0926 | FAIL |
+| phc_share_other_health_programs_2019 | derived:phc_share_other_health_programs | 2019 | 0.0465 | 0.0440 to 0.0490 | 0.0211 | 0.0210 to 0.0213 | FAIL |
 | phc_share_other_third_party_2019 | derived:phc_share_other_third_party | 2019 | 0.0803 | 0.0760 to 0.0840 | 0.0580 | 0.0564 to 0.0596 | FAIL |
 | phc_share_public_total_2019 | derived:phc_share_public_total | 2019 | 0.4775 | 0.4650 to 0.4900 | 0.3334 | 0.3325 to 0.3343 | FAIL |
 | insurer_admin_share_nhe_2019 | derived:insurer_admin_share_of_nhe | 2019 | 0.0770 | 0.0640 to 0.0770 | 0.0617 | 0.0601 to 0.0633 | FAIL |
@@ -86,7 +86,7 @@ A target passes when the mean over runs is within its `tolerance` (relative) or 
 | medicare_under65_share_2019 | derived:medicare_under65_share | 2019 | 0.0262 | 0.0235 to 0.0290 | 0.0255 | 0.0252 to 0.0258 | pass |
 | ssi_recipients_share_2019 | derived:ssi_recipients_share | 2019 | 0.0248 | 0.0220 to 0.0270 | 0.0195 | 0.0194 to 0.0196 | FAIL |
 | medicaid_disabled_share_2019 | derived:medicaid_disabled_share | 2019 | 0.0305 | 0.0270 to 0.0340 | 0.0203 | 0.0198 to 0.0208 | FAIL |
-| medicaid_disabled_spend_per_enrollee_2019 | derived:medicaid_disabled_spend_per_enrollee_usd | 2019 | 20000 | 15000 to 26000 | 9570 | 9269 to 9871 | FAIL |
+| medicaid_disabled_spend_per_enrollee_2019 | derived:medicaid_disabled_spend_per_enrollee_usd | 2019 | 20000 | 15000 to 26000 | 9893 | 9575 to 10211 | FAIL |
 | hospital_per_capita_2019 | derived:service_per_capita_usd_hospital | 2019 | 3623 | 3300 to 3900 | 3667 | 3619 to 3715 | pass |
 | physician_clinical_per_capita_2019 | derived:service_per_capita_usd_physician_clinical | 2019 | 2382 | 2100 to 2700 | 2153 | 2152 to 2154 | pass |
 | prescription_drugs_per_capita_2019 | derived:service_per_capita_usd_prescription_drugs | 2019 | 1017 | 900.0 to 1130 | 1093 | 1082 to 1104 | pass |

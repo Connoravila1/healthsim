@@ -110,19 +110,22 @@ impl YearAcc {
                 self.spend_by_person.resize(i + 1, [0; 7]);
             }
             self.spend[i] += r.price_paid_total.cents();
+            // Each program is credited with what it paid: Medicaid's share comes from the claim (primary or secondary,
+            // e.g. Medicare cost sharing of a dual or a wraparound behind a private plan); the rest of the public
+            // payment goes to Medicare when it is the claim's product and to other public programs otherwise.
             let public = r.payer_split.public.cents();
-            let mut class = 2;
-            if public > 0 {
-                class = r.product.and_then(|p| prods.get(p.idx())).map_or(2, |p| match p.owner {
-                    Owner::Program(PublicProgram::Medicare) => 0,
-                    Owner::Program(PublicProgram::Medicaid) => 1,
-                    _ => 2,
-                });
-                self.pay_public[class] += public;
-            }
+            let medicaid = r.medicaid_paid.cents().clamp(0, public.max(0));
+            let rest = public - medicaid;
+            let rest_class = r.product.and_then(|p| prods.get(p.idx())).map_or(2, |p| match p.owner {
+                Owner::Program(PublicProgram::Medicare) => 0,
+                _ => 2,
+            });
+            self.pay_public[1] += medicaid;
+            self.pay_public[rest_class] += rest;
             let s = &r.payer_split;
             let mut comps = [s.out_of_pocket.cents(), s.private_insurance.cents(), 0, 0, 0, s.charity.cents(), s.uncompensated.cents()];
-            comps[2 + class] = public;
+            comps[3] = medicaid;
+            comps[2 + rest_class] += rest;
             let cell = &mut self.dec[r.service as usize][dec_band(people.age_years(r.person, now))];
             for (c, v) in cell.iter_mut().zip(comps) {
                 *c += v;
