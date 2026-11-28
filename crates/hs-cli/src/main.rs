@@ -1,6 +1,7 @@
 //! `healthsim-cli`: run, compare, calibrate, replay and search from the command line.
 
 mod calibrate;
+mod fit;
 
 use hs_core::metrics::{Aggregate, PairedDifference, RunResult, paired_difference};
 use hs_core::scenario::Scenario;
@@ -15,6 +16,7 @@ USAGE
   healthsim-cli run <scenario.toml> [options]         run a scenario and print a summary
   healthsim-cli compare <a.toml> <b.toml> [options]   run both with the same seeds and print paired differences (A minus B)
   healthsim-cli calibrate [scenario.toml] [options]   score a scenario against calibration targets (see `calibrate --help`)
+  healthsim-cli fit [scenario.toml] [options]         fit free parameters to the calibration targets by history matching (see `fit --help`)
   healthsim-cli replay <results.json> [scenario.toml] show a saved run; with a scenario, re-run and check it is identical
   healthsim-cli search [scenario.toml] [options]      search policy space and write candidates and noteworthy findings
   healthsim-cli bundle [scenarios-dir] [options]      run every scenario in the directory (default scenarios/) with shared seeds
@@ -45,6 +47,31 @@ SEARCH OPTIONS
                   medical_bankruptcies_per_100k admin_share
 ";
 
+const FIT_HELP: &str = "healthsim-cli fit [scenario.toml] [options]
+
+Searches the parameters' sourced ranges for settings that bring the model within the calibration targets, by
+history matching in waves (see docs/FIT.md). Scores each point per target by implausibility and writes, in --out:
+  evals.jsonl   every evaluation (parameter values, per-target model value, implausibility, pass); appended as they finish
+  summary.md    best point, pass counts, and the table of targets no evaluated point reached
+  best/params/  a copy of the parameter directory with the best point written in (use with `calibrate --params`)
+  best/fit_overlay.toml   the fitted values with default and range
+Options:
+  --out DIR           output directory (required)
+  --params DIR        parameter directory (default: the workspace params/)
+  --targets FILE      targets (repeatable; default calibration/targets_2019.toml)
+  --people N --runs N size of a screening evaluation (default 10000 x 1)
+  --budget N          screening evaluations in total (default 64), spread over --waves W (default 4)
+  --confirm-top N     re-run the N most promising points at --confirm-people (default 30000) x --confirm-runs (default 2)
+  --cutoff X          implausibility cutoff (default 3); --rank K uses the K-th largest value (default 2)
+  --free FILE         parameter keys to vary, one per line (# comments); default: Assumption-graded or tunable parameters
+                      in --free-prefix (default coverage.,market.), minus structural ones; --max-free N keeps a random N
+  --seed N            seed of the sampler and of the simulation (common random numbers: every point uses the same run seeds)
+  --threads N         CPU threads (default all); points are evaluated in parallel, `runs` threads each
+  --resume            continue the fit in --out (same settings required)
+  --years N, --warmup N   as for run
+  --quiet
+";
+
 const CALIBRATE_HELP: &str = "healthsim-cli calibrate [scenario.toml] [options]
 
 Runs the scenario (default scenarios/history/us_2019_2023.toml, whose measured year 0 is 2019) and scores it against
@@ -66,7 +93,7 @@ struct Opts {
 }
 
 fn parse(args: &[String]) -> Result<Opts, String> {
-    const FLAGS: [&str; 3] = ["--timings", "--quiet", "--help"];
+    const FLAGS: [&str; 4] = ["--timings", "--quiet", "--help", "--resume"];
     let mut o = Opts { pos: vec![], kv: BTreeMap::new(), flags: vec![] };
     let mut i = 0;
     while i < args.len() {
@@ -291,6 +318,61 @@ fn cmd_calibrate(o: &Opts) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_fit(o: &Opts) -> Result<(), String> {
+    if o.flag("--help") {
+        print!("{FIT_HELP}");
+        return Ok(());
+    }
+    let out = PathBuf::from(o.get("--out").ok_or("fit needs --out DIR")?);
+    let path = o.pos.first().map_or("scenarios/history/us_2019_2023.toml", String::as_str);
+    // The scenario's own people and runs are replaced by the screening size below.
+    let mut s = load_scenario(path, o)?;
+    if s.start_year.is_none() {
+        s.start_year = Some(2019);
+    }
+    let files: Vec<&str> = o.kv.get("--targets").map(|v| v.iter().map(String::as_str).collect()).unwrap_or_else(|| vec!["calibration/targets_2019.toml"]);
+    let mut targets = Vec::new();
+    for f in &files {
+        targets.extend(calibrate::load_targets(f)?);
+    }
+    let params_dir = o.get("--params").map(PathBuf::from).unwrap_or_else(hs_sim::default_params_dir);
+    let base = params(o)?;
+    let prefixes: Vec<String> = o.get("--free-prefix").map(|v| v.split(',').map(String::from).collect()).unwrap_or_else(|| fit::DEFAULT_PREFIXES.iter().map(|x| x.to_string()).collect());
+    let seed = s.seed;
+    let free = fit::select_free(&base, o.get("--free"), &prefixes, o.num::<usize>("--max-free")?.unwrap_or(0), seed)?;
+    let screen = (o.num::<u32>("--people")?.unwrap_or(10_000), o.num::<u32>("--runs")?.unwrap_or(1));
+    let confirm = (o.num::<u32>("--confirm-people")?.unwrap_or(30_000), o.num::<u32>("--confirm-runs")?.unwrap_or(2));
+    let waves = o.num::<usize>("--waves")?.unwrap_or(4).max(1);
+    let budget = o.num::<usize>("--budget")?.unwrap_or(64);
+    if budget < waves {
+        return Err(format!("--budget {budget} is smaller than --waves {waves}"));
+    }
+    let plan = fit::Plan { budget, waves, cutoff: o.num::<f64>("--cutoff")?.unwrap_or(3.0), rank: o.num::<usize>("--rank")?.unwrap_or(2).max(1), seed, confirm_top: o.num::<usize>("--confirm-top")?.unwrap_or(0), screen, confirm };
+    let threads = o.num::<usize>("--threads")?.unwrap_or_else(hs_core::par::cores).max(1);
+    let label = format!("Scenario `{}`, targets {}, base parameters {}, seed {}, {} measured years.", s.name, files.join(", "), params_dir.display(), seed, s.years);
+    let job = fit::Job { plan, free, targets, out, params_dir, threads, resume: o.flag("--resume"), label, quiet: o.flag("--quiet") };
+    if !job.quiet {
+        eprintln!("fit: {} free parameters, {} targets, {} screening evaluations in {} waves ({} people x {} runs), {} threads", job.free.len(), job.targets.len(), budget, waves, screen.0, screen.1, threads);
+    }
+    let opts = SimOptions::default();
+    let eval = |p: &[f64], (people, runs): (u32, u32)| -> Result<Vec<fit::Obs>, String> {
+        let mut sc = s.clone();
+        sc.population_size = people;
+        sc.runs = runs;
+        for (f, v) in job.free.iter().zip(p) {
+            sc.param_overrides.insert(f.key.clone(), *v);
+        }
+        let (results, _) = run_scenario(&sc, &base, &opts, &|_, _| true).map_err(|e| e.to_string())?;
+        Ok(fit::observe(&job.targets, &results, sc.start_year))
+    };
+    let recs = fit::run_fit(&job, &eval)?;
+    let best = recs.iter().filter(|r| r.stage == "confirm").chain(recs.iter().filter(|r| r.stage == "screen")).max_by_key(|r| (r.stage == "confirm", r.passed));
+    if let Some(b) = best {
+        println!("{} evaluations. Best by pass count: evaluation {} ({}), {} of {} computed targets pass. Summary: {}/summary.md; overlay: {}/best/params", recs.len(), b.id, b.stage, b.passed, b.computed, job.out.display(), job.out.display());
+    }
+    Ok(())
+}
+
 fn cmd_replay(o: &Opts) -> Result<(), String> {
     let path = o.pos.first().ok_or("replay needs a results file")?;
     let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
@@ -422,6 +504,7 @@ fn main() {
             "run" => cmd_run(&o),
             "compare" => cmd_compare(&o),
             "calibrate" => cmd_calibrate(&o),
+            "fit" => cmd_fit(&o),
             "replay" => cmd_replay(&o),
             "search" => cmd_search(&o),
             "bundle" => cmd_bundle(&o),
