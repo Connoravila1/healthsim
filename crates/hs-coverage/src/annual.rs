@@ -6,6 +6,7 @@
 //! re-determination and open enrollment for everyone.
 
 use crate::Coverage;
+use hs_core::policy::PublicCoverage;
 use crate::choice::Occasion;
 use crate::product::{Segment, pays_bills};
 use crate::state::Source;
@@ -159,6 +160,20 @@ impl Coverage {
         let now = ctx.month;
         self.last_open = Some(now);
         let ids = people.alive_id_vec();
+        self.refresh_age_mean_cost(people, &ids, now);
+        // Learn the share of patient bills people end up paying from last year's collections (half-weight update;
+        // cells with less than $20,000 of bills keep their value).
+        for g in 0..2 {
+            for b in 0..6 {
+                let (owed, paid) = self.paid_acc[g][b];
+                if owed >= 20_000.0 {
+                    let x = (paid / owed).clamp(0.0, 1.0);
+                    let o = &mut self.paid_share[g][b];
+                    *o = if *o < 0.0 { x } else { 0.5 * *o + 0.5 * x };
+                }
+            }
+        }
+        self.paid_acc = [[(0.0, 0.0); 6]; 2];
         for id in ids.iter().copied() {
             self.program_step(ctx, people, id, true);
         }
@@ -184,6 +199,16 @@ impl Coverage {
             self.senior_choose(ctx, people, id, Occasion::Open);
         }
         self.cover_children_of_insured_adults(people, &ids, now);
+        // Children still uninsured after their family chose (typically because the parents went without) get a decision
+        // of their own: child-only individual plans paid from household income. Families often insure the children
+        // while the adults go uninsured; deciding for the whole family at once left children as bare as their parents.
+        if !matches!(self.pol.coverage, PublicCoverage::SinglePayer) {
+            for &id in &ids {
+                if people.is_alive(id) && people.age_years(id, now) < 19 && !people.is_insured(id, now) {
+                    self.choose_for(ctx, people, ents, id, Occasion::Open);
+                }
+            }
+        }
     }
 
     /// Parents who hold a private policy put their uninsured children on it: leaving children bare while covering

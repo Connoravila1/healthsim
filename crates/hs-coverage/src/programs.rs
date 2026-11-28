@@ -405,7 +405,12 @@ impl Coverage {
         let enrolled = self.renewable(people, person, mdp, now);
         if enrolled {
             let procedural = u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_CHURN) < self.p.medicaid_procedural_loss_monthly;
-            if self.medicaid_eligible(people, person, now) && !procedural {
+            // Twelve-month continuous eligibility for children (a state option taken by about half the states before
+            // 2024, required from 2024): between annual renewals a child stays enrolled whatever the month's income.
+            let continuous = !annual
+                && people.age_years(person, now) < 19
+                && u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw() as u64, 0, salt::MEDICAID_CHURN + 1) < self.p.medicaid_child_continuous_share;
+            if (continuous || self.medicaid_eligible(people, person, now)) && !procedural {
                 self.grant(people, person, mdp, HolderRole::Primary, now, next);
                 covered = true;
             } else {

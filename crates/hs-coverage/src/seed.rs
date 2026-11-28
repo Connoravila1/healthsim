@@ -95,6 +95,8 @@ impl Coverage {
             }
         }
         self.refresh_workforces(people, now);
+        let ids = people.alive_id_vec();
+        self.refresh_age_mean_cost(people, &ids, now);
         self.price_menus(people, now);
         self.employers_annual(ctx, people, ents, true);
         self.started_employers = true;

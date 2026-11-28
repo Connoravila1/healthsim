@@ -966,7 +966,9 @@ fn children_ride_on_the_policy_of_the_parent_who_has_the_offer() {
     for _ in 0..60 {
         adult(&mut people, 35, 60_000, Some(e), 1.0, 3, 5_000);
     }
-    let mut w = world(Policy::default(), params_with(&[]), people, Enterprises::default(), 3);
+    // The family's expected bills make insuring and going without nearly equal in this small world; a clear value of
+    // being insured keeps the test about who holds the policy, not about demand.
+    let mut w = world(Policy::default(), params_with(&[("coverage.choice.uninsured_stigma", 2000.0)]), people, Enterprises::default(), 3);
     for _ in 0..2 {
         w.year();
     }

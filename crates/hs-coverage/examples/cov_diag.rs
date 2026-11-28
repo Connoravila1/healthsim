@@ -185,6 +185,62 @@ fn main() {
             println!("{:>8}: {:>6} | {:5.1} | {:5.1} | {:5.1} | {:5.1} | {:5.1} | {:5.1}", names[b], r[0], f(r[1], r[0]), f(r[2], r[1]), f(r[3], r[0]), f(r[4], r[0]), f(r[5], r[0]), f(r[6], r[0]));
         }
     }
+    if what == "kids" {
+        // Children by household income: eligible for Medicaid/CHIP, enrolled, ESI, individual, uninsured.
+        let bands = [(0.0, 1.0), (1.0, 1.38), (1.38, 2.0), (2.0, 2.55), (2.55, 4.0), (4.0, f64::INFINITY)];
+        let mut t = [[0u64; 8]; 6];
+        let prods = cov.products();
+        for p in people.alive_ids() {
+            if people.age_years(p, now) >= 19 {
+                continue;
+            }
+            let (el, r) = cov.medicaid_eligibility(people, p, now);
+            let b = bands.iter().position(|(lo, hi)| r >= *lo && r < *hi).unwrap_or(5);
+            let (mut mcd, mut esi, mut ind, mut any) = (false, false, false, false);
+            for h in people.coverage[p.idx()].iter().filter(|h| h.covers(now)) {
+                let Some(pr) = prods.get(h.product.idx()) else { continue };
+                any = true;
+                mcd |= matches!(pr.owner, hs_coverage::product::Owner::Program(hs_market_api::PublicProgram::Medicaid));
+                esi |= pr.segment == hs_coverage::product::Segment::Group;
+                ind |= pr.segment == hs_coverage::product::Segment::Individual;
+            }
+            let head = people.household_head(people.household[p.idx()]);
+            let head_grp = people.coverage[head.idx()].iter().filter(|h| h.covers(now)).any(|h| prods.get(h.product.idx()).is_some_and(|pr| pr.segment == hs_coverage::product::Segment::Group));
+            let head_ind = people.coverage[head.idx()].iter().filter(|h| h.covers(now)).any(|h| prods.get(h.product.idx()).is_some_and(|pr| pr.segment == hs_coverage::product::Segment::Individual));
+            for (k, v) in [true, el, mcd, esi, ind, !any, !any && head_grp, !any && head_ind].iter().enumerate() {
+                t[b][k] += *v as u64;
+            }
+        }
+        println!("children by household FPL: n | eligible | medicaid | esi | individual | uninsured | of which head has group plan | head has individual plan");
+        for (b, row) in t.iter().enumerate() {
+            println!("{:>10}: {:5} | {:5} | {:5} | {:5} | {:5} | {:5} | {:5} | {:5}", format!("{:?}", bands[b]), row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]);
+        }
+    }
+    if what == "trace" {
+        // Adults 19-64 without an employer offer or Medicaid: the decision as the model sees it (first 25).
+        let prods = cov.products();
+        let mut shown = 0;
+        for p in people.alive_ids() {
+            let age = people.age_years(p, now);
+            if !(19..65).contains(&age) || people.offered_esi[p.idx()] || shown >= 25 {
+                continue;
+            }
+            let (el, ratio) = cov.medicaid_eligibility(people, p, now);
+            if el || people.household_head(people.household[p.idx()]) != p {
+                continue;
+            }
+            let held = people.active_holdings(p, now).map(|h| format!("{:?}", prods[h.product.idx()].kind)).collect::<Vec<_>>().join(",");
+            let (rows, none, plan, income, cap) = cov.trace_options(&w.ctx, people, p);
+            shown += 1;
+            println!("age {age} fpl {ratio:.2} income {income:.0} cap {cap:.0} risk class {} holds [{held}]", people.risk_class[p.idx()]);
+            println!("   uninsured: oop {:.0} risk premium {:.0} | cheapest plan: oop {:.0} risk premium {:.0} care value {:.0}", none[0], none[1], plan[0], plan[1], plan[2]);
+            let mut rows = rows;
+            rows.sort_by(|a, b| a.1.total_cmp(&b.1));
+            for (name, cost, person, sub) in rows.iter().take(4) {
+                println!("   {name:40} cost {cost:8.0} premium {person:7.0} subsidy {sub:6.0}");
+            }
+        }
+    }
     if what == "offers" {
         // employed workers by employer size band: n | firm offers | worker offered | hours below min | in waiting period
         let mut m = [[0u64; 6]; 5];
@@ -237,6 +293,29 @@ fn main() {
                 e[4] += (ratio >= 4.0) as u64;
                 e[5] += (ratio < 1.38) as u64;
             }
+        }
+        // Premium per covered life of primary holders, by the holder's age band, and the share of each band holding a plan.
+        let mut pb = [[0f64; 3]; 3];
+        let mut popb = [0u64; 3];
+        for id in people.alive_ids() {
+            let age = people.age_years(id, now);
+            if !(19..65).contains(&age) {
+                continue;
+            }
+            let b = if age < 35 { 0 } else if age < 55 { 1 } else { 2 };
+            popb[b] += 1;
+            let f = cov.premium_flow(id);
+            let Some(pid) = f.product else { continue };
+            if prods[pid.idx()].segment != hs_coverage::product::Segment::Individual || f.gross.cents() <= 0 {
+                continue;
+            }
+            pb[b][0] += 1.0;
+            pb[b][1] += f.gross.dollars() / f.lives.max(1) as f64;
+            pb[b][2] += people.risk_class[id.idx()] as f64;
+        }
+        for (b, name) in ["19-34", "35-54", "55-64"].iter().enumerate() {
+            let n = pb[b][0].max(1.0);
+            println!("primary individual holders {name}: {} ({:.1}% of the band), mean gross premium per life {:.0}, mean risk class {:.2}", pb[b][0], pb[b][0] / popb[b].max(1) as f64 * 100.0, pb[b][1] / n, pb[b][2] / n);
         }
         println!("under-65 pop {n_u65}; individual-segment holdings: n | offered-esi | employed | subsidised(head) | >=400fpl | <138fpl");
         for (k, v) in by {

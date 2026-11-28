@@ -189,6 +189,14 @@ pub struct Coverage {
     pub(crate) last_open: Option<hs_core::units::Month>,
     /// True during the start-of-run enrollment, when everyone shops (nobody has a status quo yet).
     pub(crate) initial_pass: bool,
+    /// Mean expected annual cost of living people by five-year age band and sex (index `2 * band + female`),
+    /// refreshed at each open enrollment: the anchor of people's perception of their own cost.
+    pub(crate) age_mean_cost: Vec<f64>,
+    /// Bills owed and paid by patients this year by (insured, uninsured) and household FPL band, dollars.
+    pub(crate) paid_acc: [[(f64, f64); 6]; 2],
+    /// Share of their patient bills that people end up paying (the rest goes to charity, bad debt or bankruptcy), by
+    /// (insured, uninsured) and FPL band, learned from the year's collections at each open enrollment.
+    pub(crate) paid_share: [[f64; 6]; 2],
     /// Diagnosis-triggered indemnity already paid, by person and product.
     pub(crate) dx_paid: std::collections::BTreeSet<(hs_core::ids::PersonId, hs_core::ids::ProductId)>,
     pub(crate) uninsured_by_region: Vec<u32>,
@@ -258,6 +266,9 @@ impl Coverage {
             private_admin_month: Money::ZERO,
             low_wage_share: [0.0; hs_core::employer::SizeBand::COUNT],
             geo: Vec::new(),
+            paid_acc: [[(0.0, 0.0); 6]; 2],
+            paid_share: [[-1.0; 6]; 2],
+            age_mean_cost: Vec::new(),
             snap: Snap::default(),
             gov: Gov::default(),
             ledger: Ledger::default(),
@@ -397,6 +408,11 @@ impl Coverage {
         mean * self.age_factor(age) / self.age_norm / 12.0
     }
 
+    /// Diagnostics: whether a person is Medicaid-eligible now, and the household's income as a ratio of the poverty line.
+    pub fn medicaid_eligibility(&self, people: &hs_core::people::People, person: PersonId, now: hs_core::units::Month) -> (bool, f64) {
+        (self.medicaid_eligible(people, person, now), self.fpl_ratio(people, person))
+    }
+
     /// Is Medicaid expanded in the region? (The share of the region's households whose state expanded is a
     /// person-level draw; this reports whether more than half did.)
     pub fn medicaid_expanded(&self, region: usize) -> bool {
@@ -514,10 +530,23 @@ impl CoverageMarket for Coverage {
     }
 
     fn collect_patient_share(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, amount: Money) -> Collection {
-        self.collect_impl(ctx, people, ents, person, amount)
+        let col = self.collect_impl(ctx, people, ents, person, amount);
+        if amount > Money::ZERO {
+            let unins = people.active_holdings(person, ctx.month).next().is_none() as usize;
+            let b = fpl_band6(self.fpl_ratio(people, person));
+            let cell = &mut self.paid_acc[unins][b];
+            cell.0 += amount.dollars();
+            cell.1 += (col.paid + col.financed).dollars();
+        }
+        col
     }
 
     fn end_month(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises) {
         self.end_month_impl(ctx, people, ents);
     }
+}
+
+/// Household FPL band of the learned bill-payment shares: <100%, 100-138, 138-200, 200-300, 300-400, 400%+.
+pub(crate) fn fpl_band6(ratio: f64) -> usize {
+    [1.0, 1.38, 2.0, 3.0, 4.0].iter().position(|t| ratio < *t).unwrap_or(5)
 }

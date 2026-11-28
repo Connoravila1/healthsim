@@ -51,6 +51,16 @@ evidence = "assumption"
 note = "Noise scale of choice among options (smaller for more literate people)."
 
 [[param]]
+key = "coverage.choice.nest_scale"
+value = 0.3
+low = 0.1
+high = 1.0
+unit = "share of the choice noise"
+source = "Nested logit of health plan choice: plans are close substitutes, so the dissimilarity parameter of the plan nest is well below one (estimates in the plan-choice literature are of order 0.2 to 0.5, e.g. nested-logit demand for Medicare Part D and marketplace plans); value is an assumption within that range"
+evidence = "assumption"
+note = "Scale of the taste noise among plans relative to the noise between holding a plan and going without (1 = independent tastes for every plan, which makes the number of plans on offer raise coverage by itself)."
+
+[[param]]
 key = "coverage.choice.risk_scale_wealth"
 value = 5000
 low = 2500
@@ -154,7 +164,7 @@ note = "Window after a qualifying event."
 key = "coverage.choice.uninsured_stigma"
 value = 0
 low = 0
-high = 500
+high = 3000
 unit = "USD per year"
 source = "none; guess"
 evidence = "assumption"
@@ -249,3 +259,23 @@ unit = "share"
 source = "none; guess"
 evidence = "assumption"
 note = "Share of premium commission a commission advisor keeps as income (rest is overhead)."
+
+[[param]]
+key = "coverage.choice.uninsured_paid_share_prior"
+value = 0.35
+low = 0.1
+high = 1.0
+unit = "share of patient bills"
+source = "Coughlin, Holahan, Caswell and McGrath 2014 (Health Affairs; Urban Institute): the uninsured paid out of pocket roughly a fifth to a third of the cost of the care they used, the rest being uncompensated care; value is an assumption within that range, cited from memory"
+evidence = "assumption"
+note = "Only the starting expectation: from the first open enrollment on, people expect the share of bills that uninsured (and insured) patients in their FPL band actually ended up paying in the simulation's collections (charity, financial assistance, bad debt, bankruptcy)."
+
+[[param]]
+key = "coverage.choice.nonpayment_anticipation"
+value = 0.25
+low = 0.0
+high = 1.0
+unit = "share"
+source = "fitted on the pre-ACA years (ACA backtest calibration window, 2012-2013): the uninsured rate by age and income before the coverage provisions; Mahoney 2015 (AER) shows that the protection bankruptcy and non-payment give lowers insurance demand, without saying how fully people count on it"
+evidence = "estimated"
+note = "How much of the non-payment that uninsured patients in their income band end up with (charity, financial assistance, bad debt) people count on when deciding to go without: 0 = they expect to pay every bill, 1 = they expect exactly what happens."

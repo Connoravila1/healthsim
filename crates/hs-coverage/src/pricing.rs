@@ -44,7 +44,10 @@ impl Coverage {
     pub(crate) fn rating_of(&self, people: &People, person: PersonId, now: Month) -> Rating {
         let i = person.idx();
         let cost = self.model().annual_cost(people, person, now);
-        let mean = self.p.cost_mean_annual_dollars;
+        // People misjudge how far their own cost lies from that of people like them (their age and sex), not from the
+        // national average: shrinking toward the all-ages mean made a healthy 27-year-old expect over $4,000 a year
+        // uninsured against about $1,500, which made individual insurance look a bargain to the young and healthy.
+        let mean = self.age_mean_cost(people, person, now);
         Rating {
             age: people.age_years(person, now),
             region: (people.region[i].idx()).min(self.n_regions - 1),
@@ -53,6 +56,24 @@ impl Coverage {
             sigma: self.model().sigma(people, person).unwrap_or(self.p.cost_sigma_lognormal),
             class: people.risk_class[i],
         }
+    }
+
+    /// Mean expected cost of people of this person's five-year age band and sex (the all-ages default before the
+    /// first open enrollment, or for a cell nobody is in).
+    pub(crate) fn age_mean_cost(&self, people: &People, person: PersonId, now: Month) -> f64 {
+        let k = 2 * (people.age_years(person, now).min(100) as usize / 5) + (people.sex[person.idx()] == hs_core::people::Sex::Female) as usize;
+        self.age_mean_cost.get(k).copied().filter(|v| *v > 0.0).unwrap_or(self.p.cost_mean_annual_dollars)
+    }
+
+    /// Recompute the age-sex means of expected cost over the living population.
+    pub(crate) fn refresh_age_mean_cost(&mut self, people: &People, ids: &[PersonId], now: Month) {
+        let mut sum = vec![(0.0f64, 0u32); 42];
+        for &p in ids {
+            let k = 2 * (people.age_years(p, now).min(100) as usize / 5) + (people.sex[p.idx()] == hs_core::people::Sex::Female) as usize;
+            sum[k].0 += self.model().annual_cost(people, p, now);
+            sum[k].1 += 1;
+        }
+        self.age_mean_cost = sum.iter().map(|(s, n)| if *n >= 5 { s / *n as f64 } else { 0.0 }).collect();
     }
 
     /// ACA-style age curve (ratio to age 21).

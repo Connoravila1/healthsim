@@ -173,6 +173,12 @@ impl Coverage {
         }
     }
 
+    /// Whose traits (risk aversion, literacy, present bias, inertia) drive a decision for this person: a parent (the
+    /// family head) for a child, the person otherwise.
+    pub(crate) fn decider(&self, people: &People, person: PersonId, now: Month) -> PersonId {
+        if people.age_years(person, now) < 18 { self.family_head(people, people.household[person.idx()]) } else { person }
+    }
+
     /// Build the decision unit of an adult (or of the household head with the dependents).
     pub(crate) fn unit_of(&self, people: &People, adult: PersonId, now: Month) -> Unit {
         let i = adult.idx();
@@ -189,7 +195,8 @@ impl Coverage {
         let income = people.household_income(hh).dollars().max(0.0);
         let assets = people.household_assets(hh).dollars().max(0.0);
         let wealth = (income + 0.25 * assets).clamp(self.p.choice_risk_scale_wealth * 0.25, self.p.choice_risk_scale_wealth * 6.0).max(1000.0);
-        let lambda = (people.risk_aversion[i] as f64).max(0.0) / wealth;
+        let ti = self.decider(people, adult, now).idx();
+        let lambda = (people.risk_aversion[ti] as f64).max(0.0) / wealth;
         let cap_total = self.p.choice_bankruptcy_income_share * income + (assets - self.p.bk_asset_exemption).max(0.0);
         Unit {
             head: adult,
@@ -275,7 +282,7 @@ impl Coverage {
     }
 
     /// Nested cost sharing of a primary program (if any) and a plan: what the member pays on `spends`.
-    fn oop_stats(&self, spends: &[f64], base: &Terms, sup: Option<&Terms>, cap: f64, copay: f64) -> (f64, f64) {
+    fn oop_stats(&self, spends: &[f64], base: &Terms, sup: Option<&Terms>, cap: f64, copay: f64, pay_share: f64) -> (f64, f64) {
         let n = spends.len() as f64;
         let (mut m1, mut m2) = (0.0, 0.0);
         for &s in spends {
@@ -284,7 +291,7 @@ impl Coverage {
                 Some(t) => t.member_pays(after_base).min(after_base),
                 None => after_base,
             };
-            m = (m - copay).max(0.0);
+            m = (m - copay).max(0.0) * pay_share;
             // Beyond what the household can pay it files for bankruptcy: filing cost, stigma and worse credit.
             let c = m.min(cap) + if m > cap { self.p.bk_filing_cost + self.p.bk_stigma + self.p.bk_credit_penalty_share * (m - cap) } else { 0.0 };
             m1 += c;
@@ -292,6 +299,20 @@ impl Coverage {
         }
         let mean = m1 / n;
         (mean, (m2 / n - mean * mean).max(0.0))
+    }
+
+    /// Share of a patient bill an uninsured household in this FPL band expects to pay itself: learned from the
+    /// simulation's own collections (charity, bad debt and bankruptcy take the rest); the prior before the first year.
+    pub(crate) fn pay_share(&self, ratio: f64, uninsured: bool) -> f64 {
+        // Insured households are taken to pay their cost sharing in full (it is what plan generosity is compared by);
+        // the learned share applies to going without.
+        if !uninsured {
+            return 1.0;
+        }
+        let v = self.paid_share[1][crate::fpl_band6(ratio)];
+        let v = if v >= 0.0 { v } else { self.p.choice_uninsured_paid_share_prior };
+        // People count on only part of the non-payment that uninsured patients like them end up with.
+        1.0 - self.p.choice_nonpayment_anticipation.clamp(0.0, 1.0) * (1.0 - v)
     }
 
     /// Certainty-equivalent annual cost of holding terms `t` (None means no plan at all) for the unit, as
@@ -317,7 +338,7 @@ impl Coverage {
                 _ => (nobase, 0.0),
             };
             let sup = if base.is_some() { t.as_ref().map(|(_, tt, _)| tt) } else { None };
-            let (mean_oop, var) = self.oop_stats(scratch, &btm, sup, unit.cap_per_life, copay);
+            let (mean_oop, var) = self.oop_stats(scratch, &btm, sup, unit.cap_per_life, copay, self.pay_share(unit.ratio, t.is_none() && base.is_none()));
             total += mean_oop + 0.5 * unit.lambda * var;
             // Care that coverage makes affordable has value: the extra spending over what an uninsured person would use
             // (the uninsured forgo or defer care, which costs health), valued at `choice_care_value_share` per dollar.
@@ -325,6 +346,43 @@ impl Coverage {
             benefit += self.p.choice_care_value_share * (mean - unins_mean).max(0.0);
         }
         total - benefit
+    }
+
+    /// Diagnostics: the options of an adult's decision unit at open enrollment, as (name, cost in the choice, premium
+    /// the household pays, subsidy), and the uninsured option's parts (expected out-of-pocket, risk premium, value of
+    /// the care coverage would add) next to the same parts under the cheapest plan.
+    pub fn trace_options(&self, ctx: &Ctx, people: &People, adult: PersonId) -> (Vec<(String, f64, f64, f64)>, [f64; 3], [f64; 3], f64, f64) {
+        let unit = self.unit_of(people, adult, ctx.month);
+        let opts = self.options_for(ctx, people, &unit, Occasion::Open);
+        let rows = opts.iter().map(|o| (o.name.clone(), o.cost, o.person, o.subsidy)).collect();
+        let mut scratch = Vec::new();
+        let parts = |t: Option<(&Product, Terms, f64)>, scratch: &mut Vec<f64>| {
+            let nobase = Terms { ded: f64::INFINITY, coins: 1.0, oop_max: f64::INFINITY };
+            let ref_mult = crate::actuarial::utilization_multiplier(self.p.cost_moral_hazard_slope, 0.0, self.p.cost_reference_av);
+            let mut out = [0.0; 3];
+            for r in unit.ratings.iter() {
+                let rf = self.region_factor(r.region);
+                let (mult, price) = match &t { Some((p, _, _)) => (p.util_mult, p.price_mult), None => (ref_mult, self.p.choice_cash_price_multiple) };
+                let mean = r.perceived * mult * price * self.price_level * rf;
+                self.grid.spends(mean, r.sigma, scratch);
+                let (btm, copay) = match &t { Some((_, tt, c)) => (*tt, *c), None => (nobase, 0.0) };
+                let (m, var) = self.oop_stats(scratch, &btm, None, unit.cap_per_life, copay, self.pay_share(unit.ratio, t.is_none()));
+                out[0] += m;
+                out[1] += 0.5 * unit.lambda * var;
+                let unins_mean = r.perceived * ref_mult * self.price_level * rf * self.p.choice_cash_price_multiple;
+                out[2] += self.p.choice_care_value_share * (mean - unins_mean).max(0.0);
+            }
+            out
+        };
+        let none = parts(None, &mut scratch);
+        let cheapest = opts.iter().filter(|o| o.product.is_some()).min_by(|a, b| a.person.total_cmp(&b.person)).and_then(|o| o.product);
+        let plan = cheapest.map_or([0.0; 3], |pid| {
+            let prod = &self.products[pid.idx()];
+            let terms = self.unit_terms(prod, &unit);
+            parts(Some((prod, terms, prod.spec.cost_sharing.copay_primary.dollars())), &mut scratch)
+        });
+
+        (rows, none, plan, unit.income, unit.cap_per_life)
     }
 
     // ------------------------------------------------------------------ option set
@@ -376,8 +434,9 @@ impl Coverage {
         let affinity_draw = u01(&ctx.seeds, StreamKind::Social, unit.head.raw(), now.year().0, salt::AFFINITY);
         let mut out: Vec<Opt> = Vec::with_capacity(16);
         let mut scratch = Vec::with_capacity(32);
-        let lit = people.health_literacy[i] as f64;
-        let beta = 1.0 - self.p.choice_present_bias_weight * (1.0 - people.present_bias[i] as f64).clamp(0.0, 1.0) * 0.5;
+        let ti = self.decider(people, unit.head, now).idx();
+        let lit = people.health_literacy[ti] as f64;
+        let beta = 1.0 - self.p.choice_present_bias_weight * (1.0 - people.present_bias[ti] as f64).clamp(0.0, 1.0) * 0.5;
         let w = 1.0;
         let primary_prog = self.primary_program(people, unit.head, now);
         let base_terms = primary_prog.map(|(_, t, _)| t);
@@ -699,7 +758,8 @@ impl Coverage {
                 }
             }
         }
-        let lit = people.health_literacy[i] as f64;
+        let ti = self.decider(people, PersonId(i as u32), ctx.month).idx();
+        let lit = people.health_literacy[ti] as f64;
         let attend = occasion != Occasion::Open || self.initial_pass || u01(&ctx.seeds, StreamKind::Decision, key, period, salt::CHOICE_ATTEND) < self.p.choice_attention_base + self.p.choice_attention_literacy * lit;
         if !attend && let Some(c) = current {
             return c;
@@ -722,22 +782,48 @@ impl Coverage {
             }
         }
         let max_comm = opts.iter().map(|o| o.commission).fold(0.0, f64::max).max(1e-9);
-        let switch = self.p.choice_switch_cost * (0.5 + people.inertia[i] as f64);
-        let mut best = 0usize;
-        let mut best_u = f64::NEG_INFINITY;
-        for (k, o) in opts.iter().enumerate() {
-            let u = u01(&ctx.seeds, StreamKind::Decision, key, period, salt::CHOICE_NOISE + 16 * (k as u32 + 1)).clamp(1e-9, 1.0 - 1e-9);
-            let gumbel = -(-u.ln()).ln();
-            let mut util = -o.cost + noise_scale * gumbel + steer * o.commission / max_comm;
+        let switch = self.p.choice_switch_cost * (0.5 + people.inertia[ti] as f64);
+        let gumbel = |salt_k: u32| {
+            let u = u01(&ctx.seeds, StreamKind::Decision, key, period, salt_k).clamp(1e-9, 1.0 - 1e-9);
+            -(-u.ln()).ln()
+        };
+        let value = |k: usize, o: &Opt| {
+            let mut v = -o.cost + steer * o.commission / max_comm;
             if Some(k) != current && current.is_some() && occasion == Occasion::Open {
-                util -= switch;
+                v -= switch;
             }
-            if util > best_u {
-                best_u = util;
-                best = k;
+            v
+        };
+        // Nested logit: whether to hold a plan at all, then which plan. Plans are close substitutes, so their tastes
+        // are correlated (within-nest scale `choice_nest_scale` of the noise); the margin of being covered compares
+        // the plans' inclusive value with going without. With independent tastes for every plan, the best of N draws
+        // alone gave being insured a bonus of about noise x ln(N), so markets with more plans looked better covered.
+        let lam = self.p.choice_nest_scale.clamp(0.05, 1.0);
+        let inner = noise_scale * lam;
+        let (mut best, mut best_u) = (None, f64::NEG_INFINITY);
+        let mut log_sum = f64::NEG_INFINITY;
+        for (k, o) in opts.iter().enumerate().filter(|(_, o)| o.product.is_some()) {
+            let v = value(k, o);
+            let u = v + inner * gumbel(salt::CHOICE_NOISE + 16 * (k as u32 + 1));
+            if u > best_u {
+                best_u = u;
+                best = Some(k);
             }
+            let x = v / inner;
+            log_sum = if log_sum == f64::NEG_INFINITY { x } else { log_sum.max(x) + (-(log_sum - x).abs()).exp().ln_1p() };
         }
-        best
+        let none = opts.iter().position(|o| o.product.is_none());
+        match (best, none) {
+            (Some(b), Some(n)) => {
+                let iv = inner * log_sum;
+                let covered = iv + noise_scale * gumbel(salt::CHOICE_NOISE + 1);
+                let without = value(n, &opts[n]) + noise_scale * gumbel(salt::CHOICE_NOISE + 2);
+                if covered >= without { b } else { n }
+            }
+            (Some(b), None) => b,
+            (None, Some(n)) => n,
+            (None, None) => 0,
+        }
     }
 
     /// Index of the option equal to the unit's current coverage (renewal).
@@ -818,7 +904,7 @@ impl Coverage {
         let unit = self.unit_of(people, adult, now);
         let opts = self.options_for(ctx, people, &unit, occasion);
         // An advisor, sometimes.
-        let i = adult.idx();
+        let i = self.decider(people, adult, now).idx();
         let lit = people.health_literacy[i] as f64;
         let advisor = if !self.advisors.is_empty() && u01(&ctx.seeds, StreamKind::Decision, adult.raw(), now.0, salt::ADVISOR_USE) < self.p.advisor_use_base + self.p.advisor_use_low_literacy * (1.0 - lit) {
             let ids: Vec<EnterpriseId> = self.advisors.keys().copied().filter(|a| ents.get(*a).is_active()).collect();

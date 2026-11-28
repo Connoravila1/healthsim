@@ -492,12 +492,12 @@ note = "Monthly chance an enrolled eligible person loses coverage on paperwork."
 
 [[param]]
 key = "coverage.medicaid.reenroll_monthly"
-value = 0.08
+value = 0.2
 low = 0.02
 high = 0.2
 unit = "per month"
-source = "none; guess"
-evidence = "assumption"
+source = "fitted on the pre-ACA years (ACA backtest calibration window, 2012-2013) to Medicaid/CHIP coverage and the uninsured rate below 138% FPL; stands for retroactive eligibility and enrollment at the point of care (hospital presumptive eligibility), which return eligible people to coverage quickly"
+evidence = "estimated"
 note = "Monthly chance an eligible uninsured person re-enrolls."
 
 [[param]]
@@ -539,3 +539,13 @@ unit = "share of squeeze offset"
 source = "ARRA 2009 raised the federal match about 6-12 points, offsetting roughly half of state shortfalls (GAO-11-713)"
 evidence = "estimated"
 note = "Share of the state squeeze offset by federal aid."
+
+[[param]]
+key = "coverage.medicaid.child_continuous_share"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "share of children"
+source = "KFF / Georgetown CCF 50-state eligibility surveys: about 23 states gave children 12-month continuous eligibility in Medicaid and more in CHIP around 2012-2019 (cited from memory); the Consolidated Appropriations Act 2023 requires it in every state from January 2024"
+evidence = "estimated"
+note = "Share of children (a household-level draw standing for the state) whose Medicaid/CHIP enrollment is not re-checked against income between annual renewals. Set to 1 from 2024 in scenarios that reach it."
