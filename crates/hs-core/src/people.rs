@@ -352,6 +352,9 @@ pub struct People {
     pub debt_medical: Vec<Money>,
     /// Month of the most recent bankruptcy filing.
     pub last_bankruptcy: Vec<Option<Month>>,
+    /// Health tax levied on the person last month (cents), a deduction from take-home pay that the life course
+    /// applies before saving. Written by the coverage crate; zero outside it.
+    pub health_tax: Vec<Money>,
 
     // ---- job and employer-sponsored insurance (ESI) -----------------------
     /// Annual wage from the main job (cents), distinct from total `income`.
@@ -434,7 +437,7 @@ impl People {
             birth_month, sex, region, household, alive, death_month, income, employment, assets,
             wage_annual, hours_per_week, job_tenure_months, occupation_class, union_member, offered_esi,
             esi_takeup, cobra_until, job_lock_months, marginal_tax_rate,
-            debt_unsecured, debt_medical, last_bankruptcy, risk_aversion, present_bias, health_literacy,
+            debt_unsecured, debt_medical, last_bankruptcy, health_tax, risk_aversion, present_bias, health_literacy,
             inertia, network_size, care_seeking, risk_score, risk_class, disability, health_slot,
             baseline_risk_class, baseline_income_quintile, flags, coverage
         );
@@ -506,6 +509,7 @@ impl People {
         self.debt_unsecured.push(np.debt_unsecured);
         self.debt_medical.push(np.debt_medical);
         self.last_bankruptcy.push(None);
+        self.health_tax.push(Money::ZERO);
         self.wage_annual.push(np.job.wage_annual);
         self.hours_per_week.push(np.job.hours_per_week);
         self.job_tenure_months.push(np.job.tenure_months);
@@ -711,7 +715,7 @@ impl People {
         [
             self.sex.len(), self.region.len(), self.household.len(), self.alive.len(), self.death_month.len(),
             self.income.len(), self.employment.len(), self.assets.len(), self.debt_unsecured.len(),
-            self.debt_medical.len(), self.last_bankruptcy.len(), self.risk_aversion.len(),
+            self.debt_medical.len(), self.last_bankruptcy.len(), self.health_tax.len(), self.risk_aversion.len(),
             self.present_bias.len(), self.health_literacy.len(), self.inertia.len(), self.network_size.len(),
             self.care_seeking.len(), self.risk_score.len(), self.risk_class.len(), self.disability.len(),
             self.health_slot.len(), self.baseline_risk_class.len(), self.baseline_income_quintile.len(),

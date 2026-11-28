@@ -26,7 +26,8 @@ impl Coverage {
             PublicProgram::Medicare => matches!(self.pol.coverage, PublicCoverage::CurrentUs { medicare: true, .. }),
             PublicProgram::Medicaid => self.medicaid_on(),
             PublicProgram::SinglePayer => matches!(self.pol.coverage, PublicCoverage::SinglePayer),
-            PublicProgram::UniversalBasic => matches!(self.pol.coverage, PublicCoverage::UniversalBasic),
+            // Under the mandate the universal basic plan is the insurer of last resort, used only where no private basic plan is on sale.
+            PublicProgram::UniversalBasic => matches!(self.pol.coverage, PublicCoverage::UniversalBasic | PublicCoverage::MandateSubsidy),
             PublicProgram::UniversalCatastrophic => matches!(self.pol.coverage, PublicCoverage::UniversalCatastrophic { .. }),
             PublicProgram::Backstop => matches!(self.pol.safety_net, SafetyNet::BornSickBackstop),
             PublicProgram::OtherDirect => true,
@@ -372,7 +373,11 @@ impl Coverage {
         // Universal programs: automatic enrollment of every resident while the program runs.
         for (prog, on) in [
             (PublicProgram::SinglePayer, matches!(self.pol.coverage, PublicCoverage::SinglePayer)),
-            (PublicProgram::UniversalBasic, matches!(self.pol.coverage, PublicCoverage::UniversalBasic)),
+            (
+                PublicProgram::UniversalBasic,
+                matches!(self.pol.coverage, PublicCoverage::UniversalBasic)
+                    || matches!(self.pol.coverage, PublicCoverage::MandateSubsidy) && self.no_basic_plan.get(self.region_of(people, person)).copied().unwrap_or(false),
+            ),
             (PublicProgram::UniversalCatastrophic, matches!(self.pol.coverage, PublicCoverage::UniversalCatastrophic { .. })),
         ] {
             let pid = self.program_product(prog);

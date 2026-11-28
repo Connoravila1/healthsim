@@ -4,6 +4,7 @@
 use super::*;
 use crate::choice::Occasion;
 use crate::product::{ProductKind, pays_bills};
+use crate::util::money;
 use hs_core::care::{CareNeed, ConditionCode, Consequence, EpisodeId, Urgency};
 use hs_core::contract::{CostSharing, Duration, Network, PaymentMode, Portability, Pricing, ProductSpec, Scope, Trigger};
 use hs_core::employer::SizeBand;
@@ -1517,4 +1518,123 @@ fn people_in_the_disability_state_get_medicare_and_medicaid_through_ssdi_and_ssi
     assert!(medicare >= 40, "disabled adults past the waiting period hold Medicare: {medicare}");
     assert!(ssi >= 30 && medicaid >= 40, "poor disabled adults get SSI and categorical Medicaid: ssi {ssi}, medicaid {medicaid}");
     assert!(others.iter().all(|p| !holds(&w, *p, PublicProgram::Medicare) && !w.cov.receives_ssi(*p)), "no Medicare or SSI without the disability state");
+}
+
+// ------------------------------------------------------------------------------------------- financing
+
+/// A population with wages and assets of mixed size, all adults, for the tax tests.
+fn tax_people(n: usize) -> People {
+    let mut people = People::new();
+    for k in 0..n {
+        adult(&mut people, 25 + (k % 40) as i32, 15_000 + 4_000 * (k % 20) as i64, None, 1.0, 4, 5_000);
+    }
+    people
+}
+
+fn single_payer_policy() -> Policy {
+    let mut p = Policy::default();
+    p.coverage = PublicCoverage::SinglePayer;
+    p
+}
+
+/// Levy the taxes for one month in which the programs' net spending is `claims`.
+fn levy_for(w: &mut World, claims: Money) -> (Money, Money) {
+    w.cov.gov = crate::state::Gov::default();
+    w.cov.gov.claims_month = claims;
+    let debt0 = w.cov.gov.debt;
+    w.cov.collect_taxes(&mut w.ctx, &mut w.people);
+    let levied = w.people.health_tax.iter().fold(Money::ZERO, |a, t| a + *t);
+    (levied, w.cov.gov.debt - debt0)
+}
+
+#[test]
+fn a_public_programs_cost_is_fully_charged_to_someone() {
+    // With no reference spending the whole net cost is charged: taxes plus borrowing equal it, to the cent.
+    for (deficit, baseline) in [(0.0, 0.0), (0.3, 0.0), (0.0, 3_700.0)] {
+        let ps = params_with(&[("coverage.public.deficit_share", deficit), ("coverage.public.baseline_general_revenue", baseline)]);
+        let mut w = world(single_payer_policy(), ps, tax_people(200), Enterprises::default(), 3);
+        for _ in 0..40 {
+            w.ctx.advance();
+        }
+        let net = Money::from_whole_dollars(900_000);
+        let reference = money(baseline / 12.0 * w.cov.cpi_level * 200.0);
+        let (levied, borrowed) = levy_for(&mut w, net);
+        let funded = net.mul_f64(1.0 - deficit);
+        assert!((borrowed - (net - funded)).0.abs() <= 1, "the deficit share is the only borrowing: {borrowed} (deficit {deficit})");
+        assert!((levied - (funded - reference)).0.abs() <= 200, "households are charged what is above the reference: {levied} vs {} (deficit {deficit}, reference {reference})", funded - reference);
+        assert_eq!(w.ctx.sink.counter(keys::HEALTH_TAXES).round() as i64, funded.0, "reported taxes are everything the taxes finance");
+        // Taxes rise with income, and the poorest pay something.
+        let t: Vec<Money> = w.people.alive_ids().map(|i| w.people.health_tax[i.idx()]).collect();
+        let (poor, rich) = (w.people.alive_ids().min_by_key(|i| w.people.income[i.idx()]).unwrap(), w.people.alive_ids().max_by_key(|i| w.people.income[i.idx()]).unwrap());
+        assert!(t[rich.idx()] > t[poor.idx()] && t[poor.idx()] > Money::ZERO);
+    }
+}
+
+#[test]
+fn a_scenario_that_starts_in_single_payer_pays_the_same_baseline_as_one_that_switches() {
+    let ps = params_with(&[]);
+    let people = || tax_people(200);
+    let mut start = world(single_payer_policy(), ps.clone(), people(), Enterprises::default(), 5);
+    // The other starts in the current system and changes to single payer in month 14.
+    let tl = PolicyTimeline::new(Policy::default(), vec![hs_core::policy::PolicyChange { month: Month(14), label: "single payer".into(), patch: hs_core::policy::PolicyPatch::between(&Policy::default(), &single_payer_policy()).unwrap(), param_overrides: Default::default() }]).unwrap();
+    let sc = Scenario { seed: 5, warmup_years: 0, years: 10, policy: tl, ..Default::default() };
+    let mut ctx = Ctx::new(&sc, ps.clone(), 0);
+    let mut cov = Coverage::new(&ps);
+    let (mut p2, mut e2) = (people(), Enterprises::default());
+    cov.on_start(&mut ctx, &mut p2, &mut e2);
+    let mut switch = World { cov, ctx, people: p2, ents: e2 };
+    for _ in 0..40 {
+        start.ctx.advance();
+        switch.ctx.advance();
+    }
+    // The same net spending in the same month costs the same in both, whatever the program history.
+    let net = Money::from_whole_dollars(1_200_000);
+    let (a, _) = levy_for(&mut start, net);
+    let (b, _) = levy_for(&mut switch, net);
+    assert!(a > Money::ZERO, "spending above the reference is levied");
+    assert_eq!(a, b, "same baseline, same levy");
+    assert_eq!(start.cov.gov.taxes_ytd, switch.cov.gov.taxes_ytd);
+}
+
+#[test]
+fn the_levy_is_set_each_month_for_the_life_course_to_deduct() {
+    let mut w = world(single_payer_policy(), params_with(&[("coverage.public.baseline_general_revenue", 0.0)]), tax_people(50), Enterprises::default(), 9);
+    for _ in 0..40 {
+        w.ctx.advance();
+    }
+    levy_for(&mut w, Money::from_whole_dollars(300_000));
+    assert!(w.people.alive_ids().all(|i| w.people.health_tax[i.idx()] > Money::ZERO));
+    // The next month's levy replaces this one rather than adding to it.
+    levy_for(&mut w, Money::ZERO);
+    assert!(w.people.alive_ids().all(|i| w.people.health_tax[i.idx()] == Money::ZERO));
+}
+
+// ------------------------------------------------------------------------------------------ the mandate
+
+#[test]
+fn mandate_subsidy_covers_almost_everyone_including_the_poor_and_old() {
+    let mut pol = individual_market_policy(RatingRule::ModifiedCommunity);
+    pol.coverage = PublicCoverage::MandateSubsidy;
+    let mut people = People::new();
+    for k in 0..300 {
+        let (age, income, assets) = match k % 5 {
+            0 => (22 + (k % 20) as i32, 0, 0),
+            1 => (45, 9_000, 200),
+            2 => (68 + (k % 15) as i32, 14_000, 500),
+            3 => (35, 38_000, 3_000),
+            _ => (52, 120_000, 40_000),
+        };
+        adult(&mut people, age, income, None, if k % 7 == 0 { 6.0 } else { 0.8 }, if k % 7 == 0 { 9 } else { 4 }, assets);
+    }
+    let mut w = world(pol, params_with(&[]), people, Enterprises::default(), 11);
+    for _ in 0..3 {
+        w.year();
+    }
+    w.refresh();
+    let now = w.ctx.month;
+    let n = w.people.alive_ids().count() as f64;
+    let unins = w.people.alive_ids().filter(|i| !w.people.is_insured(*i, now)).count() as f64;
+    assert!(unins / n < 0.05, "uninsured share {}", unins / n);
+    assert!(w.cov.ledger().premiums_from_government > Money::ZERO, "the subsidies are paid");
+    assert!(w.ctx.sink.counter("coverage.lapses_nonpayment") < 0.05 * n, "people can pay the premium they are placed in");
 }

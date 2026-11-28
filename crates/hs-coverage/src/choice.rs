@@ -448,9 +448,28 @@ impl Coverage {
             self.individual_options(affinity_draw, people, unit, now, &mut out, &mut scratch, beta, w, base_terms.as_ref(), 0.0, offer_affordable, None);
         }
         let _ = lit;
-        // Under an individual mandate everyone is enrolled in a plan (automatic enrollment is the enforcement).
-        if matches!(self.pol.coverage, PublicCoverage::MandateSubsidy) && out.len() > 1 && primary_prog.is_none() {
-            out.retain(|o| o.product.is_some());
+        // Under an individual mandate everyone is enrolled in a plan (automatic enrollment is the enforcement): the
+        // basic plans that carry the premium subsidy, of which a household takes one it can pay. A household whose
+        // chosen plan would cost more than its premium budget (income share) is placed in the cheapest plan instead;
+        // the subsidy brings that to at most the income-share cap.
+        if matches!(self.pol.coverage, PublicCoverage::MandateSubsidy) && out.len() > 1 && primary_prog.is_none() && self.p.public_mandate_auto_enroll >= 0.5 {
+            let basic = |o: &Opt| o.product.is_some_and(|p| self.products[p.idx()].on_exchange || o.source.employer_id().is_some());
+            if out.iter().any(&basic) {
+                out.retain(&basic);
+            } else {
+                out.retain(|o| o.product.is_some());
+            }
+            let budget = unit.income * self.p.fin_premium_income_share;
+            let payable: Vec<bool> = out.iter().map(|o| o.person <= budget).collect();
+            if payable.iter().any(|p| *p) {
+                let mut k = 0;
+                out.retain(|_| {
+                    k += 1;
+                    payable[k - 1]
+                });
+            } else if let Some(cheapest) = out.iter().map(|o| o.person).min_by(f64::total_cmp) {
+                out.retain(|o| o.person <= cheapest);
+            }
         }
         // Premium differences between plans are more salient than their value (Abaluck and Gruber 2011);
         // the margin between being covered and not uses weight one.
@@ -516,33 +535,53 @@ impl Coverage {
         None
     }
 
+    /// May the product be offered to the unit in the individual market (kind, plan-design and age restrictions)?
+    fn individual_sellable(&self, prod: &Product, unit: &Unit, base: Option<&Terms>, class: f64, affinity: bool) -> bool {
+        if prod.segment != Segment::Individual || !prod.sold_in_region(unit.region) {
+            return false;
+        }
+        if !(pays_bills(prod.kind)) || prod.kind == ProductKind::Wraparound || prod.kind == ProductKind::Lmo || prod.kind == ProductKind::Public(hs_market_api::PublicProgram::OtherDirect) {
+            return false;
+        }
+        if base.is_some() && !matches!(prod.kind, ProductKind::MajorMedical | ProductKind::Hdhp | ProductKind::Catastrophic) {
+            return false;
+        }
+        if prod.kind == ProductKind::Sharing && (!affinity || class >= self.p.choice_high_cost_class || !matches!(self.pol.coverage, PublicCoverage::CurrentUs { .. } | PublicCoverage::MandateSubsidy | PublicCoverage::None)) {
+            return false;
+        }
+        if prod.kind == ProductKind::Catastrophic && prod.spec.cost_sharing.deductible.dollars() > 0.0 && self.pol.insurance.catastrophic_plan_restricted {
+            let young = unit.ratings.iter().all(|r| (r.age as f64) < self.p.aca_catastrophic_max_age);
+            if !young && unit.ratio > 1.0 {
+                return false;
+            }
+        }
+        !(prod.kind == ProductKind::ShortTerm && self.pol.insurance.short_term_restricted)
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn individual_options(&self, affinity_draw: f64, people: &People, unit: &Unit, now: Month, out: &mut Vec<Opt>, scratch: &mut Vec<f64>, beta: f64, w: f64, base: Option<&Terms>, allowance: f64, offer_affordable: bool, via_ichra: Option<EmployerId>) {
-        let ptc_total = if via_ichra.is_some() { 0.0 } else { self.unit_ptc(unit, offer_affordable) };
-        let mut ptc_left = ptc_total;
+        let mut ptc_total = if via_ichra.is_some() { 0.0 } else { self.unit_ptc(unit, offer_affordable) };
         let i = unit.head.idx();
         let class = people.risk_class[i] as f64;
         let affinity = affinity_draw < self.p.choice_sharing_affinity;
+        // Under the mandate the subsidy brings the household's cost of the cheapest basic plan down to the income-share
+        // cap: the benchmark is the second-cheapest silver plan, which can lie below plans an insurer prices at the
+        // household's rating, and a household must always have a plan it can pay.
+        if matches!(self.pol.coverage, PublicCoverage::MandateSubsidy) && via_ichra.is_none() && !offer_affordable {
+            let floor = self
+                .products
+                .iter()
+                .filter(|p| p.active && p.on_exchange && self.individual_sellable(p, unit, base, class, affinity))
+                .filter_map(|p| self.unit_premiums(p, None, unit, people, now).map(|v| v.iter().sum::<f64>() * (1.0 - p.rebate_rate)))
+                .fold(f64::INFINITY, f64::min);
+            if floor.is_finite() {
+                ptc_total = ptc_total.max(floor - self.p.public_mandate_premium_cap_share * unit.income);
+            }
+        }
+        let mut ptc_left = ptc_total;
         // Order for the subsidy: cheapest products first absorb it, capped at their premium.
         for prod in self.products.iter().filter(|p| p.active && p.segment == Segment::Individual && p.sold_in_region(unit.region)) {
-            if !(pays_bills(prod.kind)) || prod.kind == ProductKind::Wraparound || prod.kind == ProductKind::Lmo || prod.kind == ProductKind::Public(hs_market_api::PublicProgram::OtherDirect) {
-                continue;
-            }
-            if base.is_some() && !matches!(prod.kind, ProductKind::MajorMedical | ProductKind::Hdhp | ProductKind::Catastrophic) {
-                continue;
-            }
-            if prod.kind == ProductKind::Sharing {
-                if !affinity || class >= self.p.choice_high_cost_class || !matches!(self.pol.coverage, PublicCoverage::CurrentUs { .. } | PublicCoverage::MandateSubsidy | PublicCoverage::None) {
-                    continue;
-                }
-            }
-            if prod.kind == ProductKind::Catastrophic && prod.spec.cost_sharing.deductible.dollars() > 0.0 && self.pol.insurance.catastrophic_plan_restricted {
-                let young = unit.ratings.iter().all(|r| (r.age as f64) < self.p.aca_catastrophic_max_age);
-                if !young && unit.ratio > 1.0 {
-                    continue;
-                }
-            }
-            if prod.kind == ProductKind::ShortTerm && self.pol.insurance.short_term_restricted {
+            if !self.individual_sellable(prod, unit, base, class, affinity) {
                 continue;
             }
             let Some(prem) = self.unit_premiums(prod, None, unit, people, now) else { continue };

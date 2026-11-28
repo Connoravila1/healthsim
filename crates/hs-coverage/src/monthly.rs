@@ -15,6 +15,9 @@ use hs_core::sink::keys;
 use hs_core::units::{Money, Month};
 use hs_market_api::{Enterprises, PublicProgram};
 
+/// Months before the start-up transient is over and tax relief can be paid out.
+const TAX_RETURN_AFTER_MONTHS: u32 = 36;
+
 impl Coverage {
     /// Pick up the policy in force this month.
     pub(crate) fn sync_policy(&mut self, ctx: &Ctx) {
@@ -87,7 +90,11 @@ impl Coverage {
         self.sync_policy(ctx);
         self.grow_tables(people);
         self.gov = crate::state::Gov { debt: self.gov.debt, spend_ytd: self.gov.spend_ytd, taxes_ytd: self.gov.taxes_ytd, ..Default::default() };
+        self.gov.deposit_month += std::mem::take(&mut self.guarantee_pending);
         self.pending_employer_cost = Money::ZERO;
+        if matches!(self.pol.coverage, hs_core::policy::PublicCoverage::MandateSubsidy) {
+            self.no_basic_plan = (0..self.n_regions).map(|r| !self.products.iter().any(|p| p.active && self.is_exchange_silver(p) && p.sold_in_region(r))).collect();
+        }
         let m = *ctx.macro_state();
         self.last_spread = m.credit_spread;
         self.wealth *= 1.0 + m.equity_return / 12.0 * crate::state::EQUITY_BETA + m.house_price_return / 12.0 * (1.0 - crate::state::EQUITY_BETA);
@@ -170,8 +177,10 @@ impl Coverage {
                     self.pc.sep_until[i] = Month::ZERO;
                 }
             }
-            // 6. special enrollment
-            if self.pc.sep_until[i] > now && !matches!(self.pc.source[i], Source::Dependent(_)) && people.age_years(id, now) >= 18 {
+            // 6. special enrollment; under an individual mandate the window never closes (anyone without a plan is
+            // enrolled in the first one on sale, which is how automatic enrollment enforces the mandate)
+            let mandated = matches!(self.pol.coverage, hs_core::policy::PublicCoverage::MandateSubsidy) && self.p.public_mandate_auto_enroll >= 0.5;
+            if (self.pc.sep_until[i] > now || mandated) && !matches!(self.pc.source[i], Source::Dependent(_)) && people.age_years(id, now) >= 18 {
                 let uncovered = self.pc.prem[i].product.is_none() && !people.active_holdings(id, now).any(|h| self.products[h.product.idx()].segment == Segment::Public);
                 if uncovered || matches!(self.pc.source[i], Source::Cobra(_)) && false {
                     self.choose_for(ctx, people, ents, id, Occasion::Special);
@@ -665,49 +674,66 @@ impl Coverage {
     }
 
     /// Households fund the programs' net spending through taxes, weighted by income with a progressivity exponent.
-    fn collect_taxes(&mut self, ctx: &mut Ctx, people: &mut People) {
+    ///
+    /// The current US system's general-revenue health spending (`public_baseline_general_revenue` per person and year
+    /// in reference dollars, scaled with CPI and the living population) is already in households' take-home pay
+    /// through the population model's income and payroll taxes, so it is not taken again. Every scenario is measured
+    /// against that same amount: net spending above it (a new or expanded program) is levied, net spending below it
+    /// (programs that a policy abolishes or replaces) is returned as lower taxes. Each adult's share
+    /// (`income^(1+progressivity)`) is stored in `people.health_tax` and the life course deducts it from take-home pay
+    /// next month, which lowers saving and, for those who cannot absorb it, builds debt. The levy is signed; the
+    /// return is withheld during the start-up transient (the first spending year has no history). Only
+    /// `public_deficit_share` of net spending is borrowed. `health_taxes` reports everything the taxes finance, the
+    /// embedded part included, so scenarios can be compared on their full financing.
+    pub(crate) fn collect_taxes(&mut self, ctx: &mut Ctx, people: &mut People) {
         let net = self.gov.claims_month + self.gov.admin_month + self.gov.subsidy_month + self.gov.deposit_month - self.gov.premium_rev_month - self.gov.fines_month;
         self.gov.spend_ytd += net.non_negative();
-        // The population's net income already reflects the general taxes that pay for the programs as they were in
-        // the first year; households are charged only for spending above that baseline (new or expanded programs).
-        if self.tax_base_n < 12 {
-            self.tax_base_sum += net.dollars() / self.cpi_level;
-            self.tax_base_n += 1;
-            return;
+        ctx.sink.add_money("coverage.gov_net_spending", net);
+        for t in people.health_tax.iter_mut() {
+            *t = Money::ZERO;
         }
-        let net = (net - money(self.tax_base_sum / 12.0 * self.cpi_level)).non_negative();
-        if net <= Money::ZERO {
-            return;
-        }
+        let net = net.non_negative();
         let fund = net.mul_f64(1.0 - self.p.public_deficit_share);
         self.gov.debt += net - fund;
+        let living = people.alive_ids().count() as f64;
+        let reference = money(self.p.public_baseline_general_revenue / 12.0 * self.cpi_level * living);
+        let mut levy = fund - reference;
+        if ctx.month.0 < TAX_RETURN_AFTER_MONTHS {
+            levy = levy.non_negative();
+        }
         let expo = 1.0 + self.p.public_tax_progressivity;
-        let mut total_w = 0.0;
-        for id in people.alive_ids() {
+        let weight = |people: &People, id: PersonId| -> f64 {
             let i = id.idx();
-            if people.income[i] > Money::ZERO && people.age_years(id, ctx.month) >= 18 {
-                total_w += people.income[i].dollars().powf(expo);
+            if people.income[i] > Money::ZERO && people.age_years(id, ctx.month) >= 18 { people.income[i].dollars().powf(expo) } else { 0.0 }
+        };
+        let total_w: f64 = people.alive_ids().map(|id| weight(people, id)).sum();
+        let mut levied = Money::ZERO;
+        if total_w > 0.0 && levy != Money::ZERO {
+            let mut last = None;
+            for id in people.alive_id_vec() {
+                let w = weight(people, id);
+                if w > 0.0 {
+                    let share = levy.mul_f64(w / total_w);
+                    people.health_tax[id.idx()] = share;
+                    levied += share;
+                    last = Some(id);
+                }
+            }
+            // Rounding to cents leaves a few cents over or short: the last taxpayer carries them.
+            if let Some(id) = last {
+                people.health_tax[id.idx()] += levy - levied;
+                levied = levy;
             }
         }
-        if total_w <= 0.0 {
-            self.gov.debt += fund;
-            return;
+        // Nobody with income to tax: a positive levy is borrowed.
+        if levy > Money::ZERO {
+            self.gov.debt += levy - levied;
         }
-        let mut collected = Money::ZERO;
-        for id in people.alive_id_vec() {
-            let i = id.idx();
-            if people.income[i] > Money::ZERO && people.age_years(id, ctx.month) >= 18 {
-                let share = fund.mul_f64(people.income[i].dollars().powf(expo) / total_w);
-                let pay = share.min(people.assets[i].non_negative());
-                people.assets[i] -= pay;
-                // What cannot be paid from savings is collected from income flow in effect (not tracked) and borrowed.
-                collected += pay;
-            }
-        }
+        let collected = (fund - levy + levied).non_negative();
         self.gov.taxes_ytd += collected;
         self.ledger.taxes += collected;
-        self.gov.debt += fund - collected;
         ctx.sink.add_money(keys::HEALTH_TAXES, collected);
+        ctx.sink.add_money("coverage.health_tax_levied", levied);
     }
 
     /// Enrollment tables for the view and fragmentation by region.
