@@ -11,6 +11,12 @@
 //! (`NoCapacity`). During an elective suspension the capacity open to scheduled and preventive
 //! needs in elective lines shrinks by `elective_suspension_severity`.
 //!
+//! Three exceptions keep the queue from stranding people it should serve. A patient who holds a standing
+//! place (dialysis, chemotherapy, radiation, long-term care) waits only `standing_lag_days`: the chair is theirs,
+//! and the queue is for new patients. An Emergent need waits at most `emergent_boarding_days` once booked (boarding takes
+//! hours or days, not months; the offer still shows the true queue). Dialysis capacity stretches by `dialysis_elastic_share` in the short run, and
+//! the units worked above physical capacity cost `elastic_cost_premium` more (see `end_month`).
+//!
 //! # Who treats without payment
 //! * Emergent needs, with EMTALA in force and an emergency line at the provider.
 //! * Emergent needs without EMTALA at providers that treat voluntarily (a fixed taste drawn
@@ -72,11 +78,16 @@ impl Delivery {
     /// Effective capacity open to a need of this urgency.
     fn open_capacity(&self, ctx: &Ctx, pv: &Provider, s: ServiceLine, urgency: Urgency) -> f64 {
         let st = &pv.services[s.index()];
-        let mut c = st.cap as f64;
+        let mut c = st.cap as f64 * self.elastic_factor(s);
         if self.suspension_active(ctx) && matches!(urgency, Urgency::Scheduled | Urgency::Preventive) && is_elective_service(s) {
             c *= 1.0 - self.p.queue.elective_suspension_severity;
         }
         c
+    }
+
+    /// Short-run elasticity of a line's capacity: dialysis units add shifts and stations when demand runs ahead.
+    pub(crate) fn elastic_factor(&self, s: ServiceLine) -> f64 {
+        if s == ServiceLine::Dialysis { 1.0 + self.p.queue.dialysis_elastic_share } else { 1.0 }
     }
 
     /// Load ratio (including `extra` units) and expected wait in days.
@@ -193,6 +204,7 @@ pub(crate) fn offers_slow(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
     services.extend(substitutes(need));
     let mut out: Vec<(f64, CareOffer)> = vec![];
     let mut best_local_cash: Option<f64> = None;
+    let holder = standing_holder(d, need);
     let make = |pv: &Provider, s: ServiceLine, from: RegionId| -> Option<(f64, CareOffer)> {
         if !pv.active || !pv.offers(s) {
             return None;
@@ -202,6 +214,7 @@ pub(crate) fn offers_slow(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
             return None;
         }
         let (_, wait) = d.queue_state(ctx, pv, s, units, need.urgency);
+        let wait = if holder == Some(pv.id) && s == need.service { wait.min(d.p.queue.standing_lag_days) } else { wait };
         let mut prices = SmallVec::new();
         let mut in_net = SmallVec::new();
         for k in &keys {
@@ -230,7 +243,6 @@ pub(crate) fn offers_slow(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
         let score = primary / cost + wait / 60.0 - 0.5 * pv.reputation as f64 + offer.distance_km as f64 / 400.0;
         Some((score, offer))
     };
-    let holder = standing_holder(d, need);
     for s in &services {
         for id in hs_market_api::DeliveryView::providers(d, region, *s) {
             if holder.is_some_and(|h| h != id || *s != need.service) {
@@ -301,9 +313,11 @@ pub(crate) fn offers_fast(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
     services.extend(substitutes(need));
     let cash_key = keys.contains(&PayerKey::Cash);
 
+    let holder = standing_holder(d, need);
     // The full offer (queue, every payer's price, distance, charity) of one provider and service.
     let make = |pv: &Provider, s: ServiceLine, from: RegionId| -> CareOffer {
         let (_, wait) = d.queue_state(ctx, pv, s, units, need.urgency);
+        let wait = if holder == Some(pv.id) && s == need.service { wait.min(d.p.queue.standing_lag_days) } else { wait };
         let mut prices = SmallVec::new();
         let mut in_net = SmallVec::new();
         for k in &keys {
@@ -334,6 +348,7 @@ pub(crate) fn offers_fast(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
     let light = |pv: &Provider, s: ServiceLine, from: RegionId| -> (f64, Option<f64>) {
         let st = &pv.services[s.index()];
         let (_, wait) = d.queue_state(ctx, pv, s, units, need.urgency);
+        let wait = if holder == Some(pv.id) && s == need.service { wait.min(d.p.queue.standing_lag_days) } else { wait };
         let primary = keys.first().map_or(0.0, |k| d.episode_price(ctx, pv, *k, s, units, need.urgency).0.dollars());
         let cost = (units * st.ac).max(1.0);
         let score = primary / cost + wait / 60.0 - 0.5 * pv.reputation as f64 + d.distance_km(pv, need.person, from) as f64 / 400.0;
@@ -343,7 +358,6 @@ pub(crate) fn offers_fast(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
 
     let mut cands: Vec<(f64, hs_core::ids::EnterpriseId, &Provider, ServiceLine, RegionId)> = vec![];
     let mut best_local_cash: Option<f64> = None;
-    let holder = standing_holder(d, need);
     for s in &services {
         for id in hs_market_api::DeliveryView::providers(d, region, *s) {
             if holder.is_some_and(|h| h != id || *s != need.service) {
@@ -474,6 +488,9 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
     let pending = if standing_line && !holder { (pv.services[si].standing_units - pv.services[si].standing_used).max(0.0) as f64 } else { 0.0 };
     let (_, wait) = d.queue_state(ctx, pv, s, units + pending, need.urgency);
     let q = &d.p.queue;
+    let wait = if holder { wait.min(q.standing_lag_days) } else { wait };
+    // The delay an emergent patient lives through is boarding, not a queue: days at most.
+    let delay_days = if need.urgency == Urgency::Emergent { wait.min(q.emergent_boarding_days) } else { wait };
     let window = 30.0 * need.deferrable_months as f64 + q.urgent_max_wait_days;
     let refuse_cap = !holder
         && need.service != ServiceLine::Emergency
@@ -582,7 +599,7 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
     }
     d.admin_sum += admin.dollars();
     d.admin_episodes += 1.0;
-    let total_days = wait.round().max(0.0) as u32;
+    let total_days = delay_days.round().max(0.0) as u32;
     Booking {
         delivered: true,
         wait_days: (total_days % 30) as u16,

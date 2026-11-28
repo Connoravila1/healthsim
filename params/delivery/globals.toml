@@ -1678,3 +1678,39 @@ high = 1.0
 unit = "largest share of a provider's monthly capacity one need weighs in the queue (larger needs are served over several months)"
 source = "none; modelling device so that a sample with few small providers does not refuse needs larger than a provider's month (care takes several visits or sessions)"
 evidence = "assumption"
+
+[[param]]
+key = "delivery.queue.standing_lag_days"
+value = 3.0
+low = 0.0
+high = 14.0
+unit = "days of scheduling lag for a patient who already holds a standing place (dialysis, chemotherapy, radiation, long-term care); holders keep their chair and are not queued behind new patients"
+source = "CMS dialysis facility rules: maintenance patients keep a fixed shift; a missed or moved session is rebooked within days"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.queue.emergent_boarding_days"
+value = 2.0
+low = 0.0
+high = 7.0
+unit = "longest wait an Emergent need is reported to have (boarding in the emergency department or a bed shortage adds hours or days, never months)"
+source = "ED boarding studies report median boarding of hours, with a long tail of a few days (e.g. ACEP boarding summit 2008); guess for the cap"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.queue.dialysis_elastic_share"
+value = 0.25
+low = 0.0
+high = 0.6
+unit = "share of its chair capacity a dialysis unit can add in the short run (extra shifts, extra stations) before it must queue or refuse"
+source = "Units commonly run two to three shifts a day and can add a late shift; USRDS facility reports show occupancy above nominal capacity; guess for the share"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.queue.elastic_cost_premium"
+value = 0.5
+low = 0.0
+high = 1.5
+unit = "extra average cost, as a share of average cost, of each unit worked above physical capacity in elastic lines (overtime and extra shifts)"
+source = "overtime pay premium of 50 percent under the Fair Labor Standards Act applied to the labour part; guess"
+evidence = "assumption"

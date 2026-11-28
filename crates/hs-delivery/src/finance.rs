@@ -189,7 +189,16 @@ pub(crate) fn end_month(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises)
             if !st.offered {
                 continue;
             }
-            let c = st.cap.max(0.0);
+            let ef = d.elastic_factor(ServiceLine::ALL[s]);
+            let c = st.cap.max(0.0) * ef as f32;
+            // Units worked above physical capacity (extra shifts) cost a premium.
+            let over = (st.used - st.cap.max(0.0)).max(0.0).min(c - st.cap.max(0.0));
+            if over > 0.0 {
+                let extra = Money::from_dollars(st.ac * over as f64 * d.p.queue.elastic_cost_premium);
+                pv.pay(extra);
+                pv.books.nonlabor += extra;
+            }
+            let st = &mut pv.services[s];
             let load = st.used + st.backlog;
             let ratio = if c > 1e-9 { load / c } else if load > 0.0 { 3.0 } else { 0.0 };
             st.util = (1.0 - a as f32) * st.util + a as f32 * ratio.min(3.0);

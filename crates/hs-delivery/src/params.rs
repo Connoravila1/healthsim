@@ -38,7 +38,8 @@ group!(
 group!(
     /// `delivery.queue.*`
     QueueP, "queue", { rho_cap, urgent_max_wait_days, emergent_overflow, max_wait_days, overload_start,
-    overload_quality_penalty, quality_noise_sd, elective_suspension_severity, utilization_ewma, chunk_share });
+    overload_quality_penalty, quality_noise_sd, elective_suspension_severity, utilization_ewma, chunk_share,
+    standing_lag_days, emergent_boarding_days, dialysis_elastic_share, elastic_cost_premium });
 group!(
     /// `delivery.price.*`
     PriceP, "price", { cash_discount, chargemaster_ratchet, chargemaster_over_max_rate, cash_markup_base,

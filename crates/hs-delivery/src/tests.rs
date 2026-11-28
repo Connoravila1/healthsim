@@ -632,6 +632,67 @@ fn standing_slots_keep_dialysis_patients_and_queue_new_ones() {
 }
 
 #[test]
+fn standing_holders_and_emergencies_are_not_delayed_by_months() {
+    let mut w = world_with(Policy::default(), 2, 6000, vec![], 5);
+    let mut payer = insured(1, PayerKey::Public(PublicProgram::Medicare));
+    payer.region = RegionId(0);
+    let mut nd = need(1, ServiceLine::Dialysis, Urgency::Scheduled, 1.0);
+    nd.deferrable_months = 0;
+    let o = w.d.offers(&w.ctx, &nd, &payer).first().cloned().expect("a dialysis offer");
+    let pid = o.provider;
+    assert!(w.d.book(&mut w.ctx, &nd, &o, &payer).delivered);
+    w.d.end_month(&mut w.ctx, &mut w.ents);
+    w.ctx.advance();
+    w.d.begin_month(&mut w.ctx, &mut w.ents);
+    {
+        let st = &mut w.d.provider_mut(pid).unwrap().services[ServiceLine::Dialysis.index()];
+        st.used = 500.0;
+        st.backlog = 500.0;
+        st.util = 5.0;
+    }
+    let again = w.d.offers(&w.ctx, &nd, &payer);
+    assert!(f64::from(again[0].expected_wait_days) <= w.d.p.queue.standing_lag_days.ceil(), "a holder is offered the scheduling lag");
+    let b = w.d.book(&mut w.ctx, &nd, &again[0], &payer);
+    assert!(b.delivered && b.delay_months == 0, "a holder is served on schedule even on a flooded line");
+    // An emergency at a flooded emergency department is delayed by boarding days at most.
+    let ne = need(3, ServiceLine::Emergency, Urgency::Emergent, 1.0);
+    let eo = w.d.offers(&w.ctx, &ne, &payer).first().cloned().expect("an ED offer");
+    {
+        let st = &mut w.d.provider_mut(eo.provider).unwrap().services[ServiceLine::Emergency.index()];
+        st.used = 1e4;
+        st.backlog = 1e4;
+        st.util = 5.0;
+    }
+    let b = w.d.book(&mut w.ctx, &ne, &eo, &payer);
+    assert!(b.delivered && b.delay_months == 0, "emergent care is delivered the same month");
+}
+
+#[test]
+fn dialysis_capacity_stretches_and_overflow_costs_more() {
+    let mut w = world_with(Policy::default(), 2, 6000, vec![], 5);
+    let mut payer = insured(1, PayerKey::Public(PublicProgram::Medicare));
+    payer.region = RegionId(0);
+    let nd = need(1, ServiceLine::Dialysis, Urgency::Scheduled, 1.0);
+    let o = w.d.offers(&w.ctx, &nd, &payer).first().cloned().expect("a dialysis offer");
+    let pv = w.d.provider(o.provider).unwrap();
+    assert!(w.d.elastic_factor(ServiceLine::Dialysis) > 1.0 && w.d.elastic_factor(ServiceLine::Rehab) == 1.0);
+    let cap = pv.services[ServiceLine::Dialysis.index()].cap as f64;
+    let (a, _) = w.d.queue_state(&w.ctx, pv, ServiceLine::Dialysis, cap, Urgency::Scheduled);
+    let (b, _) = w.d.queue_state(&w.ctx, pv, ServiceLine::Rehab, 0.0, Urgency::Scheduled);
+    assert!(a < 1.0 + b + 1e-9 && a < 1.0, "the load ratio is measured against the stretched capacity");
+    let pid = o.provider;
+    let before = w.d.provider(pid).unwrap().books.nonlabor;
+    {
+        let st = &mut w.d.provider_mut(pid).unwrap().services[ServiceLine::Dialysis.index()];
+        st.used = st.cap * 1.1;
+    }
+    w.d.end_month(&mut w.ctx, &mut w.ents);
+    let st = &w.d.provider(pid).unwrap().services[ServiceLine::Dialysis.index()];
+    assert!(st.backlog < 1e-3, "work within the stretched capacity leaves no backlog");
+    assert!(w.d.provider(pid).unwrap().books.nonlabor > before, "units above physical capacity cost a premium");
+}
+
+#[test]
 fn agents_represent_real_facilities_at_any_sample_size() {
     let small = world_with(Policy::default(), 2, 3000, vec![], 5);
     let big = world_with(Policy::default(), 2, 9000, vec![], 5);
