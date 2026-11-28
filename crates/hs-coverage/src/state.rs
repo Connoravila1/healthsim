@@ -125,6 +125,8 @@ pub struct PersonCols {
     pub backstop_acct: Vec<Money>,
     /// Episode (plus one) for which indemnity already paid.
     pub indem_episode: Vec<u64>,
+    /// Month and amount of health bills paid out of current income so far in that month (cents), per responsible person.
+    pub cons_used: Vec<(u32, Money)>,
 }
 
 impl PersonCols {
@@ -136,7 +138,7 @@ impl PersonCols {
         grow!(
             prev_employer, source, prem, csr, accum, status_acct, class_seen, joined_class, advisor, disability_since,
             esrd_since, debt_age, uninsured_months, cf_year, cash_pending, time_pending, trigger_policy,
-            trigger_paid, claims_py, claims_py_year, in_debt_list, short_term_months, backstop_acct, indem_episode, addons
+            trigger_paid, claims_py, claims_py_year, in_debt_list, short_term_months, backstop_acct, indem_episode, addons, cons_used
         );
         if self.credit_barred_until.len() < n {
             self.credit_barred_until.resize(n, Month::ZERO);

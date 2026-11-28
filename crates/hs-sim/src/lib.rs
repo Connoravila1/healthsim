@@ -22,7 +22,7 @@ pub mod search;
 pub mod world;
 
 pub use montecarlo::{ProgressFn, max_concurrent_runs, run_scenario};
-pub use world::{Diag, DiagRow, PhaseTimes, SimOptions, World, default_params_dir, load_params, run_one};
+pub use world::{effective_regions, Diag, DiagRow, PhaseTimes, SimOptions, World, default_params_dir, load_params, run_one};
 
 use hs_core::error::Result;
 use hs_core::metrics::RunResult;

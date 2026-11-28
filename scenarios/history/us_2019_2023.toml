@@ -14,7 +14,7 @@
 # calibration/targets_2020_2023.toml WITHOUT retuning. See calibration/README.md.
 #
 # Dated parameter changes (ARPA credits, Medicaid continuous enrollment, expansion share) are encoded at the end of the file.
-# Still open: FPL by year, applicable-percentage tables and similar parameters whose range is a single point.
+# FPL and the applicable-percentage table are set for 2019 and scheduled where the sources give yearly values.
 
 name = "us_2019_2023"
 description = "Historical US system, 2019-2023: real macro path, COVID-19 pandemic shock in March 2020, dated policy changes (employer mandate indexing, hospital price transparency 2021, No Surprises Act 2022). Calibrate on 2019, validate on 2020-2023."
@@ -178,17 +178,37 @@ key = "coverage.medicaid.expansion_share"
 "2021" = 0.75
 "2023" = 0.80
 
-# Not encoded because the parameter's [low, high] is a single point today (widen the range, then enable):
-#   coverage.fpl.single_dollars / coverage.fpl.per_additional_dollars: poverty guidelines 2019 12,490 / 4,420;
-#     2020 12,760 / 4,480; 2021 12,880 / 4,540; 2022 13,590 / 4,720; 2023 14,580 / 5,140 (the 2019 coverage year
-#     uses the 2018 guidelines for marketplace subsidies).
-#   coverage.aca.pct_orig_0..6 / pct_enh_0..6: applicable-percentage tables by year.
-#   coverage.aca.mandate_penalty: $0 throughout.
-# [[param_schedule]]
-# key = "coverage.fpl.single_dollars"
-# [param_schedule.values]
-# "2019" = 12490
-# "2020" = 12760
-# "2021" = 12880
-# "2022" = 13590
-# "2023" = 14580
+# Poverty guidelines and the original (pre-ARPA) applicable-percentage table for 2019, from
+# calibration/policy_defaults_check.md (HHS/ASPE guidelines; Rev. Proc. 2018-34). The guideline is set once for 2019
+# and then moves with the simulated price level (coverage scales it by cpi_level), which tracks the published
+# 2020 to 2023 guidelines within a point or two (12,760, 12,880, 13,590, 14,580 against the indexed path).
+[param_overrides]
+"coverage.fpl.single_dollars" = 12490
+"coverage.fpl.per_additional_dollars" = 4420
+"coverage.aca.pct_orig_0" = 0.0208
+"coverage.aca.pct_orig_1" = 0.0311
+"coverage.aca.pct_orig_2" = 0.0415
+"coverage.aca.pct_orig_3" = 0.0654
+"coverage.aca.pct_orig_4" = 0.0836
+
+# The top of the original table is the employer affordability percentage of the year (the same Rev. Procs.).
+[[param_schedule]]
+key = "coverage.aca.pct_orig_5"
+[param_schedule.values]
+"2019" = 0.0986
+"2020" = 0.0978
+"2021" = 0.0983
+"2022" = 0.0961
+"2023" = 0.0912
+
+[[param_schedule]]
+key = "coverage.aca.pct_orig_6"
+[param_schedule.values]
+"2019" = 0.0986
+"2020" = 0.0978
+"2021" = 0.0983
+"2022" = 0.0961
+"2023" = 0.0912
+
+# Not encoded: the middle of the applicable-percentage table after 2019 (changes by 0.01 to 0.05 points a year, not
+# read from the revenue procedures); the individual mandate penalty ($0 throughout, already the default).

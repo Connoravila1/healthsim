@@ -85,6 +85,7 @@ pub(crate) fn annual(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &mu
         for s in ServiceLine::ALL.iter().copied() {
             reg.demand[s.index()] = *c as f64 * d.p.svc[s.index()].demand_per_1000 / 1000.0;
         }
+        reg.supply = crate::seed::supply_units(&d.p, reg.urbanicity as f64, *c);
     }
     let mut auto = vec![0.0f32; d.regions.len()];
     for e in ents.active() {
@@ -244,11 +245,12 @@ fn provider_books(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises) {
     }
 }
 
-/// Owners close providers that have lost money three years running and hold little cash.
+/// Owners close practices and facilities that have lost money three years running and hold little cash
+/// (hospitals leave only through insolvency or sale).
 fn voluntary_exits(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises) {
     let mut out = vec![];
     for pv in d.providers_iter() {
-        if pv.loss_years >= 3 && pv.ownership.distributes() && ents.get(pv.id).capital < Money::from_dollars(pv.labor_month + pv.capital_month) {
+        if pv.loss_years >= 3 && !pv.ptype.is_hospital() && pv.ownership.distributes() && ents.get(pv.id).capital < Money::from_dollars(pv.labor_month + pv.capital_month) {
             out.push(pv.id);
         }
     }
@@ -352,7 +354,7 @@ fn typical_caps(d: &Delivery, r: usize, t: ProviderType) -> [f32; N] {
                 wsum += d.p.share[u.index()][s];
             }
         }
-        out[s] = (reg.demand[s] * d.p.scale.capacity_slack * w / wsum / n_exp) as f32;
+        out[s] = (reg.supply[s] * w / wsum / n_exp) as f32;
     }
     out
 }

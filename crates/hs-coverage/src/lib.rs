@@ -176,6 +176,10 @@ pub struct Coverage {
     pub(crate) started_employers: bool,
     pub(crate) structural_price: Vec<f64>,
     pub(crate) last_open: Option<hs_core::units::Month>,
+    /// True during the start-of-run enrollment, when everyone shops (nobody has a status quo yet).
+    pub(crate) initial_pass: bool,
+    /// Diagnosis-triggered indemnity already paid, by person and product.
+    pub(crate) dx_paid: std::collections::BTreeSet<(hs_core::ids::PersonId, hs_core::ids::ProductId)>,
     pub(crate) uninsured_by_region: Vec<u32>,
     pub(crate) hsa_self_limit: f64,
     pub(crate) hsa_family_limit: f64,
@@ -254,6 +258,8 @@ impl Coverage {
             started_employers: false,
             structural_price: Vec::new(),
             last_open: None,
+            initial_pass: false,
+            dx_paid: Default::default(),
             uninsured_by_region: Vec::new(),
             hsa_self_limit: 4300.0,
             hsa_family_limit: 8550.0,

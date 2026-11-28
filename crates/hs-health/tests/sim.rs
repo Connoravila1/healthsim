@@ -544,3 +544,126 @@ fn perf_scale() {
         ctx.advance();
     }
 }
+
+/// Needs per person-year by service line (all care received) and by age group, against the utilization targets.
+fn needs_per_py(n: usize, months: u32, seed: u64) -> (Vec<f64>, Vec<[f64; 3]>, f64, [f64; 3]) {
+    use hs_core::care::ServiceLine;
+    let ps = params();
+    let mut ctx = ctx_for(seed, "baseline_us", ps.clone());
+    let mut people = population(n, seed);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    let mut cnt = [0.0f64; ServiceLine::COUNT];
+    let mut by_age = vec![[0.0f64; 3]; ServiceLine::COUNT];
+    let mut py = 0.0;
+    let mut py_age = [0.0f64; 3];
+    let grp = |a: u32| if a < 18 { 0 } else if a < 65 { 1 } else { 2 };
+    for _ in 0..months {
+        for i in 0..people.len() {
+            if people.alive[i] {
+                py += 1.0 / 12.0;
+                py_age[grp(people.age_years(PersonId::from_idx(i), ctx.month))] += 1.0 / 12.0;
+            }
+        }
+        let needs = hs.step_month(&mut ctx, &mut people);
+        for nd in &needs {
+            cnt[nd.service.index()] += 1.0;
+            by_age[nd.service.index()][grp(people.age_years(nd.person, ctx.month))] += 1.0;
+        }
+        let res: Vec<_> = needs.iter().map(|n| answer(Care::All, n)).collect();
+        hs.apply_results(&mut ctx, &mut people, &needs, &res);
+        ctx.advance();
+    }
+    (cnt.iter().map(|c| c / py).collect(), by_age, py, py_age)
+}
+
+#[test]
+#[ignore]
+fn utilization_report() {
+    use hs_core::care::ServiceLine;
+    let ps = params();
+    let (rate, by_age, _py, py_age) = needs_per_py(100_000, 24, 3);
+    for s in ServiceLine::ALL {
+        let slug = s.slug();
+        let realized = ps.try_get(&format!("health.utilization.realized.{slug}"));
+        let unmet = ps.try_get(&format!("health.utilization.unmet_share.{slug}"));
+        let target = realized.zip(unmet).map(|(r, u)| r / (1.0 - u)).unwrap_or(f64::NAN);
+        let ages: Vec<String> = (0..3).map(|g| format!("{:.2}", by_age[s.index()][g] / py_age[g])).collect();
+        eprintln!("{:>24}: sim {:7.3}  target {:7.3}  ratio {:5.2}   by age <18/18-64/65+: {}", slug, rate[s.index()], target, rate[s.index()] / target, ages.join(" / "));
+    }
+}
+
+#[test]
+#[ignore]
+fn primary_care_sources() {
+    use hs_core::care::ServiceLine;
+    let ps = params();
+    let svc = match std::env::var("SVC").as_deref() { Ok("lt") => ServiceLine::LongTermCare, Ok("pg") => ServiceLine::PharmacyGeneric, Ok("lab") => ServiceLine::Lab, Ok("rehab") => ServiceLine::Rehab, _ => ServiceLine::PrimaryCare };
+    let mut ctx = ctx_for(3, "baseline_us", ps.clone());
+    let mut people = population(60_000, 3);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    let mut by = std::collections::BTreeMap::new();
+    let mut py = 0.0;
+    for _ in 0..24 {
+        py += people.alive_count() as f64 / 12.0;
+        let needs = hs.step_month(&mut ctx, &mut people);
+        for n in needs.iter().filter(|n| n.service == svc) {
+            *by.entry(n.condition.0).or_insert(0.0) += 1.0;
+        }
+        let res: Vec<_> = needs.iter().map(|n| answer(Care::All, n)).collect();
+        hs.apply_results(&mut ctx, &mut people, &needs, &res);
+        ctx.advance();
+    }
+    for (c, n) in by {
+        eprintln!("code {:>4} {:<40} {:.3}", c, hs_health::api::condition_name(hs_core::care::ConditionCode(c)), n / py);
+    }
+}
+
+/// Mean added death probability if forgone, by service line and urgency, over all needs raised.
+#[test]
+#[ignore]
+fn forgone_hazard_report() {
+    let ps = params();
+    let mut ctx = ctx_for(3, "baseline_us", ps.clone());
+    let mut people = population(60_000, 3);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    let mut by: std::collections::BTreeMap<String, (f64, f64, f64)> = Default::default();
+    for _ in 0..24 {
+        let needs = hs.step_month(&mut ctx, &mut people);
+        for n in &needs {
+            let e = by.entry(format!("{:?}/{:?}", n.service, n.urgency)).or_default();
+            e.0 += 1.0;
+            e.1 += n.consequence_if_forgone.added_mortality_hazard as f64;
+            e.2 += n.consequence_if_forgone.added_mortality_hazard.clamp(0.0, 1.0) as f64 * (n.consequence_if_forgone.added_mortality_hazard > 0.01) as u8 as f64;
+        }
+        let res: Vec<_> = needs.iter().map(|n| answer(Care::All, n)).collect();
+        hs.apply_results(&mut ctx, &mut people, &needs, &res);
+        ctx.advance();
+    }
+    for (k, (n, m, hi)) in by {
+        eprintln!("{k:<40} n {n:>8.0} mean added mortality {:.5}  share>1% {:.3}", m / n, hi / n.max(1.0) / (m / n).max(1e-9) * (m / n));
+    }
+}
+
+/// Needs per person-year by service line match demand at full access: realized survey utilisation
+/// divided by one minus the unmet share (`health.utilization.*`).
+#[test]
+fn needs_per_person_year_match_utilization_targets() {
+    use hs_core::care::ServiceLine;
+    let ps = params();
+    let (rate, _, _, _) = needs_per_py(60_000, 24, 5);
+    let mut total_target = 0.0;
+    for s in ServiceLine::ALL {
+        let slug = s.slug();
+        let (Some(r), Some(u)) = (ps.try_get(&format!("health.utilization.realized.{slug}")), ps.try_get(&format!("health.utilization.unmet_share.{slug}"))) else { continue };
+        let target = r / (1.0 - u);
+        total_target += target;
+        let ratio = rate[s.index()] / target;
+        // Lines that are mostly one chronic row per month or very rare are looser.
+        let (lo, hi) = if target < 0.01 { (0.3, 3.0) } else { (0.6, 1.6) };
+        assert!((lo..=hi).contains(&ratio), "{slug}: {:.3} needs per person-year against a target of {:.3}", rate[s.index()], target);
+    }
+    assert!(total_target > 10.0);
+}

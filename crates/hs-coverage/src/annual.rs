@@ -36,12 +36,9 @@ impl Coverage {
         let first = !self.started_employers;
         self.started_employers = true;
         self.employers_annual(ctx, people, ents, first && false);
-        if std::env::var("HS_COV_DEBUG").is_ok() { eprintln!("[cov] after employers_annual offering {}", self.employers.iter().filter(|r| r.e.offers_coverage()).count()); }
         self.search_all(ctx, people, ents);
-        if std::env::var("HS_COV_DEBUG").is_ok() { eprintln!("[cov] after search offering {}", self.employers.iter().filter(|r| r.e.offers_coverage()).count()); }
         self.donations(ctx, people, ents);
         self.open_enrollment(ctx, people, ents);
-        self.debug_dump(ctx, people);
         self.stat_year = crate::Stats::default();
     }
 
@@ -188,58 +185,5 @@ impl Coverage {
                 Some(hs_market_api::PublicProgram::Medicaid | hs_market_api::PublicProgram::SinglePayer | hs_market_api::PublicProgram::Backstop | hs_market_api::PublicProgram::OtherDirect)
             )
         })
-    }
-}
-
-impl Coverage {
-    /// Temporary diagnostic.
-    pub(crate) fn debug_dump(&self, ctx: &Ctx, people: &People) {
-        if std::env::var("HS_COV_DEBUG").is_err() { return; }
-        let now = ctx.month;
-        let mut bands = [[0u32; 8]; 3];
-        let mut offered = (0u32, 0u32);
-        let mut assets: Vec<f64> = Vec::new();
-        for id in people.alive_ids() {
-            let a = people.age_years(id, now);
-            let b = if a < 19 { 0 } else if a < 65 { 1 } else { 2 };
-            let i = id.idx();
-            bands[b][0] += 1;
-            if people.is_insured(id, now) { bands[b][1] += 1; }
-            match self.pc.source[i] {
-                Source::Employer(_) => bands[b][2] += 1,
-                Source::Individual => bands[b][3] += 1,
-                Source::Dependent(_) => bands[b][4] += 1,
-                Source::None => bands[b][5] += 1,
-                _ => bands[b][6] += 1,
-            }
-            if people.active_holdings(id, now).any(|h| self.products[h.product.idx()].program() == Some(hs_market_api::PublicProgram::Medicaid)) { bands[b][7] += 1; }
-            if b == 1 { assets.push(people.assets[i].dollars()); if people.employer(id).is_some() { offered.0 += 1; if matches!(self.pc.source[i], Source::Employer(_)) { offered.1 += 1; } } }
-        }
-        assets.sort_by(|a, b| a.total_cmp(b));
-        eprintln!("[cov {:?}] bands(total,insured,emp,indiv,dep,none,other,medicaid) {:?} employed adults {:?} median assets {:.0}", now, bands, offered, assets.get(assets.len() / 2).copied().unwrap_or(0.0));
-        let mut shown = 0;
-        let mut offered_n = 0; let mut enrolled_n = 0; let mut waiting = 0; let mut hrs = 0;
-        for id in people.alive_ids() {
-            let Some(e) = people.employer(id) else { continue };
-            let Some(rec) = self.employers.get(e.idx()) else { continue };
-            if !rec.e.offers_coverage() || people.age_years(id, now) < 19 { continue }
-            offered_n += 1;
-            if matches!(self.pc.source[id.idx()], Source::Employer(_)) { enrolled_n += 1; continue }
-            if self.in_waiting_period(people, id) { waiting += 1; }
-            if (people.hours_per_week[id.idx()] as f64) < self.p.esi_min_offer_hours { hrs += 1; }
-            if shown < 3 && std::env::var("HS_COV_DEBUG2").is_ok() && people.age_years(id, now) >= 50 { eprintln!("[risk] ---- {id:?}"); }
-            if shown < 3 && self.pc.source[id.idx()] == Source::None && !self.in_waiting_period(people, id) {
-                shown += 1;
-                let unit = self.unit_of(people, id, now);
-                eprintln!("[cov] unenrolled offered worker {id:?} age {} income {:.0} assets {:.0} src {:?} hours {} tenure {} class {}", people.age_years(id, now), unit.income, unit.assets, self.pc.source[id.idx()], people.hours_per_week[id.idx()], people.job_tenure_months[id.idx()], people.risk_class[id.idx()]);
-                for o in self.options_for(ctx, people, &unit, Occasion::Open).iter().take(6) { eprintln!("      opt {} gross {:.0} person {:.0} cost {:.0}", o.name, o.gross, o.person, o.cost); }
-            }
-        }
-        eprintln!("[cov] offered adults {offered_n} enrolled {enrolled_n} waiting {waiting} low-hours {hrs}");
-        let offering = self.employers.iter().filter(|r| r.e.offers_coverage()).count();
-        let mut bandc = [[0u32; 2]; 5];
-        for r in &self.employers { let b = r.e.size_band.index(); bandc[b][0] += 1; if r.e.offers_coverage() { bandc[b][1] += 1; } }
-        eprintln!("[cov] band(total,offering) {:?} sample head {:?}", bandc, self.employers.iter().enumerate().take(8).map(|(k, r)| (r.e.workforce.headcount, self.workers.get(k).map_or(0, |w| w.len()))).collect::<Vec<_>>());
-        eprintln!("[cov] employers {} offering {} ", self.employers.len(), offering);
     }
 }

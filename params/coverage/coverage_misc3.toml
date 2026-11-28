@@ -61,6 +61,36 @@ evidence = "assumption"
 note = "People expect their own cost to differ from the average by this share of its true difference; 1 means perfect foresight."
 
 [[param]]
+key = "coverage.choice.cash_price_multiple"
+value = 1.3
+low = 1.0
+high = 2.0
+unit = "x negotiated private price"
+source = "Anderson 2007 and Reinhardt 2006 (uninsured self-pay prices exceed negotiated insurer prices; hospital list prices several times Medicare)"
+evidence = "estimated"
+note = "What an uninsured person is billed for a unit of care relative to an insured person with a typical network."
+
+[[param]]
+key = "coverage.fin.premium_income_share"
+value = 0.15
+low = 0.05
+high = 0.3
+unit = "share of income"
+source = "KFF and Census: households spend about 5-15% of income on insurance premiums and out-of-pocket care; the budget is a guess"
+evidence = "assumption"
+note = "Share of household income that goes to premiums out of current consumption before savings or credit are touched."
+
+[[param]]
+key = "coverage.fin.oop_income_share"
+value = 0.08
+low = 0.02
+high = 0.2
+unit = "share of income per year"
+source = "BLS Consumer Expenditure Survey: health care is about 8% of household spending; the budget share is a guess"
+evidence = "assumption"
+note = "Share of annual household income that can go to medical bills out of current consumption before savings are used."
+
+[[param]]
 key = "coverage.adj.overhead_share"
 value = 0.6
 low = 0.3

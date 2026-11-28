@@ -116,6 +116,8 @@ pub struct ChronParams {
     pub mort: [f32; 3],
     /// Multiplier on `mort` when untreated.
     pub mort_unctrl: f32,
+    /// Months over which the untreated excess builds up after treatment lapses.
+    pub mort_ramp: f32,
     /// Exponent of the age gradient of the excess hazard: `(age / 70)^e`, age held at 30..=100.
     pub mort_age_exp: f32,
     /// Sensitivity of the hazard to care quality (hazard x kq x (q_ref - q)).
@@ -179,6 +181,7 @@ impl ChronParams {
             remit_unctrl: ld.opt(&p("remit_uncontrolled_annual"), 0.0) / 12.0,
             mort: arr("excess_mortality_annual", 1.0 / 12.0, false),
             mort_unctrl: ld.opt(&p("excess_mortality_untreated_mult"), 1.0),
+            mort_ramp: ld.opt(&p("excess_mortality_ramp_months"), 6.0),
             mort_age_exp: ld.opt(&p("excess_mortality_age_exponent"), 0.0),
             kq: ld.opt(&p("quality_sensitivity"), 0.0),
             dis: arr("disability", 1.0, true),
@@ -222,7 +225,9 @@ impl Params {
         } else if treated {
             base * (1.0 + (m - 1.0) * 0.5)
         } else {
-            base * m
+            // Treatment that lapsed recently has not yet lost its protection: the excess builds up over `mort_ramp` months.
+            let lapse = if s.dx() { (s.a.saturating_sub(cp.grace) as f32 / cp.mort_ramp.max(0.5)).clamp(0.0, 1.0) } else { 1.0 };
+            base * (1.0 + (m - 1.0) * lapse)
         };
         // Counterfactual: the same person if the care had been received in time (diagnosed, treated,
         // with the population's chance of control). Only a recorded care failure (`b > 0`: a forgone
@@ -278,6 +283,8 @@ impl Params {
     pub(crate) fn step_chronic(&self, a: &mut Args) {
         let mut d = Draws::new(a.clk, a.who.id, salt::CVD ^ 0x100);
         let now = a.clk.month;
+        // Monitoring visits of several conditions are one visit in practice: one per service line and month.
+        let mut monitored = 0u32;
         for cp in self.chron.iter() {
             let spec = cp.spec();
             let ci = spec.cond.idx();
@@ -338,7 +345,10 @@ impl Params {
                 let lines = spec.primary[st.min(2)];
                 if phase == 0 && !lines.is_empty() {
                     let ep = a.ph.new_episode(a.who.id);
-                    let c = self.maintenance_consequence(cp, &s, a.who);
+                    let mut c = self.maintenance_consequence(cp, &s, a.who);
+                    // One missed month of treatment is not a year without it: dialysis can kill within weeks, a missed fill or visit rarely does.
+                    let cap = if lines.iter().any(|(l, _)| *l == S::Dialysis) { 0.35 } else { 0.02 };
+                    c.added_mortality_hazard = c.added_mortality_hazard.min(cap);
                     for (svc, rel) in lines {
                         if *rel <= 0.0 {
                             continue;
@@ -349,7 +359,8 @@ impl Params {
                 }
                 for (i, (svc, min_stage)) in spec.monitor.iter().enumerate().take(4) {
                     let iv = cp.mon_interval[i] as u32;
-                    if iv > 0 && s.stage >= *min_stage && (s.months as u32 + a.ph.stagger as u32 + i as u32 * 5).is_multiple_of(iv) {
+                    if iv > 0 && s.stage >= *min_stage && monitored & (1 << svc.index()) == 0 && (s.months as u32 + a.ph.stagger as u32 + i as u32 * 5).is_multiple_of(iv) {
+                        monitored |= 1 << svc.index();
                         let ep = a.ph.new_episode(a.who.id);
                         let c = cons(0.0, 0.0, 0.0, 1.0 + (cp.cost_unctrl - 1.0) * 0.1);
                         a.e.need(a.who, now, ep, spec.cond.code(), *svc, Urgency::Maintenance, 1.0, true, 3, c);

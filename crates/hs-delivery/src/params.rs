@@ -23,7 +23,7 @@ macro_rules! group {
 
 group!(
     /// `delivery.scale.*`
-    ScaleP, "scale", { market_population, min_people_per_agent, capacity_slack });
+    ScaleP, "scale", { market_population, min_people_per_agent });
 group!(
     /// `delivery.region.*`
     RegionP, "region", { urbanicity_mean, urbanicity_sd, dominance_mean, dominance_sd, rural_urbanicity_below,
@@ -91,6 +91,10 @@ group!(
 pub struct ServiceParams {
     /// Units demanded per 1000 people per month.
     pub demand_per_1000: f64,
+    /// Units of capacity per 1000 people per month, at national average supply density.
+    pub supply_per_1000: f64,
+    /// Supply density of the most rural region relative to the most urban one.
+    pub rural_ratio: f64,
     /// Non-labour marginal cost per unit (USD).
     pub nonlabor: f64,
     /// Support labour per unit of capacity (USD, wage indexed).
@@ -222,6 +226,8 @@ impl DeliveryParams {
                 let k = |f: &str| p.get(&format!("delivery.service.{}.{f}", s.slug()));
                 ServiceParams {
                     demand_per_1000: k("demand_per_1000_month"),
+                    supply_per_1000: k("supply_per_1000_month"),
+                    rural_ratio: k("rural_supply_ratio"),
                     nonlabor: k("nonlabor_cost"),
                     support: k("support_labor_cost"),
                     capital: k("capital_cost_month"),

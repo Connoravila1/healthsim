@@ -293,8 +293,8 @@ note = "Transfers between insurers."
 [[param]]
 key = "coverage.fpl.single_dollars"
 value = 15650
-low = 15650
-high = 15650
+low = 12000
+high = 17000
 unit = "USD"
 source = "HHS 2025 poverty guidelines, 48 states"
 evidence = "measured"
@@ -303,8 +303,8 @@ note = "Federal poverty level for one person."
 [[param]]
 key = "coverage.fpl.per_additional_dollars"
 value = 5500
-low = 5500
-high = 5500
+low = 4000
+high = 6000
 unit = "USD"
 source = "HHS 2025 poverty guidelines"
 evidence = "measured"

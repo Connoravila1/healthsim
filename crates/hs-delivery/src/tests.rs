@@ -371,6 +371,7 @@ fn insolvent_provider_exits() {
     let id = w.first_of(ProviderType::IndependentPractice).expect("a practice");
     w.ents.get_mut(id).capital = Money::from_whole_dollars(-50_000_000);
     w.d.provider_mut(id).unwrap().loss_years = 5;
+    w.d.provider_mut(id).unwrap().rescued = true;
     for _ in 0..14 {
         w.month();
     }
@@ -485,49 +486,77 @@ fn margin_world(seed: u64) -> World {
     world_with(Policy::default(), 3, 6000, supply, seed)
 }
 
-#[test]
-fn exp_diag() {
-    for seed in [7, 8, 9] {
-        let mut w = margin_world(seed);
+
+fn margin_pool(seeds: &[u64]) -> BTreeMap<ProviderType, Vec<f64>> {
+    let mut all: BTreeMap<ProviderType, Vec<f64>> = BTreeMap::new();
+    for seed in seeds {
+        let mut w = margin_world(*seed);
         run_months(&mut w, 11);
         for (t, v) in margins_by_type(&w) {
-            println!("seed {seed} {:>26} n {:3} median {:+.3} p10 {:+.3} p90 {:+.3} neg {:.2}", t.slug(), v.len(), median(&v), v[v.len() / 10], v[v.len() * 9 / 10], v.iter().filter(|m| **m < 0.0).count() as f64 / v.len() as f64);
+            all.entry(t).or_default().extend(v);
         }
+    }
+    for v in all.values_mut() {
+        v.sort_by(|a, b| a.partial_cmp(b).expect("finite margin"));
+    }
+    all
+}
+
+#[test]
+fn year_one_margins_by_type_are_in_published_bands() {
+    let m = margin_pool(&[7, 8, 9]);
+    let med = |t: ProviderType| median(&m[&t]);
+    let neg = |t: ProviderType| m[&t].iter().filter(|x| **x < 0.0).count() as f64 / m[&t].len() as f64;
+    // AHA/KFF: median community hospital operating margin a few percent.
+    assert!((0.0..=0.09).contains(&med(ProviderType::CommunityHospital)), "community hospital {}", med(ProviderType::CommunityHospital));
+    // MGMA: independent practices near breakeven to single digits.
+    assert!((-0.08..=0.10).contains(&med(ProviderType::IndependentPractice)), "independent practice {}", med(ProviderType::IndependentPractice));
+    assert!((-0.03..=0.12).contains(&med(ProviderType::GroupPractice)), "group practice {}", med(ProviderType::GroupPractice));
+    // ASC Association: ambulatory surgery centers are profitable.
+    assert!((0.02..=0.25).contains(&med(ProviderType::AmbulatorySurgeryCenter)), "asc {}", med(ProviderType::AmbulatorySurgeryCenter));
+    // Rural hospitals earn less and a meaningful share lose money (Sheps: about 40%).
+    if let Some(v) = m.get(&ProviderType::CriticalAccessHospital) {
+        assert!(v.len() >= 5);
+        assert!(neg(ProviderType::CriticalAccessHospital) >= 0.25, "rural losing share {}", neg(ProviderType::CriticalAccessHospital));
+    }
+    // Every type is below a 30% median margin and nothing is wildly insolvent on average.
+    for (t, v) in m.iter().filter(|(_, v)| v.len() >= 5) {
+        assert!(median(v) < 0.30, "{t:?} median {}", median(v));
+        assert!(neg(*t) < 0.75, "{t:?} loses money in {:.0}% of cases", neg(*t) * 100.0);
     }
 }
 
 #[test]
-fn exp_closures() {
-    let mut w = margin_world(7);
-    let mut prev = (0.0, 0.0, 0.0);
-    for m in 0..36 {
-        run_months(&mut w, 1);
-        let c = (w.ctx.sink.counter(metrics::CLOSURES), w.ctx.sink.counter(metrics::DISTRESSED_SALES), w.ctx.sink.counter(metrics::MERGERS));
-        if m >= 10 && m <= 26 || c.0 > prev.0 + 2.0 {
-            let mut mg = margins_by_type(&w);
-            let ip = mg.remove(&ProviderType::IndependentPractice).unwrap_or_default();
-            println!("month {m} providers {} closures +{} distressed +{} mergers +{} indep-practice books median {:+.3} (n {})", w.d.provider_count(), c.0 - prev.0, c.1 - prev.1, c.2 - prev.2, if ip.is_empty() { 0.0 } else { median(&ip) }, ip.len());
-        }
-        prev = c;
-    }
+fn closures_are_rare_and_practices_leave_by_acquisition() {
+    let mut w = margin_world(8);
+    let start = w.d.provider_count() as f64;
+    run_months(&mut w, 36);
+    let closures = w.ctx.sink.counter(metrics::CLOSURES);
+    let sales = w.ctx.sink.counter(metrics::DISTRESSED_SALES);
+    assert!(closures / start / 3.0 < 0.06, "closures {closures} of {start}");
+    assert!(sales > closures, "distressed sales {sales} should exceed closures {closures}");
+    let hospitals = w.d.providers.iter().flatten().filter(|p| p.ptype.is_hospital()).count() as f64;
+    let hospitals_closed = w.d.providers.iter().flatten().filter(|p| p.ptype.is_hospital() && !p.active).count() as f64;
+    assert!(hospitals_closed / hospitals / 3.0 < 0.05, "hospital closures {hospitals_closed} of {hospitals}");
 }
 
 #[test]
-fn exp_hosp() {
-    let mut w = margin_world(7);
-    run_months(&mut w, 11);
-    let mut v: Vec<(f64, String)> = vec![];
-    for p in w.d.providers_iter().filter(|p| p.ptype == ProviderType::CommunityHospital) {
-        let rev = p.books.revenue.dollars();
-        let (mut ut, mut cw) = (0.0f64, 0.0f64);
-        for s in ServiceLine::ALL.iter().copied().filter(|s| p.offers(*s)) {
-            let c = p.services[s.index()].phys_cap as f64;
-            ut += p.services[s.index()].year_units as f64 / (11.0 * p.services[s.index()].cap.max(1e-6) as f64) * c;
-            cw += c;
-        }
-        let ed = &p.services[ServiceLine::Emergency.index()];
-        v.push(((rev - p.books.costs().dollars()) / rev.max(1.0), format!("region {} margin {:+.2} util {:.2} rev {:.1}M labor {:.1}M cap {:.1}M nonl {:.1}M int {:.1}M admin {:.1}M baddebt {:.2}M ed_cap {:.1} ed_fill {:.2} system {:?} own {:?}", p.home.0, (rev - p.books.costs().dollars()) / rev.max(1.0), ut / cw, rev / 1e6, p.books.labor.dollars() / 1e6, p.books.capital.dollars() / 1e6, p.books.nonlabor.dollars() / 1e6, p.books.interest.dollars() / 1e6, p.books.admin.dollars() / 1e6, p.books.bad_debt.dollars() / 1e6, ed.phys_cap, crate::finance::staff_factor(&w.d, p, ServiceLine::Emergency), p.system.is_some(), p.ownership)));
+fn capacity_follows_supply_per_capita_not_demand() {
+    let w = margin_world(7);
+    for s in ServiceLine::ALL.iter().copied() {
+        let sup: f64 = w.d.regions.iter().map(|r| r.supply[s.index()]).sum();
+        let cap: f64 = w.d.providers_iter().filter(|p| p.services[s.index()].offered).map(|p| p.services[s.index()].phys_cap as f64).sum();
+        assert!(sup > 0.0);
+        assert!((cap / sup - 1.0).abs() < 0.2, "{s:?}: capacity {cap:.1} vs supply {sup:.1}");
     }
-    v.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-    for (_, l) in v { println!("{l}"); }
+    // Rural primary care is tighter per capita than urban.
+    let pc = |r: usize| w.d.regions[r].supply[ServiceLine::PrimaryCare.index()] / w.d.regions[r].sim_pop as f64;
+    assert!(pc(2) < pc(0));
+    // Small samples still cover every line in every region (pooled supply).
+    let small = world_with(Policy::default(), 20, 150, vec![], 5);
+    for s in ServiceLine::ALL.iter().copied() {
+        for r in 0..20 {
+            assert!(!small.d.providers(RegionId(r), s).is_empty(), "{s:?} has no provider in region {r}");
+        }
+    }
 }

@@ -134,6 +134,8 @@ pub struct RegionState {
     pub bench: [f64; N],
     /// Estimated demand, units per month (sim scale).
     pub demand: [f64; N],
+    /// Capacity density of the region's supply, units per month (sim scale), before provider-level sizing.
+    pub supply: [f64; N],
     /// Last year's regional mean unit price by payer (USD), the substitutes' price in bargaining.
     pub payer_price: BTreeMap<PayerKey, [f64; N]>,
     /// Public share of enrollment.

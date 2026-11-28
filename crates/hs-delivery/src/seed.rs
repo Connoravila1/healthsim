@@ -7,9 +7,12 @@
 //! 100,000 (`delivery.type.*.agents_per_100k`) are multiplied by the represented
 //! population, by an urbanicity skew, and thinned so each agent serves at least
 //! `scale.min_people_per_agent` simulated people on average. Each service line's capacity
-//! is the regional demand estimate (`demand_per_1000_month` x simulated people) times
-//! `scale.capacity_slack`, split among the types present by their relative volume weights
-//! and among a type's agents by lognormal size draws.
+//! is the region's supply (`supply_per_1000_month` x simulated people, from clinician, bed,
+//! station and pharmacy counts per capita, tilted toward urban regions by `rural_supply_ratio`),
+//! split among the types present by their relative volume weights and among a type's agents by
+//! lognormal size draws. Capacity does not depend on how many agents a thin sample carries.
+//! Every service line is given at least one provider type in every region, so that small
+//! samples do not manufacture shortages.
 //!
 //! # Hospital systems
 //! A region with dominance `d` places `d x max_dominant_share` of its hospitals (the largest)
@@ -252,6 +255,17 @@ fn stoch_round(x: f64, u: f64) -> usize {
     (f + if u < x - f { 1.0 } else { 0.0 }) as usize
 }
 
+/// Capacity of a region's supply per service line (units per month): national density per capita,
+/// scaled by how supply density falls with rurality for the line.
+pub(crate) fn supply_units(p: &DeliveryParams, urbanicity: f64, sim_pop: u32) -> [f64; N] {
+    std::array::from_fn(|s| {
+        let sp = &p.svc[s];
+        let r = sp.rural_ratio.clamp(0.05, 1.0);
+        let tilt = (r + (1.0 - r) * urbanicity.clamp(0.0, 1.0)) / (r + (1.0 - r) * p.region.urbanicity_mean);
+        sim_pop as f64 * sp.supply_per_1000 / 1000.0 * tilt
+    })
+}
+
 /// Seed the initial market (see the module docs).
 pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &mut Enterprises) {
     let policy = ctx.policy().clone();
@@ -295,6 +309,7 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
         for s in ServiceLine::ALL.iter().copied() {
             demand[s.index()] = sim_pop as f64 * d.p.svc[s.index()].demand_per_1000 / 1000.0;
         }
+        let supply = supply_units(&d.p, urb as f64, sim_pop);
         d.regions.push(RegionState {
             id: rid,
             sim_pop,
@@ -312,13 +327,37 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
             avg_ac: [0.0; N],
             bench: [0.0; N],
             demand,
+            supply,
             payer_price: BTreeMap::new(),
             public_share: 0.4,
         });
     }
 
+    let mut pool = [[0.0f64; N]; ProviderType::COUNT];
     for r in 0..nreg {
-        seed_region(d, ctx, ents, r);
+        let p = seed_region(d, ctx, ents, r);
+        for (a, b) in pool.iter_mut().zip(p.iter()) {
+            for s in 0..N {
+                a[s] += b[s];
+            }
+        }
+    }
+    // Virtual care is pooled across regions: regions without a virtual provider add their share to those that exist.
+    for t in ProviderType::ALL.iter().copied().filter(|t| t.is_virtual()) {
+        for s in 0..N {
+            let ids: Vec<usize> = d.providers.iter().enumerate().filter(|(_, p)| p.as_ref().is_some_and(|p| p.ptype == t && p.services[s].offered)).map(|(i, _)| i).collect();
+            let total: f64 = ids.iter().map(|i| d.providers[*i].as_ref().map_or(0.0, |p| p.services[s].phys_cap as f64)).sum();
+            if ids.is_empty() || total <= 0.0 || pool[t.index()][s] <= 0.0 {
+                continue;
+            }
+            for i in ids {
+                if let Some(p) = d.providers[i].as_mut() {
+                    let w = p.services[s].phys_cap as f64 / total;
+                    p.services[s].phys_cap += (pool[t.index()][s] * w) as f32;
+                    p.services[s].cap = p.services[s].phys_cap;
+                }
+            }
+        }
     }
     d.rebuild_index();
     // Clinician pools from the demand the providers generate, then costs at the pool's wages.
@@ -350,14 +389,17 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
 }
 
 /// Create the providers of one region and assign systems.
-fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize) {
+/// Returns the capacity (per virtual type and line) that the region's share of virtual care adds to the pooled
+/// virtual providers elsewhere, when it has none of its own.
+fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize) -> [[f64; N]; ProviderType::COUNT] {
+    let mut pool = [[0.0f64; N]; ProviderType::COUNT];
     let rid = RegionId::from_idx(r);
     let (urb, dom, sim_pop, market_pop, ratio) = {
         let reg = &d.regions[r];
         (reg.urbanicity as f64, reg.dominance as f64, reg.sim_pop, reg.market_pop, reg.ratio)
     };
     if sim_pop == 0 {
-        return;
+        return pool;
     }
     let mut rng = ctx.rng_at(StreamKind::Population, 0x5245_0000 + r as u64, 0, 2);
     // Expected agents per type.
@@ -392,6 +434,21 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
     }
     if counts[ProviderType::IndependentPractice.index()] + counts[ProviderType::GroupPractice.index()] == 0 {
         counts[ProviderType::GroupPractice.index()] = 1;
+    }
+    // Every service line needs a provider type in the region (pooled supply for small samples).
+    for s in ServiceLine::ALL.iter().copied() {
+        let covered = ProviderType::ALL.iter().any(|t| counts[t.index()] > 0 && d.p.share[t.index()][s.index()] > 0.0);
+        if covered || d.regions[r].supply[s.index()] <= 0.0 {
+            continue;
+        }
+        let best = ProviderType::ALL
+            .iter()
+            .copied()
+            .filter(|t| !t.is_virtual() && n_exp[t.index()] > 0.0 && d.p.share[t.index()][s.index()] > 0.0)
+            .max_by(|a, b| (d.p.share[a.index()][s.index()] * n_exp[a.index()]).total_cmp(&(d.p.share[b.index()][s.index()] * n_exp[b.index()])));
+        if let Some(t) = best {
+            counts[t.index()] = 1;
+        }
     }
     // Draw each agent's attributes.
     struct Draft {
@@ -488,7 +545,7 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
     let present: Vec<bool> = counts.iter().map(|c| *c > 0).collect();
     let mut wsum = [0.0f64; N];
     for t in ProviderType::ALL {
-        if present[t.index()] {
+        if present[t.index()] || t.is_virtual() {
             for s in 0..N {
                 wsum[s] += d.p.share[t.index()][s];
             }
@@ -498,13 +555,20 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
     for dr in &drafts {
         size_sum[dr.t.index()] += dr.size;
     }
-    let demand = d.regions[r].demand;
+    let supply = d.regions[r].supply;
+    for t in ProviderType::ALL.iter().copied().filter(|t| t.is_virtual() && !present[t.index()]) {
+        for s in 0..N {
+            if wsum[s] > 0.0 {
+                pool[t.index()][s] += supply[s] * d.p.share[t.index()][s] / wsum[s];
+            }
+        }
+    }
     for dr in &drafts {
         let mut caps = [0.0f32; N];
         for s in 0..N {
             let w = d.p.share[dr.t.index()][s];
-            if w > 0.0 && wsum[s] > 0.0 && demand[s] > 0.0 {
-                caps[s] = (demand[s] * d.p.scale.capacity_slack * (w / wsum[s]) * dr.size / size_sum[dr.t.index()]) as f32;
+            if w > 0.0 && wsum[s] > 0.0 && supply[s] > 0.0 {
+                caps[s] = (supply[s] * (w / wsum[s]) * dr.size / size_sum[dr.t.index()]) as f32;
             }
         }
         let np = NewProvider {
@@ -523,4 +587,5 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
         };
         found_provider(d, ctx, ents, np, false);
     }
+    pool
 }

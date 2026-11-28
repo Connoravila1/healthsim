@@ -243,6 +243,18 @@ pub mod code {
     /// Diabetic foot ulcer.
     pub const DIABETIC_FOOT: ConditionCode = ConditionCode(132);
     /// First prevention-programme code (see [`crate::prevention::Intervention`]).
+    /// Undifferentiated emergency visit.
+    pub const GENERAL_ED: ConditionCode = ConditionCode(133);
+    /// Symptom work-up (visit, imaging, labs).
+    pub const GENERAL_WORKUP: ConditionCode = ConditionCode(134);
+    /// Surgery not tied to a modelled condition.
+    pub const GENERAL_SURGERY: ConditionCode = ConditionCode(135);
+    /// Hospital admission not tied to a modelled condition.
+    pub const GENERAL_ADMISSION: ConditionCode = ConditionCode(136);
+    /// Specialty drug for a condition not modelled.
+    pub const GENERAL_SPECIALTY_RX: ConditionCode = ConditionCode(137);
+    /// Acute generic prescription not tied to a modelled condition.
+    pub const GENERAL_RX: ConditionCode = ConditionCode(138);
     pub const PREVENTION_BASE: u16 = 200;
 }
 
@@ -271,6 +283,8 @@ pub mod salt {
     pub const PREG: u32 = 10;
     /// Dementia, osteoarthritis, back pain.
     pub const AGING: u32 = 11;
+    /// Undifferentiated care.
+    pub const GENERAL: u32 = 13;
     /// Pandemic infection.
     pub const PANDEMIC: u32 = 12;
     /// Outcome of the care for an acute episode (apply step).

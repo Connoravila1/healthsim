@@ -134,7 +134,7 @@ fn run_it(s: &Scenario, base: &hs_core::params::ParamSet, o: &Opts) -> Result<(V
         true
     };
     if !quiet {
-        eprintln!("{}: {} runs of {} people, {} warm-up + {} measured years", s.name, s.runs, s.population_size, s.warmup_years, s.years);
+        eprintln!("{}: {} runs of {} people in {} regions (scenario asks for {}), {} warm-up + {} measured years", s.name, s.runs, s.population_size, hs_sim::effective_regions(s), s.regions, s.warmup_years, s.years);
     }
     run_scenario(s, base, &opts, &progress).map_err(|e| e.to_string())
 }

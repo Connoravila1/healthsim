@@ -90,7 +90,9 @@ impl Coverage {
         self.started_employers = true;
         self.refresh_counts(people, now);
         // The initial coverage state.
+        self.initial_pass = true;
         self.open_enrollment(ctx, people, ents);
+        self.initial_pass = false;
         self.refresh_counts(people, now);
         self.started = true;
     }

@@ -4,9 +4,9 @@
 
 [[param]]
 key = "health.ltc.frailty_threshold.l1"
-value = 0.4
-low = 0.24
-high = 0.64
+value = 0.76
+low = 0.456
+high = 1.0
 unit = "frailty index"
 source = "none; guess"
 evidence = "assumption"
@@ -14,9 +14,9 @@ note = "Frailty at which a dependency level begins."
 
 [[param]]
 key = "health.ltc.frailty_threshold.l2"
-value = 0.55
-low = 0.33
-high = 0.88
+value = 0.86
+low = 0.516
+high = 1.0
 unit = "frailty index"
 source = "none; guess"
 evidence = "assumption"
@@ -24,8 +24,8 @@ note = "Frailty at which a dependency level begins."
 
 [[param]]
 key = "health.ltc.frailty_threshold.l3"
-value = 0.7
-low = 0.42
+value = 0.96
+low = 0.576
 high = 1.0
 unit = "frailty index"
 source = "none; guess"
@@ -44,9 +44,9 @@ note = "Minimum dependency level by dementia stage."
 
 [[param]]
 key = "health.ltc.dementia_min_level.s2"
-value = 2.0
-low = 1
-high = 3
+value = 1.0
+low = 0
+high = 2
 unit = "level 0..3"
 source = "none; guess"
 evidence = "assumption"
@@ -54,8 +54,8 @@ note = "Minimum dependency level by dementia stage."
 
 [[param]]
 key = "health.ltc.dementia_min_level.s3"
-value = 3.0
-low = 2
+value = 2.0
+low = 1
 high = 3
 unit = "level 0..3"
 source = "none; guess"
@@ -94,9 +94,9 @@ note = "Care-days of long-term support per month by level."
 
 [[param]]
 key = "health.ltc.forgone_annual_mortality.l1"
-value = 0.01
-low = 0.006
-high = 0.016
+value = 0.002
+low = 0.0012
+high = 0.0032
 unit = "per year"
 source = "none; guess"
 evidence = "assumption"
@@ -104,9 +104,9 @@ note = "Annual death probability from neglect if formal care is forgone and nobo
 
 [[param]]
 key = "health.ltc.forgone_annual_mortality.l2"
-value = 0.04
-low = 0.024
-high = 0.064
+value = 0.006
+low = 0.0036
+high = 0.0096
 unit = "per year"
 source = "none; guess"
 evidence = "assumption"
@@ -114,9 +114,9 @@ note = "Annual death probability from neglect if formal care is forgone and nobo
 
 [[param]]
 key = "health.ltc.forgone_annual_mortality.l3"
-value = 0.12
-low = 0.072
-high = 0.192
+value = 0.02
+low = 0.012
+high = 0.032
 unit = "per year"
 source = "none; guess"
 evidence = "assumption"

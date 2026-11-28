@@ -1,0 +1,1447 @@
+# healthsim health model parameters: health_utilization
+# Values marked 'estimated' are rounded from the cited source or fitted to it and should be
+# re-checked against the table before use in published results; 'assumption' has no source.
+
+[[param]]
+key = "health.utilization.realized.primary_care"
+value = 1.9
+low = 1.425
+high = 2.47
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.primary_care"
+value = 0.05
+low = 0.025
+high = 0.1
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.urgent_care"
+value = 0.29
+low = 0.2175
+high = 0.377
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.urgent_care"
+value = 0.04
+low = 0.02
+high = 0.08
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.emergency"
+value = 0.41
+low = 0.3075
+high = 0.533
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.emergency"
+value = 0.02
+low = 0.01
+high = 0.04
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.inpatient_medical"
+value = 0.057
+low = 0.04275
+high = 0.0741
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.inpatient_medical"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.inpatient_surgical"
+value = 0.029
+low = 0.02175
+high = 0.0377
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.inpatient_surgical"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.outpatient_surgery"
+value = 0.072
+low = 0.054
+high = 0.0936
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.outpatient_surgery"
+value = 0.06
+low = 0.03
+high = 0.12
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.imaging"
+value = 0.68
+low = 0.51
+high = 0.884
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.imaging"
+value = 0.06
+low = 0.03
+high = 0.12
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.lab"
+value = 1.35
+low = 1.0125
+high = 1.755
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.lab"
+value = 0.05
+low = 0.025
+high = 0.1
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.specialist_visit"
+value = 1.05
+low = 0.7875
+high = 1.365
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.specialist_visit"
+value = 0.08
+low = 0.04
+high = 0.16
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.oncology_chemotherapy"
+value = 0.003
+low = 0.00225
+high = 0.0039
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.oncology_chemotherapy"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.oncology_radiation"
+value = 0.0015
+low = 0.001125
+high = 0.00195
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.oncology_radiation"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.dialysis"
+value = 0.02
+low = 0.015
+high = 0.026
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.dialysis"
+value = 0.02
+low = 0.01
+high = 0.04
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.mental_health"
+value = 0.45
+low = 0.3375
+high = 0.585
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.mental_health"
+value = 0.15
+low = 0.075
+high = 0.3
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.substance_use"
+value = 0.12
+low = 0.09
+high = 0.156
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.substance_use"
+value = 0.3
+low = 0.15
+high = 0.6
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.maternity"
+value = 0.022
+low = 0.0165
+high = 0.0286
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.maternity"
+value = 0.03
+low = 0.015
+high = 0.06
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.neonatal"
+value = 0.0015
+low = 0.001125
+high = 0.00195
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.neonatal"
+value = 0.01
+low = 0.005
+high = 0.02
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.rehab"
+value = 0.4
+low = 0.3
+high = 0.52
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.rehab"
+value = 0.1
+low = 0.05
+high = 0.2
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.long_term_care"
+value = 0.12
+low = 0.09
+high = 0.156
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.long_term_care"
+value = 0.2
+low = 0.1
+high = 0.4
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.pharmacy_generic"
+value = 10.5
+low = 7.875
+high = 13.65
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.pharmacy_generic"
+value = 0.09
+low = 0.045
+high = 0.18
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.pharmacy_brand"
+value = 1.1
+low = 0.825
+high = 1.43
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.pharmacy_brand"
+value = 0.09
+low = 0.045
+high = 0.18
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.pharmacy_specialty"
+value = 0.08
+low = 0.06
+high = 0.104
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.pharmacy_specialty"
+value = 0.09
+low = 0.045
+high = 0.18
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.realized.telehealth"
+value = 0.08
+low = 0.06
+high = 0.104
+unit = "needs (encounters) per person-year, all ages"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Realized utilisation in surveys; one need is one encounter, fill, session-month or admission. Dialysis, long-term care and maternity count monthly or per-visit rows."
+
+[[param]]
+key = "health.utilization.unmet_share.telehealth"
+value = 0.05
+low = 0.025
+high = 0.1
+unit = "fraction of demand"
+source = "NHIS 2019 delayed or forgone care due to cost and other access barriers; MEPS access items; rounded"
+evidence = "estimated"
+note = "Share of the demand at full access that goes unmet in the data. Demand = realized / (1 - unmet_share)."
+
+[[param]]
+key = "health.utilization.age_target.primary_care.child"
+value = 2.2
+low = 1.54
+high = 3.08
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.primary_care.adult"
+value = 1.7
+low = 1.19
+high = 2.38
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.primary_care.senior"
+value = 3.0
+low = 2.1
+high = 4.2
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.specialist_visit.child"
+value = 0.3
+low = 0.21
+high = 0.42
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.specialist_visit.adult"
+value = 0.9
+low = 0.63
+high = 1.26
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.specialist_visit.senior"
+value = 2.0
+low = 1.4
+high = 2.8
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.emergency.child"
+value = 0.55
+low = 0.385
+high = 0.77
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.emergency.adult"
+value = 0.4
+low = 0.28
+high = 0.56
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.emergency.senior"
+value = 0.55
+low = 0.385
+high = 0.77
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.pharmacy_generic.child"
+value = 2.0
+low = 1.4
+high = 2.8
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.pharmacy_generic.adult"
+value = 9.5
+low = 6.65
+high = 13.3
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.utilization.age_target.pharmacy_generic.senior"
+value = 22.0
+low = 15.4
+high = 30.8
+unit = "needs per person-year (demand at full access)"
+source = "MEPS 2019 (AHRQ) utilisation per person; NAMCS/NHAMCS 2019; HCUP NIS/SASD 2019; rounded"
+evidence = "estimated"
+note = "Demand at full access for ages <18, 18-64, 65+."
+
+[[param]]
+key = "health.prevention.wellness_demand_share"
+value = 0.4
+low = 0.25
+high = 0.7
+unit = "fraction of adults"
+source = "NHIS annual checkup shares (about 60-70% of adults), rounded"
+evidence = "estimated"
+note = "Share who would take an annual wellness visit at full access."
+
+[[param]]
+key = "health.prevention.flu_demand_share"
+value = 0.3
+low = 0.15
+high = 0.55
+unit = "fraction"
+source = "CDC FluVaxView coverage (about 45-50%) less the share given in pharmacies and workplaces, which are not primary-care needs"
+evidence = "estimated"
+note = "Share who would take a flu vaccine each year as a primary-care visit at full access."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a0"
+value = 315.78947368
+low = 221.05263158
+high = 410.52631579
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a15"
+value = 347.36842105
+low = 243.15789474
+high = 451.57894737
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a25"
+value = 315.78947368
+low = 221.05263158
+high = 410.52631579
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a35"
+value = 284.21052632
+low = 198.94736842
+high = 369.47368421
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a45"
+value = 284.21052632
+low = 198.94736842
+high = 369.47368421
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a55"
+value = 284.21052632
+low = 198.94736842
+high = 369.47368421
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a65"
+value = 294.73684211
+low = 206.31578947
+high = 383.15789474
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a75"
+value = 347.36842105
+low = 243.15789474
+high = 451.57894737
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a85"
+value = 421.05263158
+low = 294.73684211
+high = 547.36842105
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.a95"
+value = 442.10526316
+low = 309.47368421
+high = 574.73684211
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Emergency visits not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.emergency_visits_per1000.male_ratio"
+value = 0.9
+low = 0.63
+high = 1.26
+unit = "ratio male/female"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a0"
+value = 333.33333333
+low = 233.33333333
+high = 433.33333333
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a15"
+value = 555.55555556
+low = 388.88888889
+high = 722.22222222
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a25"
+value = 666.66666667
+low = 466.66666667
+high = 866.66666667
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a35"
+value = 722.22222222
+low = 505.55555556
+high = 938.88888889
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a45"
+value = 777.77777778
+low = 544.44444444
+high = 1011.11111111
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a55"
+value = 833.33333333
+low = 583.33333333
+high = 1083.33333333
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a65"
+value = 888.88888889
+low = 622.22222222
+high = 1155.55555556
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a75"
+value = 888.88888889
+low = 622.22222222
+high = 1155.55555556
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a85"
+value = 777.77777778
+low = 544.44444444
+high = 1011.11111111
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.a95"
+value = 666.66666667
+low = 466.66666667
+high = 866.66666667
+unit = "per 1000 per year"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Visits for symptoms not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.symptom_workups_per1000.male_ratio"
+value = 0.8
+low = 0.56
+high = 1.12
+unit = "ratio male/female"
+source = "MEPS/NAMCS symptom-based visits, rounded"
+evidence = "assumption"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a0"
+value = 1.05263158
+low = 0.73684211
+high = 1.36842105
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a15"
+value = 4.21052632
+low = 2.94736842
+high = 5.47368421
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a25"
+value = 8.42105263
+low = 5.89473684
+high = 10.94736842
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a35"
+value = 10.52631579
+low = 7.36842105
+high = 13.68421053
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a45"
+value = 15.78947368
+low = 11.05263158
+high = 20.52631579
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a55"
+value = 23.15789474
+low = 16.21052632
+high = 30.10526316
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a65"
+value = 33.68421053
+low = 23.57894737
+high = 43.78947368
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a75"
+value = 42.10526316
+low = 29.47368421
+high = 54.73684211
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a85"
+value = 37.89473684
+low = 26.52631579
+high = 49.26315789
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.a95"
+value = 31.57894737
+low = 22.10526316
+high = 41.05263158
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Inpatient surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.inpatient_surgeries_per1000.male_ratio"
+value = 0.9
+low = 0.63
+high = 1.26
+unit = "ratio male/female"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a0"
+value = 3.15789474
+low = 2.21052632
+high = 4.10526316
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a15"
+value = 10.52631579
+low = 7.36842105
+high = 13.68421053
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a25"
+value = 16.84210526
+low = 11.78947368
+high = 21.89473684
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a35"
+value = 21.05263158
+low = 14.73684211
+high = 27.36842105
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a45"
+value = 27.36842105
+low = 19.15789474
+high = 35.57894737
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a55"
+value = 33.68421053
+low = 23.57894737
+high = 43.78947368
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a65"
+value = 37.89473684
+low = 26.52631579
+high = 49.26315789
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a75"
+value = 37.89473684
+low = 26.52631579
+high = 49.26315789
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a85"
+value = 31.57894737
+low = 22.10526316
+high = 41.05263158
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.a95"
+value = 21.05263158
+low = 14.73684211
+high = 27.36842105
+unit = "per 1000 per year"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Ambulatory surgery not tied to a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.outpatient_surgeries_per1000.male_ratio"
+value = 0.9
+low = 0.63
+high = 1.26
+unit = "ratio male/female"
+source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a0"
+value = 5.26315789
+low = 3.68421053
+high = 6.84210526
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a15"
+value = 3.15789474
+low = 2.21052632
+high = 4.10526316
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a25"
+value = 5.26315789
+low = 3.68421053
+high = 6.84210526
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a35"
+value = 8.42105263
+low = 5.89473684
+high = 10.94736842
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a45"
+value = 12.63157895
+low = 8.84210526
+high = 16.42105263
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a55"
+value = 18.94736842
+low = 13.26315789
+high = 24.63157895
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a65"
+value = 31.57894737
+low = 22.10526316
+high = 41.05263158
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a75"
+value = 47.36842105
+low = 33.15789474
+high = 61.57894737
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a85"
+value = 73.68421053
+low = 51.57894737
+high = 95.78947368
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.a95"
+value = 84.21052632
+low = 58.94736842
+high = 109.47368421
+unit = "per 1000 per year"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Medical admissions not generated by a modelled condition. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.medical_admissions_per1000.male_ratio"
+value = 0.9
+low = 0.63
+high = 1.26
+unit = "ratio male/female"
+source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.general_care.workup_specialist_share"
+value = 0.5
+low = 0.3
+high = 0.7
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.general_care.workup_imaging_share"
+value = 0.45
+low = 0.25
+high = 0.65
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.general_care.workup_lab_share"
+value = 0.8
+low = 0.5
+high = 0.95
+unit = "fraction"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a0"
+value = 333.33333333
+low = 233.33333333
+high = 433.33333333
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a15"
+value = 444.44444444
+low = 311.11111111
+high = 577.77777778
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a25"
+value = 1666.66666667
+low = 1166.66666667
+high = 2166.66666667
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a35"
+value = 2000.0
+low = 1400.0
+high = 2600.0
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a45"
+value = 2000.0
+low = 1400.0
+high = 2600.0
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a55"
+value = 2000.0
+low = 1400.0
+high = 2600.0
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a65"
+value = 2000.0
+low = 1400.0
+high = 2600.0
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a75"
+value = 2000.0
+low = 1400.0
+high = 2600.0
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a85"
+value = 2000.0
+low = 1400.0
+high = 2600.0
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.a95"
+value = 1777.77777778
+low = 1244.44444444
+high = 2311.11111111
+unit = "per 1000 per year"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Generic prescription fills outside chronic conditions. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.acute_prescriptions_per1000.male_ratio"
+value = 0.8
+low = 0.56
+high = 1.12
+unit = "ratio male/female"
+source = "MEPS prescribed medicines: acute and intermittent fills not tied to a modelled condition (pain, antibiotics, steroids, allergy), rounded"
+evidence = "estimated"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a0"
+value = 0.00111111
+low = 0.00077778
+high = 0.00144444
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a15"
+value = 0.00222222
+low = 0.00155556
+high = 0.00288889
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a25"
+value = 0.00444444
+low = 0.00311111
+high = 0.00577778
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a35"
+value = 0.00666667
+low = 0.00466667
+high = 0.00866667
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a45"
+value = 0.00888889
+low = 0.00622222
+high = 0.01155556
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a55"
+value = 0.01111111
+low = 0.00777778
+high = 0.01444444
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a65"
+value = 0.01333333
+low = 0.00933333
+high = 0.01733333
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a75"
+value = 0.01333333
+low = 0.00933333
+high = 0.01733333
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a85"
+value = 0.00888889
+low = 0.00622222
+high = 0.01155556
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.a95"
+value = 0.00555556
+low = 0.00388889
+high = 0.00722222
+unit = "fraction of people"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Share on a specialty drug for a condition not modelled (autoimmune, multiple sclerosis, HIV, hepatitis C), by a stable personal propensity. Values are given for the average of both sexes and split by the male ratio."
+
+[[param]]
+key = "health.general_care.specialty_drug_users.male_ratio"
+value = 0.8
+low = 0.56
+high = 1.12
+unit = "ratio male/female"
+source = "IQVIA/ASHP specialty drug utilisation (about 2-3% of people fill a specialty drug in a year; most are covered by modelled conditions), rounded"
+evidence = "assumption"
+note = "Male hazard as a multiple of the female curve."
+
+[[param]]
+key = "health.infection.minor_rx_share"
+value = 0.5
+low = 0.3
+high = 0.7
+unit = "fraction"
+source = "NAMCS antibiotic and symptomatic prescribing at acute visits, rounded"
+evidence = "estimated"
+note = "Share of routine acute illnesses that also need a prescription fill."
+
+[[param]]
+key = "health.general_care.inpatient_surgery_days"
+value = 3.5
+low = 2.5
+high = 5
+unit = "bed-days"
+source = "HCUP mean length of stay for OR stays, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.general_care.medical_admission_days"
+value = 4.5
+low = 3.5
+high = 6
+unit = "bed-days"
+source = "HCUP mean length of stay, rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.general_care.emergency_forgone_mortality"
+value = 0.003
+low = 0.0005
+high = 0.01
+unit = "death probability over 12 months"
+source = "none; guess"
+evidence = "assumption"
+note = "Added death probability when an emergency visit for an undifferentiated problem is forgone (most are not dangerous)."
+
+[[param]]
+key = "health.general_care.admission_forgone_mortality"
+value = 0.05
+low = 0.01
+high = 0.15
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.general_care.surgery_forgone_mortality"
+value = 0.01
+low = 0.002
+high = 0.04
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.general_care.workup_forgone_mortality"
+value = 0.0005
+low = 0.0001
+high = 0.003
+unit = "death probability"
+source = "none; guess"
+evidence = "assumption"
+note = "A missed work-up very rarely kills."
+

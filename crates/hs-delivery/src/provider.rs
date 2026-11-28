@@ -186,6 +186,8 @@ pub struct Provider {
     pub charity_used: Money,
     /// Consecutive insolvent months.
     pub insolvent_months: u8,
+    /// Already taken over once after insolvency (an acquirer does not rescue it twice).
+    pub rescued: bool,
     /// Consecutive years with a loss.
     pub loss_years: u8,
     /// Month the provider started.
@@ -241,6 +243,7 @@ impl Provider {
             charity_budget: Money::ZERO,
             charity_used: Money::ZERO,
             insolvent_months: 0,
+            rescued: false,
             loss_years: 0,
             started,
             km: 10.0,

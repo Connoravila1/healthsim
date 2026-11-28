@@ -2023,3 +2023,399 @@ high = 0.8
 unit = "multiplier on provider billing overhead"
 source = "none; guess"
 evidence = "assumption"
+
+[[param]]
+key = "delivery.service.primary_care.supply_per_1000_month"
+value = 220
+low = 110.0
+high = 440
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "HRSA/AAMC 2022: about 70 primary-care physicians and 40 NPs/PAs in primary care per 100,000; NAMCS-based effective load about 2,400 visits per physician FTE and 2,000 per NP/PA per year, giving about 2,600 visits per 1000 per year; rural PCP density 39 vs urban 53 per 100,000 (HRSA Area Health Resource File); converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.primary_care.rural_supply_ratio"
+value = 0.74
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.urgent_care.supply_per_1000_month"
+value = 55
+low = 27.5
+high = 110
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "Urgent Care Association: about 11,000 centres, about 160M visits a year (0.5 per person) at about 70% of capacity, plus retail clinics; urban-skewed; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.urgent_care.rural_supply_ratio"
+value = 0.5
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.emergency.supply_per_1000_month"
+value = 40
+low = 20.0
+high = 80
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "CDC NHAMCS: about 140M ED visits a year (about 35 per 1000 per month); about 5,100 EDs; assumes peak-hour capacity about 30% above mean volume; rural critical-access EDs keep density near urban; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.emergency.rural_supply_ratio"
+value = 0.9
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.inpatient_medical.supply_per_1000_month"
+value = 40
+low = 20.0
+high = 80
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "AHA Annual Survey: about 2.4 staffed community-hospital beds per 1000 (about 73 bed-days a month) at about 64% occupancy; medical-surgical share about 65% of beds for medicine; rural beds per capita similar or higher but smaller and less staffed; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.inpatient_medical.rural_supply_ratio"
+value = 0.9
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.supply_per_1000_month"
+value = 20
+low = 10.0
+high = 40
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "AHA Annual Survey: surgical share of staffed beds about 32% (about 23 bed-days per 1000 a month); surgeon density falls steeply with rurality (AAMC); converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.inpatient_surgical.rural_supply_ratio"
+value = 0.6
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.supply_per_1000_month"
+value = 14
+low = 7.0
+high = 28
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "Ambulatory Surgery Center Association and AHA: about 6,200 ASCs and about 5,100 hospitals' outpatient ORs; about 50M procedures a year across both; unit is a case; capacity at about 75% room use; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.outpatient_surgery.rural_supply_ratio"
+value = 0.5
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.imaging.supply_per_1000_month"
+value = 105
+low = 52.5
+high = 210
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "OECD Health at a Glance: about 245 CT, 118 MRI per 1000 a year plus ultrasound and radiographs, about 1,100 studies per 1000 per year used; scanners run at about 75% use; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.imaging.rural_supply_ratio"
+value = 0.6
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.lab.supply_per_1000_month"
+value = 380
+low = 190.0
+high = 760
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "CMS CLIA: about 260,000 certified labs; throughput is rarely binding; capacity set about 25% above typical use; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.lab.rural_supply_ratio"
+value = 0.7
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.specialist_visit.supply_per_1000_month"
+value = 140
+low = 70.0
+high = 280
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "AAMC 2022: about 210 non-primary-care physicians per 100,000, about half of their visits outpatient at about 2,200 visits per FTE a year; rural specialist density about a third of urban (Skinner/ HRSA); converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.specialist_visit.rural_supply_ratio"
+value = 0.35
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.supply_per_1000_month"
+value = 5
+low = 2.5
+high = 10
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "ASCO workforce study: about 14,000 oncologists (4 per 100,000) and about 3,000 infusion sites; capacity about 50% above use; urban-skewed; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.oncology_chemotherapy.rural_supply_ratio"
+value = 0.3
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.oncology_radiation.supply_per_1000_month"
+value = 6.5
+low = 3.25
+high = 13.0
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "ASTRO: about 4,000 radiation oncology sites and 5 radiation oncologists per 100,000; capacity about 60% above use; very urban-skewed; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.oncology_radiation.rural_supply_ratio"
+value = 0.25
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.dialysis.supply_per_1000_month"
+value = 26
+low = 13.0
+high = 52
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "USRDS 2022: about 7,500 facilities with about 100,000 stations; about 0.26 treatments per person a year used; stations run at about 75% use; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.dialysis.rural_supply_ratio"
+value = 0.8
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.mental_health.supply_per_1000_month"
+value = 75
+low = 37.5
+high = 150
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "HRSA workforce projections: mental-health shortage areas cover about half the population; about 30 psychiatrists and about 200 psychologists/counsellors per 100,000; rural density about 45% of urban; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.mental_health.rural_supply_ratio"
+value = 0.45
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.substance_use.supply_per_1000_month"
+value = 13
+low = 6.5
+high = 26
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "SAMHSA N-SUMHSS: about 17,000 treatment facilities; capacity about 60% above admissions; rural access thinner; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.substance_use.rural_supply_ratio"
+value = 0.5
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.maternity.supply_per_1000_month"
+value = 5
+low = 2.5
+high = 10
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "AHA: about 3,500 hospitals with obstetric units and about 11 births per 1000 a year at 2.5 days a stay (about 2.3 bed-days a month per 1000) at about 40% occupancy of labour and delivery beds; rural unit closures (Chartis); converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.maternity.rural_supply_ratio"
+value = 0.6
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.neonatal.supply_per_1000_month"
+value = 2.8
+low = 1.4
+high = 5.6
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "AAP and Vermont Oxford: about 1,100 NICUs; NICU stays about 10% of births; units run at about 65% occupancy; concentrated in urban hospitals; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.neonatal.rural_supply_ratio"
+value = 0.4
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.rehab.supply_per_1000_month"
+value = 50
+low = 25.0
+high = 100
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "BLS/APTA: about 240,000 physical therapists (70 per 100,000) at about 3,000 visits a year; capacity about 40% above use; rural density about 60% of urban; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.rehab.rural_supply_ratio"
+value = 0.6
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.long_term_care.supply_per_1000_month"
+value = 120
+low = 60.0
+high = 240
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "CMS Nursing Home Data Compendium: about 1.2M certified beds (about 3.9 per 1000) = about 118 bed-days a month per 1000 at about 75% occupancy; rural bed density about equal to urban; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.long_term_care.rural_supply_ratio"
+value = 1.0
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.supply_per_1000_month"
+value = 2000
+low = 1000.0
+high = 4000
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "NCPA/IQVIA: about 60,000 retail pharmacies, about 6.6B fills a year; pharmacies dispense at about 75% of staffed capacity; rural pharmacy deserts; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.pharmacy_generic.rural_supply_ratio"
+value = 0.8
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.supply_per_1000_month"
+value = 330
+low = 165.0
+high = 660
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "NCPA/IQVIA: same pharmacy capacity; brand fills about 17% of the total; capacity about 30% above use; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.pharmacy_brand.rural_supply_ratio"
+value = 0.8
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.supply_per_1000_month"
+value = 18
+low = 9.0
+high = 36
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "ASHP: about 1,300 specialty pharmacy locations; mail-based, so rural access is nearly equal, but dispensing sites cluster in cities; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.pharmacy_specialty.rural_supply_ratio"
+value = 0.5
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.telehealth.supply_per_1000_month"
+value = 60
+low = 30.0
+high = 120
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "AMA and Epic Research: telehealth about 5-10% of outpatient visits after 2021 (about 30 per 1000 a month); platform capacity about 65% above use; independent of geography; converted to the model's unit by the unit definitions of the health crate"
+evidence = "estimated"
+
+[[param]]
+key = "delivery.service.telehealth.rural_supply_ratio"
+value = 1.0
+low = 0.1
+high = 1.0
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
+evidence = "estimated"

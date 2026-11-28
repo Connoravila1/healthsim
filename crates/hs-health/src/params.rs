@@ -2,6 +2,7 @@
 //! to the condition modules.
 
 use crate::aging::AgingParams;
+use crate::general::GeneralCare;
 use crate::cancer::CancerParams;
 use crate::chronic::{ChronParams, SPECS};
 use crate::common::*;
@@ -121,6 +122,8 @@ pub struct Params {
     pub repro: ReproParams,
     /// Dementia, frailty, long-term care, musculoskeletal.
     pub aging: AgingParams,
+    /// Undifferentiated care (emergency visits, work-ups, surgery, admissions).
+    pub general_care: GeneralCare,
     /// Preventive care.
     pub prev: PrevParams,
     /// Cost proxies for risk scores.
@@ -151,6 +154,7 @@ impl Params {
             infect: InfectParams::load(ld),
             repro: ReproParams::load(ld),
             aging: AgingParams::load(ld),
+            general_care: GeneralCare::load(ld),
             prev: PrevParams::load(ld),
             costs: CostParams::load(ld),
         }

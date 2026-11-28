@@ -66,6 +66,15 @@ impl Coverage {
         self.snap.price_rel.get(region).copied().unwrap_or(1.0)
     }
 
+    /// Risk adjustment of a capitation payment (HCC-like): payment relative to the base rate for a member whose
+    /// true expected cost is `cost`. The adjuster predicts a share `cap_adjust_r2` of the variation, so the
+    /// payment moves that share of the way from the average to the member's expected cost; the rest is left as
+    /// a margin or loss on healthy and sick members (room for favorable selection).
+    pub(crate) fn capitation_adjustment(&self, cost: f64) -> f64 {
+        let rel = cost / self.p.cost_mean_annual_dollars.max(1.0);
+        (1.0 + self.p.cap_adjust_r2 * (rel - 1.0)).clamp(0.2, 6.0)
+    }
+
     /// Effective pricing rule of a product under the current policy.
     pub(crate) fn pricing_of(&self, prod: &Product) -> Pricing {
         effective_pricing(&self.pol, &prod.spec, prod.kind, &self.p)
@@ -150,7 +159,7 @@ impl Coverage {
                 care + self.death_hazard(r) * death
             }
             ProductKind::Capitated => match prod.spec.payment {
-                PaymentMode::Capitation { per_member_month } => per_member_month.dollars() * 12.0 * self.price_level,
+                PaymentMode::Capitation { per_member_month } => per_member_month.dollars() * 12.0 * self.price_level * self.capitation_adjustment(r.cost),
                 _ => 0.0,
             },
             ProductKind::Wraparound => {

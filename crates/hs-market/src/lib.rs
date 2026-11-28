@@ -106,6 +106,14 @@ pub struct MarketTimings {
     pub resolve_decide: Duration,
     /// `resolve`: adjudication and collection.
     pub resolve_pay: Duration,
+    /// Inside `resolve_decide`: the patient's payer context.
+    pub d_payer: Duration,
+    /// Inside `resolve_decide`: building the offers.
+    pub d_offers: Duration,
+    /// Inside `resolve_decide`: the consumer's choice.
+    pub d_choice: Duration,
+    /// Inside `resolve_decide`: booking.
+    pub d_book: Duration,
 }
 
 /// The composed market. Cloneable, so a world can be forked at a month boundary.
@@ -276,9 +284,9 @@ impl Market {
             if matches!(r, ForgoneReason::Unaffordable | ForgoneReason::Refused | ForgoneReason::NoCapacity | ForgoneReason::NotAvailable) {
                 m.unmet_y[cell] += 1;
             }
-            let cond = m.condition_name(need.condition);
-            ctx.sink.life_event_with(need.person, ctx.month, LifeEventKind::CareForgone, None, || {
-                format!("{} for {cond} not received ({r:?})", need.service)
+            let month = ctx.month;
+            ctx.sink.life_event_with(need.person, month, LifeEventKind::CareForgone, None, || {
+                format!("{} for {} not received ({r:?})", need.service, m.condition_name(need.condition))
             });
             CareResult::forgone(need, r)
         };
@@ -287,22 +295,37 @@ impl Market {
         }
         let t0 = self.t();
         let payer = self.coverage.payer_context(ctx, people, need.person);
+        if let Some(t) = t0 {
+            self.timings.d_payer += t.elapsed();
+        }
+        let t1 = self.t();
         let offers = self.delivery.offers(ctx, need, &payer);
+        if let Some(t) = t1 {
+            self.timings.d_offers += t.elapsed();
+        }
         if offers.is_empty() {
             ctx.sink.incr("market.nocap.no_offers");
             return forgo(self, ctx, ForgoneReason::NoCapacity);
         }
         let mut rng = ctx.rng(StreamKind::Decision, need.person.raw(), (need.episode_id.0 as u32) ^ (need.service.index() as u32 * 7919));
+        let t2 = self.t();
         let seek = match ext {
             Some(s) => s,
             None => self.rule_decide(people, need, &payer, &offers, &mut rng),
         };
+        if let Some(t) = t2 {
+            self.timings.d_choice += t.elapsed();
+        }
         let k = match seek {
             Seek::Go(k) => k,
             Seek::Skip(r) => return forgo(self, ctx, r),
         };
         let offer = &offers[k];
+        let t3 = self.t();
         let booking = self.delivery.book(ctx, need, offer, &payer);
+        if let Some(t) = t3 {
+            self.timings.d_book += t.elapsed();
+        }
         if let Some(t) = t0 {
             self.timings.resolve_decide += t.elapsed();
         }

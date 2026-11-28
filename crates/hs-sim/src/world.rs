@@ -131,10 +131,23 @@ pub fn default_params_dir() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../params")
 }
 
+/// People per region below which a region is too small to hold a realistic local market.
+pub const MIN_PEOPLE_PER_REGION: u32 = 5_000;
+
+/// Regions actually simulated: the scenario's count, reduced so that regions hold at least
+/// [`MIN_PEOPLE_PER_REGION`] people, but never fewer than 3 (urban, suburban and rural keep their place; the
+/// population crate builds any count with the class mix of the full set). A 3,000-person sample gets 3 regions,
+/// 20,000 people get 4, 100,000 people get all 20.
+pub fn effective_regions(scenario: &Scenario) -> u8 {
+    ((scenario.population_size / MIN_PEOPLE_PER_REGION).clamp(3, 255) as u8).min(scenario.regions).max(1)
+}
+
 impl World {
     /// Build the world of run `run_index`: synthesize, seed health, coverage and delivery, snapshot the baseline.
     pub fn new(scenario: &Scenario, base: &ParamSet, run_index: u32, opts: &SimOptions) -> Result<World> {
         let t0 = Instant::now();
+        let regions = effective_regions(scenario);
+        let scenario = &Scenario { regions, ..scenario.clone() };
         let params = Arc::new(scenario.effective_params(base)?);
         let model = match &opts.macro_model {
             Some(m) => m.clone(),
@@ -211,6 +224,10 @@ impl World {
             ("market.annual", self.market.timings.annual),
             ("market.resolve_decide", self.market.timings.resolve_decide),
             ("market.resolve_pay", self.market.timings.resolve_pay),
+            ("market.decide.payer_context", self.market.timings.d_payer),
+            ("market.decide.offers", self.market.timings.d_offers),
+            ("market.decide.choice", self.market.timings.d_choice),
+            ("market.decide.book", self.market.timings.d_book),
         ] {
             t.0.insert(k, v);
         }

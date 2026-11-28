@@ -146,6 +146,7 @@ impl Params {
         self.step_infection(&mut a, waves);
         self.step_repro(&mut a);
         self.step_aging(&mut a);
+        self.step_general(&mut a);
         self.step_prevention(&mut a);
         // Post-acute rehabilitation.
         if a.ph.rehab_due > 0 {

@@ -236,7 +236,7 @@ impl Params {
             if pm >= 2 {
                 let ep = ph.new_episode(a.who.id);
                 let c = cons(r.prenatal_miss_mort, 0.0, 0.0, 1.2);
-                a.e.need(a.who, now, ep, code::PRENATAL, S::Maternity, U::Maintenance, 1.0, true, 1, c);
+                a.e.need(a.who, now, ep, code::PRENATAL, S::SpecialistVisit, U::Maintenance, 1.0, true, 1, c);
                 if pm == 3 || pm == 6 {
                     a.e.need(a.who, now, ep, code::PRENATAL, S::Imaging, U::Maintenance, 1.0, true, 1, c);
                 }
@@ -359,7 +359,7 @@ impl Params {
 
     /// Apply a prenatal-care result.
     pub(crate) fn apply_prenatal(&self, a: &mut ApplyArgs) {
-        if a.res.received && a.need.service == S::Maternity {
+        if a.res.received {
             a.ph.prenatal = a.ph.prenatal.saturating_add(1);
         }
     }

@@ -192,9 +192,9 @@ note = "Below this the regulator closes the insurer."
 
 [[param]]
 key = "coverage.rating.max_rate_change"
-value = 0.4
-low = 0.15
-high = 0.8
+value = 0.25
+low = 0.1
+high = 0.5
 unit = "fraction per year"
 source = "none; guess"
 evidence = "assumption"
@@ -259,3 +259,13 @@ unit = "fraction"
 source = "none; guess"
 evidence = "assumption"
 note = "Share of enforcement strength that turns into a catch per denied valid claim."
+
+[[param]]
+key = "coverage.rating.adjust_speed"
+value = 0.6
+low = 0.3
+high = 1.0
+unit = "share of the indicated change taken per year"
+source = "none; guess"
+evidence = "assumption"
+note = "Rate smoothing: insurers take this share of the indicated rate change each year, which damps boom and bust pricing cycles."

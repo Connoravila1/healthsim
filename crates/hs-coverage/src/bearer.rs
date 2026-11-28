@@ -157,6 +157,9 @@ impl Coverage {
     pub(crate) fn reprice_all(&mut self, ctx: &Ctx, ents: &Enterprises) {
         let y10 = ctx.macro_state().yield_10y;
         let n = self.products.len();
+        // The industry's experience is the complement of an insurer's own: small books borrow it (credibility theory).
+        let (mp, mc) = self.products.iter().filter(|p| p.active && matches!(p.owner, Owner::Bearer(_)) && p.segment != Segment::Public && pays_bills(p.kind)).fold((0.0, 0.0), |a, p| (a.0 + p.exp.premium, a.1 + p.exp.claims));
+        let market_obs = if mp > 0.0 { mc / mp } else { f64::NAN };
         for i in 0..n {
             let (kind, seg, active, owner) = {
                 let p = &self.products[i];
@@ -173,12 +176,9 @@ impl Coverage {
             let invest = y10.max(0.0) * self.p.rating_float_months_claims / 12.0 * target;
             let obs = if prem > 0.0 { claims / prem } else { target };
             let experience = obs / (target + invest);
-            let mut factor = (1.0 - z) + z * experience;
-            // Capitation contracts and cash products carry a multiplier on expected payout instead of a manual rate.
-            if matches!(kind, ProductKind::Capitated) {
-                factor = (1.0 - z) + z * experience;
-            }
-            factor = (factor * self.trend).clamp(1.0 - 2.0 * self.p.rating_max_rate_change, 1.0 + self.p.rating_max_rate_change);
+            let market = if market_obs.is_finite() && pays_bills(kind) { market_obs / (target + invest) } else { 1.0 };
+            let mut factor = 1.0 + self.p.rating_adjust_speed * ((1.0 - z) * market + z * experience - 1.0);
+            factor = (factor * self.trend).clamp(1.0 - self.p.rating_max_rate_change, 1.0 + self.p.rating_max_rate_change);
             // Insurers short of capital raise rates.
             if let Owner::Bearer(b) = owner
                 && ents.get(b).capital.dollars() < self.p.seed_carrier_capital_floor * self.p.rating_solvency_min_ratio
@@ -272,7 +272,6 @@ impl Coverage {
         if !ents.get(id).is_active() {
             return;
         }
-        if std::env::var("HS_COV_DEBUG").is_ok() { let b = self.bearers.get(&id); eprintln!("[fail {id:?} {reason:?}] month {now:?} capital {} prem_ytd {:?} claims_ytd {:?} admin {:?} last_prem {:?}", ents.get(id).capital, b.map(|b| b.premium_ytd), b.map(|b| b.claims_ytd), b.map(|b| b.admin_ytd), b.map(|b| b.last_premium)); }
         ents.get_mut(id).status = EnterpriseStatus::Exited { month: now, reason };
         ctx.sink.enterprise_exited(now, id, reason, &desc);
         let pids: Vec<ProductId> = self.bearers.get(&id).map(|b| b.products.to_vec()).unwrap_or_default();
@@ -336,6 +335,14 @@ impl Coverage {
             let prem = self.bearers[&id].last_premium.dollars().max(self.bearers[&id].premium_ytd.dollars());
             let thin = year_end && prem > 0.0 && cap.dollars() < self.p.rating_solvency_min_ratio * self.p.rating_capital_ratio * prem;
             if cap < Money::ZERO || thin {
+                self.fail_bearer(ctx, ents, people, id, ExitReason::Insolvent);
+            }
+        }
+        // Medical lenders fail when their capital is gone (losses on defaults and discharged debt).
+        let lids: Vec<EnterpriseId> = self.lenders.keys().copied().collect();
+        for id in lids {
+            if ents.get(id).is_active() && ents.get(id).capital + self.pending_capital.get(&id).copied().unwrap_or(Money::ZERO) < Money::ZERO {
+                self.lenders.remove(&id);
                 self.fail_bearer(ctx, ents, people, id, ExitReason::Insolvent);
             }
         }

@@ -132,6 +132,21 @@ impl Coverage {
             }
         }
 
+        // 2a. Current income: bills within the household's monthly budget displace consumption (not tracked), not savings.
+        if left > Money::ZERO {
+            let hh = people.household[resp.idx()];
+            let budget = people.household_income(hh).non_negative().mul_f64(self.p.fin_oop_income_share / 12.0);
+            let (m, used) = self.pc.cons_used[resp.idx()];
+            let used = if m == now.0 { used } else { Money::ZERO };
+            let pay = left.min((budget - used).non_negative());
+            if pay > Money::ZERO {
+                self.pc.cons_used[resp.idx()] = (now.0, used + pay);
+                col.paid += pay;
+                left -= pay;
+                self.ledger.patient_paid += pay;
+            }
+        }
+
         // 2. Liquid assets.
         if left > Money::ZERO {
             let avail = self.usable_assets(people, resp);
@@ -366,7 +381,8 @@ impl Coverage {
         for id in list {
             let i = id.idx();
             if !people.alive[i] {
-                // Debts of the dead are written off against the estate; nothing is collected from anyone.
+                // Debts of the dead are written off against the estate; the lender takes the loss.
+                self.lender_settle(people.debt_unsecured[i], Money::ZERO);
                 people.debt_medical[i] = Money::ZERO;
                 people.debt_unsecured[i] = Money::ZERO;
                 self.pc.in_debt_list[i] = false;
@@ -375,6 +391,7 @@ impl Coverage {
             // Interest.
             let interest = people.debt_unsecured[i].mul_f64(apr / 12.0);
             people.debt_unsecured[i] += interest;
+            self.lender_accrue(interest);
             let med_interest = people.debt_medical[i].mul_f64(self.p.fin_interest_medical / 12.0);
             people.debt_medical[i] += med_interest;
             // Payments from surplus cash, limited by income.
@@ -388,6 +405,7 @@ impl Coverage {
                 people.assets[i] -= pay;
                 cap -= pay;
                 self.ledger.debt_repaid += pay;
+                self.lender_repaid(pay);
             }
             if cap > Money::ZERO && people.debt_medical[i] > Money::ZERO {
                 let want = people.debt_medical[i].mul_f64(self.p.fin_paydown_share).min(people.debt_medical[i]);

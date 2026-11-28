@@ -50,6 +50,21 @@ impl Coverage {
         true
     }
 
+    /// Pay a monthly premium: the part within the household's premium budget (a share of its income) comes out of
+    /// current consumption, which the population model does not track; only the rest touches savings and credit.
+    pub(crate) fn pay_premium(&mut self, people: &mut People, person: PersonId, amount: Money, now: Month) -> bool {
+        let hh = people.household[person.idx()];
+        let budget = people.household_income(hh).non_negative().mul_f64(self.p.fin_premium_income_share / 12.0);
+        let rest = (amount - budget).non_negative();
+        if rest == Money::ZERO {
+            // Restricted accounts still pay first, since that money is earmarked for it.
+            let a = self.pc.status_acct[person.idx()].non_negative().min(amount);
+            self.pc.status_acct[person.idx()] -= a;
+            return true;
+        }
+        self.pay_from_household(people, person, rest, now)
+    }
+
     pub(crate) fn debtor_note_pub(&mut self, person: PersonId) {
         if !self.pc.in_debt_list[person.idx()] {
             self.pc.in_debt_list[person.idx()] = true;
@@ -242,7 +257,7 @@ impl Coverage {
         // Restricted account pays first, inside pay_from_household.
         let rebate = self.products[pid.idx()].rebate_rate;
         let _ = rebate;
-        if !self.pay_from_household(people, head, person_pay, now) {
+        if !self.pay_premium(people, head, person_pay, now) {
             ctx.sink.incr("coverage.lapses_nonpayment");
             ctx.sink.life_event_with(head, now, LifeEventKind::CoverageChange, None, || "coverage lapsed for non-payment".into());
             self.drop_unit(people, head, pid, now);
@@ -547,11 +562,12 @@ impl Coverage {
     /// Capitated products: the insurer's cost is the monthly capitation per covered member.
     fn capitation_month(&mut self, ctx: &mut Ctx, people: &People, now: Month) {
         let _ = ctx;
-        let mut lives: std::collections::BTreeMap<ProductId, u32> = std::collections::BTreeMap::new();
+        let mut lives: std::collections::BTreeMap<ProductId, f64> = std::collections::BTreeMap::new();
         for id in people.alive_ids() {
             for h in people.active_holdings(id, now) {
                 if self.products[h.product.idx()].kind == ProductKind::Capitated {
-                    *lives.entry(h.product).or_insert(0) += 1;
+                    let cost = self.model().annual_cost(people, id, now);
+                    *lives.entry(h.product).or_insert(0.0) += self.capitation_adjustment(cost);
                 }
             }
         }
@@ -566,7 +582,7 @@ impl Coverage {
                     p.owner,
                 )
             };
-            let total = cap.mul_f64(self.price_level * n as f64);
+            let total = cap.mul_f64(self.price_level * n);
             if let Owner::Bearer(b) = owner {
                 self.credit_ent(b, -total);
                 if let Some(bear) = self.bearers.get_mut(&b) {

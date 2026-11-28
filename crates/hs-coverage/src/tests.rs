@@ -748,3 +748,120 @@ fn dishonest_bearers_deny_valid_claims_and_enforcement_catches_them() {
     assert!(unenforced > 40, "a fully dishonest bearer denies nearly everything: {unenforced}");
     assert!(enforced < unenforced, "enforcement catches denials: {enforced} vs {unenforced}");
 }
+
+// ------------------------------------------------------------------------------- capitation, lender, diagnosis
+
+#[test]
+fn capitation_is_risk_adjusted_only_in_part() {
+    let w = employer_world(0, 0, 1, 0, 3);
+    let mean = w.cov.params().cost_mean_annual_dollars;
+    let r2 = w.cov.params().cap_adjust_r2;
+    assert!((w.cov.capitation_adjustment(mean) - 1.0).abs() < 1e-12, "the average member gets the base rate");
+    let sick = w.cov.capitation_adjustment(5.0 * mean);
+    let healthy = w.cov.capitation_adjustment(0.2 * mean);
+    assert!((sick - (1.0 + r2 * 4.0)).abs() < 1e-9);
+    // Imperfect adjustment: payments move toward true cost but not all the way, so the sick are underpaid and the healthy overpaid.
+    assert!(sick > 1.0 && sick < 5.0, "{sick}");
+    assert!(healthy < 1.0 && healthy > 0.2, "{healthy}");
+    // A better adjuster narrows the gap.
+    let better = Coverage::new(&params_with(&[("coverage.cap.adjust_r2", 0.5)]));
+    assert!(better.capitation_adjustment(5.0 * mean) > sick);
+}
+
+#[test]
+fn medical_lender_books_losses_and_can_fail() {
+    let mut people = People::new();
+    adult(&mut people, 40, 60_000, None, 1.0, 4, 20_000);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), params_with(&[]), people, Enterprises::default(), 6);
+    let l = w.cov.lender_id().expect("a lender is seeded");
+    w.cov.lenders.get_mut(&l).unwrap().outstanding = Money::from_whole_dollars(1_000_000);
+    w.ents.get_mut(l).capital = Money::from_whole_dollars(100_000_000);
+    let cap0 = w.ents.get(l).capital;
+    // Interest is income, repayment moves receivable to cash, a discharge is a loss.
+    w.cov.lender_accrue(Money::from_whole_dollars(10_000));
+    w.cov.lender_repaid(Money::from_whole_dollars(200_000));
+    w.cov.lender_settle(Money::from_whole_dollars(100_000), Money::from_whole_dollars(30_000));
+    w.month();
+    let moved = w.ents.get(l).capital - cap0;
+    assert_eq!(moved, Money::from_whole_dollars(10_000 - 70_000), "interest less the unrecovered part of the discharge");
+    assert_eq!(w.cov.lenders[&l].outstanding, Money::from_whole_dollars(1_000_000 + 10_000 - 200_000 - 100_000));
+    assert_eq!(w.cov.lenders[&l].losses_ytd, Money::from_whole_dollars(70_000));
+    // Losses beyond its capital close it.
+    w.cov.lender_settle(w.ents.get(l).capital + Money::from_whole_dollars(1_000_000), Money::ZERO);
+    w.month();
+    assert!(!w.ents.get(l).is_active(), "a lender that loses all its capital fails");
+    assert!(w.cov.lender_id().is_none());
+}
+
+#[test]
+fn diagnosis_indemnity_pays_once_on_a_listed_condition() {
+    let ps = params_with(&[("coverage.adj.prior_auth_prob", 0.0), ("coverage.adj.honest_denial_rate", 0.0)]);
+    let spec = ProductSpec {
+        name: "Critical illness".into(),
+        scope: Scope { services: vec![], conditions: vec![], network: Network::Open, regions: vec![] },
+        payment: PaymentMode::CashIndemnity { amount: Money::from_whole_dollars(20_000) },
+        trigger: Trigger::Diagnosis { conditions: vec![ConditionCode(10)] },
+        cost_sharing: CostSharing { deductible: Money::ZERO, coinsurance: 0.0, copay_primary: Money::ZERO, oop_max: Money::ZERO, income_scaled: false },
+        duration: Duration::Lifetime,
+        pricing: Pricing::AgeBanded { max_ratio: 3.0 },
+        portability: Portability::TransferRights,
+        warranty_days: 0,
+        bundled: vec![],
+    };
+    let mut people = People::new();
+    let id = adult(&mut people, 45, 70_000, None, 1.0, 4, 30_000);
+    let mut ents = Enterprises::default();
+    let e = hs_core::enterprise::NewEnterprise {
+        model: BusinessModel::insurer("Critical Co", spec),
+        capital: Money::from_whole_dollars(500_000_000),
+        regions: vec![RegionId(0)],
+        conduct: hs_core::enterprise::Conduct { honesty: 1.0, margin_aggressiveness: 0.1 },
+        latent_quality: 0.5,
+    }
+    .found(ents.next_id(), Month(0));
+    ents.push(e);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), ps, people, ents, 8);
+    let pid = w.cov.products().iter().find(|p| p.spec.name == "Critical illness").map(|p| p.id).expect("product exists");
+    let now = w.ctx.month;
+    w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, now, now + 12);
+    let mut n = need(id, ServiceLine::Imaging, Urgency::Scheduled, 1);
+    let b = Money::from_whole_dollars(500);
+    let paid = |w: &World| w.cov.ledger().member_cash;
+    // A bill without the condition pays nothing.
+    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Cash, b), &booking(b));
+    assert_eq!(paid(&w), Money::ZERO);
+    // First diagnosis of the listed condition pays the lump sum; the second does not.
+    n.condition = ConditionCode(10);
+    n.episode_id = EpisodeId::from_parts(id, 2);
+    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Cash, b), &booking(b));
+    assert_eq!(paid(&w), Money::from_whole_dollars(20_000));
+    n.episode_id = EpisodeId::from_parts(id, 3);
+    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Cash, b), &booking(b));
+    assert_eq!(paid(&w), Money::from_whole_dollars(20_000));
+}
+
+// ------------------------------------------------------------------------------------- coverage levels
+
+#[test]
+fn a_mandate_with_automatic_enrollment_leaves_almost_no_one_uninsured() {
+    let mut pol = individual_market_policy(RatingRule::ModifiedCommunity);
+    pol.coverage = PublicCoverage::MandateSubsidy;
+    let mut w = world(pol, params_with(&[]), individual_market_people(400), Enterprises::default(), 14);
+    w.refresh();
+    let n = w.people.alive_ids().count() as f64;
+    let unins = w.people.alive_ids().filter(|i| !w.people.is_insured(*i, w.ctx.month)).count() as f64;
+    assert!(unins / n < 0.03, "uninsured share {}", unins / n);
+}
+
+#[test]
+fn current_us_world_covers_most_people_under_65() {
+    let mut w = employer_world(60, 30, 8, 2, 23);
+    for _ in 0..2 {
+        w.year();
+    }
+    w.refresh();
+    let now = w.ctx.month;
+    let under: Vec<_> = w.people.alive_ids().filter(|i| w.people.age_years(*i, now) < 65).collect();
+    let unins = under.iter().filter(|i| !w.people.is_insured(**i, now)).count() as f64 / under.len() as f64;
+    assert!((0.02..0.30).contains(&unins), "uninsured share under 65: {unins}");
+}

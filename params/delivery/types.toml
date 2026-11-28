@@ -1667,7 +1667,7 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.type.independent_practice.target_utilization"
-value = 0.58
+value = 0.62
 low = 0.3
 high = 0.95
 unit = "utilisation at which average cost per unit (and so the price floor) is struck"
@@ -1685,7 +1685,7 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.type.community_hospital.target_utilization"
-value = 0.84
+value = 0.9
 low = 0.3
 high = 0.95
 unit = "utilisation at which average cost per unit (and so the price floor) is struck"
@@ -1694,7 +1694,7 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.type.academic_hospital.target_utilization"
-value = 0.85
+value = 0.92
 low = 0.3
 high = 0.95
 unit = "utilisation at which average cost per unit (and so the price floor) is struck"
@@ -1793,11 +1793,11 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.type.independent_practice.cost_level"
-value = 1.0
+value = 0.9
 low = 0.5
 high = 1.5
 unit = "multiplier on the reference cost per unit of the service lines (1 = reference structure)"
-source = "MedPAC Report to the Congress (ASC payment rates set near 55-60% of hospital outpatient rates for the same procedures, reflecting lower cost); other types at the reference"
+source = "MGMA DataDive cost surveys (independent single-specialty practices run about 10% below hospital-owned practices on support-staff and overhead cost per visit); AMA Physician Practice Benchmark Survey; rounded"
 evidence = "assumption"
 
 [[param]]

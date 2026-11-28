@@ -92,6 +92,7 @@ pub mod costs;
 pub mod curves;
 pub mod cvd;
 pub mod draws;
+pub mod general;
 pub mod infect;
 pub mod init;
 pub mod injury;

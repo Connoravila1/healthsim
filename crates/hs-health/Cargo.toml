@@ -13,3 +13,6 @@ hs-core.workspace = true
 serde.workspace = true
 smallvec.workspace = true
 rayon.workspace = true
+
+[dev-dependencies]
+hs-sim.workspace = true

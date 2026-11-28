@@ -233,7 +233,7 @@ pub(crate) fn end_month(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises)
                         flush(&mut pv, ents);
                         true
                     } else {
-                        false
+                        distressed_sale(d, ctx, &mut pv, ents, need)
                     }
                 }
                 None => distressed_sale(d, ctx, &mut pv, ents, need),
@@ -267,10 +267,26 @@ fn distressed_sale(d: &mut Delivery, ctx: &mut Ctx, pv: &mut Provider, ents: &mu
         t if t.is_virtual() => 0.0,
         _ => f.distressed_sale_practice,
     };
+    // Practices and facilities are taken over once; hospitals can be (their communities and systems keep them open).
+    if pv.rescued && !pv.ptype.is_hospital() {
+        return false;
+    }
     let mut g = ctx.rng_at(hs_core::rng::StreamKind::Market, pv.id.raw(), ctx.month.0, 91);
     if hs_core::rng::sample::uniform(&mut g) >= prob {
         return false;
     }
+    pv.rescued = true;
+    pv.loss_years = 0;
+    // The acquirer right-sizes the provider to the volume it actually draws before recapitalising it.
+    for st in pv.services.iter_mut().filter(|s| s.offered) {
+        let f = (st.util as f64 / 0.8).clamp(0.4, 1.0) as f32;
+        st.phys_cap *= f;
+        st.cap *= f;
+    }
+    let m = *ctx.macro_state();
+    let rate = m.policy_rate + m.credit_spread + risk_premium(&d.p, pv.ownership);
+    crate::seed::staff(&d.p, &d.regions[pv.home.idx()], d.cost_index, d.wage_index, rate, pv);
+    let need = need + Money::from_dollars(d.p.finance.initial_cash_months * (pv.labor_month + pv.capital_month));
     pv.receive(need);
     flush(pv, ents);
     ctx.sink.add_money(crate::metrics::ACQUISITION_PAYMENTS, need);

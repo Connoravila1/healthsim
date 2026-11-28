@@ -21,15 +21,6 @@ evidence = "assumption"
 note = "Keeps small test populations from creating thousands of near-empty providers."
 
 [[param]]
-key = "delivery.scale.capacity_slack"
-value = 1.12
-low = 1.0
-high = 1.4
-unit = "initial capacity as a multiple of estimated demand"
-source = "none; guess (bed occupancy ~65% nationally per AHA, but queues need to bind sometimes)"
-evidence = "assumption"
-
-[[param]]
 key = "delivery.region.urbanicity_mean"
 value = 0.6
 low = 0.3
@@ -1024,7 +1015,7 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.finance.initial_cash_months"
-value = 3.0
+value = 4.0
 low = 0.5
 high = 8.0
 unit = "initial cash in months of fixed costs"
@@ -1627,7 +1618,7 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.bargain.overhead_allowance"
-value = 0.09
+value = 0.12
 low = 0.0
 high = 0.2
 unit = "fraction of average cost the price floor adds for billing and collection cost, bad debt and quality spending, which average cost leaves out"
@@ -1636,7 +1627,7 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.finance.distressed_sale_practice"
-value = 0.8
+value = 0.93
 low = 0.0
 high = 1.0
 unit = "probability an insolvent practice or outpatient facility is acquired and recapitalised instead of closing"
@@ -1645,7 +1636,7 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.finance.distressed_sale_hospital"
-value = 0.65
+value = 0.93
 low = 0.0
 high = 1.0
 unit = "probability an insolvent urban or community hospital is acquired by a system instead of closing"
@@ -1654,7 +1645,7 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.finance.distressed_sale_rural"
-value = 0.35
+value = 0.75
 low = 0.0
 high = 1.0
 unit = "probability an insolvent critical-access hospital is acquired or converted instead of closing"

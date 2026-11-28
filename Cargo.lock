@@ -1067,6 +1067,7 @@ name = "hs-health"
 version = "0.1.0"
 dependencies = [
  "hs-core",
+ "hs-sim",
  "rayon",
  "serde",
  "smallvec",

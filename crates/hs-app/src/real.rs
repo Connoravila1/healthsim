@@ -23,7 +23,7 @@ impl Runner for SimRunner {
     fn run(&self, scenario: &Scenario, progress: Sender<Progress>) -> Result<Vec<RunResult>> {
         let of = scenario.runs;
         let report = |run: u32, fraction: f32| {
-            Progress { run, of, fraction, message: format!("run {} of {} ({} people)", run + 1, of, scenario.population_size) }.report(&progress).is_ok()
+            Progress { run, of, fraction, message: format!("run {} of {} ({} people, {} regions)", run + 1, of, scenario.population_size, hs_sim::effective_regions(scenario)) }.report(&progress).is_ok()
         };
         let (runs, _) = hs_sim::run_scenario(scenario, &self.params, &SimOptions::default(), &report)?;
         Progress { run: of.saturating_sub(1), of, fraction: 1.0, message: "saving".into() }.report(&progress).map_err(|_| cancelled())?;

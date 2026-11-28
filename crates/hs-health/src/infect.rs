@@ -34,6 +34,8 @@ pub struct InfectParams {
     pub minor_per_year: AgeCurve,
     /// Shares of routine illnesses seen in primary care, urgent care, telehealth, emergency department.
     pub minor_mix: [f32; 4],
+    /// Share of routine illnesses that also need a prescription.
+    pub minor_rx: f32,
     /// Progression acceleration applied to severe-infection hazard after forgone care for routine illness.
     pub minor_accel: f32,
     /// Annual death probability if routine illness care is forgone.
@@ -88,6 +90,7 @@ impl InfectParams {
     /// Load.
     pub fn load(ld: &Loader) -> Self {
         InfectParams {
+            minor_rx: ld.f("health.infection.minor_rx_share"),
             minor_per_year: ld.curve("health.infection.minor_illness_per_year", 1.0),
             minor_mix: [
                 ld.f("health.infection.minor_share_primary_care"),
@@ -202,6 +205,9 @@ impl Params {
             let c = cons(inf.minor_forgone_mort, 0.0, inf.minor_accel, 1.5);
             let urg = U::Urgent;
             a.e.need(a.who, now, ep, code::MINOR_ILLNESS, svc, urg, 1.0, svc == S::PrimaryCare || svc == S::Telehealth, 0, c);
+            if d.u(8) < inf.minor_rx as f64 {
+                a.e.need(a.who, now, ep, code::MINOR_ILLNESS, S::PharmacyGeneric, U::Urgent, 1.0, true, 0, c);
+            }
             a.ph.acute_left = a.ph.acute_left.max(1);
             a.ph.acute_loss = a.ph.acute_loss.max(0.35);
         }

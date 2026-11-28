@@ -1,0 +1,119 @@
+//! Deaths in the integrated world versus a health-only all-care run on the same starting population.
+//! `cargo run -p hs-health --example integrated -- [scenario.toml] [people]`
+use hs_core::care::{CareResult, ForgoneReason, HealthModel};
+use hs_core::ctx::Ctx;
+use hs_core::scenario::Scenario;
+use hs_health::{Cause, HealthStats, HealthSystem};
+use hs_sim::*;
+use std::sync::Arc;
+
+fn report(name: &str, s: &HealthStats, base: &HealthStats, pop: f64) {
+    let d = |a: u64, b: u64| (a - b) as f64;
+    let deaths = d(s.deaths, base.deaths);
+    println!("{name}: deaths {:.0} = {:.0} per 100k; attributable {:.1} (forgone {:.1} delayed {:.1} quality {:.1})", deaths, deaths / pop * 1e5, s.attributable - base.attributable, s.attrib_forgone - base.attrib_forgone, s.attrib_delayed - base.attrib_delayed, s.attrib_quality - base.attrib_quality);
+    for c in Cause::ALL {
+        let i = c.idx();
+        let n = d(s.deaths_by_cause[i], base.deaths_by_cause[i]);
+        if n > 0.0 {
+            println!("   {:>20}: {:>6.0} deaths {:>7.1}/100k  attributable {:>6.1}", c.label(), n, n / pop * 1e5, s.attributable_by_cause[i] - base.attributable_by_cause[i]);
+        }
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let path = args.get(1).cloned().unwrap_or_else(|| "scenarios/history/us_2019_2023.toml".into());
+    let n: u32 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(20000);
+    let mut sc = Scenario::load(&path).unwrap();
+    sc.population_size = n;
+    // Another crate's params are in flux; drop overrides that no longer fit their ranges.
+    sc.param_overrides.retain(|k, _| !k.starts_with("coverage.fpl."));
+    let params = load_params(default_params_dir()).unwrap();
+    let mut w = World::new(&sc, &params, 0, &SimOptions::default()).unwrap();
+    {
+        let mut b = [0u32; 5];
+        for i in 0..w.people.len() {
+            if w.people.alive[i] {
+                let a = w.people.age_years(hs_core::ids::PersonId::from_idx(i), w.ctx.month);
+                b[if a < 18 { 0 } else if a < 45 { 1 } else if a < 65 { 2 } else if a < 85 { 3 } else { 4 }] += 1;
+            }
+        }
+        println!("age shares <18/18-44/45-64/65-84/85+: {:?}", b);
+    }
+    let warm = sc.warmup_years * 12;
+    // All-care health-only copy from the same starting people.
+    let mut people = w.people.clone();
+    let eff = Arc::new(sc.effective_params(&params).unwrap());
+    let mut sc2 = sc.clone();
+    sc2.macro_spec = Default::default();
+    let mut ctx = Ctx::new(&sc2, eff.clone(), 0);
+    let mut hs = HealthSystem::new(&eff).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    let mut base_all = HealthStats::default();
+    let mut pop_all = 0.0;
+    let mut last = 0u64;
+    let (mut py_b, mut exp_b, mut obs_b) = ([0.0f64; 6], [0.0f64; 6], [0.0f64; 6]);
+    let mut alive_before: Vec<(usize, usize)> = Vec::new();
+    for m in 0..warm + 12 {
+        if m % 12 == 0 && m > 0 {
+            let d = hs.stats().deaths;
+            println!("all-care year {}: {:.0}/100k", m / 12, (d - last) as f64 / people.alive_count() as f64 * 1e5);
+            last = d;
+        }
+        if m == warm {
+            base_all = hs.stats().clone();
+            pop_all = people.alive_count() as f64;
+        }
+        if m >= warm {
+            for i in 0..people.len() {
+                let id = hs_core::ids::PersonId::from_idx(i);
+                if !people.alive[i] {
+                    continue;
+                }
+                let bnd = [0u32, 1, 15, 45, 65, 85].iter().rposition(|&x| x <= people.age_years(id, ctx.month)).unwrap();
+                py_b[bnd] += 1.0 / 12.0;
+                exp_b[bnd] += hs.params().mort.life_table_monthly(people.age_months(id, ctx.month).0, people.sex[i] == hs_core::people::Sex::Female) as f64;
+                alive_before.push((i, bnd));
+            }
+        }
+        let needs = hs.step_month(&mut ctx, &mut people);
+        let res: Vec<_> = needs
+            .iter()
+            .map(|n| {
+                let mut r = CareResult::forgone(n, ForgoneReason::Unaffordable);
+                r.received = true;
+                r.forgone_reason = None;
+                r.quality = 0.75;
+                r
+            })
+            .collect();
+        hs.apply_results(&mut ctx, &mut people, &needs, &res);
+        for (i, bnd) in alive_before.drain(..) {
+            if !people.alive[i] {
+                obs_b[bnd] += 1.0;
+            }
+        }
+        ctx.advance();
+    }
+    for b in 0..6 {
+        println!("band {:>2}: py {:>8.0} life-table {:>7.1} observed {:>5.0} ratio {:.2}", [0, 1, 15, 45, 65, 85][b], py_b[b], exp_b[b], obs_b[b], obs_b[b] / exp_b[b].max(1e-9));
+    }
+    println!("life-table crude {:.0} observed crude {:.0} per 100k", exp_b.iter().sum::<f64>() / py_b.iter().sum::<f64>() * 1e5, obs_b.iter().sum::<f64>() / py_b.iter().sum::<f64>() * 1e5);
+    report("health-only, all care", hs.stats(), &base_all, pop_all);
+    let (mut base, mut pop) = (HealthStats::default(), 0.0);
+    let (mut last_d, mut last_a) = (0u64, 0.0f64);
+    for m in 0..warm + 12 {
+        if m % 12 == 0 && m > 0 {
+            let st = w.health.stats();
+            println!("integrated year {}: {:.0}/100k, attributable {:.0}/100k", m / 12, (st.deaths - last_d) as f64 / w.people.alive_count() as f64 * 1e5, (st.attributable - last_a) / w.people.alive_count() as f64 * 1e5);
+            last_d = st.deaths;
+            last_a = st.attributable;
+        }
+        if m == warm {
+            base = w.health.stats().clone();
+            pop = w.people.alive_count() as f64;
+        }
+        w.step_month();
+    }
+    report("integrated world", w.health.stats(), &base, pop);
+}

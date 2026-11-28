@@ -44,18 +44,18 @@ note = "Months without a fill before treated status lapses."
 
 [[param]]
 key = "health.hypertension.visits.primary_care"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.0
+low = 0.5
+high = 1.6
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
 
 [[param]]
 key = "health.hypertension.visits.lab"
-value = 1.0
-low = 0.5
-high = 1.6
+value = 0.7
+low = 0.35
+high = 1.12
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -756,27 +756,27 @@ note = "Months without a fill before treated status lapses."
 
 [[param]]
 key = "health.stroke_survivor.visits.primary_care"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.0
+low = 0.5
+high = 1.6
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
 
 [[param]]
 key = "health.stroke_survivor.visits.specialist_visit"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.0
+low = 0.5
+high = 1.6
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
 
 [[param]]
 key = "health.stroke_survivor.visits.rehab"
-value = 4.0
-low = 2.0
-high = 6.4
+value = 3.0
+low = 1.5
+high = 4.8
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -1588,18 +1588,18 @@ note = "Months without a fill before treated status lapses."
 
 [[param]]
 key = "health.diabetes2.visits.primary_care"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.0
+low = 0.5
+high = 1.6
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
 
 [[param]]
 key = "health.diabetes2.visits.lab"
-value = 3.0
-low = 1.5
-high = 4.8
+value = 2.0
+low = 1.0
+high = 3.2
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -2846,9 +2846,9 @@ note = "Prevalence at the start, before the shared morbidity factor (which prese
 
 [[param]]
 key = "health.esrd.prevalence.a25"
-value = 0.00026087
-low = 0.00018261
-high = 0.00033913
+value = 0.00017391
+low = 0.00012174
+high = 0.00022609
 unit = "fraction (female; male = x male_ratio)"
 source = "NHANES/NHIS/CDC prevalence estimates, rounded and smoothed over age"
 evidence = "estimated"
@@ -2856,9 +2856,9 @@ note = "Prevalence at the start, before the shared morbidity factor (which prese
 
 [[param]]
 key = "health.esrd.prevalence.a35"
-value = 0.00052174
-low = 0.00036522
-high = 0.00067826
+value = 0.00034783
+low = 0.00024348
+high = 0.00045217
 unit = "fraction (female; male = x male_ratio)"
 source = "NHANES/NHIS/CDC prevalence estimates, rounded and smoothed over age"
 evidence = "estimated"
@@ -2866,9 +2866,9 @@ note = "Prevalence at the start, before the shared morbidity factor (which prese
 
 [[param]]
 key = "health.esrd.prevalence.a45"
-value = 0.00130435
-low = 0.00091304
-high = 0.00169565
+value = 0.00078261
+low = 0.00054783
+high = 0.00101739
 unit = "fraction (female; male = x male_ratio)"
 source = "NHANES/NHIS/CDC prevalence estimates, rounded and smoothed over age"
 evidence = "estimated"
@@ -2876,9 +2876,9 @@ note = "Prevalence at the start, before the shared morbidity factor (which prese
 
 [[param]]
 key = "health.esrd.prevalence.a55"
-value = 0.0026087
-low = 0.00182609
-high = 0.0033913
+value = 0.00156522
+low = 0.00109565
+high = 0.00203478
 unit = "fraction (female; male = x male_ratio)"
 source = "NHANES/NHIS/CDC prevalence estimates, rounded and smoothed over age"
 evidence = "estimated"
@@ -2886,9 +2886,9 @@ note = "Prevalence at the start, before the shared morbidity factor (which prese
 
 [[param]]
 key = "health.esrd.prevalence.a65"
-value = 0.00521739
-low = 0.00365217
-high = 0.00678261
+value = 0.00304348
+low = 0.00213043
+high = 0.00395652
 unit = "fraction (female; male = x male_ratio)"
 source = "NHANES/NHIS/CDC prevalence estimates, rounded and smoothed over age"
 evidence = "estimated"
@@ -2896,9 +2896,9 @@ note = "Prevalence at the start, before the shared morbidity factor (which prese
 
 [[param]]
 key = "health.esrd.prevalence.a75"
-value = 0.00608696
-low = 0.00426087
-high = 0.00791304
+value = 0.00347826
+low = 0.00243478
+high = 0.00452174
 unit = "fraction (female; male = x male_ratio)"
 source = "NHANES/NHIS/CDC prevalence estimates, rounded and smoothed over age"
 evidence = "estimated"
@@ -2906,9 +2906,9 @@ note = "Prevalence at the start, before the shared morbidity factor (which prese
 
 [[param]]
 key = "health.esrd.prevalence.a85"
-value = 0.00434783
-low = 0.00304348
-high = 0.00565217
+value = 0.0026087
+low = 0.00182609
+high = 0.0033913
 unit = "fraction (female; male = x male_ratio)"
 source = "NHANES/NHIS/CDC prevalence estimates, rounded and smoothed over age"
 evidence = "estimated"
@@ -2916,9 +2916,9 @@ note = "Prevalence at the start, before the shared morbidity factor (which prese
 
 [[param]]
 key = "health.esrd.prevalence.a95"
-value = 0.0026087
-low = 0.00182609
-high = 0.0033913
+value = 0.00173913
+low = 0.00121739
+high = 0.00226087
 unit = "fraction (female; male = x male_ratio)"
 source = "NHANES/NHIS/CDC prevalence estimates, rounded and smoothed over age"
 evidence = "estimated"
@@ -3252,27 +3252,27 @@ note = "Months without a fill before treated status lapses."
 
 [[param]]
 key = "health.copd.visits.primary_care"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.0
+low = 0.5
+high = 1.6
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
 
 [[param]]
 key = "health.copd.visits.specialist_visit"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.5
+low = 0.75
+high = 2.4
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
 
 [[param]]
 key = "health.copd.visits.rehab"
-value = 4.0
-low = 2.0
-high = 6.4
+value = 2.0
+low = 1.0
+high = 3.2
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -3762,9 +3762,9 @@ note = "Months without a fill before treated status lapses."
 
 [[param]]
 key = "health.asthma.visits.primary_care"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.0
+low = 0.5
+high = 1.6
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -4165,9 +4165,9 @@ note = "Months without a fill before treated status lapses."
 
 [[param]]
 key = "health.depression.visits.primary_care"
-value = 4.0
-low = 2.0
-high = 6.4
+value = 2.0
+low = 1.0
+high = 3.2
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -5791,9 +5791,9 @@ note = "Months without a fill before treated status lapses."
 
 [[param]]
 key = "health.osteoarthritis.visits.primary_care"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.0
+low = 0.5
+high = 1.6
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -5809,9 +5809,9 @@ evidence = "assumption"
 
 [[param]]
 key = "health.osteoarthritis.visits.rehab"
-value = 3.0
-low = 1.5
-high = 4.8
+value = 2.0
+low = 1.0
+high = 3.2
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -6449,9 +6449,9 @@ note = "Months without a fill before treated status lapses."
 
 [[param]]
 key = "health.back_pain.visits.primary_care"
-value = 2.0
-low = 1.0
-high = 3.2
+value = 1.0
+low = 0.5
+high = 1.6
 unit = "visits per year"
 source = "Guideline-recommended monitoring frequency, loosely"
 evidence = "assumption"
@@ -7072,6 +7072,45 @@ value = 1.5
 low = 1.0
 high = 3.0
 unit = "procedure units"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.esrd.primary_units"
+value = 13.0
+low = 10
+high = 14
+unit = "dialysis sessions per month"
+source = "Standard thrice-weekly hemodialysis"
+evidence = "measured"
+note = "Units of dialysis per monthly need."
+
+[[param]]
+key = "health.back_pain.fill_months"
+value = 6.0
+low = 3
+high = 12
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Months between treatment needs for chronic back pain."
+
+[[param]]
+key = "health.esrd.excess_mortality_ramp_months"
+value = 0.5
+low = 0.25
+high = 2
+unit = "months"
+source = "none; guess"
+evidence = "assumption"
+note = "Without dialysis the excess builds within weeks."
+
+[[param]]
+key = "health.diabetes1.excess_mortality_ramp_months"
+value = 2.0
+low = 1
+high = 6
+unit = "months"
 source = "none; guess"
 evidence = "assumption"
 

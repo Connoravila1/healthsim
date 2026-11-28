@@ -156,6 +156,16 @@ impl Delivery {
 
 /// Offers for a need (see the module docs).
 pub(crate) fn offers(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerContext) -> SmallVec<[CareOffer; 8]> {
+    let fast = offers_fast(d, ctx, need, payer);
+    #[cfg(test)]
+    assert_eq!(fast, offers_slow(d, ctx, need, payer), "the fast offer construction must equal the straightforward one");
+    fast
+}
+
+/// The straightforward construction (every candidate built in full, then ranked and cut): the reference the
+/// fast path is tested against.
+#[cfg(test)]
+pub(crate) fn offers_slow(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerContext) -> SmallVec<[CareOffer; 8]> {
     let region = payer.region;
     let keys = payer.payer_keys();
     let units = need.base_units.max(0.0) as f64;
@@ -166,7 +176,6 @@ pub(crate) fn offers(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerCont
     services.extend(substitutes(need));
     let mut out: Vec<(f64, CareOffer)> = vec![];
     let mut best_local_cash: Option<f64> = None;
-
     let make = |pv: &Provider, s: ServiceLine, from: RegionId| -> Option<(f64, CareOffer)> {
         if !pv.active || !pv.offers(s) {
             return None;
@@ -204,7 +213,6 @@ pub(crate) fn offers(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerCont
         let score = primary / cost + wait / 60.0 - 0.5 * pv.reputation as f64 + offer.distance_km as f64 / 400.0;
         Some((score, offer))
     };
-
     for s in &services {
         for id in hs_market_api::DeliveryView::providers(d, region, *s) {
             if let Some(pv) = d.provider(id)
@@ -217,7 +225,6 @@ pub(crate) fn offers(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerCont
                 }
         }
     }
-    // Travel for scheduled, shoppable care: posted-price providers elsewhere, if clearly cheaper.
     if need.shoppable && matches!(need.urgency, Urgency::Scheduled | Urgency::Preventive | Urgency::Maintenance) && d.p.tourism.max_offers >= 1.0 {
         let mut far: Vec<(f64, CareOffer)> = vec![];
         for (r, per_service) in d.index.iter().enumerate() {
@@ -246,6 +253,100 @@ pub(crate) fn offers(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerCont
     out.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.provider.cmp(&b.1.provider)));
     out.truncate(d.p.max_offers);
     out.into_iter().map(|(_, o)| o).collect()
+}
+
+/// Offers for a need, building full offers only for the candidates that survive ranking.
+pub(crate) fn offers_fast(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerContext) -> SmallVec<[CareOffer; 8]> {
+    let region = payer.region;
+    let keys = payer.payer_keys();
+    let units = need.base_units.max(0.0) as f64;
+    let policy = ctx.policy();
+    let posted_rule = policy.prices.posted_prices;
+    let mut services: SmallVec<[ServiceLine; 4]> = SmallVec::new();
+    services.push(need.service);
+    services.extend(substitutes(need));
+    let cash_key = keys.contains(&PayerKey::Cash);
+
+    // The full offer (queue, every payer's price, distance, charity) of one provider and service.
+    let make = |pv: &Provider, s: ServiceLine, from: RegionId| -> CareOffer {
+        let (_, wait) = d.queue_state(ctx, pv, s, units, need.urgency);
+        let mut prices = SmallVec::new();
+        let mut in_net = SmallVec::new();
+        for k in &keys {
+            let (p, n) = d.episode_price(ctx, pv, *k, s, units, need.urgency);
+            prices.push((*k, p));
+            if n {
+                in_net.push(*k);
+            }
+        }
+        CareOffer {
+            provider: pv.id,
+            service: s,
+            region: if pv.ptype.is_virtual() { from } else { pv.home },
+            prices,
+            price_posted: posted_rule || pv.posts_prices,
+            in_network_for: in_net,
+            expected_wait_days: wait.round().clamp(0.0, u16::MAX as f64) as u16,
+            distance_km: d.distance_km(pv, need.person, from),
+            reputation: pv.reputation,
+            ratings_count: pv.ratings_count.round() as u32,
+            warranty_days: pv.warranty_days,
+            treats_without_payment: d.treats_without_payment(ctx, pv, s, need.urgency, payer),
+        }
+    };
+    // Ranking score and cash price of an offer without building it. Offers are ranked and cut to
+    // `max_offers`, so only the survivors need the full construction.
+    let eligible = |pv: &Provider, s: ServiceLine| pv.active && pv.offers(s) && pv.services[s.index()].cap > 0.0;
+    let light = |pv: &Provider, s: ServiceLine, from: RegionId| -> (f64, Option<f64>) {
+        let st = &pv.services[s.index()];
+        let (_, wait) = d.queue_state(ctx, pv, s, units, need.urgency);
+        let primary = keys.first().map_or(0.0, |k| d.episode_price(ctx, pv, *k, s, units, need.urgency).0.dollars());
+        let cost = (units * st.ac).max(1.0);
+        let score = primary / cost + wait / 60.0 - 0.5 * pv.reputation as f64 + d.distance_km(pv, need.person, from) as f64 / 400.0;
+        let cash = cash_key.then(|| d.episode_price(ctx, pv, PayerKey::Cash, s, units, need.urgency).0.dollars());
+        (score, cash)
+    };
+
+    let mut cands: Vec<(f64, hs_core::ids::EnterpriseId, &Provider, ServiceLine, RegionId)> = vec![];
+    let mut best_local_cash: Option<f64> = None;
+    for s in &services {
+        for id in hs_market_api::DeliveryView::providers(d, region, *s) {
+            if let Some(pv) = d.provider(id).filter(|pv| eligible(pv, *s)) {
+                let (score, cash) = light(pv, *s, region);
+                if let Some(c) = cash {
+                    best_local_cash = Some(best_local_cash.map_or(c, |b: f64| b.min(c)));
+                }
+                cands.push((score, pv.id, pv, *s, region));
+            }
+        }
+    }
+    // Travel for scheduled, shoppable care: posted-price providers elsewhere, if clearly cheaper. Only the
+    // cheapest few can be used, so rank the eligible ones by cash price first.
+    if need.shoppable && matches!(need.urgency, Urgency::Scheduled | Urgency::Preventive | Urgency::Maintenance) && d.p.tourism.max_offers >= 1.0 {
+        let mut far: Vec<(Money, hs_core::ids::EnterpriseId, &Provider)> = vec![];
+        for (r, per_service) in d.index.iter().enumerate() {
+            if r == region.idx() {
+                continue;
+            }
+            for id in &per_service[need.service.index()] {
+                if let Some(pv) = d.provider(*id).filter(|p| p.posts_prices && eligible(p, need.service)) {
+                    let cash = if cash_key { d.episode_price(ctx, pv, PayerKey::Cash, need.service, units, need.urgency).0 } else { Money::MAX };
+                    far.push((cash, pv.id, pv));
+                }
+            }
+        }
+        far.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+        for (_, _, pv) in far.into_iter().take(d.p.tourism.max_offers as usize) {
+            let (score, cash) = light(pv, need.service, region);
+            let c = cash.unwrap_or(f64::MAX);
+            if best_local_cash.is_none_or(|b| c <= b * (1.0 - d.p.tourism.min_saving)) {
+                cands.push((score, pv.id, pv, need.service, region));
+            }
+        }
+    }
+    cands.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)));
+    cands.truncate(d.p.max_offers);
+    cands.into_iter().map(|(_, _, pv, s, from)| make(pv, s, from)).collect()
 }
 
 fn refused(billed_to: PayerKey, r: Refusal) -> Booking {

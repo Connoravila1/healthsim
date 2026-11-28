@@ -152,7 +152,7 @@ pub fn noteworthy(ev: &Evaluated, cands: &[Candidate]) -> Vec<Noteworthy> {
     for (i, a) in ev.vectors.iter().enumerate() {
         for (j, b) in ev.vectors.iter().enumerate() {
             let d = diff_dims(a, b);
-            if i >= j || d.len() != 1 || (a[d[0]] as i32 - b[d[0]] as i32).abs() != 1 {
+            if i >= j || d.len() != 1 || !ev.space[d[0]].ordered || (a[d[0]] as i32 - b[d[0]] as i32).abs() != 1 {
                 continue;
             }
             for k in 0..6 {

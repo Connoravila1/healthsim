@@ -652,14 +652,28 @@ impl Coverage {
         let person = need.person;
         let i = person.idx();
         let eps = need.episode_id.0.wrapping_add(1);
-        if self.pc.indem_episode[i] == eps && self.p.adj_indemnity_per_episode >= 0.5 {
-            return;
-        }
+        let episode_paid = self.pc.indem_episode[i] == eps && self.p.adj_indemnity_per_episode >= 0.5;
         let mut total = Money::ZERO;
         let mut payers: SmallVec<[(EnterpriseId, Money); 2]> = SmallVec::new();
+        let mut first_dx: SmallVec<[ProductId; 2]> = SmallVec::new();
         for h in people.active_holdings(person, ctx.month) {
             let prod = &self.products[h.product.idx()];
-            if prod.kind != ProductKind::CashIndemnity || !matches!(prod.spec.trigger, Trigger::MedicalBill) {
+            if prod.kind != ProductKind::CashIndemnity {
+                continue;
+            }
+            let pays = match &prod.spec.trigger {
+                Trigger::MedicalBill => !episode_paid,
+                // Critical-illness style: pays once, on the first diagnosis of a listed condition.
+                Trigger::Diagnosis { conditions } => {
+                    let hit = need.condition != hs_core::care::ConditionCode::NONE && conditions.contains(&need.condition) && !self.dx_paid.contains(&(person, h.product));
+                    if hit {
+                        first_dx.push(h.product);
+                    }
+                    hit
+                }
+                _ => false,
+            };
+            if !pays {
                 continue;
             }
             if let PaymentMode::CashIndemnity { amount } = prod.spec.payment
@@ -668,6 +682,9 @@ impl Coverage {
                 total += amount;
                 payers.push((b, amount));
             }
+        }
+        for p in first_dx {
+            self.dx_paid.insert((person, p));
         }
         if total > Money::ZERO {
             self.pc.indem_episode[i] = eps;

@@ -227,7 +227,7 @@ impl Coverage {
             let (mult, price) = match (&t, base) {
                 (Some((p, _, _)), _) => (p.util_mult, p.price_mult),
                 (None, Some((_, m))) => (m, 1.0),
-                (None, None) => (ref_mult, 1.0),
+                (None, None) => (ref_mult, self.p.choice_cash_price_multiple),
             };
             let mean = r.perceived * mult * price * self.price_level * rf;
             self.grid.spends(mean, r.sigma, scratch);
@@ -238,11 +238,10 @@ impl Coverage {
             };
             let sup = if base.is_some() { t.as_ref().map(|(_, tt, _)| tt) } else { None };
             let (mean_oop, var) = self.oop_stats(scratch, &btm, sup, unit.cap_per_life, copay);
-            if std::env::var("HS_COV_DEBUG2").is_ok() { eprintln!("[risk] t={} cost {:.0} mean {:.0} unins_mean {:.0} sigma {:.2} mean_oop {:.0} var_sd {:.0} cap {:.0} lambda {:.2e} ded {:.0} coins {:.2}", t.is_some(), r.perceived, mean, r.perceived * unins_mult * self.price_level * rf, r.sigma, mean_oop, var.sqrt(), unit.cap_per_life, unit.lambda, btm.ded, btm.coins); }
             total += mean_oop + 0.5 * unit.lambda * var;
             // Care that coverage makes affordable has value: the extra spending over what an uninsured person would use
             // (the uninsured forgo or defer care, which costs health), valued at `choice_care_value_share` per dollar.
-            let unins_mean = r.perceived * unins_mult * self.price_level * rf;
+            let unins_mean = r.perceived * unins_mult * self.price_level * rf * self.p.choice_cash_price_multiple;
             benefit += self.p.choice_care_value_share * (mean - unins_mean).max(0.0);
         }
         total - benefit
@@ -379,6 +378,10 @@ impl Coverage {
             self.individual_options(affinity_draw, people, unit, now, &mut out, &mut scratch, beta, w, base_terms.as_ref(), 0.0, offer_affordable, None);
         }
         let _ = lit;
+        // Under an individual mandate everyone is enrolled in a plan (automatic enrollment is the enforcement).
+        if matches!(self.pol.coverage, PublicCoverage::MandateSubsidy) && out.len() > 1 && primary_prog.is_none() {
+            out.retain(|o| o.product.is_some());
+        }
         // Premium differences between plans are more salient than their value (Abaluck and Gruber 2011);
         // the margin between being covered and not uses weight one.
         let tax_adj = |o: &Opt| if o.source.employer_id().is_some() && self.pol.tax.employer_exclusion { o.person * (1.0 - unit.mtr) } else { o.person };
@@ -569,7 +572,7 @@ impl Coverage {
             }
         }
         let lit = people.health_literacy[i] as f64;
-        let attend = occasion != Occasion::Open || u01(&ctx.seeds, StreamKind::Decision, key, period, salt::CHOICE_ATTEND) < self.p.choice_attention_base + self.p.choice_attention_literacy * lit;
+        let attend = occasion != Occasion::Open || self.initial_pass || u01(&ctx.seeds, StreamKind::Decision, key, period, salt::CHOICE_ATTEND) < self.p.choice_attention_base + self.p.choice_attention_literacy * lit;
         if !attend && let Some(c) = current {
             return c;
         }

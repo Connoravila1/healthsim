@@ -32,8 +32,11 @@ pub struct Level {
 pub struct Dim {
     /// Name ("coverage").
     pub name: &'static str,
-    /// Levels, ordered so that adjacent levels are neighbours.
+    /// Levels, ordered so that adjacent levels are neighbours (when `ordered`).
     pub levels: Vec<Level>,
+    /// `true` when the levels are points on one numeric scale (a rate, a limit); `false` for categorical
+    /// regimes, whose levels are not neighbours of each other. Only ordered dimensions are checked for cliffs.
+    pub ordered: bool,
 }
 
 /// A point in the space: one level index per dimension.
@@ -48,6 +51,7 @@ pub fn standard_space() -> Vec<Dim> {
     vec![
         Dim {
             name: "coverage",
+            ordered: false,
             levels: vec![
                 lv("current US programs", |_| {}),
                 lv("single payer", |p| *p = Policy::single_payer()),
@@ -58,27 +62,38 @@ pub fn standard_space() -> Vec<Dim> {
                 lv("no public programs", |p| p.coverage = PublicCoverage::None),
             ],
         },
-        Dim { name: "employer_exclusion", levels: vec![lv("employer exclusion kept", |_| {}), lv("employer exclusion removed", |p| p.tax.employer_exclusion = false)] },
+        Dim { name: "employer_exclusion",
+            ordered: false, levels: vec![lv("employer exclusion kept", |_| {}), lv("employer exclusion removed", |p| p.tax.employer_exclusion = false)] },
         Dim {
             name: "rating",
+            ordered: false,
             levels: vec![lv("modified community rating", |_| {}), lv("risk-rated premiums", |p| p.insurance.community_rating = RatingRule::RiskRated), lv("pure community rating", |p| p.insurance.community_rating = RatingRule::PureCommunity)],
         },
-        Dim { name: "guaranteed_issue", levels: vec![lv("guaranteed issue", |_| {}), lv("no guaranteed issue", |p| p.insurance.guaranteed_issue = false)] },
+        Dim { name: "guaranteed_issue",
+            ordered: false, levels: vec![lv("guaranteed issue", |_| {}), lv("no guaranteed issue", |p| p.insurance.guaranteed_issue = false)] },
         Dim {
             name: "all_payer_rates",
+            ordered: true,
             levels: vec![
                 lv("negotiated prices", |_| {}),
                 lv("all-payer rates at 150% of Medicare", |p| p.prices.all_payer_rate_setting = RateSetting::MedicareMultiple { multiple: 1.5 }),
                 lv("all-payer rates at Medicare level", |p| p.prices.all_payer_rate_setting = RateSetting::MedicareMultiple { multiple: 1.0 }),
             ],
         },
-        Dim { name: "price_rules", levels: vec![lv("posted prices", |_| {}), lv("one price for all payers", |p| p.prices.single_price_all_payers = true)] },
-        Dim { name: "certificate_of_need", levels: vec![lv("certificate-of-need laws kept", |_| {}), lv("certificate-of-need laws repealed", |p| p.supply.certificate_of_need = 0.0)] },
-        Dim { name: "np_scope", levels: vec![lv("nurse-practitioner scope as today", |_| {}), lv("full nurse-practitioner practice", |p| p.supply.np_scope = NpScope::Full)] },
-        Dim { name: "emtala", levels: vec![lv("emergency-care obligation kept", |_| {}), lv("emergency-care obligation removed", |p| p.emergency.emtala = false)] },
-        Dim { name: "safety_net", levels: vec![lv("charity as the safety net", |_| {}), lv("Medicaid-like safety net", |p| p.safety_net = SafetyNet::MedicaidLike)] },
-        Dim { name: "hsa", levels: vec![lv("HSA limits as today", |_| {}), lv("HSAs open to all plans, no limit", |p| p.tax.hsa = HsaRules { enabled: true, require_hdhp: false, limit_multiplier: 1000.0 })] },
-        Dim { name: "employer_mandate", levels: vec![lv("employer mandate kept", |_| {}), lv("employer mandate removed", |p| p.employer.mandate = None)] },
+        Dim { name: "price_rules",
+            ordered: false, levels: vec![lv("posted prices", |_| {}), lv("one price for all payers", |p| p.prices.single_price_all_payers = true)] },
+        Dim { name: "certificate_of_need",
+            ordered: true, levels: vec![lv("certificate-of-need laws kept", |_| {}), lv("certificate-of-need laws repealed", |p| p.supply.certificate_of_need = 0.0)] },
+        Dim { name: "np_scope",
+            ordered: false, levels: vec![lv("nurse-practitioner scope as today", |_| {}), lv("full nurse-practitioner practice", |p| p.supply.np_scope = NpScope::Full)] },
+        Dim { name: "emtala",
+            ordered: false, levels: vec![lv("emergency-care obligation kept", |_| {}), lv("emergency-care obligation removed", |p| p.emergency.emtala = false)] },
+        Dim { name: "safety_net",
+            ordered: false, levels: vec![lv("charity as the safety net", |_| {}), lv("Medicaid-like safety net", |p| p.safety_net = SafetyNet::MedicaidLike)] },
+        Dim { name: "hsa",
+            ordered: true, levels: vec![lv("HSA limits as today", |_| {}), lv("HSAs open to all plans, no limit", |p| p.tax.hsa = HsaRules { enabled: true, require_hdhp: false, limit_multiplier: 1000.0 })] },
+        Dim { name: "employer_mandate",
+            ordered: false, levels: vec![lv("employer mandate kept", |_| {}), lv("employer mandate removed", |p| p.employer.mandate = None)] },
     ]
 }
 

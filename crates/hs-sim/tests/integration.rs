@@ -221,3 +221,37 @@ fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
     }
     out
 }
+
+#[test]
+fn regions_follow_the_sample_size() {
+    let at = |n: u32, regions: u8| {
+        let mut s = small("r", Policy::current_us());
+        s.population_size = n;
+        s.regions = regions;
+        hs_sim::effective_regions(&s)
+    };
+    assert_eq!(at(1_500, 20), 3, "never fewer than the three classes");
+    assert_eq!(at(20_000, 20), 4);
+    assert_eq!(at(100_000, 20), 20);
+    assert_eq!(at(1_000_000, 20), 20, "never more than the scenario asks for");
+    assert_eq!(at(100_000, 2), 2);
+}
+
+/// Per-person spending should not depend on how many people are simulated. Slow (a 20,000-person world); run with
+/// `cargo test -p hs-sim --test integration -- --ignored` once the capacity and need-rate fixes have landed.
+#[test]
+#[ignore = "needs the capacity and need-rate fixes; slow"]
+fn per_person_spending_does_not_depend_on_sample_size() {
+    let p = params();
+    let spend = |n: u32| {
+        let mut sc = small("scale", Policy::current_us());
+        sc.population_size = n;
+        sc.runs = 1;
+        let (r, _) = run_one(&sc, &p, 0, &SimOptions::default()).unwrap();
+        r.years.last().unwrap().spending_per_capita.dollars()
+    };
+    let (a, b, c) = (spend(3_000), spend(10_000), spend(20_000));
+    for (x, y) in [(a, b), (b, c)] {
+        assert!((x / y - 1.0).abs() < 0.25, "spending per person {a:.0} / {b:.0} / {c:.0} differs by more than the noise");
+    }
+}

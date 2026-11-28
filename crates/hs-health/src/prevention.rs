@@ -126,6 +126,10 @@ pub struct PrevParams {
     pub flu_units: f32,
     /// Age at pneumococcal vaccination.
     pub pneumo_age: u32,
+    /// Share of adults who would take an annual wellness visit at full access (a stable personal propensity).
+    pub wellness_demand: f32,
+    /// Share who would take a flu vaccine each year at full access.
+    pub flu_demand: f32,
     /// Programmes by [`Intervention`].
     pub program: Vec<ProgramParams>,
 }
@@ -143,6 +147,8 @@ impl PrevParams {
             ldct: tri("lung_ct"),
             flu_units: ld.f("health.prevention.flu_vaccine_units"),
             pneumo_age: ld.f("health.prevention.pneumococcal_age") as u32,
+            wellness_demand: ld.f("health.prevention.wellness_demand_share"),
+            flu_demand: ld.f("health.prevention.flu_demand_share"),
             program: Intervention::ALL
                 .iter()
                 .map(|i| {
@@ -184,7 +190,7 @@ impl Params {
                 let ep = a.ph.new_episode(a.who.id);
                 a.e.need(a.who, now, ep, code::WELL_CHILD, S::PrimaryCare, U::Preventive, 1.0, true, 2, nonec);
             }
-        } else if age >= p.wellness_min_age && (m + st).is_multiple_of(12) {
+        } else if age >= p.wellness_min_age && (m + st).is_multiple_of(12) && self.demands(a, 0, p.wellness_demand) {
             let ep = a.ph.new_episode(a.who.id);
             a.e.need(a.who, now, ep, ConditionCode::NONE, S::PrimaryCare, U::Preventive, p.wellness_units, true, 3, nonec);
         }
@@ -210,13 +216,19 @@ impl Params {
         }
         // Vaccines.
         let season = FLU_SEASON_FIRST + st % 3;
-        if now.month_of_year() == season && a.who.age_m >= 6 {
+        if now.month_of_year() == season && a.who.age_m >= 6 && self.demands(a, 1, p.flu_demand) {
             a.ph.vacc &= !vacc::FLU;
             screen(a, code::VACC_FLU, S::PrimaryCare, p.flu_units);
         }
         if a.who.age_m == p.pneumo_age * 12 {
             screen(a, code::VACC_PNEUMO, S::PrimaryCare, p.flu_units);
         }
+    }
+
+    /// Stable personal propensity: does this person take up an optional preventive service at full access?
+    fn demands(&self, a: &Args, k: u32, share: f32) -> bool {
+        let mut d = Draws::population(a.clk, a.who.id, salt::WELLNESS);
+        d.u(600 + k) < (share * (0.6 + 0.8 * a.who.care_seeking)).min(1.0) as f64
     }
 
     /// Effects of a received preventive need.

@@ -349,7 +349,6 @@ impl Coverage {
         let mtr = 0.25;
         // Cost of insurance per covered life at the best carrier.
         let Some((carrier, base_manual)) = self.pick_carrier(ctx, ents, &rec) else {
-            if std::env::var("HS_COV_DEBUG").is_ok() && nf >= 50.0 { let info: Vec<_> = self.bearers.keys().map(|b| (b.0, ents.get(*b).is_active(), self.live_products(*b).map(|p| (p.segment == Segment::Group, p.sold_in_region(rec.region), p.kind == ProductKind::Capitated)).collect::<Vec<_>>())).collect(); eprintln!("[emp {k}] NO CARRIER region {} {info:?}", rec.region); }
             self.employers[k].e.funding = Funding::None;
             self.employers[k].e.plan_menu.clear();
             return;
@@ -385,7 +384,6 @@ impl Coverage {
         let gain = benefit - net_cost + taste + bias;
         let draw = u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER);
         let _ = enrolled;
-        if std::env::var("HS_COV_DEBUG").is_ok() && nf >= 50.0 { eprintln!("[emp {k} n={nf} wage={wage:.0}] per_life {per_life:.0} share {share:.2} outlay {outlay:.0} offset {offset:.0} benefit {benefit:.0} net_cost {net_cost:.0} soft {soft:.0} taste {taste:.0} bias {bias:.0} gain {gain:.0} scale {} last {}", self.p.esi_decision_scale, rec.offered_last); }
         let mut offer = draw < logistic(gain / self.p.esi_decision_scale);
         let mut funding;
         let mut menu: SmallVec<[ProductId; 4]> = self.carrier_menu(carrier, rec.region);
@@ -429,7 +427,6 @@ impl Coverage {
         }
         let r = &mut self.employers[k];
         if !offer {
-            if std::env::var("HS_COV_DEBUG").is_ok() && nf >= 50.0 { eprintln!("[emp {k}] DROP"); }
             if r.offered_last {
                 ctx.sink.incr(keys::ESI_EMPLOYERS_DROPPING);
             }
@@ -461,7 +458,6 @@ impl Coverage {
         r.e.plan_menu = menu.iter().enumerate().map(|(j, p)| EmployerPlan { product: *p, tier: tiers[j.min(2)], hsa_contribution: Money::ZERO }).collect();
         r.e.funding = funding;
         r.offered_last = true;
-        if std::env::var("HS_COV_DEBUG").is_ok() && nf >= 50.0 { eprintln!("[emp {k}] OFFER menu {} funding {:?}", r.e.plan_menu.len(), r.e.funding); }
         r.e.finances.cash = Money::ZERO;
         let _ = (people, mtr);
     }
@@ -471,7 +467,6 @@ impl Coverage {
         let now = ctx.month;
         self.refresh_workforces(people, now);
         self.price_menus(people, now);
-        if std::env::var("HS_COV_DEBUG").is_ok() { let z = self.employers.iter().filter(|r| r.e.size_band as u8 >= SizeBand::Mid as u8).map(|r| (r.e.workforce.headcount, self.workers.get(r.e.id.idx()).map_or(0, |w| w.len()))).take(6).collect::<Vec<_>>(); let g = self.products.iter().filter(|p| p.segment == Segment::Group && p.active).count(); let gb = self.bearers.keys().filter(|b| ents.get(**b).is_active()).count(); eprintln!("[cov] annual: mid+ employers headcount/workers {z:?} active group products {g} active bearers {gb} of {} products {}", self.bearers.len(), self.products.len()); }
         for k in 0..self.employers.len() {
             if self.employers[k].e.workforce.headcount == 0 {
                 self.employers[k].e.funding = Funding::None;
