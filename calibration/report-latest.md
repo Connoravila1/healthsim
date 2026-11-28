@@ -1,103 +1,103 @@
-# Calibration report 20261128-115748
+# Calibration report 20261128-134710
 
-Scenario `us_2019_2023`, 2 runs of 30000 people. 27 of 86 computed targets pass; 0 not computed; 6 not modelled.
+Scenario `us_2019_2023`, 2 runs of 30000 people. 30 of 86 computed targets pass; 0 not computed; 6 not modelled.
 
 A target passes when the mean over runs is within its `tolerance` (relative) or `abs_tolerance`, or inside `[low, high]`.
 
 | id | metric | year | target | band | simulated (mean) | p5 to p95 | result |
 |---|---|---|---|---|---|---|---|
-| spending_per_capita_phc_2019 | spending_per_capita | 2019 | 967600 | 940000 to 995000 | 891950 | 883711 to 900188 | pass |
-| nhe_per_capita_2019 | derived:nhe_per_capita_usd | 2019 | 11487 | 11487 to 11582 | 10290 | 10204 to 10376 | FAIL |
+| spending_per_capita_phc_2019 | spending_per_capita | 2019 | 967600 | 940000 to 995000 | 904606 | 904587 to 904626 | pass |
+| nhe_per_capita_2019 | derived:nhe_per_capita_usd | 2019 | 11487 | 11487 to 11582 | 10408 | 10404 to 10411 | FAIL |
 | nhe_total_2019_usd_bn | derived:nhe_total_usd_bn | 2019 | 3805 | 3795 to 3805 | not modelled |  | not modelled (the population is scaled, so only per-capita spending is comparable (see nhe_per_capita_usd)) |
 | nhe_gdp_share_2019 | derived:nhe_share_of_gdp | 2019 | 0.1770 | 0.1770 to 0.1770 | not modelled |  | not modelled (no GDP level is modelled) |
-| phc_share_out_of_pocket_2019 | derived:phc_share_out_of_pocket | 2019 | 0.1310 | 0.1271 to 0.1349 | 0.1932 | 0.1918 to 0.1945 | FAIL |
-| phc_share_private_insurance_2019 | derived:phc_share_private_insurance | 2019 | 0.3260 | 0.3162 to 0.3358 | 0.4237 | 0.4190 to 0.4284 | FAIL |
-| phc_share_medicare_2019 | derived:phc_share_medicare | 2019 | 0.2340 | 0.2270 to 0.2410 | 0.1987 | 0.1947 to 0.2027 | FAIL |
-| phc_share_medicaid_2019 | derived:phc_share_medicaid | 2019 | 0.1720 | 0.1668 to 0.1772 | 0.0892 | 0.0871 to 0.0912 | FAIL |
-| phc_share_other_health_programs_2019 | derived:phc_share_other_health_programs | 2019 | 0.0430 | 0.0417 to 0.0443 | 0.0229 | 0.0225 to 0.0233 | FAIL |
-| phc_share_other_third_party_2019 | derived:phc_share_other_third_party | 2019 | 0.0940 | 0.0912 to 0.0968 | 0.0724 | 0.0720 to 0.0727 | FAIL |
-| phc_share_public_total_2019 | derived:phc_share_public_total | 2019 | 0.4490 | 0.4350 to 0.4600 | 0.3108 | 0.3051 to 0.3165 | FAIL |
-| nhe_share_private_insurance_2019 | derived:nhe_share_private_insurance | 2019 | 0.3100 | 0.3007 to 0.3193 | 0.4627 | 0.4588 to 0.4665 | FAIL |
-| nhe_share_medicare_2019 | derived:nhe_share_medicare | 2019 | 0.2120 | 0.2056 to 0.2184 | 0.1853 | 0.1817 to 0.1888 | FAIL |
-| nhe_share_medicaid_2019 | derived:nhe_share_medicaid | 2019 | 0.1620 | 0.1571 to 0.1669 | 0.0832 | 0.0813 to 0.0850 | FAIL |
-| nhe_share_out_of_pocket_2019 | derived:nhe_share_out_of_pocket | 2019 | 0.1100 | 0.1067 to 0.1133 | 0.1801 | 0.1787 to 0.1815 | FAIL |
-| nhe_share_other_2019 | derived:nhe_share_other | 2019 | 0.2060 | 0.1998 to 0.2122 | 0.0888 | 0.0887 to 0.0889 | FAIL |
-| insurer_admin_share_nhe_2019 | derived:insurer_admin_share_of_nhe | 2019 | 0.0770 | 0.0640 to 0.0770 | 0.0629 | 0.0620 to 0.0638 | FAIL |
-| spending_share_top_1pct_2019 | derived:spending_share_top_1pct | 2019 | 0.2070 | 0.1970 to 0.2170 | 0.1593 | 0.1583 to 0.1604 | FAIL |
-| spending_share_top_5pct_2019 | derived:spending_share_top_5pct | 2019 | 0.4880 | 0.4640 to 0.5120 | 0.4312 | 0.4292 to 0.4331 | pass |
-| spending_share_top_10pct_2019 | derived:spending_share_top_10pct | 2019 | 0.6500 | 0.6170 to 0.6830 | 0.6019 | 0.6009 to 0.6028 | pass |
-| spending_share_bottom_50pct_2019 | derived:spending_share_bottom_50pct | 2019 | 0.0300 | 0.0280 to 0.0320 | 0.0754 | 0.0752 to 0.0757 | FAIL |
-| uninsured_rate_2019 | uninsured_rate | 2019 | 0.0920 | 0.0800 to 0.1030 | 0.1148 | 0.1039 to 0.1256 | FAIL |
-| uninsured_rate_age_0_18_2019 | derived:uninsured_rate_age_0_18 | 2019 | 0.0550 | 0.0510 to 0.0570 | 0.0850 | 0.0777 to 0.0923 | FAIL |
-| uninsured_rate_age_19_64_2019 | derived:uninsured_rate_age_19_64 | 2019 | 0.1300 | 0.1110 to 0.1470 | 0.1448 | 0.1323 to 0.1574 | pass |
+| phc_share_out_of_pocket_2019 | derived:phc_share_out_of_pocket | 2019 | 0.1310 | 0.1271 to 0.1349 | 0.1698 | 0.1692 to 0.1704 | FAIL |
+| phc_share_private_insurance_2019 | derived:phc_share_private_insurance | 2019 | 0.3260 | 0.3162 to 0.3358 | 0.4268 | 0.4255 to 0.4281 | FAIL |
+| phc_share_medicare_2019 | derived:phc_share_medicare | 2019 | 0.2340 | 0.2270 to 0.2410 | 0.2214 | 0.2198 to 0.2230 | pass |
+| phc_share_medicaid_2019 | derived:phc_share_medicaid | 2019 | 0.1720 | 0.1668 to 0.1772 | 0.0966 | 0.0965 to 0.0966 | FAIL |
+| phc_share_other_health_programs_2019 | derived:phc_share_other_health_programs | 2019 | 0.0430 | 0.0417 to 0.0443 | 0.0214 | 0.0212 to 0.0216 | FAIL |
+| phc_share_other_third_party_2019 | derived:phc_share_other_third_party | 2019 | 0.0940 | 0.0912 to 0.0968 | 0.0641 | 0.0639 to 0.0643 | FAIL |
+| phc_share_public_total_2019 | derived:phc_share_public_total | 2019 | 0.4490 | 0.4350 to 0.4600 | 0.3394 | 0.3376 to 0.3411 | FAIL |
+| nhe_share_private_insurance_2019 | derived:nhe_share_private_insurance | 2019 | 0.3100 | 0.3007 to 0.3193 | 0.4640 | 0.4622 to 0.4658 | FAIL |
+| nhe_share_medicare_2019 | derived:nhe_share_medicare | 2019 | 0.2120 | 0.2056 to 0.2184 | 0.2070 | 0.2053 to 0.2087 | pass |
+| nhe_share_medicaid_2019 | derived:nhe_share_medicaid | 2019 | 0.1620 | 0.1571 to 0.1669 | 0.0903 | 0.0903 to 0.0904 | FAIL |
+| nhe_share_out_of_pocket_2019 | derived:nhe_share_out_of_pocket | 2019 | 0.1100 | 0.1067 to 0.1133 | 0.1587 | 0.1583 to 0.1591 | FAIL |
+| nhe_share_other_2019 | derived:nhe_share_other | 2019 | 0.2060 | 0.1998 to 0.2122 | 0.0799 | 0.0795 to 0.0804 | FAIL |
+| insurer_admin_share_nhe_2019 | derived:insurer_admin_share_of_nhe | 2019 | 0.0770 | 0.0640 to 0.0770 | 0.0604 | 0.0594 to 0.0614 | FAIL |
+| spending_share_top_1pct_2019 | derived:spending_share_top_1pct | 2019 | 0.2070 | 0.1970 to 0.2170 | 0.1565 | 0.1529 to 0.1602 | FAIL |
+| spending_share_top_5pct_2019 | derived:spending_share_top_5pct | 2019 | 0.4880 | 0.4640 to 0.5120 | 0.4283 | 0.4245 to 0.4321 | pass |
+| spending_share_top_10pct_2019 | derived:spending_share_top_10pct | 2019 | 0.6500 | 0.6170 to 0.6830 | 0.6020 | 0.5997 to 0.6042 | pass |
+| spending_share_bottom_50pct_2019 | derived:spending_share_bottom_50pct | 2019 | 0.0300 | 0.0280 to 0.0320 | 0.0739 | 0.0739 to 0.0739 | FAIL |
+| uninsured_rate_2019 | uninsured_rate | 2019 | 0.0920 | 0.0800 to 0.1030 | 0.1198 | 0.1189 to 0.1208 | FAIL |
+| uninsured_rate_age_0_18_2019 | derived:uninsured_rate_age_0_18 | 2019 | 0.0550 | 0.0510 to 0.0570 | 0.0977 | 0.0971 to 0.0984 | FAIL |
+| uninsured_rate_age_19_64_2019 | derived:uninsured_rate_age_19_64 | 2019 | 0.1300 | 0.1110 to 0.1470 | 0.1443 | 0.1442 to 0.1443 | pass |
 | uninsured_rate_age_65plus_2019 | derived:uninsured_rate_age_65_plus | 2019 | 0.0100 | 0.0090 to 0.0110 | 0.0000 | 0.0000 to 0.0000 | FAIL |
-| uninsured_rate_fpl_lt100_2019 | derived:uninsured_rate_fpl_lt100 | 2019 | 0.1590 | 0.1510 to 0.1670 | 0.1828 | 0.1774 to 0.1883 | pass |
-| uninsured_rate_fpl_lt138_2019 | derived:uninsured_rate_fpl_lt138 | 2019 | 0.1540 | 0.1480 to 0.1600 | 0.1615 | 0.1553 to 0.1676 | pass |
-| uninsured_rate_fpl_100_199_2019 | derived:uninsured_rate_fpl_100_199 | 2019 | 0.1410 | 0.1350 to 0.1470 | 0.1014 | 0.0814 to 0.1213 | FAIL |
-| uninsured_rate_fpl_200_299_2019 | derived:uninsured_rate_fpl_200_299 | 2019 | 0.1100 | 0.1050 to 0.1150 | 0.1241 | 0.1098 to 0.1384 | pass |
-| uninsured_rate_fpl_300_399_2019 | derived:uninsured_rate_fpl_300_399 | 2019 | 0.0830 | 0.0780 to 0.0880 | 0.1273 | 0.1100 to 0.1447 | FAIL |
-| uninsured_rate_fpl_ge400_2019 | derived:uninsured_rate_fpl_ge400 | 2019 | 0.0300 | 0.0280 to 0.0320 | 0.0871 | 0.0800 to 0.0942 | FAIL |
-| coverage_share_employer_2019 | derived:coverage_share_employer | 2019 | 0.5540 | 0.5540 to 0.5640 | 0.5218 | 0.5170 to 0.5266 | pass |
-| coverage_share_medicaid_2019 | derived:coverage_share_medicaid | 2019 | 0.1980 | 0.1720 to 0.1980 | 0.1704 | 0.1700 to 0.1707 | FAIL |
-| coverage_share_medicare_2019 | derived:coverage_share_medicare | 2019 | 0.1810 | 0.1810 to 0.1810 | 0.1999 | 0.1999 to 0.1999 | FAIL |
-| coverage_share_direct_purchase_2019 | derived:coverage_share_direct_purchase | 2019 | 0.1310 | 0.1020 to 0.1310 | 0.1425 | 0.1275 to 0.1575 | pass |
-| marketplace_share_2019 | derived:marketplace_enrollment_share | 2019 | 0.0300 | 0.0290 to 0.0340 | 0.1155 | 0.1024 to 0.1286 | FAIL |
-| medicare_share_2019 | derived:medicare_enrollment_share | 2019 | 0.1820 | 0.1810 to 0.1820 | 0.1999 | 0.1999 to 0.1999 | FAIL |
-| medicaid_chip_share_2019 | derived:medicaid_chip_enrollment_share | 2019 | 0.2300 | 0.2160 to 0.2420 | 0.1704 | 0.1700 to 0.1707 | FAIL |
+| uninsured_rate_fpl_lt100_2019 | derived:uninsured_rate_fpl_lt100 | 2019 | 0.1590 | 0.1510 to 0.1670 | 0.1763 | 0.1677 to 0.1850 | pass |
+| uninsured_rate_fpl_lt138_2019 | derived:uninsured_rate_fpl_lt138 | 2019 | 0.1540 | 0.1480 to 0.1600 | 0.1540 | 0.1478 to 0.1602 | pass |
+| uninsured_rate_fpl_100_199_2019 | derived:uninsured_rate_fpl_100_199 | 2019 | 0.1410 | 0.1350 to 0.1470 | 0.1009 | 0.1009 to 0.1010 | FAIL |
+| uninsured_rate_fpl_200_299_2019 | derived:uninsured_rate_fpl_200_299 | 2019 | 0.1100 | 0.1050 to 0.1150 | 0.1472 | 0.1447 to 0.1496 | FAIL |
+| uninsured_rate_fpl_300_399_2019 | derived:uninsured_rate_fpl_300_399 | 2019 | 0.0830 | 0.0780 to 0.0880 | 0.1388 | 0.1381 to 0.1395 | FAIL |
+| uninsured_rate_fpl_ge400_2019 | derived:uninsured_rate_fpl_ge400 | 2019 | 0.0300 | 0.0280 to 0.0320 | 0.0903 | 0.0849 to 0.0957 | FAIL |
+| coverage_share_employer_2019 | derived:coverage_share_employer | 2019 | 0.5540 | 0.5540 to 0.5640 | 0.4997 | 0.4940 to 0.5054 | pass |
+| coverage_share_medicaid_2019 | derived:coverage_share_medicaid | 2019 | 0.1980 | 0.1720 to 0.1980 | 0.1718 | 0.1707 to 0.1730 | FAIL |
+| coverage_share_medicare_2019 | derived:coverage_share_medicare | 2019 | 0.1810 | 0.1810 to 0.1810 | 0.2004 | 0.2004 to 0.2004 | FAIL |
+| coverage_share_direct_purchase_2019 | derived:coverage_share_direct_purchase | 2019 | 0.1310 | 0.1020 to 0.1310 | 0.1351 | 0.1317 to 0.1386 | pass |
+| marketplace_share_2019 | derived:marketplace_enrollment_share | 2019 | 0.0300 | 0.0290 to 0.0340 | 0.1092 | 0.1047 to 0.1136 | FAIL |
+| medicare_share_2019 | derived:medicare_enrollment_share | 2019 | 0.1820 | 0.1810 to 0.1820 | 0.2004 | 0.2004 to 0.2004 | FAIL |
+| medicaid_chip_share_2019 | derived:medicaid_chip_enrollment_share | 2019 | 0.2300 | 0.2160 to 0.2420 | 0.1718 | 0.1707 to 0.1730 | FAIL |
 | medicaid_expansion_states_2019 | derived:medicaid_expansion_jurisdictions | 2019 | 34.0 | 33.0 to 34.0 | 33.9 | 33.8 to 33.9 | pass |
-| esi_offer_firms_overall_2019 | derived:esi_offer_rate_firms_overall | 2019 | 0.5700 | 0.5700 to 0.5700 | 0.4694 | 0.4629 to 0.4758 | FAIL |
-| esi_offer_3_9_2019 | derived:esi_offer_rate_3_9 | 2019 | 0.4700 | 0.4700 to 0.4700 | 0.3922 | 0.3858 to 0.3985 | FAIL |
-| esi_offer_3_49_2019 | derived:esi_offer_rate_3_49 | 2019 | 0.5400 | 0.5400 to 0.5400 | 0.4294 | 0.4219 to 0.4370 | FAIL |
-| esi_offer_50_199_2019 | derived:esi_offer_rate_50_199 | 2019 | 0.9300 | 0.9300 to 0.9300 | 0.8218 | 0.8215 to 0.8222 | FAIL |
+| esi_offer_firms_overall_2019 | derived:esi_offer_rate_firms_overall | 2019 | 0.5700 | 0.5700 to 0.5700 | 0.4762 | 0.4668 to 0.4855 | FAIL |
+| esi_offer_3_9_2019 | derived:esi_offer_rate_3_9 | 2019 | 0.4700 | 0.4700 to 0.4700 | 0.4154 | 0.3924 to 0.4384 | FAIL |
+| esi_offer_3_49_2019 | derived:esi_offer_rate_3_49 | 2019 | 0.5400 | 0.5400 to 0.5400 | 0.4365 | 0.4256 to 0.4473 | FAIL |
+| esi_offer_50_199_2019 | derived:esi_offer_rate_50_199 | 2019 | 0.9300 | 0.9300 to 0.9300 | 0.8283 | 0.8209 to 0.8357 | FAIL |
 | esi_offer_200plus_2019 | derived:esi_offer_rate_200_plus | 2019 | 0.9900 | 0.9900 to 0.9900 | 1.0000 | 1.0000 to 1.0000 | pass |
-| esi_worker_offer_2019 | esi_worker_offer_rate | 2019 | 0.7200 | 0.7000 to 0.9000 | 0.6666 | 0.6661 to 0.6671 | pass |
-| esi_takeup_2019 | esi_takeup_rate | 2019 | 0.7600 | 0.7300 to 0.7900 | 0.8123 | 0.8074 to 0.8172 | pass |
-| esi_premium_single_2019 | derived:esi_avg_premium_single_usd | 2019 | 7188 | 7188 to 7188 | 4596 | 4429 to 4763 | FAIL |
-| esi_premium_family_2019 | derived:esi_avg_premium_family_usd | 2019 | 20576 | 20576 to 20576 | 11987 | 11431 to 12543 | FAIL |
-| esi_worker_contrib_single_2019 | derived:esi_worker_contribution_single_usd | 2019 | 1242 | 1242 to 1242 | 816.3 | 784.7 to 847.9 | FAIL |
-| esi_worker_contrib_family_2019 | derived:esi_worker_contribution_family_usd | 2019 | 6015 | 6015 to 6015 | 3548 | 3388 to 3709 | FAIL |
-| esi_worker_share_single_2019 | derived:esi_worker_premium_share_single | 2019 | 0.1800 | 0.1700 to 0.1900 | 0.1776 | 0.1772 to 0.1780 | pass |
-| esi_worker_share_family_2019 | derived:esi_worker_premium_share_family | 2019 | 0.3000 | 0.2900 to 0.3100 | 0.2960 | 0.2957 to 0.2964 | pass |
-| esi_worker_share_nhe_2019 | derived:esi_worker_premium_share_nhe | 2019 | 0.2700 | 0.2700 to 0.2700 | 0.2713 | 0.2710 to 0.2716 | pass |
-| esi_self_funded_covered_workers_2019 | derived:self_funded_share_of_covered_workers | 2019 | 0.6100 | 0.6100 to 0.6100 | 0.8422 | 0.8290 to 0.8553 | FAIL |
-| esi_hdhp_so_2019 | derived:hdhp_savings_option_share_of_covered_workers | 2019 | 0.3000 | 0.3000 to 0.3000 | 0.2576 | 0.2574 to 0.2579 | FAIL |
-| esi_ave_deductible_2019 | derived:esi_avg_deductible_single_usd | 2019 | 1655 | 1655 to 1655 | 1677 | 1673 to 1682 | pass |
-| benchmark_premium_2019 | derived:marketplace_benchmark_premium_monthly_usd | 2019 | 478.0 | 478.0 to 478.0 | 667.9 | 664.9 to 670.9 | FAIL |
-| private_medicare_price_ratio_2019 | derived:private_to_medicare_hospital_price_ratio | 2019 | 2.4700 | 2.2400 to 2.5200 | 2.3712 | 2.3434 to 2.3990 | pass |
-| crude_death_rate_2019 | derived:crude_death_rate_per_100k | 2019 | 869.7 | 869.7 to 869.7 | 1223 | 1195 to 1250 | FAIL |
-| age_adj_death_rate_2019 | derived:age_adjusted_death_rate_per_100k | 2019 | 715.2 | 715.2 to 715.2 | 985.8 | 967.2 to 1004 | FAIL |
-| death_rate_age_under1_2019 | derived:death_rate_per_100k_age_under1 | 2019 | 553.0 | 536.4 to 569.6 | 524.6 | 384.6 to 664.7 | pass |
-| death_rate_age_1_4_2019 | derived:death_rate_per_100k_age_1_4 | 2019 | 23.3 | 22.6 to 24.0 | 74.0 | 7.3964 to 140.5 | FAIL |
+| esi_worker_offer_2019 | esi_worker_offer_rate | 2019 | 0.7200 | 0.7000 to 0.9000 | 0.6626 | 0.6590 to 0.6663 | pass |
+| esi_takeup_2019 | esi_takeup_rate | 2019 | 0.7600 | 0.7300 to 0.7900 | 0.8161 | 0.8093 to 0.8229 | pass |
+| esi_premium_single_2019 | derived:esi_avg_premium_single_usd | 2019 | 7188 | 7188 to 7188 | 5031 | 4860 to 5203 | FAIL |
+| esi_premium_family_2019 | derived:esi_avg_premium_family_usd | 2019 | 20576 | 20576 to 20576 | 12931 | 12475 to 13386 | FAIL |
+| esi_worker_contrib_single_2019 | derived:esi_worker_contribution_single_usd | 2019 | 1242 | 1242 to 1242 | 894.5 | 862.1 to 927.0 | FAIL |
+| esi_worker_contrib_family_2019 | derived:esi_worker_contribution_family_usd | 2019 | 6015 | 6015 to 6015 | 3829 | 3689 to 3970 | FAIL |
+| esi_worker_share_single_2019 | derived:esi_worker_premium_share_single | 2019 | 0.1800 | 0.1700 to 0.1900 | 0.1778 | 0.1774 to 0.1782 | pass |
+| esi_worker_share_family_2019 | derived:esi_worker_premium_share_family | 2019 | 0.3000 | 0.2900 to 0.3100 | 0.2961 | 0.2957 to 0.2965 | pass |
+| esi_worker_share_nhe_2019 | derived:esi_worker_premium_share_nhe | 2019 | 0.2700 | 0.2700 to 0.2700 | 0.2703 | 0.2695 to 0.2711 | pass |
+| esi_self_funded_covered_workers_2019 | derived:self_funded_share_of_covered_workers | 2019 | 0.6100 | 0.6100 to 0.6100 | 0.8755 | 0.8680 to 0.8830 | FAIL |
+| esi_hdhp_so_2019 | derived:hdhp_savings_option_share_of_covered_workers | 2019 | 0.3000 | 0.3000 to 0.3000 | 0.3184 | 0.3070 to 0.3298 | pass |
+| esi_ave_deductible_2019 | derived:esi_avg_deductible_single_usd | 2019 | 1655 | 1655 to 1655 | 2181 | 2169 to 2194 | FAIL |
+| benchmark_premium_2019 | derived:marketplace_benchmark_premium_monthly_usd | 2019 | 478.0 | 478.0 to 478.0 | 659.7 | 652.3 to 667.1 | FAIL |
+| private_medicare_price_ratio_2019 | derived:private_to_medicare_hospital_price_ratio | 2019 | 2.4700 | 2.2400 to 2.5200 | 2.3546 | 2.3188 to 2.3905 | pass |
+| crude_death_rate_2019 | derived:crude_death_rate_per_100k | 2019 | 869.7 | 869.7 to 869.7 | 1192 | 1170 to 1214 | FAIL |
+| age_adj_death_rate_2019 | derived:age_adjusted_death_rate_per_100k | 2019 | 715.2 | 715.2 to 715.2 | 966.0 | 956.7 to 975.3 | FAIL |
+| death_rate_age_under1_2019 | derived:death_rate_per_100k_age_under1 | 2019 | 553.0 | 536.4 to 569.6 | 527.0 | 384.8 to 669.1 | pass |
+| death_rate_age_1_4_2019 | derived:death_rate_per_100k_age_1_4 | 2019 | 23.3 | 22.6 to 24.0 | 37.0 | 3.6955 to 70.2 | FAIL |
 | death_rate_age_5_14_2019 | derived:death_rate_per_100k_age_5_14 | 2019 | 13.4 | 13.0 to 13.8 | 40.0 | 28.1 to 51.9 | FAIL |
-| death_rate_age_15_24_2019 | derived:death_rate_per_100k_age_15_24 | 2019 | 69.7 | 67.6 to 71.8 | 140.4 | 106.1 to 174.6 | FAIL |
-| death_rate_age_25_34_2019 | derived:death_rate_per_100k_age_25_34 | 2019 | 128.8 | 124.9 to 132.7 | 318.5 | 307.4 to 329.5 | FAIL |
-| death_rate_age_35_44_2019 | derived:death_rate_per_100k_age_35_44 | 2019 | 199.2 | 193.2 to 205.2 | 305.1 | 282.0 to 328.1 | FAIL |
-| death_rate_age_45_54_2019 | derived:death_rate_per_100k_age_45_54 | 2019 | 392.4 | 380.6 to 404.2 | 672.3 | 584.0 to 760.5 | FAIL |
-| death_rate_age_55_64_2019 | derived:death_rate_per_100k_age_55_64 | 2019 | 883.3 | 856.8 to 909.8 | 1319 | 1287 to 1351 | FAIL |
-| death_rate_age_65_74_2019 | derived:death_rate_per_100k_age_65_74 | 2019 | 1765 | 1712 to 1818 | 2797 | 2697 to 2897 | FAIL |
-| death_rate_age_75_84_2019 | derived:death_rate_per_100k_age_75_84 | 2019 | 4308 | 4179 to 4438 | 5130 | 5063 to 5197 | FAIL |
-| death_rate_age_85plus_2019 | derived:death_rate_per_100k_age_85plus | 2019 | 13229 | 12832 to 13626 | 15216 | 14576 to 15857 | FAIL |
-| infant_mortality_2019 | derived:infant_mortality_per_1000_births | 2019 | 5.5800 | 5.5800 to 5.5800 | 5.2166 | 3.8305 to 6.6027 | pass |
-| medical_debt_prevalence_2019 | derived:medical_debt_collections_prevalence | 2019 | 0.1800 | 0.1500 to 0.2200 | 0.2316 | 0.2273 to 0.2360 | FAIL |
-| medical_debt_outstanding_2019 | derived:medical_debt_collections_outstanding_usd_per_capita | 2019 | 300.0 | 247.0 to 427.0 | 538.7 | 532.9 to 544.5 | FAIL |
-| medical_bankruptcy_2019 | derived:medical_bankruptcies_per_100k | 2019 | 50.0 | 9.0000 to 162.0 | 192.4 | 189.4 to 195.5 | FAIL |
+| death_rate_age_15_24_2019 | derived:death_rate_per_100k_age_15_24 | 2019 | 69.7 | 67.6 to 71.8 | 140.3 | 106.1 to 174.6 | FAIL |
+| death_rate_age_25_34_2019 | derived:death_rate_per_100k_age_25_34 | 2019 | 128.8 | 124.9 to 132.7 | 318.6 | 243.7 to 393.6 | FAIL |
+| death_rate_age_35_44_2019 | derived:death_rate_per_100k_age_35_44 | 2019 | 199.2 | 193.2 to 205.2 | 330.5 | 330.5 to 330.6 | FAIL |
+| death_rate_age_45_54_2019 | derived:death_rate_per_100k_age_45_54 | 2019 | 392.4 | 380.6 to 404.2 | 754.6 | 740.7 to 768.5 | FAIL |
+| death_rate_age_55_64_2019 | derived:death_rate_per_100k_age_55_64 | 2019 | 883.3 | 856.8 to 909.8 | 1265 | 1224 to 1305 | FAIL |
+| death_rate_age_65_74_2019 | derived:death_rate_per_100k_age_65_74 | 2019 | 1765 | 1712 to 1818 | 2626 | 2527 to 2724 | FAIL |
+| death_rate_age_75_84_2019 | derived:death_rate_per_100k_age_75_84 | 2019 | 4308 | 4179 to 4438 | 4935 | 4916 to 4954 | FAIL |
+| death_rate_age_85plus_2019 | derived:death_rate_per_100k_age_85plus | 2019 | 13229 | 12832 to 13626 | 14682 | 13824 to 15540 | pass |
+| infant_mortality_2019 | derived:infant_mortality_per_1000_births | 2019 | 5.5800 | 5.5800 to 5.5800 | 5.2396 | 3.8328 to 6.6464 | pass |
+| medical_debt_prevalence_2019 | derived:medical_debt_collections_prevalence | 2019 | 0.1800 | 0.1500 to 0.2200 | 0.2172 | 0.2170 to 0.2173 | pass |
+| medical_debt_outstanding_2019 | derived:medical_debt_collections_outstanding_usd_per_capita | 2019 | 300.0 | 247.0 to 427.0 | 513.8 | 508.8 to 518.8 | FAIL |
+| medical_bankruptcy_2019 | derived:medical_bankruptcies_per_100k | 2019 | 50.0 | 9.0000 to 162.0 | 184.0 | 182.6 to 185.4 | FAIL |
 | hospitals_total_2019 | derived:hospitals_total | 2019 | 6090 | 6090 to 6090 | not modelled |  | not modelled (no federal, psychiatric or long-term hospital types) |
-| hospitals_community_2019 | derived:community_hospitals | 2019 | 5141 | 5141 to 5141 | 5529 | 5269 to 5788 | FAIL |
+| hospitals_community_2019 | derived:community_hospitals | 2019 | 5141 | 5141 to 5141 | 5637 | 5550 to 5724 | FAIL |
 | hospital_beds_per_1000_2019 | derived:community_hospital_beds_per_1000 | 2019 | 2.4000 | 2.4000 to 2.4000 | not modelled |  | not modelled (capacity is in resource units, not staffed beds) |
 | physicians_per_10k_2019 | derived:physicians_patient_care_per_10k | 2019 | 28.2 | 27.0 to 29.0 | not modelled |  | not modelled (no physician headcount: capacity is in resource units) |
 | rural_closures_2019 | derived:rural_hospital_closures_per_year | 2019 | 17.0 | 10.0 to 17.0 | not modelled |  | not modelled (exits are not tracked by rural status) |
 | unemployment_2019 | avg_unemployment_rate | 2019 | 0.0368 | 0.0368 to 0.0370 | 0.0367 | 0.0367 to 0.0367 | pass |
-| disability_prevalence_18_64_2019 | derived:disability_prevalence_18_64 | 2019 | 0.0570 | 0.0450 to 0.0700 | 0.0661 | 0.0655 to 0.0668 | pass |
-| medicare_under65_share_2019 | derived:medicare_under65_share | 2019 | 0.0262 | 0.0235 to 0.0290 | 0.0255 | 0.0253 to 0.0258 | pass |
-| ssi_recipients_share_2019 | derived:ssi_recipients_share | 2019 | 0.0248 | 0.0220 to 0.0270 | 0.0200 | 0.0197 to 0.0202 | FAIL |
-| medicaid_disabled_share_2019 | derived:medicaid_disabled_share | 2019 | 0.0305 | 0.0270 to 0.0340 | 0.0216 | 0.0212 to 0.0221 | FAIL |
-| medicaid_disabled_spend_per_enrollee_2019 | derived:medicaid_disabled_spend_per_enrollee_usd | 2019 | 20000 | 15000 to 26000 | 10694 | 10168 to 11221 | FAIL |
-| hospital_per_capita_2019 | derived:service_per_capita_usd_hospital | 2019 | 3623 | 3300 to 3900 | 3926 | 3868 to 3984 | pass |
-| physician_clinical_per_capita_2019 | derived:service_per_capita_usd_physician_clinical | 2019 | 2382 | 2100 to 2700 | 2160 | 2156 to 2164 | pass |
-| prescription_drugs_per_capita_2019 | derived:service_per_capita_usd_prescription_drugs | 2019 | 1017 | 900.0 to 1130 | 1067 | 1064 to 1071 | pass |
-| dental_per_capita_2019 | derived:service_per_capita_usd_dental | 2019 | 440.0 | 400.0 to 480.0 | 458.1 | 457.1 to 459.1 | pass |
-| home_health_per_capita_2019 | derived:service_per_capita_usd_home_health | 2019 | 347.0 | 300.0 to 390.0 | 278.8 | 275.2 to 282.4 | FAIL |
-| nursing_care_per_capita_2019 | derived:service_per_capita_usd_nursing_care | 2019 | 526.0 | 450.0 to 590.0 | 794.4 | 769.6 to 819.2 | FAIL |
+| disability_prevalence_18_64_2019 | derived:disability_prevalence_18_64 | 2019 | 0.0570 | 0.0450 to 0.0700 | 0.0658 | 0.0653 to 0.0663 | pass |
+| medicare_under65_share_2019 | derived:medicare_under65_share | 2019 | 0.0262 | 0.0235 to 0.0290 | 0.0256 | 0.0253 to 0.0259 | pass |
+| ssi_recipients_share_2019 | derived:ssi_recipients_share | 2019 | 0.0248 | 0.0220 to 0.0270 | 0.0198 | 0.0198 to 0.0198 | FAIL |
+| medicaid_disabled_share_2019 | derived:medicaid_disabled_share | 2019 | 0.0305 | 0.0270 to 0.0340 | 0.0218 | 0.0214 to 0.0222 | FAIL |
+| medicaid_disabled_spend_per_enrollee_2019 | derived:medicaid_disabled_spend_per_enrollee_usd | 2019 | 20000 | 15000 to 26000 | 11799 | 11782 to 11815 | FAIL |
+| hospital_per_capita_2019 | derived:service_per_capita_usd_hospital | 2019 | 3623 | 3300 to 3900 | 3973 | 3951 to 3994 | pass |
+| physician_clinical_per_capita_2019 | derived:service_per_capita_usd_physician_clinical | 2019 | 2382 | 2100 to 2700 | 2168 | 2167 to 2169 | pass |
+| prescription_drugs_per_capita_2019 | derived:service_per_capita_usd_prescription_drugs | 2019 | 1017 | 900.0 to 1130 | 1067 | 1027 to 1107 | pass |
+| dental_per_capita_2019 | derived:service_per_capita_usd_dental | 2019 | 440.0 | 400.0 to 480.0 | 466.0 | 463.7 to 468.2 | pass |
+| home_health_per_capita_2019 | derived:service_per_capita_usd_home_health | 2019 | 347.0 | 300.0 to 390.0 | 290.6 | 290.3 to 290.9 | FAIL |
+| nursing_care_per_capita_2019 | derived:service_per_capita_usd_nursing_care | 2019 | 526.0 | 450.0 to 590.0 | 836.0 | 821.3 to 850.7 | FAIL |
 
 Sources:
 

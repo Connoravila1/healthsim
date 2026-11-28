@@ -132,7 +132,7 @@ impl Coverage {
         use hs_core::people::EmploymentStatus::Retired;
         let age = people.age_years(m, now);
         if age < 19 {
-            return true;
+            return !self.medicaid_only_child(people, m, now);
         }
         let employed = people.employment[m.idx()].is_employed();
         let own_offer = employed && people.offered_esi[m.idx()];
@@ -155,6 +155,19 @@ impl Coverage {
             None => 1.0,
         };
         draw < self.p.esi_spouse_on_partner_plan && people.wage_annual[m.idx()] <= people.wage_annual[head.idx()]
+    }
+
+    /// A child who holds Medicaid or CHIP and is not one of the few (`coverage.medicaid.dual_child_share`) carried on a
+    /// private policy as well: parents do not put such a child on the family plan.
+    fn medicaid_only_child(&self, people: &People, m: PersonId, now: Month) -> bool {
+        let mdp = self.program_product(hs_market_api::PublicProgram::Medicaid);
+        if !people.active_holdings(m, now).any(|h| h.product == mdp) {
+            return false;
+        }
+        match self.seeds {
+            Some(s) => u01(&s, StreamKind::Decision, m.raw(), 0, salt::MEDICAID_DUAL) >= self.p.medicaid_dual_child_share,
+            None => false,
+        }
     }
 
     /// Build the decision unit of an adult (or of the household head with the dependents).

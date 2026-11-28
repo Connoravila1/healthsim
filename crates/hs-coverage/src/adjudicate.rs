@@ -50,6 +50,11 @@ fn is_post_acute_medicare(s: ServiceLine) -> bool {
     s.is_post_acute()
 }
 
+/// Hospital stays are Medicare Part A: a deductible per benefit period and no coinsurance in the first 60 days.
+fn is_medicare_part_a(s: ServiceLine) -> bool {
+    matches!(s, ServiceLine::InpatientMedical | ServiceLine::InpatientSurgical | ServiceLine::Maternity | ServiceLine::Neonatal)
+}
+
 /// The small, copyable facts about a product the claim path needs while it mutates state.
 #[derive(Clone, Copy)]
 pub(crate) struct PInfo {
@@ -490,6 +495,8 @@ impl Coverage {
                     }
                     let mut member = if pi.program == Some(PublicProgram::Medicare) && is_post_acute_medicare(need.service) {
                         self.medicare_post_acute_member(need, a.amount)
+                    } else if pi.program == Some(PublicProgram::Medicare) && is_medicare_part_a(need.service) {
+                        a.amount.min(money(self.p.medicare_part_a_deductible * self.cpi_level))
                     } else {
                         self.cost_share(person, pi.id, &terms, copay, a.amount, need, a.oon, year, true)
                     };
@@ -535,7 +542,11 @@ impl Coverage {
                     }
                     let own = self.allowed_amount(&self.products[idx], key, need, offer, billed, region);
                     let a2 = a0.min(if own.amount.is_zero() { a0 } else { own.amount });
-                    let member2 = self.cost_share(person, pi.id, &terms, copay, a2, need, false, year, true);
+                    let member2 = if pi.program == Some(PublicProgram::Medicare) && is_medicare_part_a(need.service) {
+                        a2.min(money(self.p.medicare_part_a_deductible * self.cpi_level))
+                    } else {
+                        self.cost_share(person, pi.id, &terms, copay, a2, need, false, year, true)
+                    };
                     let would_pay = a2 - member2;
                     let mut pay = cs_resp.min(would_pay);
                     if let Some(pr) = pi.program {

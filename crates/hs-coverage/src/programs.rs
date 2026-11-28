@@ -146,7 +146,7 @@ impl Coverage {
     /// Nominal cost sharing of a public program, with the primary-care copay in dollars.
     pub(crate) fn program_terms(&self, program: PublicProgram, fpl_ratio: f64, household_income: Money) -> (Terms, f64) {
         match program {
-            PublicProgram::Medicare => (Terms { ded: self.p.medicare_deductible * self.cpi_level, coins: self.p.medicare_coinsurance, oop_max: f64::INFINITY }, 0.0),
+            PublicProgram::Medicare => (Terms { ded: self.p.medicare_part_b_deductible * self.cpi_level, coins: self.p.medicare_coinsurance, oop_max: f64::INFINITY }, 0.0),
             PublicProgram::Medicaid => (Terms::FULL, if fpl_ratio > 1.0 { self.p.medicaid_copay } else { 0.0 }),
             PublicProgram::SinglePayer => (Terms::FULL, self.p.public_single_payer_copay),
             PublicProgram::UniversalBasic => (Terms { ded: self.p.public_basic_deductible, coins: self.p.public_basic_coinsurance, oop_max: self.p.public_basic_oop_max }, 0.0),

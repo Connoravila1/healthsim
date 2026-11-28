@@ -98,6 +98,57 @@ fn main() {
             println!("{:>8}: {:>6} | {:>5} ({:.3}) | {:>5} {:>5} {:>5}", names[b], u[0], u[1], u[1] as f64 / u[0].max(1) as f64, u[3], u[4], u[5]);
         }
     }
+    if what == "dual" {
+        // Medicaid holders under 65 by age group: n | also on an employer plan | also individual market | also other private | child dependents on employer plans (all)
+        let mut m = [[0u64; 6]; 3];
+        for id in people.alive_ids() {
+            let age = people.age_years(id, now);
+            if age >= 65 {
+                continue;
+            }
+            let g = if age < 19 { 0 } else if age < 45 { 1 } else { 2 };
+            let (mut mc, mut e, mut d, mut o) = (false, false, false, false);
+            for hd in people.active_holdings(id, now) {
+                let p = &prods[hd.product.idx()];
+                match p.segment {
+                    hs_coverage::product::Segment::Group => e = true,
+                    hs_coverage::product::Segment::Individual => d = true,
+                    _ if p.program() == Some(hs_market_api::PublicProgram::Medicaid) => mc = true,
+                    _ => o = true,
+                }
+            }
+            if mc {
+                m[g][0] += 1;
+                m[g][1] += e as u64;
+                m[g][2] += d as u64;
+                m[g][3] += o as u64;
+            }
+            m[g][4] += 1;
+            m[g][5] += e as u64;
+        }
+        println!("under 65 (0-18, 19-44, 45-64): Medicaid holders | also employer | also individual | also other | all people | all on employer plans");
+        for r in m {
+            println!("{:?}", r);
+        }
+    }
+    if what == "ded" {
+        // Employer plans of single-coverage workers by product kind and deductible: n, mean oop max
+        use std::collections::BTreeMap;
+        let mut by: BTreeMap<String, (u64, f64)> = BTreeMap::new();
+        for id in people.alive_ids() {
+            if !matches!(people.esi_takeup[id.idx()], EsiStatus::EnrolledSelf) {
+                continue;
+            }
+            let Some(pid) = cov.premium_flow(id).product else { continue };
+            let p = &prods[pid.idx()];
+            let e = by.entry(format!("{:?} ded {:.0}", p.kind, p.terms.ded)).or_default();
+            e.0 += 1;
+            e.1 += if p.terms.oop_max.is_finite() { p.terms.oop_max } else { 0.0 };
+        }
+        for (k, v) in by {
+            println!("{k:40} {:>6} oop_max {:.0}", v.0, v.1 / v.0 as f64);
+        }
+    }
     if what == "matrix" {
         // under-65 coverage by FPL band: n, employed share, offered share of employed, ESI, individual, Medicaid, uninsured
         let mut m = [[0u64; 8]; 5];

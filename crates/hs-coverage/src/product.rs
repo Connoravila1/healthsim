@@ -316,14 +316,15 @@ pub fn standard_templates(tag: &str) -> Vec<ProductSpec> {
     ]
 }
 
-/// Group (employer) designs: PPO, HDHP, HMO.
-pub fn group_templates(tag: &str) -> Vec<ProductSpec> {
+/// Group (employer) designs: PPO, HDHP, HMO. Deductibles and out-of-pocket maxima are parameters
+/// (`coverage.group.*`, KFF Employer Health Benefits Survey 2019 and the 2019 statutory limits).
+pub fn group_templates(tag: &str, p: &CovParams) -> Vec<ProductSpec> {
     let ab = Pricing::AgeBanded { max_ratio: 3.0 };
     let ff = PaymentMode::FeeForService;
     vec![
-        base(&format!("{tag} Group PPO"), Network::Broad, ff.clone(), cs(1400.0, 0.2, 30.0, 8000.0), ab),
-        base(&format!("{tag} Group HDHP"), Network::Broad, ff.clone(), cs(3000.0, 0.2, 0.0, 7500.0), ab),
-        base(&format!("{tag} Group HMO"), Network::Narrow, ff, cs(500.0, 0.15, 25.0, 6000.0), ab),
+        base(&format!("{tag} Group PPO"), Network::Broad, ff.clone(), cs(p.group_ppo_deductible, 0.2, 30.0, p.group_ppo_oop_max), ab),
+        base(&format!("{tag} Group HDHP"), Network::Broad, ff.clone(), cs(p.group_hdhp_deductible, 0.2, 0.0, p.group_hdhp_oop_max), ab),
+        base(&format!("{tag} Group HMO"), Network::Narrow, ff, cs(p.group_hmo_deductible, 0.15, 25.0, p.group_hmo_oop_max), ab),
     ]
 }
 

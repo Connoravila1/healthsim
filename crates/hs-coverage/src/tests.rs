@@ -978,6 +978,60 @@ fn children_ride_on_the_policy_of_the_parent_who_has_the_offer() {
     }
 }
 
+/// A household of one earner with an employer offer and 40 children, who hold Medicaid if `medicaid`.
+fn medicaid_children_world(medicaid: bool) -> (World, PersonId, Vec<PersonId>) {
+    let mut people = People::new();
+    let e = EmployerId(0);
+    let head = adult(&mut people, 40, 70_000, Some(e), 1.0, 3, 5_000);
+    let hh = people.household[head.idx()];
+    let mut kids = Vec::new();
+    for k in 0..40 {
+        let mut c = NewPerson::new(-12 * (4 + k % 10), Sex::Male, RegionId(0));
+        c.household = Some(hh);
+        kids.push(people.add_person(c));
+    }
+    for _ in 0..60 {
+        adult(&mut people, 35, 60_000, Some(e), 1.0, 3, 5_000);
+    }
+    let mut w = world(Policy::default(), params_with(&[("coverage.medicaid.dual_child_share", 0.08)]), people, Enterprises::default(), 3);
+    w.year();
+    if medicaid {
+        let (now, mdp) = (w.ctx.month, w.cov.program_product(PublicProgram::Medicaid));
+        for k in &kids {
+            w.cov.grant(&mut w.people, *k, mdp, HolderRole::Primary, now, now + 12);
+        }
+    }
+    (w, head, kids)
+}
+
+#[test]
+fn children_on_medicaid_are_left_off_the_family_plan_except_the_dual_share() {
+    let (w, head, kids) = medicaid_children_world(false);
+    assert_eq!(w.cov.family_head(&w.people, w.people.household[head.idx()]), head);
+    let deps = w.cov.dependents_of(&w.people, head, w.ctx.month);
+    assert!(kids.iter().all(|k| deps.contains(k)), "without Medicaid every child can be carried: {deps:?}");
+    let (w, head, kids) = medicaid_children_world(true);
+    let deps = w.cov.dependents_of(&w.people, head, w.ctx.month);
+    let dual = kids.iter().filter(|k| deps.contains(k)).count();
+    assert!(dual < 12, "only the dual share (8 percent) of Medicaid children may be carried as well: {dual} of 40");
+}
+
+#[test]
+fn medicare_part_a_charges_a_deductible_per_stay_and_part_b_a_small_annual_one() {
+    let mut w = senior_world(80, &[], 45);
+    let id = traditional_senior(&w);
+    // A hospital stay: the deductible only, however large the stay.
+    let a = claim(&mut w, id, ServiceLine::InpatientMedical, ConditionCode(150), 1.0, Money::from_whole_dollars(30_000));
+    let ded = Money::from_whole_dollars(1_364);
+    assert!(a.patient_owes <= ded.mul_f64(1.5) && a.patient_owes > Money::ZERO, "a stay costs the Part A deductible, not a fifth of the bill: {a:?}");
+    // A second stay in the same year pays the deductible again (a new benefit period) and nothing more.
+    let b = claim(&mut w, id, ServiceLine::InpatientSurgical, ConditionCode(151), 1.0, Money::from_whole_dollars(60_000));
+    assert!(b.patient_owes <= ded.mul_f64(1.5), "{b:?}");
+    // Outpatient care: the Part B deductible, then 20 percent of the rest.
+    let c = claim(&mut w, id, ServiceLine::Imaging, ConditionCode(152), 1.0, Money::from_whole_dollars(400));
+    assert!(c.patient_owes <= Money::from_whole_dollars(200) + Money::from_whole_dollars(215).mul_f64(0.2) + Money::from_whole_dollars(40), "Part B deductible is $185: {c:?}");
+}
+
 #[test]
 fn each_exchange_insurer_keeps_a_silver_plan_so_the_credit_survives() {
     let ps = params_with(&[]);

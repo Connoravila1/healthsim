@@ -471,6 +471,16 @@ evidence = "estimated"
 note = "Participation among eligible adults."
 
 [[param]]
+key = "coverage.medicaid.dual_child_share"
+value = 0.08
+low = 0.05
+high = 0.12
+unit = "share of children holding Medicaid or CHIP"
+source = "Survey reports of multiple coverage (Census ACS and CPS health insurance tables, SHADAC): roughly 5 to 10 percent of children with Medicaid or CHIP also report a private plan; the figure is recalled, not looked up in this pass"
+evidence = "estimated"
+note = "Share of Medicaid or CHIP children who may also be carried on a parent's employer or individual policy (stable draw per child). Other Medicaid children are left off the family policy, which prices the family tier without them."
+
+[[param]]
 key = "coverage.medicaid.procedural_loss_monthly"
 value = 0.006
 low = 0.002

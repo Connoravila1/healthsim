@@ -285,6 +285,7 @@ impl YearAcc {
                 for (ab, cell) in row.iter().enumerate() {
                     let t: i64 = cell.iter().sum();
                     put(&format!("dec.agesvc.{}.{slug}", DEC_AGE_NAMES[ab]), t as f64 / 100.0);
+                    put(&format!("dec.agemcd.{}.{slug}", DEC_AGE_NAMES[ab]), cell[3] as f64 / 100.0);
                     put(&format!("dec.needs.{}.{slug}", DEC_AGE_NAMES[ab]), self.dec_n[si][ab][0] as f64);
                     put(&format!("dec.delivered.{}.{slug}", DEC_AGE_NAMES[ab]), self.dec_n[si][ab][1] as f64);
                     for c in 0..7 {
@@ -304,16 +305,19 @@ impl YearAcc {
         }
         {
             // Groups by year-end holding: n, and the year's care by payer component of the people in it.
-            const GROUPS: [&str; 13] = ["all", "medicare", "medicare_dual", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "uninsured", "ma", "medicare_u65", "medicaid_disabled", "disabled"];
-            let mut g = [(0u64, [0i64; 7]); 13];
-            let mut gn = [[0u64; 6]; 13];
+            const GROUPS: [&str; 16] = ["all", "medicare", "medicare_dual", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "uninsured", "ma", "medicare_u65", "medicaid_disabled", "disabled", "esi_19_64", "indiv_19_64", "esi_0_18"];
+            let mut g = [(0u64, [0i64; 7]); 16];
+            let mut gn = [[0u64; 6]; 16];
             let mut pop_age = [0u64; 6];
             for p in people.alive_ids() {
                 let (mut m, mut a, mut ma) = (false, false, false);
                 let mut ins = false;
+                let (mut esi, mut indiv) = (false, false);
                 for h in people.coverage[p.idx()].iter().filter(|h| h.covers(now)) {
                     let Some(pr) = prods.get(h.product.idx()) else { continue };
                     ins = true;
+                    esi |= pr.segment == Segment::Group;
+                    indiv |= pr.segment == Segment::Individual;
                     match pr.owner {
                         Owner::Program(PublicProgram::Medicare) => m = true,
                         Owner::Program(PublicProgram::Medicaid) => a = true,
@@ -364,6 +368,15 @@ impl YearAcc {
                 if limited {
                     add(12);
                 }
+                if esi && !m && !a && (19..65).contains(&age) {
+                    add(13);
+                }
+                if indiv && !esi && !m && !a && (19..65).contains(&age) {
+                    add(14);
+                }
+                if esi && !m && !a && age < 19 {
+                    add(15);
+                }
             }
             for (ab, v) in pop_age.iter().enumerate() {
                 put(&format!("dec.pop.{}", DEC_AGE_NAMES[ab]), *v as f64);
@@ -410,7 +423,7 @@ impl YearAcc {
         }
         // Premiums and contributions of enrolled workers (annual dollars), averaged over covered workers.
         let mut s = [0.0f64; 2]; // single, family: count
-        let (mut gross, mut worker, mut ded) = ([0.0f64; 2], [0.0f64; 2], 0.0);
+        let (mut gross, mut worker, mut ded, mut with_ded) = ([0.0f64; 2], [0.0f64; 2], 0.0, 0.0);
         let mut hdhp = 0.0;
         for p in people.alive_ids() {
             let fam = match people.esi_takeup[p.idx()] {
@@ -425,8 +438,9 @@ impl YearAcc {
             worker[fam] += f.person.dollars() * 12.0;
             if let Some(pr) = prods.get(pid.idx()) {
                 hdhp += (pr.kind == ProductKind::Hdhp) as u8 as f64;
-                if fam == 0 {
+                if fam == 0 && pr.terms.ded > 0.0 {
                     ded += pr.terms.ded;
+                    with_ded += 1.0;
                 }
             }
         }
@@ -438,7 +452,8 @@ impl YearAcc {
         put("esi.worker_share_single", avg(worker[0], gross[0]));
         put("esi.worker_share_family", avg(worker[1], gross[1]));
         put("esi.worker_share_all", avg(worker[0] + worker[1], gross[0] + gross[1]));
-        put("esi.deductible_single", avg(ded, s[0]));
+        // KFF reports the average among covered workers who have a general deductible (82% of them in 2019).
+        put("esi.deductible_single", avg(ded, with_ded));
         put("esi.hdhp_share", avg(hdhp, s[0] + s[1]));
 
         // Marketplace and prices.

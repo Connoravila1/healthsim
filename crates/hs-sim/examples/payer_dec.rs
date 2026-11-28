@@ -56,7 +56,7 @@ fn main() {
         println!("{a:8} {p:7.0} {:8.0}{}", row.iter().sum::<f64>(), row.iter().map(|v| format!("{v:9.0}")).collect::<String>());
     }
     println!("\nper enrollee (all care of people holding the program at year end, $/person/year)\n{:16} {:>7} {:>8}{head}", "group", "n", "total");
-    for g in ["all", "medicare", "medicare_dual", "ma", "medicare_u65", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "medicaid_disabled", "disabled", "uninsured"] {
+    for g in ["all", "medicare", "medicare_dual", "ma", "medicare_u65", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "medicaid_disabled", "disabled", "uninsured", "esi_19_64", "indiv_19_64", "esi_0_18"] {
         let p = x(&format!("enr.{g}.n")).max(1.0);
         let row: Vec<f64> = DEC_COMPS.iter().map(|c| x(&format!("enr.{g}.{c}")) / p).collect();
         println!("{g:16} {p:7.0} {:8.0}{}", row.iter().sum::<f64>(), row.iter().map(|v| format!("{v:9.0}")).collect::<String>());
@@ -96,5 +96,15 @@ fn main() {
         let mut v: Vec<(String, f64)> = ServiceLine::ALL.iter().map(|s| (s.slug(), x(&format!("dec.agesvc.{a}.{}", s.slug())) / p)).collect();
         v.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
         println!("{a}: {}", v.iter().take(9).map(|(k, v)| format!("{k} {v:.0}")).collect::<Vec<_>>().join(", "));
+    }
+    println!("\nMedicaid dollars per capita of the whole population, by service line and age band (sum over bands is the line's Medicaid dollars per capita)");
+    let tp: f64 = DEC_AGE_NAMES.iter().map(|a| x(&format!("dec.pop.{a}"))).sum::<f64>().max(1.0);
+    for s in ServiceLine::ALL {
+        let slug = s.slug();
+        let row: Vec<f64> = DEC_AGE_NAMES.iter().map(|a| x(&format!("dec.agemcd.{a}.{slug}")) / tp).collect();
+        let t: f64 = row.iter().sum();
+        if t > 0.5 {
+            println!("{slug:26} {t:7.1} |{}", row.iter().map(|v| format!("{v:8.1}")).collect::<String>());
+        }
     }
 }

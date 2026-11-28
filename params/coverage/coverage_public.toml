@@ -48,7 +48,27 @@ high = 2500
 unit = "USD per year"
 source = "CMS 2025: Part A deductible $1,676 per benefit period, Part B $257"
 evidence = "estimated"
-note = "Blended annual deductible of traditional Medicare."
+note = "Blended annual deductible used only to price supplements and retiree plans (their expected payments); claims use the Part A and Part B deductibles below."
+
+[[param]]
+key = "coverage.medicare.part_a_deductible"
+value = 1364
+low = 1364
+high = 1364
+unit = "USD per hospital stay"
+source = "CMS 2019 Medicare & You: Part A inpatient deductible $1,364 per benefit period"
+evidence = "measured"
+note = "Paid once per inpatient stay (a stay stands for a benefit period); no coinsurance in the first 60 days. Scaled by the price level."
+
+[[param]]
+key = "coverage.medicare.part_b_deductible"
+value = 185
+low = 185
+high = 185
+unit = "USD per year"
+source = "CMS 2019: Part B annual deductible $185"
+evidence = "measured"
+note = "Annual deductible of every other traditional Medicare service, followed by the Part B coinsurance. Scaled by the price level."
 
 [[param]]
 key = "coverage.medicare.coinsurance"

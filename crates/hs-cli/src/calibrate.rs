@@ -72,7 +72,7 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("esi_avg_premium_single_usd / family", "mean annual gross premium of enrolled workers with self-only / family coverage"),
     ("esi_worker_contribution_single_usd / family", "mean annual worker-paid premium of enrolled workers"),
     ("esi_worker_premium_share_single / family / nhe", "worker-paid / gross premium of enrolled workers (nhe: all enrolled)"),
-    ("esi_avg_deductible_single_usd", "mean deductible of the products of workers with self-only coverage"),
+    ("esi_avg_deductible_single_usd", "mean deductible of the products of workers with self-only coverage and a deductible"),
     ("hdhp_savings_option_share_of_covered_workers", "share of enrolled workers whose product is an HDHP"),
     ("marketplace_benchmark_premium_monthly_usd", "second-lowest silver premium, mean over regions, rating age 40, monthly dollars before subsidies"),
     ("private_to_medicare_hospital_price_ratio", "delivery's negotiated hospital rates over administered Medicare rates, weighted by physical capacity times the Medicare rate"),

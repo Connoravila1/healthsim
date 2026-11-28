@@ -515,6 +515,13 @@ Nothing after M2 is trusted until M3 passes.
 - **Prices of drugs and Medicaid.** Drug prices are net of manufacturer rebates (the NHE basis). Medicaid pays
   hospitals about the Medicare level through supplemental payments (an uplift on its fee schedule), and pays for
   deliveries and newborn stays of people under the pregnancy income limit.
+- **Cost sharing of Medicare and employer plans.** Traditional Medicare charges a hospital stay the Part A
+  deductible (one per stay) and no coinsurance; every other service the small Part B deductible and 20% coinsurance.
+  The old blend (one $1,700 deductible and 20% on everything) pushed the cost of stays onto supplements, households
+  and Medicaid. Employer plan designs (deductible, out-of-pocket maximum) are parameters (`coverage.group.*`), set
+  from KFF survey averages and kept within the 2019 legal limits. A child who holds Medicaid or CHIP is left off the
+  family policy except for a small stable share (`coverage.medicaid.dual_child_share`), so that coverage of both
+  is rare, as in the surveys; when both exist, Medicaid pays after the private plan, up to its own rate.
 
 ### Economic conditions and shocks
 

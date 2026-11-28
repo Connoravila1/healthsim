@@ -459,3 +459,63 @@ unit = "relative price gap"
 source = "none; guess"
 evidence = "assumption"
 note = "Employers choose a carrier with probability proportional to exp(-gap / scale), where gap is the carrier's price per unit of actuarial value over the cheapest carrier's, as a fraction. A small scale means everyone takes the cheapest carrier at once; a larger one spreads employers across carriers the way broker relationships and network fit do."
+
+[[param]]
+key = "coverage.group.ppo_deductible"
+value = 1200
+low = 900
+high = 1600
+unit = "USD per person per year"
+source = "KFF Employer Health Benefits Survey 2019: average single-coverage general annual deductible about $1,655 among covered workers with one, about 82% of covered workers with one; PPO plans sit below the average and HDHP/SO plans (about $2,400) above it; about $1,200 is the recalled PPO level. Plan-type averages recalled, not looked up in this pass"
+evidence = "estimated"
+note = "Employer PPO design; the earlier value of $1,400 gave a mean deductible of about $1,700 with every plan carrying one."
+
+[[param]]
+key = "coverage.group.ppo_oop_max"
+value = 4500
+low = 3500
+high = 7900
+unit = "USD per person per year"
+source = "KFF Employer Health Benefits Survey 2019: average single-coverage out-of-pocket maximum about $4,000 to $4,500 among workers with a limit (recalled, not looked up); ACA limit for 2019 $7,900 self-only (HHS NBPP 2019)"
+evidence = "estimated"
+note = "Employer PPO in-network out-of-pocket maximum; the earlier $8,000 exceeded the 2019 legal limit."
+
+[[param]]
+key = "coverage.group.hdhp_deductible"
+value = 2400
+low = 1350
+high = 3500
+unit = "USD per person per year"
+source = "KFF Employer Health Benefits Survey 2019: HDHP/SO average single deductible about $2,400 (recalled, not looked up); IRS Rev. Proc. 2018-30 minimum $1,350 for an HSA-qualified plan in 2019"
+evidence = "estimated"
+note = "Employer high-deductible plan."
+
+[[param]]
+key = "coverage.group.hdhp_oop_max"
+value = 4800
+low = 3500
+high = 6750
+unit = "USD per person per year"
+source = "IRS Rev. Proc. 2018-30: HSA-qualified plan out-of-pocket limit $6,750 self-only in 2019; KFF 2019 HDHP/SO average maximum about $4,500 to $5,000 (recalled, not looked up)"
+evidence = "estimated"
+note = "Employer high-deductible plan out-of-pocket maximum; the earlier $7,500 exceeded the 2019 limit."
+
+[[param]]
+key = "coverage.group.hmo_deductible"
+value = 0
+low = 0
+high = 1300
+unit = "USD per person per year"
+source = "KFF Employer Health Benefits Survey 2019: about 18% of covered workers have no general deductible, mostly HMO enrollees who pay copayments; HMO enrollees who have one report about $1,100 to $1,300 (recalled, not looked up)"
+evidence = "estimated"
+note = "Employer HMO design with a narrow network. A deductible of 750 (the mean of both kinds) raised the household share of spending by 2.4 points, because the model's employers put 40% of single workers in the HMO against about 14% in the survey."
+
+[[param]]
+key = "coverage.group.hmo_oop_max"
+value = 3500
+low = 2500
+high = 7900
+unit = "USD per person per year"
+source = "KFF Employer Health Benefits Survey 2019: HMO out-of-pocket maxima are the lowest of the plan types (recalled, not looked up); ACA limit $7,900"
+evidence = "estimated"
+note = "Employer HMO out-of-pocket maximum."

@@ -28,12 +28,10 @@ results wrong, the rest are deliberate simplifications.
 ## Disabled people, post-acute care, hospice and dental care (added to close the public-spending gap)
 
 * **Spending is close to NHE in total and by service group, but the payer mix is off.** At 30,000 people spending
-  per person is about $8,920 of personal health care against $9,676. By group (dollars per person, model against
+  per person is about $9,046 of personal health care against $9,676. By group (dollars per person, model against
   NHE 2019): hospital care about 3,930 (3,620), physician and clinical services about 2,160 (2,380), prescription
-  drugs about 1,070 (1,017), dental about 458 (440), home health about 279 (347). Medicare pays about 20% of
-  spending against 23.4%, Medicaid about 9% against 17.2%, private insurance 42% against 32.6% and households
-  19% against 13.1%. The remaining payer gap is Medicaid (hospital volumes, enrolled children, the aged and
-  disabled), not the total. Physician and clinical services are made of visits, office work (tests and procedures of
+  drugs about 1,070 (1,017), dental about 458 (440), home health about 279 (347). The payer mix is
+  listed under the 2026-11-28 passes below; the remaining gap is Medicaid, not the total. Physician and clinical services are made of visits, office work (tests and procedures of
   a visit), the professional fees of hospital care and physician-administered drugs; those three additions are
   assumptions graded as such in `params/health/health_professional.toml`, not measurements.
 * **Retail drug prices are net of rebates by construction.** Brand and specialty unit costs were lowered about
@@ -118,17 +116,31 @@ results wrong, the rest are deliberate simplifications.
   tier, hospital counts, spending concentration, age-specific death rates, COVID deaths) and are reported as
   "not computed". Uninsured shares by age use the sim's age groups (0-17 and 65+), not the survey bands.
 
-## Left over from the 2026-11-28 calibration pass
+## Left over from the 2026-11-28 calibration passes
 
-* **Medicaid is still about half of its NHE share** (9% against 17.2% of personal health care). Medicaid children
-  cost Medicaid about $1,200 a year each against about $2,900, partly because about half of the care of a child
-  who holds Medicaid at year end was paid by a private plan earlier in the year or alongside it; the aged and
-  disabled are better but still low; managed-care capitation is not modelled.
-* **Private insurance (42%) and out-of-pocket (19%) stay above their shares** (32.6% and 13.1%). In dollars the
-  household figure is about $1,700 a person against $1,270; most of the excess is coinsurance and deductibles
-  of insured adults aged 19 to 64, and the uninsured pay about $2,000 each.
-* **Side effects of this pass on other targets**: the share of spending of the top 1% of people fell to 16%
-  (target 20.7%) because long-term care and hospice spread spending over more people; the death rate at 85 and
-  over is about 3% above its band and medical-debt prevalence about 23% against 22%.
+* **Payer shares of personal health care** (30,000 people, 2 runs; NHE 2019 in brackets): Medicare 22.1% (23.4%),
+  Medicaid 9.7% (17.2%), private insurance 42.7% (32.6%), households 17.0% (13.1%), other health programs 2.1%
+  (4.3%), other third parties 6.4% (9.4%). Spending is $9,046 a person ($9,676). The three payers that fall short
+  (Medicaid, other programs, other third parties) are about $1,200 a person; private insurance and households are
+  about $1,000 over. This pass fixed: children holding both Medicaid and a family plan (36% of Medicaid children
+  before, about 3% now; Medicaid per enrolled child $1,320 to $1,850), the Medicare deductible and coinsurance
+  (a stay now costs the Part A deductible and nothing more; the blended $1,700 deductible and 20% on every service
+  is gone, Medicare $8,100 to $9,000 per enrollee), and employer plan deductibles and out-of-pocket maxima.
+* **The age profile is the structural cause.** Spending of people 65 and over is about $15,000 against about $22,000
+  (CMS age tables scaled to 2019), and of people 19 to 64 about $1,000 above. Maternity and newborn care
+  together are 6.9% of spending (births and early pregnancy outcomes are all priced as deliveries; the real figure
+  is about 2.5%), and long-term care of people under 65 adds $400 a person at ages 19 to 44. These push private
+  insurance up and Medicaid and Medicare down; they sit in the health model, not in coverage.
+* **Medicaid per enrollee is still low**: adults about $2,800 (non-disabled) against about $4,500, disabled about
+  $11,900 against $20,000 or more, children $1,850 against about $2,900; hospital care is 7% Medicaid against about
+  17%. Managed-care capitation does not change the personal health care share (plan administration is outside it),
+  so it is not modelled.
+* **Employer plan mix.** Employers put about 50% of single workers in the high-deductible plan and 40% in the HMO
+  against 30% and about 14% in KFF 2019, so the mean deductible among workers who have one is $2,180 against
+  $1,655 (target fails). Deductibles and maxima per plan type are parameters (`coverage.group.*`) and were recalled
+  from KFF 2019, not looked up. Individual-market designs still carry 2025 limits.
+* **Uninsured people pay about $1,900 each** (MEPS has them near $700); they are billed the chargemaster.
+* **Side effects of earlier passes**: the share of spending of the top 1% of people is 16% (target 20.7%) because
+  long-term care and hospice spread spending over more people; medical-debt outstanding is above its band.
 * **Physician fee components are assumptions.** The units of office work (0.4 per primary care visit, 0.6 per specialist visit) and professional fees of hospital
   care are set to reach the NHE category and are not measured separately.

@@ -66,7 +66,7 @@ impl Coverage {
         }
         self.seed_senior_products(now);
         // Shared self-funded plan designs.
-        for spec in group_templates("Self-funded") {
+        for spec in group_templates("Self-funded", &self.p) {
             self.add_product(spec, Owner::SelfFunded, Segment::Group, now);
         }
         self.seed_enterprises(ctx, people, ents);

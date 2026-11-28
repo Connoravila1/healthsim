@@ -70,7 +70,7 @@ impl Coverage {
                         if pays_bills(classify(contract, &self.p)) && matches!(contract.trigger, Trigger::MedicalBill) && matches!(contract.payment, PaymentMode::FeeForService) {
                             specs.extend(crate::product::standard_templates(&tag).into_iter().filter(|s| s.name != contract.name));
                         }
-                        let mut group: Vec<_> = if matches!(contract.trigger, Trigger::MedicalBill) { crate::product::group_templates(&tag) } else { Vec::new() };
+                        let mut group: Vec<_> = if matches!(contract.trigger, Trigger::MedicalBill) { crate::product::group_templates(&tag, &self.p) } else { Vec::new() };
                         if matches!(contract.trigger, Trigger::MedicalBill) {
                             let mut g = contract.clone();
                             g.name = format!("{} (group)", contract.name);
