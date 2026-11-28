@@ -419,6 +419,7 @@ impl Coverage {
             head: unit.head,
             lives: smallvec::SmallVec::from_slice(&unit.lives[..1]),
             ratings: smallvec::SmallVec::from_slice(&unit.ratings[..1]),
+            medicaid_eligible: smallvec::SmallVec::from_slice(&unit.medicaid_eligible[..1]),
             income: unit.income,
             assets: unit.assets,
             ratio: unit.ratio,

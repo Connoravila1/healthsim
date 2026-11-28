@@ -66,7 +66,7 @@ fn main() {
         println!("{g:16} {p:7.0} {:8.0}{}", row.iter().sum::<f64>(), row.iter().map(|v| format!("{v:9.0}")).collect::<String>());
     }
     println!("\nneeds per enrollee-year and what happened to them (% of needs)\n{:16} {:>7} {:>9} {:>9} {:>10} {:>12} {:>8} {:>11}", "group", "n", "needs", "delivered", "not sought", "unaffordable", "refused", "no capacity");
-    for g in ["all", "medicare", "ma", "medicaid", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "uninsured"] {
+    for g in ["all", "medicare", "ma", "medicaid", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "medicaid_disabled", "esi_19_64", "indiv_19_64", "esi_0_18", "uninsured"] {
         let p = x(&format!("enr.{g}.n")).max(1.0);
         let nd = x(&format!("enr.{g}.needs")).max(1.0);
         let pc = |k: &str| x(&format!("enr.{g}.{k}")) / nd * 100.0;

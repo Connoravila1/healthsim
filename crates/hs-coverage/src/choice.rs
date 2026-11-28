@@ -76,6 +76,9 @@ pub struct Unit {
     pub head: PersonId,
     pub lives: SmallVec<[PersonId; 6]>,
     pub ratings: SmallVec<[Rating; 6]>,
+    /// Lives eligible for Medicaid or CHIP. Under the ACA they are not eligible for the premium tax credit or for
+    /// cost-sharing reductions (that coverage is minimum essential coverage), whether or not they enrolled.
+    pub medicaid_eligible: SmallVec<[bool; 6]>,
     pub income: f64,
     pub assets: f64,
     pub ratio: f64,
@@ -181,6 +184,7 @@ impl Coverage {
             }
         }
         let ratings: SmallVec<[Rating; 6]> = lives.iter().map(|l| self.rating_of(people, *l, now)).collect();
+        let medicaid_eligible: SmallVec<[bool; 6]> = lives.iter().map(|l| self.medicaid_eligible(people, *l, now)).collect();
         let hh = people.household[i];
         let income = people.household_income(hh).dollars().max(0.0);
         let assets = people.household_assets(hh).dollars().max(0.0);
@@ -189,6 +193,7 @@ impl Coverage {
         let cap_total = self.p.choice_bankruptcy_income_share * income + (assets - self.p.bk_asset_exemption).max(0.0);
         Unit {
             head: adult,
+            medicaid_eligible,
             ratio: self.fpl_ratio(people, adult),
             cap_per_life: (cap_total / lives.len() as f64).max(500.0),
             lives,
@@ -227,6 +232,11 @@ impl Coverage {
         Some(v)
     }
 
+    /// Is the unit's head eligible for Medicaid under the ACA (which bars the credit and cost-sharing reductions)?
+    fn head_medicaid_eligible(&self, unit: &Unit) -> bool {
+        matches!(self.pol.coverage, PublicCoverage::CurrentUs { .. }) && unit.medicaid_eligible.first().copied().unwrap_or(false)
+    }
+
     /// Premium tax credit for the unit's exchange premiums (dollars per year); zero if not eligible.
     fn unit_ptc(&self, unit: &Unit, offer_affordable: bool) -> f64 {
         if offer_affordable {
@@ -245,9 +255,17 @@ impl Coverage {
         }
     }
 
-    fn unit_benchmark(&self, unit: &Unit) -> f64 {
+    pub(crate) fn unit_benchmark(&self, unit: &Unit) -> f64 {
         let b = self.benchmark.get(unit.region).copied().unwrap_or(0.0);
-        let mut v: SmallVec<[f64; 6]> = unit.ratings.iter().map(|r| b * self.age_factor(r.age) / self.age_norm).collect();
+        // Lives eligible for Medicaid or CHIP are not part of the credit (ACA, 26 U.S.C. 36B(c)(2)(B)).
+        let aca = matches!(self.pol.coverage, PublicCoverage::CurrentUs { .. });
+        let mut v: SmallVec<[f64; 6]> = unit
+            .ratings
+            .iter()
+            .zip(unit.medicaid_eligible.iter())
+            .filter(|(_, e)| !(aca && **e))
+            .map(|(r, _)| b * self.age_factor(r.age) / self.age_norm)
+            .collect();
         let cap = self.p.esi_family_cap.max(1.0) as usize;
         if v.len() > cap {
             v.sort_by(|a, b| b.total_cmp(a));
@@ -315,7 +333,7 @@ impl Coverage {
     pub(crate) fn unit_terms(&self, prod: &Product, unit: &Unit) -> Terms {
         let scale = unit.income / self.p.fin_median_income;
         let mut t = Terms::from_spec(&prod.spec.cost_sharing, scale);
-        let csr = if prod.on_exchange && prod.segment == Segment::Individual { self.csr_target(unit.ratio) } else { 0 };
+        let csr = if prod.on_exchange && prod.segment == Segment::Individual && !self.head_medicaid_eligible(unit) { self.csr_target(unit.ratio) } else { 0 };
         if csr > 0 && (prod.av - self.p.aca_silver_av).abs() < 0.05 {
             t = t.scaled(((1.0 - csr as f64 / 100.0) / (1.0 - prod.av).max(0.01)).clamp(0.0, 1.0));
         }
@@ -490,6 +508,7 @@ impl Coverage {
             head: unit.head,
             lives: SmallVec::from_slice(&unit.lives[..1]),
             ratings: SmallVec::from_slice(&unit.ratings[..1]),
+            medicaid_eligible: SmallVec::from_slice(&unit.medicaid_eligible[..1]),
             income: unit.income,
             assets: unit.assets,
             ratio: unit.ratio,
@@ -848,7 +867,7 @@ impl Coverage {
                     if k > 0 {
                         self.pc.source[l.idx()] = Source::Dependent(head);
                     }
-                    self.pc.csr[l.idx()] = if self.products[pid.idx()].on_exchange { self.csr_target(unit.ratio) } else { 0 };
+                    self.pc.csr[l.idx()] = if self.products[pid.idx()].on_exchange && !unit.medicaid_eligible[k] { self.csr_target(unit.ratio) } else { 0 };
                     self.pc.uninsured_months[l.idx()] = 0;
                 }
                 self.pc.source[head.idx()] = opt.source;

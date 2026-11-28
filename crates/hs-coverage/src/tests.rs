@@ -1096,6 +1096,23 @@ fn a_new_firm_arranges_benefits_when_it_appears() {
 }
 
 #[test]
+fn people_eligible_for_medicaid_get_no_marketplace_credit_or_cost_sharing_reduction() {
+    // ACA: Medicaid or CHIP eligibility is minimum essential coverage, so an eligible person who has not enrolled
+    // cannot take the premium tax credit or a cost-sharing reduction instead.
+    let mut people = People::new();
+    let id = adult(&mut people, 40, 10_000, None, 1.0, 3, 500);
+    let mut w = world(Policy::current_us(), params_with(&[("coverage.medicaid.expansion_share", 1.0)]), people, Enterprises::default(), 23);
+    w.year();
+    let now = w.ctx.month;
+    assert!(w.cov.medicaid_eligible(&w.people, id, now), "a childless adult under the expansion limit is eligible");
+    let mut unit = w.cov.unit_of(&w.people, id, now);
+    assert!(unit.medicaid_eligible[0]);
+    assert_eq!(w.cov.unit_benchmark(&unit), 0.0, "an eligible life is not in the credit");
+    unit.medicaid_eligible[0] = false;
+    assert!(w.cov.unit_benchmark(&unit) > 0.0, "the same person without Medicaid eligibility is");
+}
+
+#[test]
 fn a_firm_that_regains_workers_in_its_old_industry_is_arranged_as_new() {
     // A slot that emptied and is staffed again in the same industry is a new firm: it must set up benefits
     // now, not wait for the next January (it used to be missed when the industry was unchanged).
