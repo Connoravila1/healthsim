@@ -11,3 +11,4 @@
 __pycache__/
 /crates/hs-app/assets/results/*.json
 !/crates/hs-app/assets/results/index.json
+/.wrangler/

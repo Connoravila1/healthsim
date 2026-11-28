@@ -727,7 +727,14 @@ pub fn human_name(raw: &str) -> String {
         "mostly_free_market" => "Mostly free market".into(),
         "universal_basic" => "Universal basic".into(),
         "universal_catastrophic" => "Universal catastrophic".into(),
-        "mandate_subsidies" | "mandate_with_subsidies" => "Mandate with subsidies".into(),
+        "mandate_subsidies" | "mandate_with_subsidies" | "mandate_subsidy" => "Mandate with subsidies".into(),
+        "ucc_flat" => "Universal catastrophic (flat)".into(),
+        "ucc_income" => "Universal catastrophic (income-scaled)".into(),
+        "transition_us_to_single_payer" => "Current US to single payer".into(),
+        "us_2008_crisis" => "Current US, 2008-style crisis".into(),
+        "us_covid" => "Current US, COVID-like pandemic".into(),
+        "us_2019_2023" => "US 2019–2023 (history)".into(),
+        "us_2012_2019_aca" => "US 2012–2019, ACA (history)".into(),
         other => {
             let t = other.replace(['_', '-'], " ");
             let mut c = t.chars();
