@@ -26,8 +26,6 @@ pub const DEATH_AGE_EDGES: [u32; 11] = [0, 1, 5, 15, 25, 35, 45, 55, 65, 75, 85]
 pub const DEATH_AGE_NAMES: [&str; 11] = ["under1", "1_4", "5_14", "15_24", "25_34", "35_44", "45_54", "55_64", "65_74", "75_84", "85plus"];
 /// The year-2000 US standard population (per 1,000) for direct age standardisation, by band.
 const STD_POP_2000: [f64; 11] = [13.818, 55.317, 145.565, 138.646, 135.573, 162.613, 134.834, 87.247, 66.037, 44.842, 15.508];
-/// US resident population in 2019 (millions), used to scale hospital counts to the nation.
-const US_POP_2019: f64 = 328.25e6;
 
 /// Index of the death-rate age band of an age in years.
 pub fn death_band(age: u32) -> usize {
@@ -41,6 +39,8 @@ pub struct YearAcc {
     /// Public payments in cents: Medicare, Medicaid/CHIP, other public programs.
     pay_public: [i64; 3],
     deaths: [u64; 11],
+    /// Expected deaths attributable to care failure, by death-rate age band.
+    attrib: [f64; 11],
 }
 
 impl YearAcc {
@@ -70,8 +70,10 @@ impl YearAcc {
 
     /// Record the month's deaths (age at death).
     pub fn observe_deaths(&mut self, people: &People, now: Month, deaths: &[(PersonId, f32, f32)]) {
-        for (p, _, _) in deaths {
-            self.deaths[death_band(people.age_years(*p, now))] += 1;
+        for (p, attrib, _) in deaths {
+            let b = death_band(people.age_years(*p, now));
+            self.deaths[b] += 1;
+            self.attrib[b] += *attrib as f64;
         }
     }
 
@@ -86,7 +88,7 @@ impl YearAcc {
         let n = people.alive_ids().count().max(1) as f64;
 
         // Coverage by source, uninsured by age and poverty band.
-        let (mut emp, mut mcd, mut mcr, mut dir, mut mkt, mut oth, mut multi, mut ins) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+        let (mut emp, mut mcd, mut mcr, mut dir, mut mkt, mut oth, mut multi, mut ins, mut sub) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
         let mut un_age = [(0u64, 0u64); 3];
         let mut un_fpl = [(0u64, 0u64); 6];
         for p in people.alive_ids() {
@@ -113,6 +115,7 @@ impl YearAcc {
             mcd += a as u64;
             oth += o as u64;
             mkt += x_ as u64;
+            sub += (x_ && cov.premium_flow(p).subsidy.cents() > 0) as u64;
             ins += insured as u64;
             multi += ([e, d, m, a, o].iter().filter(|b| **b).count() >= 2) as u64;
             let age = people.age_years(p, now);
@@ -150,6 +153,7 @@ impl YearAcc {
         put("cov.direct", dir as f64 / n);
         put("cov.marketplace", mkt as f64 / n);
         put("cov.other_public", oth as f64 / n);
+        put("cov.marketplace_subsidised", sub as f64 / n);
         put("cov.multi", multi as f64 / n);
         put("cov.insured", ins as f64 / n);
         let rate = |c: (u64, u64)| if c.0 > 0 { c.1 as f64 / c.0 as f64 } else { 0.0 };
@@ -254,17 +258,23 @@ impl YearAcc {
         for i in 0..11 {
             let rate = if pop_by[i] > 0.0 { self.deaths[i] as f64 / pop_by[i] * 1e5 } else { 0.0 };
             put(&format!("deaths.rate_{}", DEATH_AGE_NAMES[i]), rate);
+            put(&format!("deaths.count_{}", DEATH_AGE_NAMES[i]), self.deaths[i] as f64);
+            put(&format!("deaths.attrib_{}", DEATH_AGE_NAMES[i]), self.attrib[i]);
+            put(&format!("deaths.pop_{}", DEATH_AGE_NAMES[i]), pop_by[i]);
             adj += rate * STD_POP_2000[i] / 1000.0;
         }
         put("deaths.age_adjusted", adj);
+        put("deaths.births_window", births);
         put("deaths.infant_per_1000_births", if births > 0.0 { self.deaths[0] as f64 / births * 1000.0 } else { 0.0 });
 
         // Medical debt in collections (share of adults), and hospitals scaled to the nation.
         let adults: Vec<PersonId> = people.alive_ids().filter(|p| people.age_years(*p, now) >= 18).collect();
         let indebted = adults.iter().filter(|p| people.debt_medical[p.idx()].cents() > 0).count();
         put("debt.medical_prevalence", indebted as f64 / adults.len().max(1) as f64);
-        let hosp = market.delivery.providers_iter().filter(|p| p.active && p.ptype.is_hospital()).count();
-        put("hospitals.community_scaled", hosp as f64 * US_POP_2019 / n);
+        // Real facilities the simulated hospitals stand for (each provider carries how many it represents).
+        use hs_delivery::types::ProviderType::{AcademicHospital, CommunityHospital, CriticalAccessHospital};
+        let hosp: f64 = [CommunityHospital, AcademicHospital, CriticalAccessHospital].iter().map(|t| market.delivery.represented(*t)).sum();
+        put("hospitals.community_scaled", hosp);
 
         *self = YearAcc::default();
         x

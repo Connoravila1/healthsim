@@ -3,7 +3,7 @@
 //! # Seeking
 //! A logit on the need: `z = logit(base_p[urgency]) + trust + severity - cost - wait (+ literacy for
 //! preventive and maintenance care)`. The cost term is the expected out-of-pocket cost at the best
-//! offer over monthly income, scaled up by present bias (`1 + k (1 - beta)`) and down for
+//! offer over monthly income (raised to `cost_exponent`, below one), scaled up by present bias (`1 + k (1 - beta)`) and down for
 //! emergencies. A non-emergent need whose expected out-of-pocket cost exceeds the household's
 //! liquidity (and for which no charity route exists) is forgone as `Unaffordable` before the draw;
 //! otherwise a uniform draw above the probability gives `NotSought`. `Refused` and `NoCapacity`
@@ -132,7 +132,9 @@ pub fn seek_probability(
     if need.urgency == Urgency::Emergent {
         cw *= prm.emergent_cost_discount;
     }
-    z -= cw * oop / (monthly_income + prm.income_floor);
+    // Concave in the burden: small copays already bite, large bills do not push the chance below the
+    // affordability check (`Unaffordable`), which handles them.
+    z -= cw * (oop.max(0.0) / (monthly_income + prm.income_floor)).powf(prm.cost_exponent);
     z -= prm.seek_wait_weight * wait_days / 30.0;
     if matches!(need.urgency, Urgency::Preventive | Urgency::Maintenance) {
         z += prm.literacy_preventive_weight * 2.0 * (literacy as f64 - 0.5);
@@ -386,5 +388,17 @@ mod tests {
         assert_eq!(seek_from_choice(CareChoice::Go { option: 1 }, 3), Seek::Go(1));
         assert_eq!(seek_from_choice(CareChoice::Go { option: 5 }, 3), Seek::Skip(hs_core::care::ForgoneReason::NotSought));
         assert_eq!(seek_from_choice(CareChoice::Forgo, 3), Seek::Skip(hs_core::care::ForgoneReason::NotSought));
+    }
+
+    #[test]
+    fn cost_lowers_seeking_with_diminishing_force() {
+        let (p, n) = (prm(), need(Urgency::Scheduled));
+        let at = |oop: f64| seek_probability(&p, &n, oop, 0.0, 4000.0, 0.5, 0.5, 0.5);
+        assert!(at(0.0) > 0.9, "free care is almost always sought: {}", at(0.0));
+        assert!(at(30.0) < at(0.0) && at(150.0) < at(30.0) && at(3000.0) < at(150.0));
+        let logit = |x: f64| (x / (1.0 - x)).ln();
+        // Concave in logit space: the first $30 costs more than a twentieth of what $3,000 costs.
+        assert!((logit(at(0.0)) - logit(at(30.0))) > 0.05 * (logit(at(0.0)) - logit(at(3000.0))));
+        assert!(at(0.0) - at(150.0) < 0.3, "a full-price visit is not prohibitive");
     }
 }

@@ -1667,7 +1667,7 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.type.independent_practice.target_utilization"
-value = 0.62
+value = 0.74
 low = 0.3
 high = 0.95
 unit = "utilisation at which average cost per unit (and so the price floor) is struck"

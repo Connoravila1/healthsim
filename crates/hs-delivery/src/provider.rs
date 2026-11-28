@@ -183,6 +183,8 @@ pub struct Provider {
     pub assets: f64,
     /// Unit cost multiplier (mergers lower it).
     pub cost_factor: f32,
+    /// Cost level implied by the administered public prices (set each year from the market's benchmark prices).
+    pub cost_anchor: f32,
     /// Extra price demanded by PE owners.
     pub price_bump: f32,
     /// Units of the current month by payer key.
@@ -248,6 +250,7 @@ impl Provider {
             capital_month: 0.0,
             assets: 0.0,
             cost_factor: 1.0,
+            cost_anchor: 1.0,
             price_bump: 0.0,
             month_mix: SmallVec::new(),
             mix: BTreeMap::new(),

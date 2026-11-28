@@ -111,12 +111,12 @@ pub(crate) fn staff(p: &DeliveryParams, reg: &RegionState, cost_index: f64, wage
         capital += cap_s;
         assets += 12.0 * cap_s / dep;
         let fixed_per_unit = if c > 1e-9 { (labor_s + cap_s * (1.0 + dta * interest_rate / dep)) / c } else { 0.0 };
-        let cf = pv.cost_factor as f64 * p.ty[pv.ptype.index()].cost_level;
+        let cf = pv.cost_factor as f64 * pv.cost_anchor as f64 * p.ty[pv.ptype.index()].cost_level;
         st.ac = fixed_per_unit * cf / p.ty[pv.ptype.index()].target_util + sp.nonlabor * cost_index * cf;
         st.mc = sp.nonlabor * cost_index * cf;
     }
     pv.fte_demand = fte;
-    let level = pv.cost_factor as f64 * p.ty[pv.ptype.index()].cost_level;
+    let level = pv.cost_factor as f64 * pv.cost_anchor as f64 * p.ty[pv.ptype.index()].cost_level;
     pv.labor_month = labor * level;
     pv.capital_month = capital * level;
     pv.assets = assets;

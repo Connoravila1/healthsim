@@ -80,7 +80,7 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("death_rate_per_100k_age_*", "deaths over year-end population in the band"),
     ("infant_mortality_per_1000_births", "deaths under age 1 / births in the year * 1000"),
     ("medical_debt_collections_prevalence", "share of adults with any medical debt (not only debt in collections)"),
-    ("community_hospitals", "active hospitals (community, academic, critical access) scaled to the 2019 US population"),
+    ("community_hospitals", "real facilities represented by the active community, academic and critical-access hospitals (Delivery::represented)"),
     ("esi_enrollment_index_2019 / medicaid_chip_enrollment_index_2019", "enrolled people in the year over the same count in 2019 (same run)"),
     ("nhe_growth_private_insurance / out_of_pocket / medicare / medicaid", "growth of that payer's spending from the previous year"),
 ];

@@ -23,7 +23,7 @@ macro_rules! group {
 
 group!(
     /// `delivery.scale.*`
-    ScaleP, "scale", { market_population, min_people_per_agent });
+    ScaleP, "scale", { market_population, min_people_per_agent, national_population });
 group!(
     /// `delivery.region.*`
     RegionP, "region", { urbanicity_mean, urbanicity_sd, dominance_mean, dominance_sd, rural_urbanicity_below,
@@ -38,7 +38,7 @@ group!(
 group!(
     /// `delivery.queue.*`
     QueueP, "queue", { rho_cap, urgent_max_wait_days, emergent_overflow, max_wait_days, overload_start,
-    overload_quality_penalty, quality_noise_sd, elective_suspension_severity, utilization_ewma });
+    overload_quality_penalty, quality_noise_sd, elective_suspension_severity, utilization_ewma, chunk_share });
 group!(
     /// `delivery.price.*`
     PriceP, "price", { cash_discount, chargemaster_ratchet, chargemaster_over_max_rate, cash_markup_base,
@@ -69,7 +69,7 @@ group!(
     InvestP, "invest", { expand_util, expand_step, shrink_util, shrink_step, hurdle_premium, con_denial_prob });
 group!(
     /// `delivery.entry.*`
-    EntryP, "entry", { response, max_prob, size_fraction, wait_trigger_days, unserved_potential, cash_surgical_extra });
+    EntryP, "entry", { response, max_prob, size_fraction, wait_trigger_days, unserved_potential, cash_surgical_extra, gap_trigger });
 group!(
     /// `delivery.merger.*`
     MergerP, "merger", { propensity, price_revenue_multiple, horizon_years, antitrust_max_share, synergy,

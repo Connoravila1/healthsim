@@ -83,6 +83,7 @@ pub struct World {
     pub market: Market,
     collector: Collector,
     extra: hs_market::extras::YearAcc,
+    health_prev: hs_health::system::HealthStats,
     scenario: Scenario,
     timings_on: bool,
     /// Phase wall times (when `SimOptions::timings`).
@@ -204,6 +205,7 @@ impl World {
             market,
             collector: Collector::new(),
             extra: Default::default(),
+            health_prev: Default::default(),
             scenario: scenario.clone(),
             timings_on: opts.timings,
             times: PhaseTimes::default(),
@@ -343,7 +345,10 @@ impl World {
                 let snap = w.ctx.sink.close_year();
                 let measuring = w.collector.is_measuring();
                 w.collector.close_year(&w.ctx, &w.people, &w.market.employers, &snap, now);
-                let ex = w.extra.finish(&w.market, &w.people, now);
+                let mut ex = w.extra.finish(&w.market, &w.people, now);
+                let st = w.health.stats().clone();
+                health_extras(&st, &w.health_prev, &mut ex);
+                w.health_prev = st;
                 if let Some(y) = w.collector.years.last_mut().filter(|_| measuring) {
                     y.extras = ex;
                 }
@@ -414,4 +419,30 @@ pub fn run_one(scenario: &Scenario, base: &ParamSet, run_index: u32, opts: &SimO
     w.run_to_end();
     let t = w.phase_times();
     Ok((w.finish(), t))
+}
+
+/// Deaths by cause and age band, expected care-failure deaths by cause, and births, for the year
+/// (the health model keeps running totals; this is the change since the last year end).
+fn health_extras(now: &hs_health::system::HealthStats, prev: &hs_health::system::HealthStats, ex: &mut BTreeMap<String, f64>) {
+    use hs_health::common::Cause;
+    const BANDS: [&str; 6] = ["under1", "1_14", "15_44", "45_64", "65_84", "85plus"];
+    ex.insert("health.births".into(), (now.births - prev.births) as f64);
+    ex.insert("health.stillbirths".into(), (now.stillbirths - prev.stillbirths) as f64);
+    for c in Cause::ALL {
+        let i = c.idx();
+        let n = now.deaths_by_cause[i] - prev.deaths_by_cause[i];
+        if n > 0 {
+            ex.insert(format!("cause.{}", c.label()), n as f64);
+        }
+        let a = now.attributable_by_cause[i] - prev.attributable_by_cause[i];
+        if a > 1e-9 {
+            ex.insert(format!("cause_attrib.{}", c.label()), a);
+        }
+        for (b, name) in BANDS.iter().enumerate() {
+            let n = now.deaths_by_cause_band[i][b] - prev.deaths_by_cause_band[i][b];
+            if n > 0 {
+                ex.insert(format!("cause_band.{name}.{}", c.label()), n as f64);
+            }
+        }
+    }
 }

@@ -1014,9 +1014,9 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.service.dialysis.demand_per_1000_month"
-value = 20
-low = 10.0
-high = 32.0
+value = 24
+low = 12.0
+high = 48
 unit = "resource units per 1000 people per month"
 source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
 evidence = "assumption"
@@ -1566,9 +1566,9 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.service.long_term_care.demand_per_1000_month"
-value = 110
-low = 55.0
-high = 176.0
+value = 270
+low = 135.0
+high = 540
 unit = "resource units per 1000 people per month"
 source = "none; guess calibrated to rough US utilisation (NAMCS/NHAMCS, AHA Annual Survey bed-days, USRDS) and unit costs (CMS cost reports, Medicare fee schedules), rounded from memory, verify before publication; unit definition must match the health crate's base_units"
 evidence = "assumption"
@@ -2026,11 +2026,11 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.service.primary_care.supply_per_1000_month"
-value = 220
-low = 110.0
-high = 440
+value = 260
+low = 130.0
+high = 520
 unit = "units of capacity per 1000 people per month at national average supply density"
-source = "HRSA/AAMC 2022: about 70 primary-care physicians and 40 NPs/PAs in primary care per 100,000; NAMCS-based effective load about 2,400 visits per physician FTE and 2,000 per NP/PA per year, giving about 2,600 visits per 1000 per year; rural PCP density 39 vs urban 53 per 100,000 (HRSA Area Health Resource File); converted to the model's unit by the unit definitions of the health crate"
+source = "HRSA/AAMC 2022: about 70 primary-care physicians and 40 NPs/PAs in primary care per 100,000; about 2,800 visits per FTE a year (NAMCS and MGMA medians), about 3,100 per 1000 per year; rural PCP density 39 vs urban 53 per 100,000 (HRSA Area Health Resource File)"
 evidence = "estimated"
 
 [[param]]
@@ -2062,9 +2062,9 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.service.emergency.supply_per_1000_month"
-value = 40
-low = 20.0
-high = 80
+value = 46
+low = 23.0
+high = 92
 unit = "units of capacity per 1000 people per month at national average supply density"
 source = "CDC NHAMCS: about 140M ED visits a year (about 35 per 1000 per month); about 5,100 EDs; assumes peak-hour capacity about 30% above mean volume; rural critical-access EDs keep density near urban; converted to the model's unit by the unit definitions of the health crate"
 evidence = "estimated"
@@ -2080,9 +2080,9 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.service.inpatient_medical.supply_per_1000_month"
-value = 40
-low = 20.0
-high = 80
+value = 44
+low = 22.0
+high = 88
 unit = "units of capacity per 1000 people per month at national average supply density"
 source = "AHA Annual Survey: about 2.4 staffed community-hospital beds per 1000 (about 73 bed-days a month) at about 64% occupancy; medical-surgical share about 65% of beds for medicine; rural beds per capita similar or higher but smaller and less staffed; converted to the model's unit by the unit definitions of the health crate"
 evidence = "estimated"
@@ -2224,11 +2224,11 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.service.dialysis.supply_per_1000_month"
-value = 26
-low = 13.0
-high = 52
+value = 34
+low = 17.0
+high = 68
 unit = "units of capacity per 1000 people per month at national average supply density"
-source = "USRDS 2022: about 7,500 facilities with about 100,000 stations; about 0.26 treatments per person a year used; stations run at about 75% use; converted to the model's unit by the unit definitions of the health crate"
+source = "USRDS 2022: about 550,000 patients at 13 treatments a month (about 22 per 1000 population per month) in about 7,500 facilities with about 100,000 stations; chairs run at about 65-75% of capacity, so about 33 per 1000 per month; the health crate's unit is a session"
 evidence = "estimated"
 
 [[param]]
@@ -2332,11 +2332,11 @@ evidence = "estimated"
 
 [[param]]
 key = "delivery.service.long_term_care.supply_per_1000_month"
-value = 120
-low = 60.0
-high = 240
+value = 330
+low = 165.0
+high = 660
 unit = "units of capacity per 1000 people per month at national average supply density"
-source = "CMS Nursing Home Data Compendium: about 1.2M certified beds (about 3.9 per 1000) = about 118 bed-days a month per 1000 at about 75% occupancy; rural bed density about equal to urban; converted to the model's unit by the unit definitions of the health crate"
+source = "The health crate's unit is a care-day per month by dependency level (4, 12 or 30 days), covering nursing homes (CMS: about 1.2M certified beds, about 118 bed-days a month per 1000 at 80-85% occupancy) plus home and community-based care (Medicaid HCBS about half of long-term services spending, KFF), about 270-300 care-days used per 1000 per month at the modelled need; capacity set for about 82% use"
 evidence = "estimated"
 
 [[param]]

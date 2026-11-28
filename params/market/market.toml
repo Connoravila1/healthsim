@@ -2,51 +2,51 @@
 
 [[param]]
 key = "market.seek.base_p.emergent"
-value = 0.97
+value = 0.997
 low = 0.8
-high = 0.99
+high = 0.999
 unit = "probability"
-source = "none; guess (people almost always go to an emergency department for a true emergency)"
+source = "The health model raises needs as realized use divided by (1 minus the unmet share), so the share not sought among the insured should be about the unmet share, 3 to 8 percent (NHIS: about 5 percent of insured adults forgo care because of cost; MEPS); set so the insured not-sought share is 2 to 5 percent by service line"
 evidence = "assumption"
 note = "Intercept of the care-seeking logit (as a probability)."
 
 [[param]]
 key = "market.seek.base_p.urgent"
-value = 0.85
+value = 0.975
 low = 0.2
-high = 0.99
+high = 0.999
 unit = "probability"
-source = "Pre-cost probability of seeking care for a need of this urgency with average trust, no symptoms beyond the need itself and no cost; shape follows MEPS use patterns qualitatively, level is a guess"
+source = "The health model raises needs as realized use divided by (1 minus the unmet share), so the share not sought among the insured should be about the unmet share, 3 to 8 percent (NHIS: about 5 percent of insured adults forgo care because of cost; MEPS); set so the insured not-sought share is 2 to 5 percent by service line"
 evidence = "assumption"
 note = "Intercept of the care-seeking logit (as a probability)."
 
 [[param]]
 key = "market.seek.base_p.scheduled"
-value = 0.7
+value = 0.975
 low = 0.2
-high = 0.99
+high = 0.999
 unit = "probability"
-source = "Pre-cost probability of seeking care for a need of this urgency with average trust, no symptoms beyond the need itself and no cost; shape follows MEPS use patterns qualitatively, level is a guess"
+source = "The health model raises needs as realized use divided by (1 minus the unmet share), so the share not sought among the insured should be about the unmet share, 3 to 8 percent (NHIS: about 5 percent of insured adults forgo care because of cost; MEPS); set so the insured not-sought share is 2 to 5 percent by service line"
 evidence = "assumption"
 note = "Intercept of the care-seeking logit (as a probability)."
 
 [[param]]
 key = "market.seek.base_p.preventive"
-value = 0.45
+value = 0.96
 low = 0.2
-high = 0.99
+high = 0.999
 unit = "probability"
-source = "Pre-cost probability of seeking care for a need of this urgency with average trust, no symptoms beyond the need itself and no cost; shape follows MEPS use patterns qualitatively, level is a guess"
+source = "The health model raises needs as realized use divided by (1 minus the unmet share), so the share not sought among the insured should be about the unmet share, 3 to 8 percent (NHIS: about 5 percent of insured adults forgo care because of cost; MEPS); set so the insured not-sought share is 2 to 5 percent by service line"
 evidence = "assumption"
 note = "Intercept of the care-seeking logit (as a probability)."
 
 [[param]]
 key = "market.seek.base_p.maintenance"
-value = 0.85
+value = 0.975
 low = 0.2
-high = 0.99
+high = 0.999
 unit = "probability"
-source = "Pre-cost probability of seeking care for a need of this urgency with average trust, no symptoms beyond the need itself and no cost; shape follows MEPS use patterns qualitatively, level is a guess"
+source = "The health model raises needs as realized use divided by (1 minus the unmet share), so the share not sought among the insured should be about the unmet share, 3 to 8 percent (NHIS: about 5 percent of insured adults forgo care because of cost; MEPS); set so the insured not-sought share is 2 to 5 percent by service line"
 evidence = "assumption"
 note = "Intercept of the care-seeking logit (as a probability)."
 
@@ -72,13 +72,23 @@ note = "Severity = min(1, 10*added mortality hazard + added disability) of the n
 
 [[param]]
 key = "market.seek.cost_weight"
-value = 1.0
+value = 3.0
 low = 0.0
-high = 4.0
+high = 20.0
 unit = "logit units per unit of cost burden"
 source = "Brot-Goldberg et al. 2017 and the RAND Health Insurance Experiment show demand falls with out-of-pocket price; the size here is a guess"
 evidence = "assumption"
 note = "Cost burden = expected out-of-pocket cost / (monthly income + a floor). Applied to every need, discounted for emergencies."
+
+[[param]]
+key = "market.seek.cost_exponent"
+value = 0.5
+low = 0.2
+high = 1.0
+unit = "exponent"
+source = "Shape chosen so a small copay lowers the chance of seeking care by a few percent and a full-price visit by about 15 percent for the uninsured: RAND Health Insurance Experiment arc elasticity about -0.2 (Manning et al. 1987; Newhouse 1993), NHIS forgone care due to cost about 5 percent of insured and 20-25 percent of uninsured adults (NHIS Early Release)"
+evidence = "estimated"
+note = "Exponent on the cost burden in the seek logit; 1 is linear. Below 1, small costs matter more than a linear form allows."
 
 [[param]]
 key = "market.seek.present_bias_cost_mult"

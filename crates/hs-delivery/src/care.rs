@@ -86,6 +86,9 @@ impl Delivery {
         if cap <= 1e-9 {
             return (f64::INFINITY, self.p.queue.max_wait_days);
         }
+        // A sample carries few providers with small capacities: one need larger than a provider's whole month is
+        // served over several months rather than refused, so its weight is capped at a share of the month.
+        let extra = extra.min(self.p.queue.chunk_share * cap);
         let now = (st.used as f64 + st.backlog as f64 + extra) / cap;
         let rho = now.max(st.util as f64);
         let rc = rho.min(self.p.queue.rho_cap);
@@ -243,6 +246,19 @@ pub(crate) fn offers_slow(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
                 }
         }
     }
+    if holder.is_none() && is_standing_service(need.service) {
+        for (r, per_service) in d.index.iter().enumerate() {
+            if r == region.idx() {
+                continue;
+            }
+            for id in &per_service[need.service.index()] {
+                if let Some(pv) = d.provider(*id)
+                    && let Some((score, o)) = make(pv, need.service, region) {
+                        out.push((score, o));
+                    }
+            }
+        }
+    }
     if holder.is_none() && need.shoppable && matches!(need.urgency, Urgency::Scheduled | Urgency::Preventive | Urgency::Maintenance) && d.p.tourism.max_offers >= 1.0 {
         let mut far: Vec<(f64, CareOffer)> = vec![];
         for (r, per_service) in d.index.iter().enumerate() {
@@ -342,6 +358,21 @@ pub(crate) fn offers_fast(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
             }
         }
     }
+    // A new patient of a chronic line (dialysis, nursing home, oncology) may take a place in another region
+    // when the local ones are full: the distance term in the score keeps local places first.
+    if holder.is_none() && is_standing_service(need.service) {
+        for (r, per_service) in d.index.iter().enumerate() {
+            if r == region.idx() {
+                continue;
+            }
+            for id in &per_service[need.service.index()] {
+                if let Some(pv) = d.provider(*id).filter(|pv| eligible(pv, need.service)) {
+                    let (score, _) = light(pv, need.service, region);
+                    cands.push((score, pv.id, pv, need.service, region));
+                }
+            }
+        }
+    }
     // Travel for scheduled, shoppable care: posted-price providers elsewhere, if clearly cheaper. Only the
     // cheapest few can be used, so rank the eligible ones by cash price first.
     if holder.is_none() && need.shoppable && matches!(need.urgency, Urgency::Scheduled | Urgency::Preventive | Urgency::Maintenance) && d.p.tourism.max_offers >= 1.0 {
@@ -395,7 +426,7 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
     };
     // Emergencies are never turned away for capacity: an overloaded emergency department diverts
     // the ambulance to the least loaded nearby provider of the line, and otherwise boards patients
-    // (longer waits and worse quality) unless every provider in reach is far past surge capacity.
+    // (longer waits and worse quality); an emergency is never refused for capacity.
     let mut pid = offer.provider;
     let mut diverted = false;
     if need.urgency == Urgency::Emergent {
@@ -441,12 +472,13 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
     let standing_line = is_standing_service(s);
     let holder = standing_line && pv.services[si].standing.contains_key(&need.person.0);
     let pending = if standing_line && !holder { (pv.services[si].standing_units - pv.services[si].standing_used).max(0.0) as f64 } else { 0.0 };
-    let (now, wait) = d.queue_state(ctx, pv, s, units + pending, need.urgency);
+    let (_, wait) = d.queue_state(ctx, pv, s, units + pending, need.urgency);
     let q = &d.p.queue;
     let window = 30.0 * need.deferrable_months as f64 + q.urgent_max_wait_days;
     let refuse_cap = !holder
+        && need.service != ServiceLine::Emergency
         && match need.urgency {
-            Urgency::Emergent => now > 2.0 * q.emergent_overflow,
+            Urgency::Emergent => false,
             Urgency::Urgent => wait > q.urgent_max_wait_days,
             _ => wait > window,
         };

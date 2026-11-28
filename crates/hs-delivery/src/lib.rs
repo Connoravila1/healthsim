@@ -247,9 +247,15 @@ impl Delivery {
         self.active.iter().filter_map(|id| self.provider(*id))
     }
 
-    /// Real facilities the active agents of a type stand for (the modelled market, not the sample).
+    /// National facilities per facility in the modelled market: the national population over the population the regions stand for.
+    pub fn national_scale(&self) -> f64 {
+        self.p.scale.national_population / self.market_population().max(1.0)
+    }
+
+    /// Real facilities the active agents of a type stand for, scaled to the whole country
+    /// (agents carry facilities of the modelled market; the market is scaled up to the national population).
     pub fn represented(&self, t: ProviderType) -> f64 {
-        self.providers_iter().filter(|p| p.ptype == t).map(|p| p.represents as f64).sum()
+        self.national_scale() * self.providers_iter().filter(|p| p.ptype == t).map(|p| p.represents as f64).sum::<f64>()
     }
 
     /// Real population the modelled regions stand for (the denominator of [`Delivery::represented`] densities).
@@ -434,7 +440,7 @@ impl Delivery {
         }
         if matches!(reason, ExitReason::Insolvent | ExitReason::Voluntary | ExitReason::Shuttered) {
             ctx.sink.incr(metrics::CLOSURES);
-            ctx.sink.add(metrics::CLOSURES_REPRESENTED, represents as f64);
+            ctx.sink.add(metrics::CLOSURES_REPRESENTED, represents as f64 * self.national_scale());
             if ptype == ProviderType::CriticalAccessHospital {
                 ctx.sink.incr(metrics::RURAL_HOSPITAL_CLOSURES);
             }

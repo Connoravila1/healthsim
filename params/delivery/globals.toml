@@ -1651,3 +1651,30 @@ high = 1.0
 unit = "probability an insolvent critical-access hospital is acquired or converted instead of closing"
 source = "Sheps Center rural hospital closures and conversions (about 1-2% close per year, a similar number convert or are acquired); rounded"
 evidence = "estimated"
+
+[[param]]
+key = "delivery.scale.national_population"
+value = 335000000.0
+low = 300000000.0
+high = 360000000.0
+unit = "people in the country the modelled regions stand for"
+source = "US Census Bureau resident population estimate, 2023 (about 335 million)"
+evidence = "measured"
+
+[[param]]
+key = "delivery.entry.gap_trigger"
+value = 0.25
+low = 0.1
+high = 0.6
+unit = "share of a type's regional supply target that must be missing before a replacement entrant opens"
+source = "none; guess (communities and systems replace lost clinics and dialysis units; AHA and Chartis document replacement openings alongside closures)"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.queue.chunk_share"
+value = 0.35
+low = 0.1
+high = 1.0
+unit = "largest share of a provider's monthly capacity one need weighs in the queue (larger needs are served over several months)"
+source = "none; modelling device so that a sample with few small providers does not refuse needs larger than a provider's month (care takes several visits or sessions)"
+evidence = "assumption"

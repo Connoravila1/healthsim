@@ -139,6 +139,10 @@ pub(crate) fn annual(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &mu
     }
     // 5. prices
     crate::pricing::refresh_public_rates(d, ctx, Some(coverage), None);
+    anchor_costs(d);
+    for r in 0..d.regions.len() {
+        restaff_region(d, ctx, r);
+    }
     for r in 0..d.regions.len() {
         crate::pricing::update_list_prices_region(d, ctx, r);
     }
@@ -152,6 +156,35 @@ pub(crate) fn annual(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &mu
     crate::pricing::refresh_price_levels(d);
     flush_all(d, ents);
     publish_annual(d, ctx);
+}
+
+/// Real unit costs are tied to what the administered public prices imply: a Medicare-type price is a known
+/// fraction of cost (`medicare_to_cost`, MedPAC), so a provider's cost level moves toward
+/// `benchmark / medicare_to_cost` per unit (at each annual round). With no coverage prices the benchmark is
+/// derived from cost and nothing moves.
+fn anchor_costs(d: &mut Delivery) {
+    for id in d.active.clone() {
+        let mut pv = d.providers[id.idx()].take().expect("provider");
+        let level = d.p.ty[pv.ptype.index()].cost_level;
+        let r = pv.home.idx();
+        let (mut num, mut den) = (0.0, 0.0);
+        for s in ServiceLine::ALL.iter().copied() {
+            let st = &pv.services[s.index()];
+            let bench = d.regions[r].bench[s.index()];
+            if !st.offered || bench <= 0.0 || st.ac <= 0.0 {
+                continue;
+            }
+            let raw = st.ac / (pv.cost_factor as f64 * pv.cost_anchor as f64 * level).max(1e-9);
+            let w = st.phys_cap as f64 * raw;
+            num += w * (bench / d.p.svc[s.index()].medicare_ratio) / raw;
+            den += w;
+        }
+        if den > 0.0 {
+            let target = (num / den) / (pv.cost_factor as f64 * level).max(1e-9);
+            pv.cost_anchor = target.clamp(0.8, 1.25) as f32;
+        }
+        d.providers[id.idx()] = Some(pv);
+    }
 }
 
 fn flush_all(d: &mut Delivery, ents: &mut Enterprises) {
@@ -430,11 +463,34 @@ fn entries(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises) {
             }
             lambda = lambda.min(ep.max_prob * n_inc.max(1) as f64);
             let mut g = ctx.rng_at(StreamKind::Market, hash_combine(rid.raw(), t.index() as u64), year, 51);
-            let n = sample::poisson(&mut g, lambda).min(3);
+            let mut n = sample::poisson(&mut g, lambda).min(3);
+            // Replacement entry: where a type's installed capacity has fallen well below its share of the
+            // region's supply (closures, right-sizing), an entrant sized to the gap opens.
+            let mut gap_size: Option<f32> = None;
+            if n_inc > 0 {
+                let (mut gap, mut target, mut typical_sum) = (0.0f64, 0.0f64, 0.0f64);
+                let typical = typical_caps(d, r, t);
+                for s in ServiceLine::ALL.iter().copied() {
+                    let w = d.p.share[t.index()][s.index()];
+                    if w <= 0.0 {
+                        continue;
+                    }
+                    let wsum: f64 = ProviderType::ALL.iter().filter(|u| **u == t || d.providers_iter().any(|p| p.home.idx() == r && p.ptype == **u)).map(|u| d.p.share[u.index()][s.index()]).sum();
+                    let tgt = d.regions[r].supply[s.index()] * w / wsum.max(1e-9);
+                    let have: f64 = d.providers_iter().filter(|p| p.home.idx() == r && p.ptype == t).map(|p| p.services[s.index()].phys_cap as f64).sum();
+                    target += tgt;
+                    gap += (tgt - have).max(0.0);
+                    typical_sum += typical[s.index()] as f64;
+                }
+                if target > 0.0 && gap / target > ep.gap_trigger && typical_sum > 0.0 {
+                    gap_size = Some((gap / typical_sum).clamp(0.3, 4.0) as f32);
+                    n = n.max(1);
+                }
+            }
             for _ in 0..n {
                 let own = draw_ownership(d, ctx, t, &mut g);
                 let mut spec = ProviderSpec::new(t, own, rid);
-                spec.size = None;
+                spec.size = gap_size;
                 let _ = add_provider(d, ctx, ents, spec);
             }
         }
@@ -754,8 +810,9 @@ fn publish_annual(d: &mut Delivery, ctx: &mut Ctx) {
     if margin_n > 0.0 {
         ctx.sink.set_gauge(crate::metrics::MEAN_MARGIN, margin_sum / margin_n);
     }
-    let rep_hosp: f64 = d.providers_iter().filter(|p| p.ptype.is_hospital()).map(|p| p.represents as f64).sum();
-    let rep_all: f64 = d.providers_iter().map(|p| p.represents as f64).sum();
+    let k = d.national_scale();
+    let rep_hosp: f64 = k * d.providers_iter().filter(|p| p.ptype.is_hospital()).map(|p| p.represents as f64).sum::<f64>();
+    let rep_all: f64 = k * d.providers_iter().map(|p| p.represents as f64).sum::<f64>();
     ctx.sink.set_gauge(crate::metrics::REPRESENTED_HOSPITALS, rep_hosp);
     ctx.sink.set_gauge(crate::metrics::REPRESENTED_PROVIDERS, rep_all);
     ctx.sink.set_gauge(crate::metrics::MARKET_POPULATION, d.market_population());
