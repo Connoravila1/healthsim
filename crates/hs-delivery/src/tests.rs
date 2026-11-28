@@ -163,7 +163,13 @@ fn drive_month(w: &mut World, scale: f64) -> Flow {
         payer.region = w.people.region[p as usize];
         for s in ServiceLine::ALL.iter().copied() {
             let lam = w.d.params().svc[s.index()].demand_per_1000 / 1000.0 * scale;
-            let k = sample::poisson(&mut g, lam);
+            // Chronic lines recur for the same people every month (a prevalence), the rest are fresh draws.
+            let k = if care::is_standing_service(s) {
+                let u = (hs_core::rng::hash_combine(p as u64, s.index() as u64 + 17) % 100_000) as f64 / 100_000.0;
+                u32::from(u < lam)
+            } else {
+                sample::poisson(&mut g, lam)
+            };
             for j in 0..k {
                 let urgency = if s == ServiceLine::Emergency { Urgency::Emergent } else if j % 4 == 0 { Urgency::Urgent } else { Urgency::Scheduled };
                 let mut nd = need(p, s, urgency, 1.0);
@@ -559,4 +565,81 @@ fn capacity_follows_supply_per_capita_not_demand() {
             assert!(!small.d.providers(RegionId(r), s).is_empty(), "{s:?} has no provider in region {r}");
         }
     }
+}
+
+#[test]
+fn overloaded_emergency_diverts_and_is_not_refused_for_capacity() {
+    let mut w = world(Policy::default());
+    w.annual();
+    w.d.begin_month(&mut w.ctx, &mut w.ents);
+    let payer = {
+        let mut p = insured(1, PayerKey::Public(PublicProgram::Medicaid));
+        p.region = RegionId(0);
+        p
+    };
+    let ed_cap: f64 = w.d.providers(RegionId(0), ServiceLine::Emergency).iter().filter_map(|id| w.d.provider(*id)).map(|p| p.services[ServiceLine::Emergency.index()].cap as f64).sum();
+    let total = (1.6 * ed_cap) as u32;
+    let (mut delivered, mut refused) = (0, 0);
+    for i in 0..total {
+        let mut nd = need(i % 3000, ServiceLine::Emergency, Urgency::Emergent, 1.0);
+        nd.episode_id = EpisodeId::from_parts(PersonId(i % 3000), i + 1);
+        let offers = w.d.offers(&w.ctx, &nd, &payer);
+        let Some(o) = offers.first().cloned() else { continue };
+        if w.d.book(&mut w.ctx, &nd, &o, &payer).delivered { delivered += 1 } else { refused += 1 }
+    }
+    assert!(total > 20 && refused == 0, "delivered {delivered}, refused {refused} of {total}");
+    assert!(w.ctx.sink.counter(metrics::DIVERSIONS) > 0.0, "an overloaded ED sends ambulances to another hospital");
+    assert_eq!(w.ctx.sink.counter(metrics::REFUSED_BY_LINE[ServiceLine::Emergency.index()]), 0.0);
+}
+
+#[test]
+fn standing_slots_keep_dialysis_patients_and_queue_new_ones() {
+    let mut w = world(Policy::default());
+    w.annual();
+    w.d.begin_month(&mut w.ctx, &mut w.ents);
+    let mut payer = insured(1, PayerKey::Public(PublicProgram::Medicare));
+    payer.region = RegionId(0);
+    let mut nd = need(1, ServiceLine::Dialysis, Urgency::Scheduled, 1.0);
+    nd.deferrable_months = 0;
+    let o = w.d.offers(&w.ctx, &nd, &payer).first().cloned().expect("a dialysis offer");
+    let pid = o.provider;
+    {
+        let st = &mut w.d.provider_mut(pid).unwrap().services[ServiceLine::Dialysis.index()];
+        st.phys_cap = 5.0;
+        st.cap = 5.0;
+    }
+    assert!(w.d.book(&mut w.ctx, &nd, &o, &payer).delivered, "the first patient is admitted");
+    // Next month the chair is still held even though the line is now flooded.
+    w.d.end_month(&mut w.ctx, &mut w.ents);
+    w.ctx.advance();
+    w.d.begin_month(&mut w.ctx, &mut w.ents);
+    {
+        let st = &mut w.d.provider_mut(pid).unwrap().services[ServiceLine::Dialysis.index()];
+        st.cap = 5.0;
+        st.used = 500.0;
+        st.backlog = 500.0;
+        st.util = 5.0;
+    }
+    let again = w.d.offers(&w.ctx, &nd, &payer);
+    assert_eq!(again.len(), 1, "a standing patient is offered only their own provider");
+    assert!(w.d.book(&mut w.ctx, &nd, &again[0], &payer).delivered, "the established patient keeps the slot");
+    let mut newcomer = need(2, ServiceLine::Dialysis, Urgency::Scheduled, 1.0);
+    newcomer.deferrable_months = 0;
+    let mut p2 = insured(2, PayerKey::Public(PublicProgram::Medicare));
+    p2.region = RegionId(0);
+    let b = w.d.book(&mut w.ctx, &newcomer, &o, &p2);
+    assert!(!b.delivered && b.refusal == Some(hs_market_api::Refusal::NoCapacity), "a new patient waits for a place");
+}
+
+#[test]
+fn agents_represent_real_facilities_at_any_sample_size() {
+    let small = world_with(Policy::default(), 2, 3000, vec![], 5);
+    let big = world_with(Policy::default(), 2, 9000, vec![], 5);
+    for t in [ProviderType::CommunityHospital, ProviderType::IndependentPractice] {
+        let (a, b) = (small.d.represented(t), big.d.represented(t));
+        assert!(a > 0.0 && b > 0.0);
+        assert!((0.5..2.0).contains(&(a / b)), "{t:?}: represented {a:.1} vs {b:.1}");
+    }
+    assert!(small.d.provider_count() < big.d.provider_count());
+    assert!(small.d.market_population() > 0.0);
 }

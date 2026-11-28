@@ -296,8 +296,16 @@ impl Coverage {
         b.invest_ytd += income;
         let fixed = money(self.p.rating_fixed_cost_per_bearer / 12.0 * self.price_level);
         b.admin_ytd += fixed;
+        // The administration and commission the premiums were loaded for is spent: what claim processing did not
+        // use goes to underwriting, marketing, brokers and the rest of the overhead.
+        let overhead = (b.overhead_target_m - b.claim_admin_m).non_negative();
+        b.admin_ytd += overhead;
+        let private_admin = fixed + overhead + b.claim_admin_m;
+        b.overhead_target_m = Money::ZERO;
+        b.claim_admin_m = Money::ZERO;
+        self.private_admin_month += private_admin;
         let _ = lives;
-        self.credit_ent(id, income - fixed);
+        self.credit_ent(id, income - fixed - overhead);
     }
 
     // ------------------------------------------------------------------ solvency and failure

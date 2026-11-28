@@ -298,12 +298,12 @@ impl Coverage {
         let assets = people.assets[i].non_negative();
         let exemption = money(self.p.bk_asset_exemption);
         let nonexempt = (assets - exemption).non_negative();
-        // Filing saves what creditors could actually collect: income above the poverty line over a repayment plan plus assets beyond the
-        // exemption, never more than the debt. A household with no income and no assets is judgment-proof and gains
-        // nothing; discharge also costs lasting credit damage proportional to the debt.
+        // Filing saves what creditors could actually collect: income above the poverty line over a repayment plan plus
+        // assets beyond the exemption, never more than the debt. A household with no income and no assets is
+        // judgment-proof and gains nothing; the discharge costs lasting credit damage in proportion to what it wipes out.
         let capacity = (people.income[i] - money(self.p.fpl_single_dollars)).non_negative().mul_f64(self.p.fin_paydown_income_share * self.p.bk_repay_horizon_years);
         let collectible = total.min(capacity + nonexempt);
-        let benefit = collectible - total.mul_f64(self.p.bk_credit_penalty_share) - nonexempt;
+        let benefit = collectible.mul_f64(1.0 - self.p.bk_credit_penalty_share) - nonexempt;
         let cost = money(self.p.bk_filing_cost + self.p.bk_stigma);
         let hassle = 0.5 + u01(&ctx.seeds, StreamKind::Decision, resp.raw(), now.0, salt::JOB + 77);
         if benefit <= cost.mul_f64(hassle) {
@@ -311,7 +311,6 @@ impl Coverage {
         }
         // File: debts are discharged, non-exempt assets are seized and credit is barred for a while.
         let medical_attributable = medical.dollars() >= self.p.bk_medical_share * total.dollars();
-        if std::env::var("HS_COV_DEBUG").is_ok() { eprintln!("[bk] total {:.0} unsecured {:.0} medical {:.0} income {:.0} assets {:.0} med_attr {}", total.dollars(), unsecured.dollars(), medical.dollars(), people.income[i].dollars(), assets.dollars(), medical_attributable); }
         people.debt_unsecured[i] = Money::ZERO;
         people.debt_medical[i] = Money::ZERO;
         people.assets[i] -= nonexempt;

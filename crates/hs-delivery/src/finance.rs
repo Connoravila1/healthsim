@@ -92,6 +92,21 @@ pub(crate) fn begin_month(d: &mut Delivery, ctx: &mut Ctx, _ents: &mut Enterpris
             let st = &mut pv.services[s.index()];
             st.cap = (st.phys_cap as f64 * f * if acute { 1.0 + surge } else { 1.0 }) as f32;
             st.used = 0.0;
+            st.standing_used = 0.0;
+            if !st.standing.is_empty() {
+                // A standing slot lapses after two months without care (discharge, death, or a move).
+                let pid = pv.id;
+                let (home, si) = (&mut d.standing_home, s.index() as u8);
+                let st = &mut pv.services[s.index()];
+                st.standing.retain(|person, (last, _)| {
+                    let keep = *last + 2 >= month;
+                    if !keep && home.get(&(*person, si)) == Some(&pid) {
+                        home.remove(&(*person, si));
+                    }
+                    keep
+                });
+                st.standing_units = st.standing.values().map(|(_, u)| *u).sum();
+            }
         }
         let frac = match pv.ownership {
             Ownership::Nonprofit => share.nonprofit_share_of_expenses,

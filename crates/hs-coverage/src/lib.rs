@@ -143,6 +143,14 @@ pub struct Coverage {
     pub(crate) backstop_funded: Vec<bool>,
     // regions
     pub(crate) expansion: Vec<bool>,
+    /// Seeds used to give each household a stable state of residence for the Medicaid expansion draw.
+    pub(crate) seeds: Option<hs_core::rng::RunSeeds>,
+    /// Firms that appeared since the last month's sync, awaiting their first benefit arrangement.
+    pub(crate) new_firms: Vec<usize>,
+    /// Administration of private insurers booked this month (claims processing, overhead, fixed costs).
+    pub(crate) private_admin_month: Money,
+    /// Share of firms in each size band with a median wage below the low-wage line, at the first year.
+    pub(crate) low_wage_share: [f64; hs_core::employer::SizeBand::COUNT],
     pub(crate) geo: Vec<f64>,
     pub(crate) snap: Snap,
     // government and money
@@ -227,6 +235,10 @@ impl Coverage {
             checked_births: 0,
             backstop_funded: Vec::new(),
             expansion: Vec::new(),
+            seeds: None,
+            new_firms: Vec::new(),
+            private_admin_month: Money::ZERO,
+            low_wage_share: [0.0; hs_core::employer::SizeBand::COUNT],
             geo: Vec::new(),
             snap: Snap::default(),
             gov: Gov::default(),
@@ -357,9 +369,29 @@ impl Coverage {
         mean * self.age_factor(age) / 12.0
     }
 
-    /// Is Medicaid expanded in the region?
+    /// Is Medicaid expanded in the region? (The share of the region's households whose state expanded is a
+    /// person-level draw; this reports whether more than half did.)
     pub fn medicaid_expanded(&self, region: usize) -> bool {
         self.expansion.get(region).copied().unwrap_or(false)
+    }
+
+    /// Does the household live in a state that expanded Medicaid? A stable draw per household against the
+    /// expansion share, so the share is right at any number of regions (a region is not one state).
+    pub(crate) fn household_in_expansion_state(&self, household: hs_core::ids::HouseholdId) -> bool {
+        match self.seeds {
+            Some(s) => crate::util::u01(&s, hs_core::rng::StreamKind::Market, household.raw(), 1, crate::util::salt::EXPANSION) < self.p.medicaid_expansion_share,
+            None => false,
+        }
+    }
+
+    /// The share of living people in expansion states.
+    pub fn medicaid_expansion_population_share(&self, people: &hs_core::people::People) -> f64 {
+        let (mut n, mut e) = (0u64, 0u64);
+        for id in people.alive_ids() {
+            n += 1;
+            e += self.household_in_expansion_state(people.household[id.idx()]) as u64;
+        }
+        if n == 0 { 0.0 } else { e as f64 / n as f64 }
     }
 
     /// The resolved parameters.

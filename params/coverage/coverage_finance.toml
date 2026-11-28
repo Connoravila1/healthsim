@@ -472,10 +472,10 @@ note = "Years of income-based repayment capacity that a household compares with 
 
 [[param]]
 key = "coverage.bk.min_debt_to_income"
-value = 0.5
+value = 1.0
 low = 0.1
 high = 1.5
 unit = "ratio of debt to annual household income"
-source = "Sullivan, Warren and Westbrook, As We Forgive Our Debtors (1989) and later Consumer Bankruptcy Project waves: filers' unsecured debt is typically around a year of income or more; the threshold is a guess below that"
-evidence = "assumption"
+source = "Sullivan, Warren and Westbrook, As We Forgive Our Debtors (1989) and later Consumer Bankruptcy Project waves: debt-to-income of filers is typically around one, a year of income"
+evidence = "estimated"
 note = "Households whose debt is below this multiple of their income repay instead of filing (they can borrow or cut spending); households with no income are judgment-proof and never gain from filing."

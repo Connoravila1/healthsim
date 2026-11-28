@@ -1,0 +1,569 @@
+# Calibration targets, 2012 and 2013: the pre-ACA calibration window for the out-of-sample ACA test.
+#
+# Used with scenarios/history/us_2012_2019_aca.toml (measured years 0 and 1). Calibrate the model on these, FREEZE every
+# parameter, then score calibration/aca/targets_2014_2019.toml without retuning. Protocol: calibration/aca/README.md.
+# Same format and metric names as calibration/targets_2019.toml. Money in `derived:*_usd` is dollars.
+# Items whose note starts "UNVERIFIED" could not be checked against a primary source in this pass and carry wide bands.
+# Definitions: CPS ASEC counts people uninsured the whole year; ACS and NHIS count uninsured at the time of interview;
+# NHE counts enrolment. Post-2013 CPS is on the redesigned questionnaire; 2012 CPS is on the old one and is not comparable.
+
+[[target]]
+id = "uninsured_rate_2012"
+metric = "uninsured_rate"
+year = 2012
+value = 0.148
+low = 0.1425
+high = 0.154
+tolerance = 0.15
+source = "Census ACS uninsured at interview 14.8% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, uninsured at time of interview)); Census CPS ASEC uninsured all year 15.4% (P60-245 Table 7 (traditional questionnaire)); NHE Table 22 uninsured 14.3%; NCHS NHIS Early Release (EarlyRelease201605 Table 1.1b) uninsured at interview 14.7%"
+note = "Definitions differ: CPS counts people uninsured all year (lowest in most years); ACS and NHIS are point-in-time and closest to the sim's year-end uninsured_rate; the NHE count is an enrollment-based estimate. Value is the ACS point. The 2012 CPS value uses the traditional questionnaire, which overstated the uninsured relative to the 2014 redesign (about 1 point), so it is a high bound here."
+
+[[target]]
+id = "uninsured_rate_2013"
+metric = "uninsured_rate"
+year = 2013
+value = 0.145
+low = 0.133
+high = 0.145
+tolerance = 0.15
+source = "Census ACS uninsured at interview 14.5% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, uninsured at time of interview)); Census CPS ASEC uninsured all year 13.3% (P60-257 Table 1 (redesigned questionnaire; P60-250 gives 13.4)); NHE Table 22 uninsured 14.0%; NCHS NHIS Early Release (EarlyRelease201605 Table 1.1b) uninsured at interview 14.4%"
+note = "Definitions differ: CPS counts people uninsured all year (lowest in most years); ACS and NHIS are point-in-time and closest to the sim's year-end uninsured_rate; the NHE count is an enrollment-based estimate. Value is the ACS point. CPS 2013 is on the redesigned questionnaire (low bound); the traditional-questionnaire 2013 value is not used (UNVERIFIED, not retrieved)."
+
+[[target]]
+id = "uninsured_rate_age_0_18_2012"
+metric = "derived:uninsured_rate_age_0_18"
+year = 2012
+value = 0.075
+low = 0.066
+high = 0.089
+tolerance = 0.15
+source = "Census CPS ASEC under 18 (P60-245 text/HIB-2; under-19 not published for 2012) uninsured all year 8.9%; ACS children under 19 uninsured at interview 7.5% (HIC-5_ACS); NHIS under 18 6.6% (NHIS Early Release 2015, Table 1.1b)"
+note = "Sim analogue: GroupMetrics by age group (ages 0-18). Children had the smallest coverage change (already covered by Medicaid and CHIP); value is the ACS point."
+
+[[target]]
+id = "uninsured_rate_age_0_18_2013"
+metric = "derived:uninsured_rate_age_0_18"
+year = 2013
+value = 0.075
+low = 0.065
+high = 0.075
+tolerance = 0.15
+source = "Census CPS ASEC under 19 (P60-253 Table 1, 2013 column) uninsured all year 7.5%; ACS children under 19 uninsured at interview 7.5% (HIC-5_ACS); NHIS under 18 6.5% (NHIS Early Release 2015, Table 1.1b)"
+note = "Sim analogue: GroupMetrics by age group (ages 0-18). Children had the smallest coverage change (already covered by Medicaid and CHIP); value is the ACS point."
+
+[[target]]
+id = "uninsured_rate_age_19_64_2012"
+metric = "derived:uninsured_rate_age_19_64"
+year = 2012
+value = 0.21
+low = 0.209
+high = 0.212
+tolerance = 0.15
+source = "Census CPS ASEC adults 19-64 uninsured all year 21.2% (derived from P60-245 Table 7 rows (19-25, 26-34, 35-44, 45-64, weighted by population)); NHIS adults 18-64 uninsured at interview 20.9% (NHIS Early Release 2015 Table 1.1b)"
+note = "Value is the midpoint of the CPS (all-year) and NHIS (point-in-time) rates. Sim analogue: ages 19-64."
+
+[[target]]
+id = "uninsured_rate_age_19_64_2013"
+metric = "derived:uninsured_rate_age_19_64"
+year = 2013
+value = 0.194
+low = 0.185
+high = 0.204
+tolerance = 0.15
+source = "Census CPS ASEC adults 19-64 uninsured all year 18.5% (P60-253 Table 1); NHIS adults 18-64 uninsured at interview 20.4% (NHIS Early Release 2015 Table 1.1b)"
+note = "Value is the midpoint of the CPS (all-year) and NHIS (point-in-time) rates. Sim analogue: ages 19-64."
+
+[[target]]
+id = "uninsured_rate_age_65plus_2012"
+metric = "derived:uninsured_rate_age_65_plus"
+year = 2012
+value = 0.015
+low = 0.015
+high = 0.015
+abs_tolerance = 0.005
+source = "Census CPS ASEC adults 65 and older uninsured all year 1.5% (P60-245 Table 7)"
+note = "Near zero; use abs_tolerance. Medicare is unaffected by the ACA's coverage provisions, so this is a stability check."
+
+[[target]]
+id = "uninsured_rate_age_65plus_2013"
+metric = "derived:uninsured_rate_age_65_plus"
+year = 2013
+value = 0.015
+low = 0.015
+high = 0.015
+abs_tolerance = 0.005
+source = "Census CPS ASEC adults 65 and older uninsured all year 1.5% (P60-253 Table 1)"
+note = "Near zero; use abs_tolerance. Medicare is unaffected by the ACA's coverage provisions, so this is a stability check."
+
+[[target]]
+id = "uninsured_rate_fpl_lt100_2013"
+metric = "derived:uninsured_rate_fpl_lt100"
+year = 2013
+value = 0.235
+low = 0.227
+high = 0.243
+tolerance = 0.2
+source = "Census CPS ASEC, P60-253 Table A-1/Table 1 (2013 column): below 100% of poverty, uninsured all year 23.5%"
+note = "Whole-year uninsured (CPS ASEC, poverty universe, all ages); the point-in-time rate is higher by about 1 point. Low and high are value plus or minus 0.8 point as a judgment band (published 90% margins are 0.4 to 1.0)."
+
+[[target]]
+id = "uninsured_rate_fpl_lt138_2013"
+metric = "derived:uninsured_rate_fpl_lt138"
+year = 2013
+value = 0.226
+low = 0.218
+high = 0.234
+tolerance = 0.2
+source = "Census CPS ASEC, P60-253 Table A-1/Table 1 (2013 column): below 138% of poverty, uninsured all year 22.6%"
+note = "Whole-year uninsured (CPS ASEC, poverty universe, all ages); the point-in-time rate is higher by about 1 point. Low and high are value plus or minus 0.8 point as a judgment band (published 90% margins are 0.4 to 1.0)."
+
+[[target]]
+id = "uninsured_rate_fpl_100_199_2013"
+metric = "derived:uninsured_rate_fpl_100_199"
+year = 2013
+value = 0.204
+low = 0.196
+high = 0.212
+tolerance = 0.2
+source = "Census CPS ASEC, P60-253 Table A-1/Table 1 (2013 column): 100-199% of poverty, uninsured all year 20.4%"
+note = "Whole-year uninsured (CPS ASEC, poverty universe, all ages); the point-in-time rate is higher by about 1 point. Low and high are value plus or minus 0.8 point as a judgment band (published 90% margins are 0.4 to 1.0)."
+
+[[target]]
+id = "uninsured_rate_fpl_200_299_2013"
+metric = "derived:uninsured_rate_fpl_200_299"
+year = 2013
+value = 0.158
+low = 0.15
+high = 0.166
+tolerance = 0.2
+source = "Census CPS ASEC, P60-253 Table A-1/Table 1 (2013 column): 200-299% of poverty, uninsured all year 15.8%"
+note = "Whole-year uninsured (CPS ASEC, poverty universe, all ages); the point-in-time rate is higher by about 1 point. Low and high are value plus or minus 0.8 point as a judgment band (published 90% margins are 0.4 to 1.0)."
+
+[[target]]
+id = "uninsured_rate_fpl_300_399_2013"
+metric = "derived:uninsured_rate_fpl_300_399"
+year = 2013
+value = 0.103
+low = 0.095
+high = 0.111
+tolerance = 0.2
+source = "Census CPS ASEC, P60-253 Table A-1/Table 1 (2013 column): 300-399% of poverty, uninsured all year 10.3%"
+note = "Whole-year uninsured (CPS ASEC, poverty universe, all ages); the point-in-time rate is higher by about 1 point. Low and high are value plus or minus 0.8 point as a judgment band (published 90% margins are 0.4 to 1.0)."
+
+[[target]]
+id = "uninsured_rate_fpl_ge400_2013"
+metric = "derived:uninsured_rate_fpl_ge400"
+year = 2013
+value = 0.056
+low = 0.048
+high = 0.064
+tolerance = 0.2
+source = "Census CPS ASEC, P60-253 Table A-1/Table 1 (2013 column): at or above 400% of poverty, uninsured all year 5.6%"
+note = "Whole-year uninsured (CPS ASEC, poverty universe, all ages); the point-in-time rate is higher by about 1 point. Low and high are value plus or minus 0.8 point as a judgment band (published 90% margins are 0.4 to 1.0)."
+
+[[target]]
+id = "coverage_share_employer_2012"
+metric = "derived:coverage_share_employer"
+year = 2012
+value = 0.546
+low = 0.546
+high = 0.549
+tolerance = 0.1
+source = "Census ACS 54.6% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, coverage by type)); CPS ASEC any time 54.9% (P60-245 Table 8)"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap. Value is the ACS point."
+
+[[target]]
+id = "coverage_share_employer_2013"
+metric = "derived:coverage_share_employer"
+year = 2013
+value = 0.54
+low = 0.54
+high = 0.557
+tolerance = 0.1
+source = "Census ACS 54.0% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, coverage by type)); CPS ASEC any time 55.7% (P60-257 Table 1 (2013))"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap. Value is the ACS point."
+
+[[target]]
+id = "coverage_share_medicaid_2012"
+metric = "derived:coverage_share_medicaid"
+year = 2012
+value = 0.179
+low = 0.164
+high = 0.179
+tolerance = 0.1
+source = "Census ACS 17.9% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, coverage by type)); CPS ASEC any time 16.4% (P60-245 Table 8)"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap. Value is the ACS point."
+
+[[target]]
+id = "coverage_share_medicaid_2013"
+metric = "derived:coverage_share_medicaid"
+year = 2013
+value = 0.179
+low = 0.175
+high = 0.179
+tolerance = 0.1
+source = "Census ACS 17.9% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, coverage by type)); CPS ASEC any time 17.5% (P60-257 Table 1 (2013))"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap. Value is the ACS point."
+
+[[target]]
+id = "coverage_share_medicare_2012"
+metric = "derived:coverage_share_medicare"
+year = 2012
+value = 0.155
+low = 0.155
+high = 0.157
+tolerance = 0.1
+source = "Census ACS 15.5% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, coverage by type)); CPS ASEC any time 15.7% (P60-245 Table 8)"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap. Value is the ACS point."
+
+[[target]]
+id = "coverage_share_medicare_2013"
+metric = "derived:coverage_share_medicare"
+year = 2013
+value = 0.159
+low = 0.156
+high = 0.159
+tolerance = 0.1
+source = "Census ACS 15.9% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, coverage by type)); CPS ASEC any time 15.6% (P60-257 Table 1 (2013))"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap. Value is the ACS point."
+
+[[target]]
+id = "coverage_share_direct_purchase_2012"
+metric = "derived:coverage_share_direct_purchase"
+year = 2012
+value = 0.122
+low = 0.098
+high = 0.122
+tolerance = 0.1
+source = "Census ACS 12.2% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, coverage by type)); CPS ASEC any time 9.8% (P60-245 Table 8)"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap. Value is the ACS point. Includes marketplace and Medigap. The CPS direct-purchase series breaks at the 2017 restatement (16.0 to 11.0), so the CPS bound is unreliable across 2016-2017."
+
+[[target]]
+id = "coverage_share_direct_purchase_2013"
+metric = "derived:coverage_share_direct_purchase"
+year = 2013
+value = 0.119
+low = 0.114
+high = 0.119
+tolerance = 0.1
+source = "Census ACS 11.9% (Census Bureau, Health Insurance Historical Tables (HIC-4_ACS, ACS 1-year, United States, coverage by type)); CPS ASEC any time 11.4% (P60-257 Table 1 (2013))"
+note = "Share of the population with each source at any time (CPS) or at interview (ACS). Types overlap. Value is the ACS point. Includes marketplace and Medigap. The CPS direct-purchase series breaks at the 2017 restatement (16.0 to 11.0), so the CPS bound is unreliable across 2016-2017."
+
+[[target]]
+id = "medicaid_chip_share_2012"
+metric = "derived:medicaid_chip_enrollment_share"
+year = 2012
+value = 0.191
+low = 0.179
+high = 0.203
+tolerance = 0.12
+source = "NHE Table 22: Medicaid 58.1M + CHIP 5.8M = 63.9M of 314.3M (20.3%); Census ACS Medicaid 17.9%"
+note = "NHE counts people enrolled at any point and some dual eligibles, so it exceeds the point-in-time ACS survey share. Value is the midpoint of the two; use the range. 2014 was the first expansion year (Michigan joined April 1, New Hampshire August 15)."
+
+[[target]]
+id = "medicaid_chip_share_2013"
+metric = "derived:medicaid_chip_enrollment_share"
+year = 2013
+value = 0.192
+low = 0.179
+high = 0.205
+tolerance = 0.12
+source = "NHE Table 22: Medicaid 59.1M + CHIP 6.0M = 65.1M of 316.8M (20.5%); Census ACS Medicaid 17.9%"
+note = "NHE counts people enrolled at any point and some dual eligibles, so it exceeds the point-in-time ACS survey share. Value is the midpoint of the two; use the range. 2014 was the first expansion year (Michigan joined April 1, New Hampshire August 15)."
+
+[[target]]
+id = "medicare_share_2012"
+metric = "derived:medicare_enrollment_share"
+year = 2012
+value = 0.1581
+low = 0.155
+high = 0.1581
+tolerance = 0.05
+source = "NHE Table 22 Medicare 49.7M of 314.3M; Census ACS Medicare 15.5%"
+note = "Unaffected by the ACA's coverage provisions (aging only); a demographic check."
+
+[[target]]
+id = "medicare_share_2013"
+metric = "derived:medicare_enrollment_share"
+year = 2013
+value = 0.1619
+low = 0.159
+high = 0.1619
+tolerance = 0.05
+source = "NHE Table 22 Medicare 51.3M of 316.8M; Census ACS Medicare 15.9%"
+note = "Unaffected by the ACA's coverage provisions (aging only); a demographic check."
+
+[[target]]
+id = "esi_offer_firms_overall_2012"
+metric = "derived:esi_offer_rate_firms_overall"
+year = 2012
+value = 0.61
+low = 0.61
+high = 0.61
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2012: 61% of firms with 3+ workers offer health benefits"
+note = "KFF excludes firms with fewer than 3 workers, which rarely offer, so it overstates the offer rate of the sim's Micro band. Survey sampling error is 1-3 points; the 2012-2019 series is flat to slightly down."
+
+[[target]]
+id = "esi_offer_firms_overall_2013"
+metric = "derived:esi_offer_rate_firms_overall"
+year = 2013
+value = 0.57
+low = 0.57
+high = 0.57
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2013: 57% of firms with 3+ workers offer health benefits"
+note = "KFF excludes firms with fewer than 3 workers, which rarely offer, so it overstates the offer rate of the sim's Micro band. Survey sampling error is 1-3 points; the 2012-2019 series is flat to slightly down."
+
+[[target]]
+id = "esi_takeup_2012"
+metric = "esi_takeup_rate"
+year = 2012
+value = 0.81
+low = 0.78
+high = 0.84
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2012: 81% of eligible workers take up the offer"
+note = "Low/high is a judgment band of 3 points; KFF standard errors not retrieved. Take-up fell from 81% to 76% over the period, partly the new subsidised alternative and partly rising worker premium shares."
+
+[[target]]
+id = "esi_takeup_2013"
+metric = "esi_takeup_rate"
+year = 2013
+value = 0.8
+low = 0.77
+high = 0.83
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2013: 80% of eligible workers take up the offer"
+note = "Low/high is a judgment band of 3 points; KFF standard errors not retrieved. Take-up fell from 81% to 76% over the period, partly the new subsidised alternative and partly rising worker premium shares."
+
+[[target]]
+id = "esi_premium_single_2012"
+metric = "derived:esi_avg_premium_single_usd"
+year = 2012
+value = 5615
+low = 5615
+high = 5615
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2012: average annual single premium $5,615"
+note = "US dollars per year. Total premium (employer plus worker)."
+
+[[target]]
+id = "esi_premium_family_2012"
+metric = "derived:esi_avg_premium_family_usd"
+year = 2012
+value = 15745
+low = 15745
+high = 15745
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2012: average annual family premium $15,745"
+note = "US dollars per year."
+
+[[target]]
+id = "esi_premium_single_2013"
+metric = "derived:esi_avg_premium_single_usd"
+year = 2013
+value = 5884
+low = 5884
+high = 5884
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2013: average annual single premium $5,884"
+note = "US dollars per year. Total premium (employer plus worker)."
+
+[[target]]
+id = "esi_premium_family_2013"
+metric = "derived:esi_avg_premium_family_usd"
+year = 2013
+value = 16351
+low = 16351
+high = 16351
+tolerance = 0.08
+source = "KFF Employer Health Benefits Survey 2013: average annual family premium $16,351"
+note = "US dollars per year."
+
+[[target]]
+id = "esi_worker_contrib_single_2013"
+metric = "derived:esi_worker_contribution_single_usd"
+year = 2013
+value = 999
+low = 999
+high = 999
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2013: average annual worker contribution, single $999"
+note = ""
+
+[[target]]
+id = "esi_worker_contrib_family_2013"
+metric = "derived:esi_worker_contribution_family_usd"
+year = 2013
+value = 4565
+low = 4565
+high = 4565
+tolerance = 0.1
+source = "KFF Employer Health Benefits Survey 2013: average annual worker contribution, family $4,565"
+note = ""
+
+[[target]]
+id = "nhe_per_capita_2012"
+metric = "derived:nhe_per_capita_usd"
+year = 2012
+value = 8860
+low = 8860
+high = 8860
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01: NHE per capita $8,860"
+note = "US dollars. Total NHE per capita; informational. Sim admin and public-health terms are not in spending_per_capita."
+
+[[target]]
+id = "nhe_growth_2012"
+metric = "derived:nhe_growth_rate"
+year = 2012
+value = 0.0403
+low = 0.0403
+high = 0.0403
+abs_tolerance = 0.015
+source = "CMS NHE Table 01: total NHE $2,784.3B in 2012 against $2,676.4B in 2011"
+note = "Annual growth of total national health expenditure. Slow growth 2012-2013 (4.0%, 2.7%) and a jump in 2014 (5.3%) with the coverage expansion."
+
+[[target]]
+id = "nhe_per_capita_2013"
+metric = "derived:nhe_per_capita_usd"
+year = 2013
+value = 9024
+low = 9024
+high = 9024
+tolerance = 0.05
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01: NHE per capita $9,024"
+note = "US dollars. Total NHE per capita; informational. Sim admin and public-health terms are not in spending_per_capita."
+
+[[target]]
+id = "nhe_growth_2013"
+metric = "derived:nhe_growth_rate"
+year = 2013
+value = 0.0269
+low = 0.0269
+high = 0.0269
+abs_tolerance = 0.015
+source = "CMS NHE Table 01: total NHE $2,859.1B in 2013 against $2,784.3B in 2012"
+note = "Annual growth of total national health expenditure. Slow growth 2012-2013 (4.0%, 2.7%) and a jump in 2014 (5.3%) with the coverage expansion."
+
+[[target]]
+id = "phc_share_out_of_pocket_2012"
+metric = "derived:phc_share_out_of_pocket"
+year = 2012
+value = 0.139
+low = 0.1343
+high = 0.1427
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): out of pocket share 13.85% of personal health care spending"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+
+[[target]]
+id = "phc_share_out_of_pocket_2013"
+metric = "derived:phc_share_out_of_pocket"
+year = 2013
+value = 0.139
+low = 0.1344
+high = 0.1428
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): out of pocket share 13.86% of personal health care spending"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+
+[[target]]
+id = "phc_share_private_insurance_2012"
+metric = "derived:phc_share_private_insurance"
+year = 2012
+value = 0.332
+low = 0.3218
+high = 0.3418
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): private insurance share 33.18% of personal health care spending"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+
+[[target]]
+id = "phc_share_private_insurance_2013"
+metric = "derived:phc_share_private_insurance"
+year = 2013
+value = 0.324
+low = 0.3145
+high = 0.3339
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): private insurance share 32.42% of personal health care spending"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+
+[[target]]
+id = "phc_share_medicare_2012"
+metric = "derived:phc_share_medicare"
+year = 2012
+value = 0.227
+low = 0.2205
+high = 0.2341
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicare share 22.73% of personal health care spending"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+
+[[target]]
+id = "phc_share_medicare_2013"
+metric = "derived:phc_share_medicare"
+year = 2013
+value = 0.23
+low = 0.223
+high = 0.2368
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicare share 22.99% of personal health care spending"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+
+[[target]]
+id = "phc_share_medicaid_2012"
+metric = "derived:phc_share_medicaid"
+year = 2012
+value = 0.165
+low = 0.1604
+high = 0.1704
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicaid share 16.54% of personal health care spending"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+
+[[target]]
+id = "phc_share_medicaid_2013"
+metric = "derived:phc_share_medicaid"
+year = 2013
+value = 0.169
+low = 0.1634
+high = 0.1736
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care): medicaid share 16.85% of personal health care spending"
+note = "Share of personal health care spending. Sim mapping: out_of_pocket -> spending_by_payer.out_of_pocket; private_insurance -> private_insurance; medicare+medicaid -> public (YearMetrics has one public bucket)."
+
+[[target]]
+id = "age_adj_death_rate_2012"
+metric = "derived:age_adjusted_death_rate_per_100k"
+year = 2012
+value = 732.8
+low = 718.1
+high = 747.5
+tolerance = 0.05
+source = "NCHS National Vital Statistics Reports, Deaths: Final Data (age-adjusted death rate, 2000 US standard population)"
+note = "UNVERIFIED: Requires direct standardisation of the sim's deaths by age. The population-level death rate barely moved over the window (opioid and drug deaths offset gains), so this is a stability check, not an ACA effect."
+
+[[target]]
+id = "age_adj_death_rate_2013"
+metric = "derived:age_adjusted_death_rate_per_100k"
+year = 2013
+value = 731.9
+low = 717.3
+high = 746.5
+tolerance = 0.05
+source = "NCHS National Vital Statistics Reports, Deaths: Final Data (age-adjusted death rate, 2000 US standard population)"
+note = "UNVERIFIED: Requires direct standardisation of the sim's deaths by age. The population-level death rate barely moved over the window (opioid and drug deaths offset gains), so this is a stability check, not an ACA effect."
+
+[[target]]
+id = "did_gap_uninsured_2013"
+metric = "derived:uninsured_gap_nonexp_minus_exp"
+year = 2013
+value = 0.0425
+low = 0.0425
+high = 0.0511
+abs_tolerance = 0.01
+source = "Author calculation from Census ACS state tables (HIC-4_ACS, 2013): uninsured rate of residents of states that never expanded or expanded only in 2020-2023 (17.44%) minus that of the 25 jurisdictions that expanded on 2014-01-01 (13.19%); against never-expanders alone (18.30%) the gap is 5.11 points"
+note = "Pre-period level gap, before any region expands; value and low are the wider control group, high is never-expanders only. NEW DERIVED METRIC: uninsured rate in non-expansion regions minus expansion regions. Sim analogue: regions whose expansion draw is below versus above expansion_share (the sim has no states). Pre-ACA, expansion-state residents were already richer and more often insured."

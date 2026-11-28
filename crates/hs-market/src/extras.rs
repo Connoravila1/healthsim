@@ -159,9 +159,7 @@ impl YearAcc {
         for (k, c) in ["fpl_lt100", "fpl_lt138", "fpl_100_199", "fpl_200_299", "fpl_300_399", "fpl_ge400"].iter().zip(un_fpl) {
             put(&format!("unins.{k}"), rate(c));
         }
-        let regions = market.delivery.region_count().max(1);
-        let expanded = (0..regions).filter(|r| cov.medicaid_expanded(*r)).count();
-        put("medicaid_expansion_jurisdictions", expanded as f64 / regions as f64 * 51.0);
+        put("medicaid_expansion_jurisdictions", cov.medicaid_expansion_population_share(people) * 51.0);
 
         // Spending by public program and concentration of person-level spending (dollars).
         for (k, c) in ["medicare", "medicaid", "other_public"].iter().zip(self.pay_public) {

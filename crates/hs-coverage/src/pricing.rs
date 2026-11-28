@@ -89,6 +89,11 @@ impl Coverage {
         admin + prod.commission + self.p.rating_target_margin
     }
 
+    /// The share of premium spent on administration and commission (the loads without the margin).
+    pub(crate) fn overhead_load(&self, prod: &Product) -> f64 {
+        self.loads(prod) - self.p.rating_target_margin
+    }
+
     /// Target loss ratio of a product: from the loads, but never below the policy's MLR floor plus a buffer.
     pub(crate) fn target_loss_ratio(&self, prod: &Product, large_group: bool) -> f64 {
         let floor = self.mlr_floor(prod.segment, large_group) as f64 + 0.01;

@@ -102,3 +102,17 @@ pub const WORKFORCE_WAGE: [&str; 5] = [
 ];
 /// Gauge: AI share of primary-care physician work, mean over regions.
 pub const AI_SHARE: &str = "gauge.delivery.ai_share";
+
+/// Counter per service line: needs refused for lack of capacity.
+pub const REFUSED_BY_LINE: [&str; 22] = per_service_keys!("delivery.refused_no_capacity");
+/// Counter: emergent needs diverted to another nearby provider because the first was overloaded.
+pub const DIVERSIONS: &str = "delivery.emergency_diversions";
+
+/// Counter: real facilities closed (closures weighted by what each agent represents).
+pub const CLOSURES_REPRESENTED: &str = "delivery.closures_represented";
+/// Gauge: real hospitals the active hospital agents stand for in the modelled market.
+pub const REPRESENTED_HOSPITALS: &str = "gauge.delivery.represented_hospitals";
+/// Gauge: real facilities and practices the active agents stand for in the modelled market.
+pub const REPRESENTED_PROVIDERS: &str = "gauge.delivery.represented_providers";
+/// Gauge: real population the modelled regions stand for.
+pub const MARKET_POPULATION: &str = "gauge.delivery.market_population";

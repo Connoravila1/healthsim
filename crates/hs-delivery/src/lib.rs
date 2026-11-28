@@ -168,6 +168,8 @@ pub struct Delivery {
     pub(crate) systems: Vec<System>,
     pub(crate) index: Vec<Vec<SmallVec<[EnterpriseId; 16]>>>,
     pub(crate) virtual_index: Vec<SmallVec<[EnterpriseId; 16]>>,
+    /// Where a person holds a standing slot, by (person, service line).
+    pub(crate) standing_home: BTreeMap<(u32, u8), EnterpriseId>,
     pub(crate) cost_index: f64,
     pub(crate) wage_index: f64,
     pub(crate) surge: f64,
@@ -201,6 +203,7 @@ impl Delivery {
             systems: vec![],
             index: vec![],
             virtual_index: vec![SmallVec::new(); N],
+            standing_home: BTreeMap::new(),
             cost_index: 1.0,
             wage_index: params.get("delivery.workforce.support_wage_index"),
             surge: 0.0,
@@ -242,6 +245,16 @@ impl Delivery {
     /// Active providers, in id order.
     pub fn providers_iter(&self) -> impl Iterator<Item = &Provider> + '_ {
         self.active.iter().filter_map(|id| self.provider(*id))
+    }
+
+    /// Real facilities the active agents of a type stand for (the modelled market, not the sample).
+    pub fn represented(&self, t: ProviderType) -> f64 {
+        self.providers_iter().filter(|p| p.ptype == t).map(|p| p.represents as f64).sum()
+    }
+
+    /// Real population the modelled regions stand for (the denominator of [`Delivery::represented`] densities).
+    pub fn market_population(&self) -> f64 {
+        self.regions.iter().map(|r| r.market_pop).sum()
     }
 
     /// Number of active providers.
@@ -410,7 +423,7 @@ impl Delivery {
             return;
         }
         pv.active = false;
-        let (ptype, sys) = (pv.ptype, pv.system);
+        let (ptype, sys, represents) = (pv.ptype, pv.system, pv.represents);
         pv.pending = Money::ZERO;
         let e = ents.get_mut(id);
         e.status = hs_core::enterprise::EnterpriseStatus::Exited { month, reason };
@@ -421,6 +434,7 @@ impl Delivery {
         }
         if matches!(reason, ExitReason::Insolvent | ExitReason::Voluntary | ExitReason::Shuttered) {
             ctx.sink.incr(metrics::CLOSURES);
+            ctx.sink.add(metrics::CLOSURES_REPRESENTED, represents as f64);
             if ptype == ProviderType::CriticalAccessHospital {
                 ctx.sink.incr(metrics::RURAL_HOSPITAL_CLOSURES);
             }

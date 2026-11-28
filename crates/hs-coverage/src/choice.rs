@@ -290,6 +290,14 @@ impl Coverage {
         (rec.e.is_eligible(hours, false) && tenure_ok && (hours as f64) >= self.p.esi_min_offer_hours).then_some(rec)
     }
 
+    /// Does the worker's employer offer coverage to a worker of this class (hours), ignoring any waiting period?
+    pub(crate) fn has_current_offer(&self, people: &People, person: PersonId) -> bool {
+        let Some(e) = people.employer(person) else { return false };
+        let Some(rec) = self.employers.get(e.idx()) else { return false };
+        let hours = people.hours_per_week[person.idx()];
+        rec.e.offers_coverage() && rec.e.is_eligible(hours, false) && hours as f64 >= self.p.esi_min_offer_hours
+    }
+
     /// Is the worker waiting out the employer's waiting period?
     pub(crate) fn in_waiting_period(&self, people: &People, person: PersonId) -> bool {
         let Some(e) = people.employer(person) else { return false };
@@ -795,8 +803,8 @@ impl Coverage {
 
     fn set_esi_status(&self, people: &mut People, unit: &Unit, opt: &Opt) {
         let i = unit.head.idx();
-        let offered = people.employer(unit.head).is_some_and(|e| self.employers.get(e.idx()).is_some_and(|r| r.e.offers_coverage()));
-        people.offered_esi[i] = offered;
+        let offered = self.has_current_offer(people, unit.head);
+        people.offered_esi[i] = offered && !self.in_waiting_period(people, unit.head);
         let status = match opt.source {
             Source::Employer(_) if opt.option_source == OptionSource::Employer && opt.product.is_some_and(|p| self.products[p.idx()].segment == Segment::Group) => {
                 if unit.lives.len() > 1 { EsiStatus::EnrolledFamily } else { EsiStatus::EnrolledSelf }

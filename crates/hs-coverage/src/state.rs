@@ -208,6 +208,10 @@ pub struct Bearer {
     pub last_search: Option<u32>,
     /// Rebates owed under the MLR rule, paid at the next annual step (cents).
     pub rebate_due: Money,
+    /// Overhead the premiums of the month pay for (administration and commission loads), cents.
+    pub overhead_target_m: Money,
+    /// Claim-processing cost booked this month, cents.
+    pub claim_admin_m: Money,
 }
 
 impl Bearer {
@@ -229,6 +233,8 @@ impl Bearer {
             reinsurer: None,
             last_search: None,
             rebate_due: Money::ZERO,
+            overhead_target_m: Money::ZERO,
+            claim_admin_m: Money::ZERO,
         }
     }
 }

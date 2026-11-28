@@ -376,7 +376,8 @@ impl Product {
             loading_reserve: 0.0,
             members: 0,
             counterparty: None,
-            on_exchange: segment == Segment::Individual,
+            // Supplements (Medigap-type wraparound) and sharing ministries are bought outside the exchange.
+            on_exchange: segment == Segment::Individual && !matches!(kind, ProductKind::Wraparound | ProductKind::Sharing),
             rebate_rate: 0.0,
             risk_member_months: 0.0,
         }

@@ -83,12 +83,14 @@ impl Coverage {
         }
         let _ = ents;
         for pid in live {
-            let (loss, small, individual_only) = {
+            let (loss, small) = {
                 let p = &self.products[pid.idx()];
-                (p.exp.loss_years as f64 >= self.p.search_retire_loss_years, p.exp.small_years >= 2, p.segment)
+                (p.exp.loss_years as f64 >= self.p.search_retire_loss_years, p.exp.small_years >= 2)
             };
-            let _ = individual_only;
-            if loss || small {
+            // An insurer on the exchange must keep a silver plan on sale: the benchmark that fixes the tax credit
+            // is the silver premium, so dropping it ends the subsidy for the whole market.
+            let required_silver = self.aca_on() && self.is_exchange_silver(&self.products[pid.idx()]) && self.live_products(b).filter(|q| self.is_exchange_silver(q)).count() <= 1;
+            if (loss || small) && !required_silver {
                 let why = if loss { "retired after repeated losses" } else { "retired for lack of members" };
                 self.retire_product(ctx, people, pid, now, why);
             }

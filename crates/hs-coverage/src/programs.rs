@@ -176,7 +176,6 @@ impl Coverage {
         let i = person.idx();
         let age = people.age_years(person, now);
         let ratio = self.fpl_ratio(people, person);
-        let region = people.region[i].idx().min(self.n_regions - 1);
         let cut = 1.0 - self.squeeze;
         if age < 19 {
             return ratio <= self.p.medicaid_child_fpl * cut;
@@ -184,7 +183,7 @@ impl Coverage {
         if age >= 65 || people.disability[i] as f64 >= self.p.medicare_disability_threshold {
             return ratio <= self.p.medicaid_aged_disabled_fpl && people.assets[i].dollars() <= self.p.medicaid_aged_disabled_asset_limit;
         }
-        let expanded = self.expansion.get(region).copied().unwrap_or(false) || self.medicaid_like_only();
+        let expanded = self.household_in_expansion_state(people.household[i]) || self.medicaid_like_only();
         let limit = if expanded {
             self.p.medicaid_adult_fpl_expansion * cut
         } else if self.has_child_in_household(people, person, now) {

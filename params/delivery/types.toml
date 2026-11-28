@@ -1685,7 +1685,7 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.type.community_hospital.target_utilization"
-value = 0.9
+value = 0.95
 low = 0.3
 high = 0.95
 unit = "utilisation at which average cost per unit (and so the price floor) is struck"
@@ -1694,7 +1694,7 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.type.academic_hospital.target_utilization"
-value = 0.92
+value = 0.95
 low = 0.3
 high = 0.95
 unit = "utilisation at which average cost per unit (and so the price floor) is struck"
@@ -1703,7 +1703,7 @@ evidence = "assumption"
 
 [[param]]
 key = "delivery.type.critical_access_hospital.target_utilization"
-value = 0.38
+value = 0.8
 low = 0.3
 high = 0.95
 unit = "utilisation at which average cost per unit (and so the price floor) is struck"

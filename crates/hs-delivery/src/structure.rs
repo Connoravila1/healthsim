@@ -445,6 +445,12 @@ fn can_enter_type(d: &Delivery, ctx: &Ctx, region: RegionId, t: ProviderType) ->
     d.can_enter(ctx, region, t)
 }
 
+/// Real facilities a new agent of a type stands for: the mean over the region's incumbents of the type.
+fn typical_represents(d: &Delivery, r: usize, t: ProviderType) -> f32 {
+    let v: Vec<f32> = d.providers_iter().filter(|p| p.home.idx() == r && p.ptype == t).map(|p| p.represents).collect();
+    if v.is_empty() { 1.0 } else { v.iter().sum::<f32>() / v.len() as f32 }
+}
+
 /// Create a provider as an entrant (internal and composer entry point).
 pub(crate) fn add_provider(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, spec: ProviderSpec) -> Result<EnterpriseId, EntryError> {
     let r = spec.region.idx();
@@ -490,6 +496,7 @@ pub(crate) fn add_provider(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterpris
         km: ((d.p.region.urban_km * d.regions[r].urbanicity as f64 + d.p.region.rural_km * (1.0 - d.regions[r].urbanicity as f64)) * (0.7 + 0.6 * sample::uniform(&mut g))) as f32,
         aggressiveness: (0.2 + 0.6 * sample::uniform(&mut g)) as f32,
         voluntary_u: sample::uniform(&mut g),
+        represents: typical_represents(d, r, spec.ptype),
         caps,
         system: spec.system,
         extra: spec.extra_capabilities,
@@ -747,6 +754,11 @@ fn publish_annual(d: &mut Delivery, ctx: &mut Ctx) {
     if margin_n > 0.0 {
         ctx.sink.set_gauge(crate::metrics::MEAN_MARGIN, margin_sum / margin_n);
     }
+    let rep_hosp: f64 = d.providers_iter().filter(|p| p.ptype.is_hospital()).map(|p| p.represents as f64).sum();
+    let rep_all: f64 = d.providers_iter().map(|p| p.represents as f64).sum();
+    ctx.sink.set_gauge(crate::metrics::REPRESENTED_HOSPITALS, rep_hosp);
+    ctx.sink.set_gauge(crate::metrics::REPRESENTED_PROVIDERS, rep_all);
+    ctx.sink.set_gauge(crate::metrics::MARKET_POPULATION, d.market_population());
     ctx.sink.set_gauge(crate::metrics::PRIVATE_TO_MEDICARE, crate::pricing::private_to_medicare(d));
     let nreg = d.regions.len().max(1) as f64;
     for c in 0..5 {

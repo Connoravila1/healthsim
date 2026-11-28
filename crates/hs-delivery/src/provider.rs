@@ -36,6 +36,12 @@ pub struct ServiceState {
     pub mc: f64,
     /// Units delivered this year.
     pub year_units: f32,
+    /// Patients holding a standing slot (chair, bed, cycle): person to (last month served, monthly units).
+    pub standing: std::collections::BTreeMap<u32, (u32, f32)>,
+    /// Monthly units of the standing patients.
+    pub standing_units: f32,
+    /// Units served to standing patients so far this month.
+    pub standing_used: f32,
 }
 
 impl Default for ServiceState {
@@ -52,6 +58,9 @@ impl Default for ServiceState {
             ac: 0.0,
             mc: 0.0,
             year_units: 0.0,
+            standing: Default::default(),
+            standing_units: 0.0,
+            standing_used: 0.0,
         }
     }
 }
@@ -196,6 +205,8 @@ pub struct Provider {
     pub km: f32,
     /// Quality spending this year as a share of revenue.
     pub quality_spend: f32,
+    /// Real facilities (or practices) this agent stands for, so that counts, closures and shares scale to the real market at any sample size.
+    pub represents: f32,
     /// Books this year.
     pub books: Books,
     /// Books last year (for decisions).
@@ -248,6 +259,7 @@ impl Provider {
             started,
             km: 10.0,
             quality_spend: 0.0,
+            represents: 1.0,
             books: Books::default(),
             last_books: Books::default(),
             month_ratings: (0.0, 0.0),

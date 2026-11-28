@@ -52,13 +52,13 @@ note = "Noise scale of choice among options (smaller for more literate people)."
 
 [[param]]
 key = "coverage.choice.risk_scale_wealth"
-value = 20000
-low = 5000
+value = 5000
+low = 2500
 high = 60000
 unit = "USD"
-source = "none; guess"
-evidence = "assumption"
-note = "Wealth scale in the certainty equivalent of out-of-pocket risk; the minimum of income and this is used."
+source = "Federal Reserve SCF 2019: median transaction-account balance of US families about $5,300, the cushion that absorbs a medical bill; revealed-preference estimates of absolute risk aversion in health plan choice are of order 1e-4 to 1e-3 per dollar (Cohen and Einav 2007; Handel 2013), i.e. relative aversion 2 over a cushion of a few thousand dollars"
+evidence = "estimated"
+note = "Cushion scale in the certainty equivalent of out-of-pocket risk: absolute risk aversion is the person's relative aversion divided by income plus a quarter of assets, held between a quarter and six times this scale."
 
 [[param]]
 key = "coverage.choice.present_bias_weight"

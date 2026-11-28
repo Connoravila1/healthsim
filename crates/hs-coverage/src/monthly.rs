@@ -97,6 +97,7 @@ impl Coverage {
         if self.register_enterprises(ents, now) > 0 {
             self.price_menus(people, now);
         }
+        self.arrange_new_firms(ctx, people, ents);
         self.apply_shocks(ctx, people, ents);
         if (self.policy_dirty && ctx.policy_change_now().is_some()) || self.params_reloaded {
             self.policy_reopen(ctx, people, ents);
@@ -117,6 +118,7 @@ impl Coverage {
             }
             // 1. employment changes
             let (lost, gained) = self.employment_change(people, id);
+            people.offered_esi[i] = self.has_current_offer(people, id) && !self.in_waiting_period(people, id);
             if let Some(e) = lost {
                 self.job_loss(ctx, people, ents, id, e);
             }
@@ -309,8 +311,10 @@ impl Coverage {
             match prod_owner {
                 Owner::Bearer(b) => {
                     self.credit_ent(b, gross);
+                    let ov = gross.mul_f64(self.overhead_load(&self.products[pid.idx()]));
                     if let Some(bear) = self.bearers.get_mut(&b) {
                         bear.premium_ytd += gross;
+                        bear.overhead_target_m += ov;
                     }
                     *bearer_lives.entry(b).or_insert(0.0) += pf.lives as f64;
                     // Reinsurance premium for the bearer's share above the attachment point.
@@ -383,8 +387,10 @@ impl Coverage {
             let owner = self.products[pid.idx()].owner;
             if let Owner::Bearer(b) = owner {
                 self.credit_ent(b, monthly);
+                let ov = monthly.mul_f64(self.overhead_load(&self.products[pid.idx()]));
                 if let Some(bear) = self.bearers.get_mut(&b) {
                     bear.premium_ytd += monthly;
+                    bear.overhead_target_m += ov;
                 }
                 // Hanson bundles: the counterparty receives its share and carries the death benefit.
                 if self.products[pid.idx()].kind == ProductKind::Lmo
@@ -552,7 +558,8 @@ impl Coverage {
         // Sink counters.
         ctx.sink.add_money(keys::EMPLOYER_HEALTH_COST, self.pending_employer_cost);
         self.pending_employer_cost = Money::ZERO;
-        ctx.sink.add_money(keys::ADMIN_INSURER, self.gov.admin_month);
+        ctx.sink.add_money(keys::ADMIN_INSURER, self.gov.admin_month + self.private_admin_month);
+        self.private_admin_month = Money::ZERO;
         ctx.sink.add_money(keys::GOVERNMENT_SPEND, self.gov.claims_month + self.gov.admin_month + self.gov.subsidy_month + self.gov.deposit_month);
         ctx.sink.set_gauge(keys::PRODUCTS, self.products.iter().filter(|p| p.active && p.segment != Segment::Public).count() as f64);
         self.refresh_counts(people, now);

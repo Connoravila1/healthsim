@@ -419,3 +419,23 @@ unit = "hours per week"
 source = "ACA employer mandate full-time definition"
 evidence = "measured"
 note = "Initial eligibility threshold."
+
+[[param]]
+key = "coverage.esi.workforce_credibility"
+value = 5.0
+low = 1.0
+high = 20.0
+unit = "sampled workers"
+source = "Buhlmann credibility form z = n / (n + k); the constant is a modelling choice, not an estimate"
+evidence = "assumption"
+note = "A firm with few simulated workers (the population is a sample of the country) takes its wage level and full-time share from the sampled workers of its size band; with this many sampled workers its own figures get half the weight."
+
+[[param]]
+key = "coverage.esi.hsa_employer_contribution"
+value = 500
+low = 0
+high = 2000
+unit = "USD per year, single coverage"
+source = "KFF Employer Health Benefits Survey: employers that fund savings accounts of high-deductible plans contribute several hundred to about a thousand dollars a year toward single coverage; the figures are recalled, not checked against the report, and the value sits at the low end"
+evidence = "assumption"
+note = "The employer's yearly seed contribution to the savings account of a high-deductible plan, in 2019 dollars."

@@ -1,0 +1,337 @@
+# History: the ACA as actually implemented, 2012 through 2019. An out-of-sample test of the law.
+#
+# Protocol (calibration/aca/README.md): calibrate the model on 2012-2013 (before the coverage provisions of the law
+# took effect) against calibration/aca/targets_2012_2013.toml, FREEZE every parameter, then run 2014-2019 with the law
+# as it was implemented year by year (including the later rollbacks) and score against
+# calibration/aca/targets_2014_2019.toml WITHOUT retuning. Then compare expansion and non-expansion regions.
+#
+# Timeline. Simulation month 0 is January 2010 (two warm-up years, 2010 and 2011, run under pre-ACA law plus the
+# provisions that took effect in 2010-2011, on the real 2010-2011 macro path). The eight measured years are calendar
+# 2012..2019: measured year 0 = 2012, ..., 7 = 2019.
+#   simulation month m  <->  calendar (2010 + m / 12), month (m % 12) + 1.
+#   2012-01 = 24, 2013-01 = 36, 2014-01 = 48, 2015-01 = 60, 2016-01 = 72, 2017-01 = 84, 2018-01 = 96,
+#   2018-10 = 105, 2019-01 = 108.
+# `start_year = 2012` is the calendar year of measured year 0 (month 0 = January of start_year - warmup_years).
+#
+# The macro CSV is data/macro/us_2010_2024.csv (first row 2010-01, so `start = 0` aligns it with month 0). It is built by
+# data/macro/build_us_path_2010.py; rows from 2015 on are identical to data/macro/us_2015_2024.csv.
+#
+# What is NOT expressible, and what each missing feature would need, is in calibration/aca/README.md (ranked) and
+# calibration/aca/timeline.md (provision by provision). The important ones for this window: no states (20 synthetic
+# regions, so Medicaid expansion is a population share, not a state list), no reinsurance / risk corridors / co-op
+# failures / CSR defunding and silver loading, no navigator or open-enrollment-length effect on take-up, no Medicaid
+# work requirement, no section 1332 waiver, no association health plans, and dependent coverage to age 26 is hard-coded
+# on for the whole window (it took effect in September 2010, inside the warm-up).
+#
+# Money: policy values are cents; param_* values are dollars.
+
+name = "us_2012_2019_aca"
+description = "Historical US system, 2012-2019, as an out-of-sample test of the ACA: pre-ACA law in 2012-2013 (calibration window), then the coverage provisions of 2014 (guaranteed issue, 3:1 age bands, essential benefits, premium tax credits and cost-sharing reductions, individual mandate, Medicaid expansion) and the employer mandate (2015 for 100+ FTEs, 2016 for 50+), with the penalty path, the 2017-2018 short-term plan restrictions and reversal, and the zero mandate penalty from 2019. Calibrate on 2012-2013, freeze, score 2014-2019 without retuning. See calibration/aca/README.md."
+start_year = 2012
+
+seed = 20261127
+population_size = 100000
+years = 8
+warmup_years = 2
+runs = 50
+regions = 20
+life_history_sample = 200
+
+# Pre-ACA law at month 0 (January 2010): Medicare and Medicaid run, no premium tax credits or cost-sharing reductions,
+# no marketplaces, no guaranteed issue, risk-rated individual premiums, no medical loss ratio floor, no essential
+# benefits requirement, rescission allowed, catastrophic and short-term plans unrestricted.
+[policy.initial.coverage]
+kind = "current_us"
+medicare = true
+medicaid = true
+aca_subsidies = false
+
+[policy.initial.emergency]
+emtala = true
+
+[policy.initial.safety_net]
+kind = "charity_only"
+
+[policy.initial.insurance]
+community_rating = "risk_rated"
+guaranteed_issue = false
+essential_benefits = false
+mlr_min = 0.0
+health_status_insurance_legal = false
+catastrophic_plan_restricted = false
+short_term_restricted = false
+rescission_banned = false
+
+# The employer shared-responsibility payment did not exist before 2015 (it was due in 2014 and delayed by
+# Treasury Notice 2013-45, July 2013). Employers could not fund individual-market coverage (no ICHRA until 2020).
+[policy.initial.employer]
+erisa_preemption = true
+ichra_allowed = false
+nondiscrimination = true
+[policy.initial.employer.mandate]
+kind = "none"
+
+# No hospital price posting until 2021 and no federal surprise-billing protection until 2022.
+[policy.initial.prices]
+posted_prices = false
+surprise_billing_protection = false
+
+[deciders.consumer]
+kind = "rule_based"
+
+[deciders.insurer]
+kind = "rule_based"
+
+[deciders.provider]
+kind = "rule_based"
+
+[deciders.employer]
+kind = "rule_based"
+
+[deciders.firm]
+kind = "rule_based"
+
+[macro_spec.mode]
+kind = "historical"
+path = "data/macro/us_2010_2024.csv"
+start = 0
+
+# ---------------------------------------------------------------------------------------------------------
+# Dated policy changes
+# ---------------------------------------------------------------------------------------------------------
+
+# 2010-09-23 (month 8): rescission of coverage banned (PHSA 2712). Lifetime limits and the under-19 pre-existing
+# condition exclusion also ended the same day; those are not separate switches. Dependent coverage to 26 began the
+# same day and is hard-coded on in the model (dependents_of uses age < 26), so it cannot be dated.
+[[policy.changes]]
+month = 8
+label = "2010-09: rescissions banned (dependent coverage to 26 and free preventive care also start; not separately switchable)"
+[policy.changes.patch.insurance]
+rescission_banned = true
+
+# 2011-01-01 (month 12): medical loss ratio floor of 80 percent (individual and small group), 85 percent (large group;
+# the model adds the large-group increment from coverage.rating.large_group_mlr_add). Rebates start in 2012.
+[[policy.changes]]
+month = 12
+label = "2011-01: medical loss ratio floor 80 percent / 85 percent"
+[policy.changes.patch.insurance]
+mlr_min = 0.80
+
+# 2014-01-01 (month 48): the coverage provisions. Guaranteed issue and modified community rating (3:1 age bands, tobacco
+# 1.5:1 not modelled), essential benefits and free preventive care, catastrophic plans limited to under 30 or
+# hardship, premium tax credits and cost-sharing reductions on the marketplaces, the individual mandate penalty
+# (see the param_schedule for coverage.aca.mandate_penalty), and Medicaid expansion (see the expansion_share schedule).
+[[policy.changes]]
+month = 48
+label = "2014-01: guaranteed issue, 3:1 age rating, essential benefits, marketplaces with premium tax credits and CSRs, individual mandate penalty, Medicaid expansion"
+[policy.changes.patch.coverage]
+kind = "current_us"
+medicare = true
+medicaid = true
+aca_subsidies = true
+[policy.changes.patch.insurance]
+community_rating = "modified_community"
+guaranteed_issue = true
+essential_benefits = true
+catastrophic_plan_restricted = true
+
+# 2015-01-01 (month 60): employer shared-responsibility payment applies to employers with 100 or more full-time
+# equivalent employees (employers of 50-99 deferred to 2016; in 2015 the 4980H(a) offer threshold was 70 percent of
+# full-time employees rather than 95 percent, which the model cannot express). Amounts: IRS Employer Shared
+# Responsibility Provisions Q&A (adjusted $2,000 is $2,080 for 2015; $2,160 for 2016; $2,260 for 2017; $2,320 for
+# 2018; $2,500 for 2019). Affordability thresholds: Rev. Proc. 2014-37 (9.56 percent for 2015), 2014-62 (9.66 for 2016),
+# 2016-24 (9.69 for 2017), 2017-36 (9.56 for 2018), 2018-34 (9.86 for 2019).
+[[policy.changes]]
+month = 60
+label = "2015: employer shared-responsibility payment for 100+ FTE employers, $2,080, affordability 9.56%"
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 100
+hours_threshold = 30
+penalty_per_fte = 208000
+affordability_pct = 0.0956
+
+[[policy.changes]]
+month = 72
+label = "2016: employer payment extends to 50+ FTE employers, $2,160, affordability 9.66%"
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 216000
+affordability_pct = 0.0966
+
+# 2017-01-01 (month 84): the 2016 short-term limited-duration insurance rule (81 FR 75316, Oct 31 2016) caps new
+# short-term policies at 3 months from 1 January 2017. The model's "restricted" flag ends such plans after
+# coverage.aca.short_term_months months for the exposed share of seats.
+[[policy.changes]]
+month = 84
+label = "2017-01: short-term plans limited to 3 months (2016 rule); employer payment $2,260, affordability 9.69%"
+[policy.changes.patch.insurance]
+short_term_restricted = true
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 226000
+affordability_pct = 0.0969
+[policy.changes.param_overrides]
+"coverage.aca.short_term_months" = 3
+
+[[policy.changes]]
+month = 96
+label = "2018: employer payment $2,320, affordability 9.56%"
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 232000
+affordability_pct = 0.0956
+
+# 2018-10-02 (month 105): the 2018 rule (83 FR 38212, Aug 3 2018) restores short-term plans of up to 364 days, renewable
+# to 36 months. Month 105 is October 2018.
+[[policy.changes]]
+month = 105
+label = "2018-10: short-term plans of up to 364 days allowed again (2018 rule)"
+[policy.changes.patch.insurance]
+short_term_restricted = false
+
+[[policy.changes]]
+month = 108
+label = "2019: employer payment $2,500, affordability 9.86%; individual mandate penalty $0 (Tax Cuts and Jobs Act; see param_schedule)"
+[policy.changes.patch.employer.mandate]
+kind = "some"
+fte_threshold = 50
+hours_threshold = 30
+penalty_per_fte = 250000
+affordability_pct = 0.0986
+
+# ---------------------------------------------------------------------------------------------------------
+# Time-varying parameters (param_schedule gives values by calendar year from January of that year; a year before
+# month 0 applies from month 0).
+# ---------------------------------------------------------------------------------------------------------
+
+# Individual mandate penalty, dollars per adult per year (the flat-dollar alternative of section 5000A; the
+# percent-of-income alternative, which exceeds the flat amount above about $27,000 to $37,000 of income, is not modelled):
+#   2014: $95 or 1% of income; 2015: $325 or 2%; 2016-2018: $695 or 2.5%; 2019: $0 (TCJA, effective for months after
+#   31 December 2018). The model multiplies by min(2, adults). Before 2014 there was no penalty (the default is 0).
+[[param_schedule]]
+key = "coverage.aca.mandate_penalty"
+[param_schedule.values]
+"2014" = 95
+"2015" = 325
+"2016" = 695
+"2017" = 695
+"2018" = 695
+"2019" = 0
+
+# Medicaid expansion. The model has no states: a household is in an expansion region if a fixed draw falls below
+# coverage.medicaid.expansion_share, so a non-decreasing schedule gives nested expansion. The values are the share of
+# the US resident population (ACS state tables, HIC-4) living in expansion jurisdictions around mid-year (Jul 1):
+#   2014 53.2% (25 jurisdictions on Jan 1; Michigan Apr 1, New Hampshire Aug 15), 2015 59.6% (+PA Jan 1, IN Feb 1, AK Sep 1),
+#   2016 61.4% (+MT Jan 1, LA Jul 1), 2017 and 2018 61.3% and 61.1% (population shifts only), 2019 63.9% (+VA, ME Jan 1).
+# 20 regions give steps of about 5 percent, so values are approximate. Before 2014 the share is 0 (no ACA expansion;
+# a few states had earlier adult programs, which the model cannot express).
+[[param_schedule]]
+key = "coverage.medicaid.expansion_share"
+[param_schedule.values]
+"2014" = 0.53
+"2015" = 0.60
+"2016" = 0.61
+"2017" = 0.61
+"2018" = 0.61
+"2019" = 0.64
+
+# Poverty guideline (HHS, 2010: $10,830 for one person, $3,740 for each additional). The coverage code multiplies the
+# guideline by the simulated price level (cpi_level, 1.0 at month 0 = January 2010), so the guideline follows the
+# macro path (the actual guidelines were $11,490 / $4,020 (2013), $11,670 / $4,060 (2014), $11,770 / $4,160 (2015),
+# $11,880 / $4,160 (2016), $12,060 / $4,180 (2017), $12,140 / $4,320 (2018), $12,490 / $4,420 (2019); statutory
+# credits use the guideline of the year before the coverage year). UNVERIFIED: the 2010 guideline is from memory of the
+# HHS notice; the model's indexed path was not compared to the later guidelines.
+[param_overrides]
+"coverage.fpl.single_dollars" = 10830
+"coverage.fpl.per_additional_dollars" = 3740
+# Applicable-percentage table for 2014 (coverage.aca.pct_orig_*): 2.0 / 3.0 / 4.0 / 6.3 / 8.05 / 9.5 percent at 100 /
+# 133 / 150 / 200 / 250 / 300-400 percent of the guideline. UNVERIFIED: the 2014 table is from the statute and the
+# 2014 Form 8962 instructions as remembered; the 2015-2019 tables below are read from the IRS revenue procedures.
+"coverage.aca.pct_orig_0" = 0.0200
+"coverage.aca.pct_orig_1" = 0.0300
+"coverage.aca.pct_orig_2" = 0.0400
+"coverage.aca.pct_orig_3" = 0.0630
+"coverage.aca.pct_orig_4" = 0.0805
+"coverage.aca.pct_orig_5" = 0.0950
+"coverage.aca.pct_orig_6" = 0.0950
+"coverage.medicaid.expansion_share" = 0.0
+
+# Applicable-percentage table by year. Required contribution at 1.00 / 1.33 / 1.50 / 2.00 / 2.50 / 3.00 (and 4.00) x
+# guideline. Sources: Rev. Proc. 2014-37 (2015), 2014-62 (2016), 2016-24 (2017), 2017-36 (2018), 2018-34 (2019). The
+# top rate also is the employer affordability threshold for the year.
+[[param_schedule]]
+key = "coverage.aca.pct_orig_0"
+[param_schedule.values]
+"2015" = 0.0201
+"2016" = 0.0203
+"2017" = 0.0204
+"2018" = 0.0201
+"2019" = 0.0208
+
+[[param_schedule]]
+key = "coverage.aca.pct_orig_1"
+[param_schedule.values]
+"2015" = 0.0302
+"2016" = 0.0305
+"2017" = 0.0306
+"2018" = 0.0302
+"2019" = 0.0311
+
+[[param_schedule]]
+key = "coverage.aca.pct_orig_2"
+[param_schedule.values]
+"2015" = 0.0402
+"2016" = 0.0407
+"2017" = 0.0408
+"2018" = 0.0403
+"2019" = 0.0415
+
+[[param_schedule]]
+key = "coverage.aca.pct_orig_3"
+[param_schedule.values]
+"2015" = 0.0634
+"2016" = 0.0641
+"2017" = 0.0643
+"2018" = 0.0634
+"2019" = 0.0654
+
+[[param_schedule]]
+key = "coverage.aca.pct_orig_4"
+[param_schedule.values]
+"2015" = 0.0810
+"2016" = 0.0818
+"2017" = 0.0821
+"2018" = 0.0810
+"2019" = 0.0836
+
+[[param_schedule]]
+key = "coverage.aca.pct_orig_5"
+[param_schedule.values]
+"2015" = 0.0956
+"2016" = 0.0966
+"2017" = 0.0969
+"2018" = 0.0956
+"2019" = 0.0986
+
+[[param_schedule]]
+key = "coverage.aca.pct_orig_6"
+[param_schedule.values]
+"2015" = 0.0956
+"2016" = 0.0966
+"2017" = 0.0969
+"2018" = 0.0956
+"2019" = 0.0986
+
+# Not encoded (no feature): reinsurance, risk corridors, risk adjustment and co-op failures (2014-2016); the end of CSR
+# payments in October 2017 and silver loading; navigator funding cut (2018 plan year, $62.5M to $10M); the shortened
+# open-enrollment period (2018 plan year onward); Medicaid work requirements (Arkansas, June 2018, vacated March 2019);
+# section 1332 reinsurance waivers (from 2017 plan year); association health plans (June 2018 rule, vacated March
+# 2019); the 2014-2015 transitional ("grandfathered by administrative action") plan policy; the Medicaid expansion
+# by state; the percent-of-income mandate penalty. See calibration/aca/timeline.md.

@@ -164,6 +164,8 @@ pub(crate) struct NewProvider {
     pub km: f32,
     pub aggressiveness: f32,
     pub voluntary_u: f64,
+    /// Real facilities this agent stands for.
+    pub represents: f32,
     pub caps: [f32; N],
     pub system: Option<SystemId>,
     pub extra: Vec<Capability>,
@@ -186,6 +188,7 @@ pub(crate) fn found_provider(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterpr
         _ => d.p.charity.emergent_voluntary_forprofit,
     };
     pv.treats_emergent_voluntarily = np.voluntary_u < vol_p;
+    pv.represents = np.represents;
     if np.ownership == Ownership::PrivateEquity {
         pv.price_bump = d.p.merger.pe_price_bump as f32;
     }
@@ -581,6 +584,7 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
             km: dr.km,
             aggressiveness: dr.aggr,
             voluntary_u: dr.vol_u,
+            represents: (n_exp[dr.t.index()] / counts[dr.t.index()].max(1) as f64).max(0.05) as f32,
             caps,
             system: dr.home_system.map(|i| SystemId(i as u32)),
             extra: vec![],

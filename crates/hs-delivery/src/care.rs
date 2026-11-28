@@ -162,6 +162,20 @@ pub(crate) fn offers(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerCont
     fast
 }
 
+/// The provider where the patient already holds a standing slot for the needed line, if it can still serve.
+fn standing_holder(d: &Delivery, need: &CareNeed) -> Option<hs_core::ids::EnterpriseId> {
+    if !is_standing_service(need.service) {
+        return None;
+    }
+    let id = *d.standing_home.get(&(need.person.0, need.service.index() as u8))?;
+    d.provider(id).filter(|p| p.active && p.offers(need.service) && p.services[need.service.index()].cap > 0.0).map(|p| p.id)
+}
+
+/// Lines where a patient holds a place continuously once admitted.
+pub(crate) fn is_standing_service(s: ServiceLine) -> bool {
+    matches!(s, ServiceLine::Dialysis | ServiceLine::LongTermCare | ServiceLine::OncologyChemo | ServiceLine::OncologyRadiation)
+}
+
 /// The straightforward construction (every candidate built in full, then ranked and cut): the reference the
 /// fast path is tested against.
 #[cfg(test)]
@@ -213,8 +227,12 @@ pub(crate) fn offers_slow(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
         let score = primary / cost + wait / 60.0 - 0.5 * pv.reputation as f64 + offer.distance_km as f64 / 400.0;
         Some((score, offer))
     };
+    let holder = standing_holder(d, need);
     for s in &services {
         for id in hs_market_api::DeliveryView::providers(d, region, *s) {
+            if holder.is_some_and(|h| h != id || *s != need.service) {
+                continue;
+            }
             if let Some(pv) = d.provider(id)
                 && let Some((score, o)) = make(pv, *s, region) {
                     let cash = o.price_for(PayerKey::Cash).map(|m| m.dollars());
@@ -225,7 +243,7 @@ pub(crate) fn offers_slow(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
                 }
         }
     }
-    if need.shoppable && matches!(need.urgency, Urgency::Scheduled | Urgency::Preventive | Urgency::Maintenance) && d.p.tourism.max_offers >= 1.0 {
+    if holder.is_none() && need.shoppable && matches!(need.urgency, Urgency::Scheduled | Urgency::Preventive | Urgency::Maintenance) && d.p.tourism.max_offers >= 1.0 {
         let mut far: Vec<(f64, CareOffer)> = vec![];
         for (r, per_service) in d.index.iter().enumerate() {
             if r == region.idx() {
@@ -309,8 +327,12 @@ pub(crate) fn offers_fast(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
 
     let mut cands: Vec<(f64, hs_core::ids::EnterpriseId, &Provider, ServiceLine, RegionId)> = vec![];
     let mut best_local_cash: Option<f64> = None;
+    let holder = standing_holder(d, need);
     for s in &services {
         for id in hs_market_api::DeliveryView::providers(d, region, *s) {
+            if holder.is_some_and(|h| h != id || *s != need.service) {
+                continue;
+            }
             if let Some(pv) = d.provider(id).filter(|pv| eligible(pv, *s)) {
                 let (score, cash) = light(pv, *s, region);
                 if let Some(c) = cash {
@@ -322,7 +344,7 @@ pub(crate) fn offers_fast(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
     }
     // Travel for scheduled, shoppable care: posted-price providers elsewhere, if clearly cheaper. Only the
     // cheapest few can be used, so rank the eligible ones by cash price first.
-    if need.shoppable && matches!(need.urgency, Urgency::Scheduled | Urgency::Preventive | Urgency::Maintenance) && d.p.tourism.max_offers >= 1.0 {
+    if holder.is_none() && need.shoppable && matches!(need.urgency, Urgency::Scheduled | Urgency::Preventive | Urgency::Maintenance) && d.p.tourism.max_offers >= 1.0 {
         let mut far: Vec<(Money, hs_core::ids::EnterpriseId, &Provider)> = vec![];
         for (r, per_service) in d.index.iter().enumerate() {
             if r == region.idx() {
@@ -368,9 +390,38 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
     let si = s.index();
     let units = need.base_units.max(0.0) as f64;
     let first_key = payer.coverage.first().map(|c| c.payer).unwrap_or(PayerKey::Cash);
-    let Some(pv) = d.provider(offer.provider).filter(|p| p.active && p.offers(s)) else {
+    let Some(pv0) = d.provider(offer.provider).filter(|p| p.active && p.offers(s)) else {
         return refused(first_key, Refusal::NotOffered);
     };
+    // Emergencies are never turned away for capacity: an overloaded emergency department diverts
+    // the ambulance to the least loaded nearby provider of the line, and otherwise boards patients
+    // (longer waits and worse quality) unless every provider in reach is far past surge capacity.
+    let mut pid = offer.provider;
+    let mut diverted = false;
+    if need.urgency == Urgency::Emergent {
+        let (now0, _) = d.queue_state(ctx, pv0, s, units, need.urgency);
+        if now0 > d.p.queue.emergent_overflow {
+            let mut best: Option<(f64, hs_core::ids::EnterpriseId)> = None;
+            if let Some(list) = d.index.get(pv0.home.idx()) {
+                for id in list[si].iter().copied().filter(|id| *id != pid) {
+                    if let Some(alt) = d.provider(id).filter(|p| p.active && p.offers(s) && p.services[si].cap > 0.0) {
+                        let (n, _) = d.queue_state(ctx, alt, s, units, need.urgency);
+                        if best.is_none_or(|b| n < b.0) {
+                            best = Some((n, id));
+                        }
+                    }
+                }
+            }
+            if let Some((n, id)) = best
+                && n < now0
+            {
+                pid = id;
+                diverted = true;
+                ctx.sink.incr(crate::metrics::DIVERSIONS);
+            }
+        }
+    }
+    let pv = d.provider(pid).expect("provider");
     // Who pays: the first coverage that includes the line and (for public programs) is accepted.
     let mut billed_to = PayerKey::Cash;
     let mut self_pay = true;
@@ -386,17 +437,22 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
         self_pay = false;
         break;
     }
-    // Capacity.
-    let (now, wait) = d.queue_state(ctx, pv, s, units, need.urgency);
+    // Capacity. Standing patients keep their place; new patients queue behind the places held.
+    let standing_line = is_standing_service(s);
+    let holder = standing_line && pv.services[si].standing.contains_key(&need.person.0);
+    let pending = if standing_line && !holder { (pv.services[si].standing_units - pv.services[si].standing_used).max(0.0) as f64 } else { 0.0 };
+    let (now, wait) = d.queue_state(ctx, pv, s, units + pending, need.urgency);
     let q = &d.p.queue;
     let window = 30.0 * need.deferrable_months as f64 + q.urgent_max_wait_days;
-    let refuse_cap = match need.urgency {
-        Urgency::Emergent => now > q.emergent_overflow,
-        Urgency::Urgent => wait > q.urgent_max_wait_days,
-        _ => wait > window,
-    };
+    let refuse_cap = !holder
+        && match need.urgency {
+            Urgency::Emergent => now > 2.0 * q.emergent_overflow,
+            Urgency::Urgent => wait > q.urgent_max_wait_days,
+            _ => wait > window,
+        };
     if refuse_cap {
         ctx.sink.incr(crate::metrics::REFUSED_NO_CAPACITY);
+        ctx.sink.incr(crate::metrics::REFUSED_BY_LINE[si]);
         return refused(billed_to, Refusal::NoCapacity);
     }
     // Payment gate for patients paying out of pocket.
@@ -422,7 +478,7 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
         }
     } else {
         let (p, in_net) = d.episode_price(ctx, pv, billed_to, s, units, need.urgency);
-        billed = if offer.price_posted && in_net { offer.price_for(billed_to).unwrap_or(p) } else { p };
+        billed = if offer.price_posted && in_net && !diverted { offer.price_for(billed_to).unwrap_or(p) } else { p };
         if !in_net
             && let PayerKey::Product(_) = billed_to {
                 let fair = pv.default_rate[si].mul_f64(units);
@@ -455,9 +511,16 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
     let discount = d.p.charity.discount;
     let emergency_unpaid = self_pay && need.urgency == Urgency::Emergent && free;
     // Mutate.
-    let pv = d.provider_mut(offer.provider).expect("provider");
+    let pv = d.provider_mut(pid).expect("provider");
     let st = &mut pv.services[si];
     st.used += units as f32;
+    if standing_line {
+        if !holder {
+            st.standing_units += units as f32;
+        }
+        st.standing.insert(need.person.0, (ctx.month.0, units as f32));
+        st.standing_used += units as f32;
+    }
     st.year_units += units as f32;
     pv.books.units += units;
     if matches!(billed_to, PayerKey::Public(_)) {
@@ -481,6 +544,9 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
     }
     if emergency_unpaid {
         ctx.sink.incr(crate::metrics::EMTALA_TREATED);
+    }
+    if standing_line {
+        d.standing_home.insert((need.person.0, si as u8), pid);
     }
     d.admin_sum += admin.dollars();
     d.admin_episodes += 1.0;

@@ -312,7 +312,9 @@ fn small_bills_are_paid_from_assets_and_big_ones_end_in_bankruptcy() {
     let ps = params_with(&[]);
     let mut people = People::new();
     let rich = adult(&mut people, 45, 90_000, None, 1.0, 4, 20_000);
-    let poor = adult(&mut people, 45, 22_000, None, 1.0, 4, 1_500);
+    // Enough income that creditors could collect a good part of a large debt (a household with no means to pay is
+    // judgment-proof and never gains by filing), and almost no assets.
+    let poor = adult(&mut people, 45, 60_000, None, 1.0, 4, 1_500);
     let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), ps, people, Enterprises::default(), 9);
     w.people.assets[rich.idx()] = Money::from_whole_dollars(20_000);
     w.people.assets[poor.idx()] = Money::from_whole_dollars(1_500);
@@ -355,7 +357,9 @@ fn hospital_assistance_and_charity_fall_with_income_and_recession() {
 
 #[test]
 fn community_rating_without_a_mandate_triggers_adverse_selection() {
-    let ps = params_with(&[]);
+    // With the calibrated small cushion nearly everyone buys even at risk-rated prices; the selection mechanism
+    // shows when risk aversion is moderate, so the cushion is widened here.
+    let ps = params_with(&[("coverage.choice.risk_scale_wealth", 20_000.0)]);
     let run = |rule: RatingRule| {
         let people = individual_market_people(800);
         let mut w = world(individual_market_policy(rule), ps.clone(), people, Enterprises::default(), 21);
@@ -613,7 +617,7 @@ fn policy_timeline_switches_programs_mid_run() {
 }
 
 #[test]
-fn medicaid_expansion_is_a_regional_attribute_and_covers_poor_adults() {
+fn medicaid_expansion_is_a_state_attribute_and_covers_poor_adults() {
     let mut people = People::new();
     for k in 0..400 {
         let mut np = NewPerson::new(-12 * (28 + (k % 20) as i32), Sex::Female, RegionId((k % 8) as u8));
@@ -633,13 +637,12 @@ fn medicaid_expansion_is_a_regional_attribute_and_covers_poor_adults() {
     let mut exp = (0, 0);
     let mut non = (0, 0);
     for id in w.people.alive_ids() {
-        let r = w.people.region[id.idx()].idx();
         let on = w.people.coverage[id.idx()].iter().any(|h| h.product == mdp && h.covers(w.ctx.month));
-        let t = if w.cov.medicaid_expanded(r) { &mut exp } else { &mut non };
+        let t = if w.cov.household_in_expansion_state(w.people.household[id.idx()]) { &mut exp } else { &mut non };
         t.0 += on as u32;
         t.1 += 1;
     }
-    assert!(exp.1 > 0 && non.1 > 0, "both kinds of region exist");
+    assert!(exp.1 > 0 && non.1 > 0, "both kinds of state exist");
     assert!(exp.0 as f64 / exp.1 as f64 > non.0 as f64 / non.1 as f64 + 0.3, "{exp:?} {non:?}");
 }
 
@@ -896,4 +899,121 @@ fn carriers_expand_into_regions_nobody_serves() {
     assert!(!w.cov.products().iter().any(|p| p.active && p.segment == crate::product::Segment::Group && p.sold_in_region(0)));
     w.cov.expand_into_unserved(&w.ents);
     assert!(w.cov.products().iter().any(|p| p.active && p.segment == crate::product::Segment::Group && p.sold_in_region(0)));
+}
+
+// ------------------------------------------------------------------------------- calibration fixes
+
+#[test]
+fn children_ride_on_the_policy_of_the_parent_who_has_the_offer() {
+    // The household head has no offer; the other parent works for an employer that offers coverage. The
+    // children belong on that parent's family plan, not on a plan of the head.
+    let mut people = People::new();
+    let e = EmployerId(0);
+    let head = adult(&mut people, 40, 20_000, None, 1.0, 3, 5_000);
+    let hh = people.household[head.idx()];
+    let mut np = NewPerson::new(-12 * 38, Sex::Female, RegionId(0));
+    np.household = Some(hh);
+    np.income = Money::from_whole_dollars(70_000);
+    np.employment = EmploymentStatus::Employed { employer: e };
+    np.job = JobInfo { wage_annual: Money::from_whole_dollars(70_000), hours_per_week: 40, tenure_months: 60, occupation_class: 2, union_member: false, marginal_tax_rate: 0.22 };
+    np.traits = traits();
+    let spouse = people.add_person(np);
+    let mut kids = Vec::new();
+    for k in 0..2 {
+        let mut c = NewPerson::new(-12 * (6 + k), Sex::Male, RegionId(0));
+        c.household = Some(hh);
+        kids.push(people.add_person(c));
+    }
+    // Fill the employer with enough workers to be a mid-sized firm that offers.
+    for _ in 0..60 {
+        adult(&mut people, 35, 60_000, Some(e), 1.0, 3, 5_000);
+    }
+    let mut w = world(Policy::default(), params_with(&[]), people, Enterprises::default(), 3);
+    for _ in 0..2 {
+        w.year();
+    }
+    w.refresh();
+    assert_eq!(w.cov.family_head(&w.people, hh), spouse, "the earner with the offer holds the family's policy");
+    assert!(w.cov.dependents_of(&w.people, spouse, w.ctx.month).iter().all(|d| *d != spouse));
+    let now = w.ctx.month;
+    for k in kids {
+        assert!(w.people.active_holdings(k, now).next().is_some(), "child {k:?} has coverage");
+    }
+}
+
+#[test]
+fn each_exchange_insurer_keeps_a_silver_plan_so_the_credit_survives() {
+    let ps = params_with(&[]);
+    let mut people = People::new();
+    for k in 0..900 {
+        // Low incomes: many would be on subsidised exchange plans.
+        adult(&mut people, 25 + (k % 35) as i32, 30_000 + 400 * (k % 20) as i64, None, if k % 4 == 0 { 3.0 } else { 0.7 }, if k % 4 == 0 { 8 } else { 3 }, 2_000);
+    }
+    let mut w = world(Policy::default(), ps, people, Enterprises::default(), 8);
+    for _ in 0..5 {
+        w.year();
+    }
+    assert!(w.cov.benchmark_premium_monthly(40) > 0.0, "the benchmark silver premium exists after five years");
+    let live_silver = w.cov.products().iter().filter(|p| p.active && w.cov.is_exchange_silver(p)).count();
+    assert!(live_silver > 0);
+}
+
+#[test]
+fn medicaid_expansion_share_is_a_person_level_draw() {
+    // With two regions, region-level draws can only give shares of 0, 0.5 or 1; a household draw gets the share.
+    let mut people = People::new();
+    for k in 0..2000 {
+        let mut np = NewPerson::new(-12 * 30, Sex::Female, RegionId((k % 2) as u8));
+        np.income = Money::from_whole_dollars(30_000);
+        people.add_person(np);
+    }
+    let w = world(Policy::default(), params_with(&[("coverage.medicaid.expansion_share", 0.67)]), people, Enterprises::default(), 6);
+    let share = w.cov.medicaid_expansion_population_share(&w.people);
+    assert!((share - 0.67).abs() < 0.05, "share {share}");
+}
+
+#[test]
+fn a_household_with_no_means_to_pay_is_judgment_proof_and_does_not_file() {
+    let mut people = People::new();
+    let broke = adult(&mut people, 45, 14_000, None, 1.0, 4, 0);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), params_with(&[]), people, Enterprises::default(), 5);
+    let c = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, broke, Money::from_whole_dollars(60_000));
+    assert!(!c.bankruptcy, "{c:?}");
+}
+
+#[test]
+fn private_insurers_report_their_administration() {
+    let mut w = employer_world(0, 10, 4, 1, 14);
+    for _ in 0..2 {
+        w.year();
+    }
+    assert!(w.ctx.sink.counter(keys::ADMIN_INSURER) > 0.0, "insurer administration is reported");
+}
+
+#[test]
+fn a_new_firm_arranges_benefits_when_it_appears() {
+    let mut w = employer_world(0, 0, 4, 0, 11);
+    w.year();
+    // A firm reborn in an old slot: no plan, a new headcount.
+    let k = 0usize;
+    w.cov.employers[k].e.funding = hs_core::employer::Funding::None;
+    w.cov.employers[k].e.plan_menu.clear();
+    w.cov.new_firms.push(k);
+    w.cov.arrange_new_firms(&w.ctx, &w.people, &w.ents);
+    assert!(w.cov.new_firms.is_empty());
+}
+
+#[test]
+fn a_worker_who_is_eligible_is_flagged_as_offered_only_while_the_employer_offers() {
+    let mut w = employer_world(0, 0, 2, 0, 19);
+    for _ in 0..2 {
+        w.year();
+    }
+    w.refresh();
+    let some = w.people.alive_ids().find(|i| w.people.offered_esi[i.idx()]).expect("someone is offered");
+    let e = w.people.employer(some).expect("employed");
+    w.cov.employers[e.idx()].e.funding = hs_core::employer::Funding::None;
+    w.cov.employers[e.idx()].e.plan_menu.clear();
+    w.month();
+    assert!(!w.people.offered_esi[some.idx()], "the flag follows the employer's current arrangement");
 }

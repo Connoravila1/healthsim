@@ -24,6 +24,7 @@ use hs_market_api::{Adjudication, Booking, CareOffer, CoverageRef, Enterprises, 
 use smallvec::SmallVec;
 
 /// A holding in coordination-of-benefits order.
+
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Held {
     pub product: ProductId,
@@ -538,6 +539,7 @@ impl Coverage {
             crate::product::Owner::Bearer(b) => {
                 if let Some(bear) = self.bearers.get_mut(&b) {
                     bear.admin_ytd += admin;
+                    bear.claim_admin_m += admin;
                 }
                 // Capitated products cost the insurer the monthly capitation, booked monthly, not the claim.
                 if prod.kind != ProductKind::Capitated {

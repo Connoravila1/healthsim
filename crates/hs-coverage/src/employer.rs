@@ -100,11 +100,15 @@ impl Coverage {
     pub fn sync_employers_in(&mut self, list: &[Employer]) {
         for e in list {
             let k = e.id.idx();
-            if k >= self.employers.len() {
+            let is_new = k >= self.employers.len();
+            if is_new {
                 self.ensure_employer(e.id, e.regions.first().map_or(0, |r| r.idx()));
             }
             let r = &mut self.employers[k].e;
             let reborn = r.industry != e.industry && r.workforce.headcount == 0;
+            if reborn || is_new {
+                self.new_firms.push(k);
+            }
             r.size_band = e.size_band;
             r.industry = e.industry;
             if r.regions != e.regions {
@@ -167,6 +171,25 @@ impl Coverage {
             }
         }
         let mean_cost = self.p.cost_mean_annual_dollars;
+        // A supplied employer list holds each firm's true size, but the simulated workers are a sample: a mid-sized
+        // firm often has none or a few of them. Its wage level and full-time share are then taken from the sampled
+        // workers of firms of its size band, weighted toward the firm's own workers as they accumulate.
+        let mut pool_wages: [Vec<i64>; SizeBand::COUNT] = Default::default();
+        let mut pool_ft = [(0u64, 0u64); SizeBand::COUNT];
+        if self.employers_supplied {
+            for (k, rec) in self.employers.iter().enumerate() {
+                let b = rec.e.size_band.index();
+                for w in &self.workers[k] {
+                    pool_wages[b].push(people.wage_annual[w.idx()].0);
+                    pool_ft[b].0 += (people.hours_per_week[w.idx()] >= 30) as u64;
+                    pool_ft[b].1 += 1;
+                }
+            }
+            for v in pool_wages.iter_mut() {
+                v.sort_unstable();
+            }
+        }
+        let cred = self.p.esi_workforce_credibility.max(0.0);
         for (k, rec) in self.employers.iter_mut().enumerate() {
             let ws = &self.workers[k];
             let n = ws.len() as u32;
@@ -187,12 +210,23 @@ impl Coverage {
             // A supplied employer list carries each firm's true size; the simulated workers are only a sample of it, so the
             // size, and the full-time count scaled to it, stay as the caller set them.
             let true_hc = if self.employers_supplied { rec.e.workforce.headcount.max(n) } else { n };
-            let ft_true = if n > 0 { ((ft as f64 / n as f64) * true_hc as f64).round() as u32 } else { 0 };
+            let band = rec.e.size_band.index();
+            let (ft_share, wage_med) = if self.employers_supplied {
+                let z = n as f64 / (n as f64 + cred);
+                let pool_share = if pool_ft[band].1 > 0 { pool_ft[band].0 as f64 / pool_ft[band].1 as f64 } else { 0.8 };
+                let pool_wage = pool_wages[band].get(pool_wages[band].len() / 2).copied().unwrap_or(0) as f64;
+                let own_share = if n > 0 { ft as f64 / n as f64 } else { 0.0 };
+                let own_wage = wages.get(wages.len() / 2).copied().unwrap_or(0) as f64;
+                (z * own_share + (1.0 - z) * pool_share, z * own_wage + (1.0 - z) * pool_wage)
+            } else {
+                (if n > 0 { ft as f64 / n as f64 } else { 0.0 }, wages.get(wages.len() / 2).copied().unwrap_or(0) as f64)
+            };
+            let ft_true = (ft_share * true_hc as f64).round() as u32;
             rec.e.workforce = WorkforceStats {
                 headcount: true_hc,
                 full_time: ft_true,
                 part_time: true_hc - ft_true,
-                median_wage: Money(wages.get(wages.len() / 2).copied().unwrap_or(0)),
+                median_wage: Money(wage_med as i64),
                 wage_dispersion: rec.e.workforce.wage_dispersion,
                 age_mix: mix,
                 mean_risk_score: risk as f32,
@@ -400,7 +434,14 @@ impl Coverage {
             let mean = self.p.cost_mean_annual_dollars * rec.e.workforce.mean_risk_score.max(0.2) as f64 * self.price_level;
             let sd = nf.sqrt() * mean * 1.2;
             let erisa = if self.pol.employer.erisa_preemption { 1.0 } else { 0.5 };
-            let saving = fi_total * self.p.esi_selffund_saving * erisa + fi_total * self.p.esi_pbm_saving * 0.5;
+            // Self-funding saves the insurer's margin, taxes and mandates and its whole administrative load (which the
+            // employer replaces with the administrator's fee, charged below).
+            let insurer_admin = match rec.e.size_band {
+                SizeBand::Micro | SizeBand::Small => self.p.rating_admin_ratio_small_group,
+                SizeBand::Mid => 0.5 * (self.p.rating_admin_ratio_small_group + self.p.rating_admin_ratio_large_group),
+                SizeBand::Large | SizeBand::Jumbo => self.p.rating_admin_ratio_large_group,
+            };
+            let saving = fi_total * (self.p.esi_selffund_saving * erisa + insurer_admin) + fi_total * self.p.esi_pbm_saving * 0.5;
             let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * nf * take;
             let risk = self.p.esi_selffund_risk_cost * sd * (self.p.esi_stop_loss_load / 1.25);
             let bias_sf = if matches!(rec.e.funding, Funding::SelfFunded { .. }) { self.p.esi_status_quo_bias * nf * 0.2 } else { 0.0 };
@@ -431,6 +472,7 @@ impl Coverage {
         if !offer && mandate > 0.0 && self.pol.employer.mandate.is_some() && draw < 0.5 {
             offer = true;
         }
+        let plans = self.plans_for(&menu, true);
         let r = &mut self.employers[k];
         if !offer {
             if r.offered_last {
@@ -460,8 +502,7 @@ impl Coverage {
         r.e.eligibility.min_hours = if tight > 0.6 { 20 } else { self.p.esi_min_hours_initial as u8 };
         r.e.eligibility.covers_part_time = tight > 0.8;
         // Menu.
-        let tiers = [PlanTier::Ppo, PlanTier::Hdhp, PlanTier::Hmo];
-        r.e.plan_menu = menu.iter().enumerate().map(|(j, p)| EmployerPlan { product: *p, tier: tiers[j.min(2)], hsa_contribution: Money::ZERO }).collect();
+        r.e.plan_menu = plans;
         r.e.funding = funding;
         r.offered_last = true;
         r.e.finances.cash = Money::ZERO;
@@ -472,6 +513,17 @@ impl Coverage {
     pub(crate) fn employers_annual(&mut self, ctx: &mut Ctx, people: &mut People, ents: &Enterprises, first_year: bool) {
         let now = ctx.month;
         self.refresh_workforces(people, now);
+        if first_year {
+            let mut n = [0u32; SizeBand::COUNT];
+            let mut low = [0u32; SizeBand::COUNT];
+            for rec in self.employers.iter().filter(|r| r.e.workforce.headcount > 0) {
+                n[rec.e.size_band.index()] += 1;
+                low[rec.e.size_band.index()] += (rec.e.workforce.median_wage.dollars() < 30_000.0) as u32;
+            }
+            for b in 0..SizeBand::COUNT {
+                self.low_wage_share[b] = if n[b] > 0 { low[b] as f64 / n[b] as f64 } else { 0.0 };
+            }
+        }
         self.price_menus(people, now);
         for k in 0..self.employers.len() {
             if self.employers[k].e.workforce.headcount == 0 {
@@ -493,6 +545,36 @@ impl Coverage {
         }
         self.price_menus(people, now);
         self.wage_pass_through(ctx, people);
+    }
+
+    /// The plan menu for a list of products, with the employer's seed contribution to the savings account of a
+    /// high-deductible plan (nothing for other plans); `with_hdhp` false leaves high-deductible plans out.
+    fn plans_for(&self, menu: &[ProductId], with_hdhp: bool) -> SmallVec<[EmployerPlan; 4]> {
+        let seed = money(self.p.esi_hsa_employer_contribution * self.cpi_level);
+        menu.iter()
+            .filter(|p| with_hdhp || self.products[p.idx()].kind != ProductKind::Hdhp)
+            .enumerate()
+            .map(|(j, p)| EmployerPlan {
+                product: *p,
+                tier: [PlanTier::Ppo, PlanTier::Hdhp, PlanTier::Hmo][j.min(2)],
+                hsa_contribution: if self.products[p.idx()].kind == ProductKind::Hdhp { seed } else { Money::ZERO },
+            })
+            .collect()
+    }
+
+    /// A firm founded during the year sets up its benefits when it appears (the starting offer, funding and
+    /// contribution rates by size band), instead of going without until the next annual decision.
+    pub(crate) fn arrange_new_firms(&mut self, ctx: &Ctx, people: &People, ents: &Enterprises) {
+        if self.new_firms.is_empty() {
+            return;
+        }
+        let ks = std::mem::take(&mut self.new_firms);
+        for k in ks {
+            if self.employers[k].e.workforce.headcount > 0 {
+                self.initial_arrangement(ctx, ents, k);
+            }
+        }
+        self.price_menus(people, ctx.month);
     }
 
     /// The initial arrangements follow the KFF offer, self-funding, contribution and waiting-period shares of the
@@ -531,10 +613,12 @@ impl Coverage {
         }
         // Low-wage and part-time-heavy employers are less likely to offer.
         let rec = &self.employers[k];
-        let mut p_offer = offer_rate;
-        if rec.e.workforce.median_wage.dollars() < 30_000.0 {
-            p_offer *= 0.85;
-        }
+        // The band's offer rate is its mean over all firms, so the low-wage discount is balanced by a premium for the
+        // others: the band average stays at the configured rate.
+        let low_share = self.low_wage_share[band.index()];
+        let discount = 0.85;
+        let mean_factor = low_share * discount + (1.0 - low_share);
+        let p_offer = (offer_rate * if rec.e.workforce.median_wage.dollars() < 30_000.0 { discount } else { 1.0 } / mean_factor.max(0.5)).min(1.0);
         let rec_region = rec.region;
         let mut carriers: Vec<EnterpriseId> = self.bearers.keys().copied().filter(|b| ents.get(*b).is_active() && !self.carrier_menu(*b, rec_region).is_empty()).collect();
         carriers.sort_unstable();
@@ -555,23 +639,20 @@ impl Coverage {
         if u(5) < sf_rate {
             let sl = self.reinsurers.first().copied();
             let menu = self.products.iter().filter(|p| matches!(p.owner, Owner::SelfFunded)).map(|p| p.id).take(4).collect::<SmallVec<[ProductId; 4]>>();
+            let plans = self.plans_for(&menu, true);
             let r = &mut self.employers[k];
             if !menu.is_empty() {
                 r.e.funding = Funding::SelfFunded { tpa: Some(carrier), pbm: Some(carrier), stop_loss: sl, attachment_point: r.attachment };
-                r.e.plan_menu = menu.iter().enumerate().map(|(j, p)| EmployerPlan { product: *p, tier: [PlanTier::Ppo, PlanTier::Hdhp, PlanTier::Hmo][j.min(2)], hsa_contribution: Money::ZERO }).collect();
+                r.e.plan_menu = plans;
                 return;
             }
         }
         let menu = self.carrier_menu(carrier, self.employers[k].region);
         let hdhp_ok = u(6) < self.p.esi_hdhp_share;
+        let plans = self.plans_for(&menu, hdhp_ok);
         let r = &mut self.employers[k];
         r.e.funding = Funding::FullyInsured { carrier };
-        r.e.plan_menu = menu
-            .iter()
-            .filter(|p| hdhp_ok || self.products[p.idx()].kind != ProductKind::Hdhp)
-            .enumerate()
-            .map(|(j, p)| EmployerPlan { product: *p, tier: [PlanTier::Ppo, PlanTier::Hdhp, PlanTier::Hmo][j.min(2)], hsa_contribution: Money::ZERO })
-            .collect();
+        r.e.plan_menu = plans;
         if r.e.plan_menu.is_empty() {
             r.e.funding = Funding::None;
             r.offered_last = false;

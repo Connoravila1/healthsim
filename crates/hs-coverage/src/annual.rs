@@ -40,24 +40,6 @@ impl Coverage {
         self.search_all(ctx, people, ents);
         self.donations(ctx, people, ents);
         self.open_enrollment(ctx, people, ents);
-        if std::env::var("HS_COV_DEBUG").is_ok() {
-            let now = ctx.month;
-            // [kids] uninsured children by household FPL band and by whether a parent is insured / Medicaid-eligible
-            let mut t = [[0u32; 4]; 5]; // band: (kids, uninsured, uninsured with insured adult in hh, uninsured medicaid-eligible)
-            for id in people.alive_ids() {
-                if people.age_years(id, now) >= 19 { continue }
-                let ratio = self.fpl_ratio(people, id);
-                let b = if ratio < 1.38 { 0 } else if ratio < 2.55 { 1 } else if ratio < 4.0 { 2 } else if ratio < 6.0 { 3 } else { 4 };
-                t[b][0] += 1;
-                if !people.is_insured(id, now) {
-                    t[b][1] += 1;
-                    let hh = people.household[id.idx()];
-                    if people.living_members(hh).any(|m| m != id && people.age_years(m, now) >= 19 && people.is_insured(m, now)) { t[b][2] += 1; }
-                    if self.medicaid_eligible(people, id, now) { t[b][3] += 1; }
-                }
-            }
-            eprintln!("[kids] by FPL band (<138,<255,<400,<600,>=600): (kids, uninsured, w/ insured adult, medicaid-eligible) {t:?}");
-        }
         self.stat_year = crate::Stats::default();
     }
 
@@ -129,6 +111,11 @@ impl Coverage {
         }
     }
 
+    /// Is the product an exchange silver plan (the tier that sets the premium tax credit)?
+    pub(crate) fn is_exchange_silver(&self, p: &crate::product::Product) -> bool {
+        p.segment == Segment::Individual && p.on_exchange && pays_bills(p.kind) && p.kind != crate::product::ProductKind::Sharing && (p.av - self.p.aca_silver_av).abs() <= 0.06
+    }
+
     /// Second-lowest-cost silver premium by region (the benchmark for tax credits), at the average age relativity.
     pub(crate) fn compute_benchmark(&mut self) {
         let n = self.n_regions;
@@ -137,7 +124,7 @@ impl Coverage {
                 let mut v: Vec<f64> = self
                     .products
                     .iter()
-                    .filter(|p| p.active && p.segment == Segment::Individual && p.on_exchange && pays_bills(p.kind) && (p.av - self.p.aca_silver_av).abs() <= 0.06 && p.sold_in_region(r) && p.kind != crate::product::ProductKind::Sharing)
+                    .filter(|p| p.active && self.is_exchange_silver(p) && p.sold_in_region(r))
                     .map(|p| p.manual * self.region_factor(r))
                     .collect();
                 v.sort_by(|a, b| a.total_cmp(b));
