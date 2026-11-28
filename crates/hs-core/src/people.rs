@@ -419,6 +419,12 @@ pub struct People {
 
     /// Household table.
     pub households: Households,
+
+    /// Products that are not health insurance (sharing ministries, cash-indemnity riders), by product index: a
+    /// person holding only these is uninsured as the Census surveys count it. Set by the coverage crate; not a
+    /// per-person column.
+    #[serde(default)]
+    pub non_insurance: Vec<bool>,
 }
 
 impl People {
@@ -600,6 +606,12 @@ impl People {
     #[inline]
     pub fn is_insured(&self, id: PersonId, now: Month) -> bool {
         self.coverage[id.idx()].iter().any(|h| h.covers(now))
+    }
+
+    /// `true` if the person holds health insurance at `now` as the surveys count it: any covering holding other than
+    /// a product in [`People::non_insurance`] (a sharing ministry or cash-indemnity product is not insurance).
+    pub fn has_insurance(&self, id: PersonId, now: Month) -> bool {
+        self.coverage[id.idx()].iter().any(|h| h.covers(now) && !self.non_insurance.get(h.product.idx()).copied().unwrap_or(false))
     }
 
     /// Remove holdings whose `paid_through <= now`; returns how many were removed.

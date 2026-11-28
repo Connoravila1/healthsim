@@ -245,7 +245,7 @@ impl YearMetrics {
         let mut debt = Money::ZERO;
         for p in people.alive_ids() {
             pop += 1;
-            if !people.is_insured(p, now) {
+            if !people.has_insurance(p, now) {
                 unins += 1;
             }
             debt += people.debt_medical[p.idx()];

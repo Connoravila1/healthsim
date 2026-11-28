@@ -164,6 +164,11 @@ impl YearAcc {
             let (mut e, mut d, mut m, mut a, mut o, mut x_) = (false, false, false, false, false, false);
             for h in people.coverage[p.idx()].iter().filter(|h| h.covers(now)) {
                 let Some(pr) = prods.get(h.product.idx()) else { continue };
+                // Coverage as the Census surveys count it: health insurance. Sharing ministries and cash-indemnity
+                // products are not insurance and leave a person counted uninsured.
+                if pr.segment != Segment::Public && (pr.kind == ProductKind::Sharing || !hs_coverage::product::pays_bills(pr.kind)) {
+                    continue;
+                }
                 match pr.segment {
                     Segment::Group => e = true,
                     Segment::Individual => {
@@ -482,6 +487,16 @@ impl YearAcc {
 
         // Marketplace and prices.
         put("mkt.benchmark_monthly", cov.benchmark_premium_monthly(40));
+        {
+            // Individual-market supply: active products on and off the exchange, and distinct sellers.
+            let ind: Vec<_> = cov.products().iter().filter(|p| p.active && p.segment == Segment::Individual).collect();
+            let mut owners: Vec<String> = ind.iter().filter(|p| p.on_exchange).map(|p| format!("{:?}", p.owner)).collect();
+            owners.sort();
+            owners.dedup();
+            put("mkt.indiv_products", ind.len() as f64);
+            put("mkt.exchange_products", ind.iter().filter(|p| p.on_exchange).count() as f64);
+            put("mkt.exchange_sellers", owners.len() as f64);
+        }
         put("price.private_to_medicare_hospital", hs_delivery::pricing::private_to_medicare(&market.delivery));
 
         // Deaths by age (per 100,000 person-years of the band), standardised and infant. The person-years are the

@@ -134,7 +134,9 @@ impl Coverage {
     pub(crate) fn rate_factor(&self, prod: &Product, r: &Rating) -> f64 {
         match self.pricing_of(prod) {
             Pricing::CommunityRated => 1.0,
-            Pricing::AgeBanded { max_ratio } => self.age_factor(r.age).min(max_ratio as f64),
+            // The manual rate is at the average working-age relativity (as in group pricing and the tax-credit
+            // benchmark), so the age factor is taken relative to that average.
+            Pricing::AgeBanded { max_ratio } => self.age_factor(r.age).min(max_ratio as f64) / self.age_norm,
             Pricing::RiskRated => (r.cost / self.p.cost_mean_annual_dollars).clamp(0.05, 25.0),
             Pricing::FrontLoaded { years } => {
                 let g = self.front_load_growth(years);

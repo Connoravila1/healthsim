@@ -216,6 +216,12 @@ fn main() {
             println!("{:>10}: {:5} | {:5} | {:5} | {:5} | {:5} | {:5} | {:5} | {:5}", format!("{:?}", bands[b]), row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]);
         }
     }
+    if what == "exch" {
+        println!("benchmark (40) {:.0}/month", cov.benchmark_premium_monthly(40));
+        for p in cov.products().iter().filter(|p| p.active && p.segment == hs_coverage::product::Segment::Individual) {
+            println!("{:40} {:?} exch={} av {:.2} manual {:.0} members {} owner {:?}", p.spec.name, p.kind, p.on_exchange, p.av, p.manual, p.members, p.owner);
+        }
+    }
     if what == "trace" {
         // Adults 19-64 without an employer offer or Medicaid: the decision as the model sees it (first 25).
         let prods = cov.products();
@@ -226,7 +232,7 @@ fn main() {
                 continue;
             }
             let (el, ratio) = cov.medicaid_eligibility(people, p, now);
-            if el || people.household_head(people.household[p.idx()]) != p {
+            if el || people.household_head(people.household[p.idx()]) != p || !(1.5..4.0).contains(&ratio) {
                 continue;
             }
             let held = people.active_holdings(p, now).map(|h| format!("{:?}", prods[h.product.idx()].kind)).collect::<Vec<_>>().join(",");

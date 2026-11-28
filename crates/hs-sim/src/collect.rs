@@ -117,7 +117,7 @@ impl Collector {
             }
             let p = PersonId(i as u32);
             a.person_months[i] += 1;
-            a.insured_months[i] += people.is_insured(p, now) as u16;
+            a.insured_months[i] += people.has_insurance(p, now) as u16;
             a.income[i] += people.income[i].cents() / 12;
             a.dalys[i] += people.disability[i] / 12.0;
             if people.last_bankruptcy[i] == Some(now) {

@@ -543,6 +543,9 @@ impl CoverageMarket for Coverage {
 
     fn end_month(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises) {
         self.end_month_impl(ctx, people, ents);
+        // Which products are not health insurance, for the survey-definition coverage measures.
+        people.non_insurance.clear();
+        people.non_insurance.extend(self.products.iter().map(|p| p.segment != crate::product::Segment::Public && (p.kind == crate::product::ProductKind::Sharing || !crate::product::pays_bills(p.kind))));
     }
 }
 

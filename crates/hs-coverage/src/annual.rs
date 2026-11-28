@@ -41,6 +41,8 @@ impl Coverage {
         self.search_all(ctx, people, ents);
         self.donations(ctx, people, ents);
         self.ma_annual(people, ents, ctx.month);
+        // Insurers entered and left the market in the search; the credit is set by the silver plans on sale now.
+        self.compute_benchmark();
         self.open_enrollment(ctx, people, ents);
         self.stat_year = crate::Stats::default();
     }
