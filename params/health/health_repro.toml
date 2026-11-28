@@ -394,12 +394,13 @@ evidence = "estimated"
 
 [[param]]
 key = "health.newborn.neonatal_death_without_care.late_preterm"
-value = 0.15
-low = 0.075
-high = 0.225
+value = 0.06
+low = 0.03
+high = 0.12
 unit = "death probability"
-source = "none; guess"
+source = "Bounded by neonatal mortality where newborns get no facility care: UN IGME 2020 neonatal mortality of 27 per 1,000 live births in sub-Saharan Africa (all gestations); preterm relative risks in low-resource settings from Blencowe 2013 (Lancet Glob Health) and Lawn 2005 (Lancet)"
 evidence = "assumption"
+note = "Death probability with no neonatal care at all. Values were chosen so that the whole-cohort rate without any care (about 30 per 1,000 births) is of the order seen where births have no facility care, rather than above it."
 
 [[param]]
 key = "health.newborn.neonatal_care_days.heart_defect"
@@ -448,12 +449,13 @@ evidence = "estimated"
 
 [[param]]
 key = "health.newborn.neonatal_death_without_care.other_anomaly"
-value = 0.4
-low = 0.2
-high = 0.6
+value = 0.2
+low = 0.1
+high = 0.4
 unit = "death probability"
-source = "none; guess"
+source = "Bounded by neonatal mortality where newborns get no facility care: UN IGME 2020 neonatal mortality of 27 per 1,000 live births in sub-Saharan Africa (all gestations); preterm relative risks in low-resource settings from Blencowe 2013 (Lancet Glob Health) and Lawn 2005 (Lancet)"
 evidence = "assumption"
+note = "Death probability with no neonatal care at all. Values were chosen so that the whole-cohort rate without any care (about 30 per 1,000 births) is of the order seen where births have no facility care, rather than above it."
 
 [[param]]
 key = "health.newborn.neonatal_care_days.term"

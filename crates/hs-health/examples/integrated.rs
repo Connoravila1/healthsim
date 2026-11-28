@@ -10,12 +10,29 @@ use std::sync::Arc;
 fn report(name: &str, s: &HealthStats, base: &HealthStats, pop: f64) {
     let d = |a: u64, b: u64| (a - b) as f64;
     let deaths = d(s.deaths, base.deaths);
+    println!("{name}: births {} neonatal-cause deaths {} per 1000 births {:.1}", s.births - base.births, s.deaths_by_cause[Cause::Neonatal.idx()] - base.deaths_by_cause[Cause::Neonatal.idx()], (s.deaths_by_cause[Cause::Neonatal.idx()] - base.deaths_by_cause[Cause::Neonatal.idx()]) as f64 / (s.births - base.births).max(1) as f64 * 1e3);
     println!("{name}: deaths {:.0} = {:.0} per 100k; attributable {:.1} (forgone {:.1} delayed {:.1} quality {:.1})", deaths, deaths / pop * 1e5, s.attributable - base.attributable, s.attrib_forgone - base.attrib_forgone, s.attrib_delayed - base.attrib_delayed, s.attrib_quality - base.attrib_quality);
+    let ks: Vec<String> = ["CKD", "dialysis", "transplanted", "no kidney state"].iter().enumerate().map(|(k, n)| format!("{n} {} (attributable {:.1})", s.kidney_deaths_by_state[k].0 - base.kidney_deaths_by_state[k].0, s.kidney_deaths_by_state[k].1 - base.kidney_deaths_by_state[k].1)).collect();
+    println!("   kidney deaths by state: {}", ks.join(", "));
     for c in Cause::ALL {
         let i = c.idx();
         let n = d(s.deaths_by_cause[i], base.deaths_by_cause[i]);
         if n > 0.0 {
-            println!("   {:>20}: {:>6.0} deaths {:>7.1}/100k  attributable {:>6.1}", c.label(), n, n / pop * 1e5, s.attributable_by_cause[i] - base.attributable_by_cause[i]);
+            let sp = |k: usize| s.attrib_split_by_cause[i][k] - base.attrib_split_by_cause[i][k];
+            println!("   {:>20}: {:>6.0} deaths {:>7.1}/100k  attributable {:>6.1} (forgone {:.1} delayed {:.1} quality {:.1})", c.label(), n, n / pop * 1e5, s.attributable_by_cause[i] - base.attributable_by_cause[i], sp(0), sp(1), sp(2));
+        }
+    }
+}
+
+/// Deaths per 100k by age band (`[0,1,15,45,65,85]`) over the measured year, with the main causes.
+fn bands(name: &str, s: &HealthStats, base: &HealthStats, bpop: &[f64; 6]) {
+    println!("{name}: deaths per 100k by band (0 1-14 15-44 45-64 65-84 85+), then by cause");
+    let tot: Vec<String> = (0..6).map(|b| format!("{:.0}", Cause::ALL.iter().map(|c| (s.deaths_by_cause_band[c.idx()][b] - base.deaths_by_cause_band[c.idx()][b]) as f64).sum::<f64>() / bpop[b].max(1.0) * 1e5)).collect();
+    println!("   all causes: {}", tot.join(" "));
+    for c in Cause::ALL {
+        let v: Vec<f64> = (0..6).map(|b| (s.deaths_by_cause_band[c.idx()][b] - base.deaths_by_cause_band[c.idx()][b]) as f64 / bpop[b].max(1.0) * 1e5).collect();
+        if v.iter().any(|x| *x > 0.0) {
+            println!("   {:>20}: {}", c.label(), v.iter().map(|x| format!("{x:>7.1}")).collect::<Vec<_>>().join(" "));
         }
     }
 }
@@ -29,6 +46,7 @@ fn main() {
     // Another crate's params are in flux; drop overrides that no longer fit their ranges.
     sc.param_overrides.retain(|k, _| !k.starts_with("coverage.fpl."));
     let params = load_params(default_params_dir()).unwrap();
+    let mut bpop = [0.0f64; 6];
     let mut w = World::new(&sc, &params, 0, &SimOptions::default()).unwrap();
     {
         let mut b = [0u32; 5];
@@ -39,6 +57,12 @@ fn main() {
             }
         }
         println!("age shares <18/18-44/45-64/65-84/85+: {:?}", b);
+        for i in 0..w.people.len() {
+            if w.people.alive[i] {
+                let a = w.people.age_years(hs_core::ids::PersonId::from_idx(i), w.ctx.month);
+                bpop[[0u32, 1, 15, 45, 65, 85].iter().rposition(|&x| x <= a).unwrap()] += 1.0;
+            }
+        }
     }
     let warm = sc.warmup_years * 12;
     // All-care health-only copy from the same starting people.
@@ -102,6 +126,7 @@ fn main() {
     }
     println!("life-table crude {:.0} observed crude {:.0} per 100k", exp_b.iter().sum::<f64>() / py_b.iter().sum::<f64>() * 1e5, obs_b.iter().sum::<f64>() / py_b.iter().sum::<f64>() * 1e5);
     report("health-only, all care", hs.stats(), &base_all, pop_all);
+    bands("health-only, all care", hs.stats(), &base_all, &bpop);
     let (mut base, mut pop) = (HealthStats::default(), 0.0);
     w.diag = Some(Default::default());
     let (mut last_d, mut last_a) = (0u64, 0.0f64);
@@ -119,11 +144,12 @@ fn main() {
         w.step_month();
     }
     report("integrated world", w.health.stats(), &base, pop);
+    bands("integrated world", w.health.stats(), &base, &bpop);
     if let Some(d) = &w.diag {
         use hs_core::care::ServiceLine as S;
         let names = ["not_sought", "unaffordable", "refused", "no_capacity", "not_available", "died"];
         println!("measured-year needs by line and insurance (insured 1 / uninsured 0): needs delivered forgone-by-reason");
-        for svc in [S::Dialysis, S::PharmacySpecialty, S::PrimaryCare, S::Emergency, S::LongTermCare, S::PharmacyGeneric, S::InpatientMedical] {
+        for svc in [S::Neonatal, S::Dialysis, S::PharmacySpecialty, S::PrimaryCare, S::Emergency, S::LongTermCare, S::PharmacyGeneric, S::InpatientMedical] {
             for ins in [1usize, 0] {
                 let r = &d.rows[svc as usize][ins];
                 let f: Vec<String> = names.iter().zip(r.forgone).map(|(n, c)| format!("{n} {c}")).collect();

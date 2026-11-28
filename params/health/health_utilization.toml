@@ -1408,32 +1408,144 @@ source = "HCUP mean length of stay, rounded"
 evidence = "estimated"
 
 [[param]]
-key = "health.general_care.emergency_forgone_mortality"
+key = "health.general_care.hospital_mortality.a0"
+value = 0.004
+low = 0.0024
+high = 0.006
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
+
+[[param]]
+key = "health.general_care.hospital_mortality.a15"
 value = 0.003
-low = 0.0005
-high = 0.01
-unit = "death probability over 12 months"
-source = "none; guess"
-evidence = "assumption"
-note = "Added death probability when an emergency visit for an undifferentiated problem is forgone (most are not dangerous)."
+low = 0.0018
+high = 0.0045
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
 
 [[param]]
-key = "health.general_care.admission_forgone_mortality"
-value = 0.05
-low = 0.01
-high = 0.15
-unit = "death probability"
-source = "none; guess"
-evidence = "assumption"
+key = "health.general_care.hospital_mortality.a25"
+value = 0.004
+low = 0.0024
+high = 0.006
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
 
 [[param]]
-key = "health.general_care.surgery_forgone_mortality"
-value = 0.01
-low = 0.002
-high = 0.04
-unit = "death probability"
+key = "health.general_care.hospital_mortality.a35"
+value = 0.006
+low = 0.0036
+high = 0.009
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
+
+[[param]]
+key = "health.general_care.hospital_mortality.a45"
+value = 0.012
+low = 0.0072
+high = 0.018
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
+
+[[param]]
+key = "health.general_care.hospital_mortality.a55"
+value = 0.02
+low = 0.012
+high = 0.03
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
+
+[[param]]
+key = "health.general_care.hospital_mortality.a65"
+value = 0.028
+low = 0.0168
+high = 0.042
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
+
+[[param]]
+key = "health.general_care.hospital_mortality.a75"
+value = 0.04
+low = 0.024
+high = 0.06
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
+
+[[param]]
+key = "health.general_care.hospital_mortality.a85"
+value = 0.06
+low = 0.036
+high = 0.09
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
+
+[[param]]
+key = "health.general_care.hospital_mortality.a95"
+value = 0.075
+low = 0.045
+high = 0.1125
+unit = "in-hospital death probability per medical admission"
+source = "AHRQ HCUP National Inpatient Sample statistical briefs, in-hospital mortality by age (about 2% overall in 2019, about 0.5% at 18-44, 3% at 65-84, 6% at 85+), rounded and smoothed"
+evidence = "estimated"
+note = "Death probability of a hospital stay with care. Forgone-care consequences of undifferentiated emergency, admission and surgery needs are scaled from it, so children and young adults carry far smaller consequences than the old."
+
+[[param]]
+key = "health.general_care.forgone_mortality_rr"
+value = 2.0
+low = 1.2
+high = 5.0
+unit = "ratio"
 source = "none; guess"
 evidence = "assumption"
+note = "Death probability of a needed admission that is not received, as a multiple of the in-hospital death probability with care. Evidence on the effect of no care is observational and mostly for single conditions: trauma-centre care lowers death by 20-25% against non-trauma-centre care (MacKenzie 2006 NEJM), uninsured adults die 1.25-1.4 times as often (IOM 2002; Wilper 2009 AJPH); no care at all is bounded here at twice the with-care risk because most admissions are not time critical."
+
+[[param]]
+key = "health.general_care.emergency_admit_share"
+value = 0.13
+low = 0.1
+high = 0.16
+unit = "fraction of emergency visits"
+source = "NCHS National Hospital Ambulatory Medical Care Survey, emergency department summary tables: about 13% of visits end in admission or transfer"
+evidence = "measured"
+note = "Only visits that would have ended in a hospital stay carry the in-hospital death probability if forgone; the rest carry none."
+
+[[param]]
+key = "health.general_care.specialty_drug_forgone_rel"
+value = 0.5
+low = 0.1
+high = 1.0
+unit = "ratio"
+source = "none; guess"
+evidence = "assumption"
+note = "Death probability over 12 months of going without a specialty drug for an unmodelled condition (biologics, immunosuppressants, hormones), as a share of the forgone-admission probability at the same age."
+
+[[param]]
+key = "health.general_care.surgery_mortality_rel"
+value = 0.4
+low = 0.2
+high = 0.8
+unit = "ratio"
+source = "HCUP: in-hospital mortality of stays with an operating-room procedure is well below that of medical stays, rounded"
+evidence = "estimated"
+note = "Death probability of an inpatient surgery as a share of that of a medical admission at the same age; scales the consequence of a forgone surgery."
 
 [[param]]
 key = "health.general_care.workup_forgone_mortality"

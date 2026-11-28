@@ -34,7 +34,11 @@
 //!   an emergency episode that is not received uses the untreated case fatality; a missed
 //!   cancer plan raises the death hazard towards the untreated survival; any remaining
 //!   forgone need adds a care-gap hazard from its consequence. Quality scales case fatality and
-//!   complications by `kq x (reference - quality)`.
+//!   complications by `kq x (reference - quality)`. The consequences of undifferentiated emergency, admission
+//!   and surgery needs are scaled from in-hospital mortality by age (`general.rs`), so a forgone admission
+//!   costs a child far less than an 85-year-old. In an acute episode, care that is received but late can
+//!   raise the death probability at most by `health.general.delayed_care_max_relative_rise` times the
+//!   timely-care probability; only care that never arrives uses the untreated probability.
 //! * **Attribution**: every death hazard is stored as `(cf, forgone, delayed, quality)`, where `cf`
 //!   is the hazard the same person would have had if the care had been received in time
 //!   at reference quality. A death keeps the shares of its cause hazard that belong to each part,

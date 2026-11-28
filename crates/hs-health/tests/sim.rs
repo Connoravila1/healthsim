@@ -750,3 +750,163 @@ fn all_care_crude_rate_on_census_2019_mix_matches_nchs() {
     assert!((table_crude / 869.7 - 1.0).abs() < 0.01, "the data files imply {table_crude:.1}");
     assert!((crude / 869.7 - 1.0).abs() < 0.03, "{crude:.1} per 100k against 869.7");
 }
+
+/// Infant deaths per 1,000 births and by cause of a run, from the people created during it.
+fn infant_deaths(n: usize, months: u32, care: Care, seed: u64) -> (f64, f64, f64, f64) {
+    let mut prev: Vec<bool> = Vec::new();
+    let (mut py, mut deaths) = (0.0, 0.0);
+    let r = run_with(n, months, care, seed, "baseline_us", false, |r| {
+        let now = r.ctx.month;
+        prev.resize(r.people.len(), true);
+        for i in 0..r.people.len() {
+            let id = PersonId::from_idx(i);
+            if !prev[i] || r.people.age_years(id, now) >= 1 {
+                continue;
+            }
+            py += 1.0 / 12.0;
+            if !r.people.alive[i] {
+                deaths += 1.0;
+                prev[i] = false;
+            }
+        }
+    });
+    let st = r.hs.stats();
+    let births = st.births as f64;
+    eprintln!("{care:?}: {births} births, {deaths} infant deaths, {:.2} per 1000 births; neonatal-cause deaths {} (attributable {:.2}), infant person-years {py:.0}", deaths / births * 1e3, st.deaths_by_cause[Cause::Neonatal.idx()], st.attributable_by_cause[Cause::Neonatal.idx()]);
+    if std::env::var("SHOW").is_ok() {
+        for c in Cause::ALL {
+            let k = st.deaths_by_cause_band[c.idx()][0];
+            if k > 0 {
+                eprintln!("   infants, {}: {k} deaths = {:.2} per 1000 births (attributable {:.2})", c.label(), k as f64 / births * 1e3, st.attributable_by_cause[c.idx()]);
+            }
+        }
+    }
+    (births, deaths, st.deaths_by_cause[Cause::Neonatal.idx()] as f64, st.attributable_by_cause[Cause::Neonatal.idx()])
+}
+
+/// With all care received the model's infant mortality matches NCHS 2019 (5.58 per 1,000 births): the life
+/// table's q0 is already net of the NICU-treated causes, and care gaps add on top of it.
+#[test]
+fn all_care_infant_mortality_matches_nchs() {
+    let n = std::env::var("N").ok().and_then(|s| s.parse().ok()).unwrap_or(200_000);
+    if std::env::var("SHOW").is_ok() {
+        infant_deaths(n, 36, Care::None, 31);
+    }
+    let (births, deaths, _, attr) = infant_deaths(n, 36, Care::All, 31);
+    let rate = deaths / births * 1e3;
+    assert!(births > 4000.0, "{births} births");
+    assert!((4.4..=7.4).contains(&rate), "{rate:.2} infant deaths per 1,000 births against NCHS 5.58");
+    assert!(attr < 0.02 * deaths.max(1.0), "{attr} attributable of {deaths}");
+}
+
+/// Prints deaths by cause per 100k person-years for each sex in the 15-44 band of an all-care run (set `SHOW`).
+#[test]
+fn all_care_female_causes_report() {
+    if std::env::var("SHOW").is_err() {
+        return;
+    }
+    let (mut py, mut prev, mut exp) = ([[0.0f64; 2]; 3], Vec::<bool>::new(), [0.0f64; 2]);
+    let r = run_with(std::env::var("N").ok().and_then(|s| s.parse().ok()).unwrap_or(200_000), 36, Care::All, 11, "baseline_us", false, |r| {
+        let now = r.ctx.month;
+        prev.resize(r.people.len(), true);
+        for i in 0..r.people.len() {
+            let id = PersonId::from_idx(i);
+            let a = r.people.age_years(id, now);
+            if r.people.alive[i] && (15..45).contains(&a) {
+                let f = r.people.sex[i] == hs_core::people::Sex::Female;
+                py[0][f as usize] += 1.0 / 12.0;
+                exp[f as usize] += r.hs.params().mort.life_table_monthly(r.people.age_months(id, now).0, f) as f64;
+            }
+        }
+    });
+    let st = r.hs.stats();
+    eprintln!("life table 15-44: female {:.1} male {:.1} per 100k", exp[1] / py[0][1] * 1e5, exp[0] / py[0][0] * 1e5);
+    for c in Cause::ALL {
+        let (all, f) = (st.deaths_by_cause_band[c.idx()][2], st.deaths_by_cause_band_female[c.idx()][2]);
+        if all > 0 {
+            eprintln!("{:>20}: female {:>6.1}/100k male {:>6.1}/100k", c.label(), f as f64 / py[0][1] * 1e5, (all - f) as f64 / py[0][0] * 1e5);
+        }
+    }
+}
+
+/// All care except that a share `p` of the needs of `line` are forgone (decided per person and month, so persistent
+/// and random gaps both occur); returns deaths and attributable deaths by cause.
+fn run_missing(n: usize, months: u32, line: hs_core::care::ServiceLine, p: f64, seed: u64) -> hs_health::HealthStats {
+    use hs_core::care::{CareResult, ForgoneReason, HealthModel};
+    let ps = params();
+    let mut ctx = ctx_for(seed, "baseline_us", ps.clone());
+    let mut people = population(n, seed);
+    let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+    hs.on_start(&mut ctx, &mut people);
+    for m in 0..months {
+        let needs = hs.step_month(&mut ctx, &mut people);
+        let res: Vec<CareResult> = needs
+            .iter()
+            .map(|nd| {
+                let mut r = CareResult::forgone(nd, ForgoneReason::Unaffordable);
+                let h = (nd.person.0 as u64).wrapping_mul(0x9e3779b97f4a7c15) ^ (m as u64).wrapping_mul(0xbf58476d1ce4e5b9);
+                let u = ((h >> 11) as f64) / ((1u64 << 53) as f64);
+                if nd.service != line || u >= p {
+                    r.received = true;
+                    r.forgone_reason = None;
+                    r.quality = 0.8;
+                }
+                r
+            })
+            .collect();
+        hs.apply_results(&mut ctx, &mut people, &needs, &res);
+        ctx.advance();
+    }
+    hs.stats().clone()
+}
+
+/// Missing a share of dialysis months adds deaths in proportion; set `SHOW` to print the numbers.
+#[test]
+fn missed_dialysis_report() {
+    if std::env::var("SHOW").is_err() {
+        return;
+    }
+    let n: usize = std::env::var("N").ok().and_then(|s| s.parse().ok()).unwrap_or(300_000);
+    use hs_core::care::ServiceLine as S;
+    for (line, p) in [(S::Dialysis, 0.0), (S::Dialysis, 0.08), (S::PharmacySpecialty, 0.25), (S::Emergency, 0.1), (S::InpatientMedical, 0.1), (S::PrimaryCare, 0.25)] {
+        let st = run_missing(n, 24, line, p, 3);
+        let k = Cause::Kidney.idx();
+        eprintln!("{line:?} missed {p}: all deaths {} attributable {:.1} (care gap {:.1}); kidney deaths {} attributable {:.1}", st.deaths, st.attributable, st.attributable_by_cause[Cause::CareGap.idx()], st.deaths_by_cause[k], st.attributable_by_cause[k]);
+    }
+}
+
+/// Care that arrives months late is capped well short of no care: major-injury deaths attributable to the delay stay within
+/// `delayed_care_max_relative_rise` (1.0, a doubling) of the deaths with timely care, whereas missing the care is not capped that way.
+#[test]
+fn late_acute_care_cannot_more_than_double_injury_deaths() {
+    use hs_core::care::HealthModel;
+    let ps = params();
+    let go = |late: bool| {
+        let mut ctx = ctx_for(41, "baseline_us", ps.clone());
+        let mut people = population(150_000, 41);
+        let mut hs = hs_health::HealthSystem::new(&ps).unwrap();
+        hs.on_start(&mut ctx, &mut people);
+        for _ in 0..36 {
+            let needs = hs.step_month(&mut ctx, &mut people);
+            let res: Vec<_> = needs
+                .iter()
+                .map(|n| {
+                    let mut r = answer(Care::All, n);
+                    if late {
+                        r.delay_months = 6;
+                    }
+                    r
+                })
+                .collect();
+            hs.apply_results(&mut ctx, &mut people, &needs, &res);
+            ctx.advance();
+        }
+        hs.stats().clone()
+    };
+    let (timely, late) = (go(false), go(true));
+    let k = Cause::Injury.idx();
+    let (t, l) = (timely.deaths_by_cause[k] as f64, late.deaths_by_cause[k] as f64);
+    eprintln!("injury deaths: timely {t}, six months late {l} (attributable {:.1})", late.attributable_by_cause[k]);
+    assert!(late.attributable_by_cause[k] <= 1.3 * t + 5.0, "delay-attributable injury deaths {:.1} against {t} with timely care", late.attributable_by_cause[k]);
+    assert!(l >= t * 0.9, "late care is not better than timely care");
+}

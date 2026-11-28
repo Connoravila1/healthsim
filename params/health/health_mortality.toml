@@ -2034,13 +2034,13 @@ note = "Share of first-year deaths in the first month of life."
 
 [[param]]
 key = "health.mortality.modeled_share.female.a0"
-value = 0.33
-low = 0.08
-high = 0.58
+value = 0.53
+low = 0.35
+high = 0.7
 unit = "fraction"
-source = "Calibration: set so that an all-care run reproduces the life table"
+source = "Calibration: set so that an all-care run reproduces NCHS infant mortality (5.58 per 1,000 births, 2019); leading causes of infant death per NCHS Data Brief 2019: congenital malformations about 1.2, short gestation and low birth weight about 0.9, maternal complications, cord and placenta, sepsis and other perinatal causes about 0.9 per 1,000, sudden infant death and injury about 0.7"
 evidence = "estimated"
-note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+note = "Share of infant deaths that the newborn-care mechanism (preterm, congenital and term neonatal-care episodes, about 3 per 1,000 births with care) produces; the rest is background. It was 0.33 and left all-care infant mortality at about 7 per 1,000."
 
 [[param]]
 key = "health.mortality.modeled_share.female.a1"
@@ -2114,13 +2114,13 @@ note = "Share of life-table deaths at this age and sex that the explicit mechani
 
 [[param]]
 key = "health.mortality.modeled_share.male.a0"
-value = 0.33
-low = 0.08
-high = 0.58
+value = 0.53
+low = 0.35
+high = 0.7
 unit = "fraction"
-source = "Calibration: set so that an all-care run reproduces the life table"
+source = "Calibration: set so that an all-care run reproduces NCHS infant mortality (5.58 per 1,000 births, 2019); leading causes of infant death per NCHS Data Brief 2019: congenital malformations about 1.2, short gestation and low birth weight about 0.9, maternal complications, cord and placenta, sepsis and other perinatal causes about 0.9 per 1,000, sudden infant death and injury about 0.7"
 evidence = "estimated"
-note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+note = "Share of infant deaths that the newborn-care mechanism (preterm, congenital and term neonatal-care episodes, about 3 per 1,000 births with care) produces; the rest is background. It was 0.33 and left all-care infant mortality at about 7 per 1,000."
 
 [[param]]
 key = "health.mortality.modeled_share.male.a1"

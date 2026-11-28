@@ -34,6 +34,8 @@ pub struct GenParams {
     pub delay_horizon: [f32; 5],
     /// Share of the benefit of care that late care still delivers.
     pub delay_efficacy: f32,
+    /// Largest rise of an acute episode's death probability from late (but received) care, as a share of the timely-care probability.
+    pub delayed_max_rise: f32,
     /// Months a progression acceleration from a care failure lasts.
     pub accel_months: u8,
     /// Months a care-gap hazard lasts.
@@ -74,6 +76,7 @@ impl GenParams {
                 ld.f("health.general.delay_horizon_months.maintenance"),
             ],
             delay_efficacy: ld.f("health.general.delay_efficacy"),
+            delayed_max_rise: ld.f("health.general.delayed_care_max_relative_rise"),
             accel_months: ld.f("health.general.acceleration_months") as u8,
             gap_months: ld.f("health.general.gap_hazard_months") as u8,
             cost_mult_cap: ld.f("health.general.cost_multiplier_cap"),

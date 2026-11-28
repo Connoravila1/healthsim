@@ -14,7 +14,7 @@
 //! abdominal surgery), and the outcome of a received need is neutral.
 
 use crate::common::*;
-use crate::curves::{Loader, SexCurve, prob};
+use crate::curves::{AgeCurve, Loader, SexCurve, prob};
 use crate::draws::Draws;
 use crate::params::{Args, Params};
 use hs_core::care::{ServiceLine as S, Urgency as U};
@@ -46,12 +46,16 @@ pub struct GeneralCare {
     pub surgery_days: f32,
     /// Bed-days of a medical admission.
     pub admission_days: f32,
-    /// Death probability (12 months) if the emergency visit is forgone.
-    pub ed_forgone_mortality: f32,
-    /// ... if the admission is forgone.
-    pub admission_forgone_mortality: f32,
-    /// ... if the inpatient surgery is forgone.
-    pub surgery_forgone_mortality: f32,
+    /// In-hospital death probability of a medical admission with care, by age.
+    pub hospital_mortality: AgeCurve,
+    /// Death probability of a needed admission that is not received, as a multiple of `hospital_mortality`.
+    pub forgone_rr: f32,
+    /// Share of emergency visits that would end in a hospital stay.
+    pub ed_admit_share: f32,
+    /// Death probability of an inpatient surgery relative to a medical admission.
+    pub surgery_rel: f32,
+    /// Death probability of going without a specialty drug, relative to a forgone admission.
+    pub specialty_rel: f32,
     /// ... if the work-up is forgone.
     pub workup_forgone_mortality: f32,
 }
@@ -74,11 +78,28 @@ impl GeneralCare {
             workup_lab: f("workup_lab_share"),
             surgery_days: f("inpatient_surgery_days"),
             admission_days: f("medical_admission_days"),
-            ed_forgone_mortality: f("emergency_forgone_mortality"),
-            admission_forgone_mortality: f("admission_forgone_mortality"),
-            surgery_forgone_mortality: f("surgery_forgone_mortality"),
+            hospital_mortality: ld.curve("health.general_care.hospital_mortality", 1.0),
+            forgone_rr: f("forgone_mortality_rr"),
+            ed_admit_share: f("emergency_admit_share"),
+            surgery_rel: f("surgery_mortality_rel"),
+            specialty_rel: f("specialty_drug_forgone_rel"),
             workup_forgone_mortality: f("workup_forgone_mortality"),
         }
+    }
+}
+
+impl GeneralCare {
+    /// Death probability (12 months) if a needed admission at this age is forgone.
+    pub fn admission_forgone_mortality(&self, age: u32) -> f32 {
+        (self.hospital_mortality.at(age) * self.forgone_rr).min(0.5)
+    }
+    /// ... if an emergency visit for an undifferentiated problem is forgone (only the visits that would end in a stay are dangerous).
+    pub fn ed_forgone_mortality(&self, age: u32) -> f32 {
+        self.admission_forgone_mortality(age) * self.ed_admit_share
+    }
+    /// ... if an inpatient surgery is forgone.
+    pub fn surgery_forgone_mortality(&self, age: u32) -> f32 {
+        self.admission_forgone_mortality(age) * self.surgery_rel
     }
 }
 
@@ -92,17 +113,17 @@ impl Params {
         let seek = 0.6 + 0.8 * a.who.care_seeking;
         if d.u(0) < prob(g.ed.at(age, female)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
-            a.e.need(a.who, now, ep, code::GENERAL_ED, S::Emergency, U::Emergent, 1.0, false, 0, cons(g.ed_forgone_mortality, 0.001, 0.0, 1.2));
+            a.e.need(a.who, now, ep, code::GENERAL_ED, S::Emergency, U::Emergent, 1.0, false, 0, cons(g.ed_forgone_mortality(age), 0.001, 0.0, 1.2));
         }
         if d.u(1) < prob(g.admission.at(age, female)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
-            a.e.need(a.who, now, ep, code::GENERAL_ADMISSION, S::InpatientMedical, U::Urgent, g.admission_days, false, 0, cons(g.admission_forgone_mortality, 0.01, 0.0, 2.0));
+            a.e.need(a.who, now, ep, code::GENERAL_ADMISSION, S::InpatientMedical, U::Urgent, g.admission_days, false, 0, cons(g.admission_forgone_mortality(age), 0.01, 0.0, 2.0));
         }
         // Specialty drugs for conditions that are not modelled (a stable subset of people, one fill a month).
         let mut pd = Draws::population(a.clk, a.who.id, salt::GENERAL);
         if pd.u(700) < g.specialty_users.at(age, female) as f64 {
             let ep = a.ph.new_episode(a.who.id);
-            a.e.need(a.who, now, ep, code::GENERAL_SPECIALTY_RX, S::PharmacySpecialty, U::Maintenance, 1.0, false, 1, cons(0.02, 0.01, 0.3, 1.5));
+            a.e.need(a.who, now, ep, code::GENERAL_SPECIALTY_RX, S::PharmacySpecialty, U::Maintenance, 1.0, false, 1, cons(g.admission_forgone_mortality(age) * g.specialty_rel, 0.01, 0.3, 1.5));
         }
         if d.u(8) < prob(g.acute_rx.at(age, female)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
@@ -113,13 +134,13 @@ impl Params {
         }
         if d.u(2) < prob(g.inpatient_surgery.at(age, female) * seek) as f64 {
             let ep = a.ph.new_episode(a.who.id);
-            let c = cons(g.surgery_forgone_mortality, 0.01, 0.2, 1.5);
+            let c = cons(g.surgery_forgone_mortality(age), 0.01, 0.2, 1.5);
             a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::SpecialistVisit, U::Scheduled, 1.0, true, 2, c);
             a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::InpatientSurgical, U::Scheduled, g.surgery_days, true, 2, c);
         }
         if d.u(3) < prob(g.outpatient_surgery.at(age, female) * seek) as f64 {
             let ep = a.ph.new_episode(a.who.id);
-            let c = cons(g.surgery_forgone_mortality * 0.1, 0.01, 0.2, 1.3);
+            let c = cons(g.surgery_forgone_mortality(age) * 0.1, 0.01, 0.2, 1.3);
             a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::OutpatientSurgery, U::Scheduled, 1.0, true, 3, c);
         }
         if d.u(4) < prob(g.workup.at(age, female) * seek) as f64 {
@@ -134,5 +155,27 @@ impl Params {
                 a.e.need(a.who, now, ep, code::GENERAL_WORKUP, S::Lab, U::Scheduled, 1.0, true, 1, c);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::HealthSystem;
+
+    #[test]
+    fn forgone_general_care_is_bounded_by_age_and_evidence() {
+        let hs = HealthSystem::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../params/health")).expect("builds");
+        let g = &hs.params().general_care;
+        // A child's or young adult's forgone admission adds well under 2%, an 85-year-old's under 15%.
+        assert!(g.admission_forgone_mortality(5) < 0.01, "child {}", g.admission_forgone_mortality(5));
+        assert!(g.admission_forgone_mortality(30) < 0.02, "adult {}", g.admission_forgone_mortality(30));
+        assert!(g.admission_forgone_mortality(85) < 0.15, "old {}", g.admission_forgone_mortality(85));
+        // Risk rises with age, and an undifferentiated emergency visit or surgery is always less dangerous to forgo than an admission.
+        for age in (0..100).step_by(5) {
+            let adm = g.admission_forgone_mortality(age);
+            assert!(g.ed_forgone_mortality(age) < adm && g.surgery_forgone_mortality(age) < adm, "age {age}");
+            assert!(g.admission_forgone_mortality(age + 1) >= g.admission_forgone_mortality(age) * 0.7, "roughly monotone at {age}");
+        }
+        assert!(g.admission_forgone_mortality(80) > 3.0 * g.admission_forgone_mortality(25));
     }
 }

@@ -60,10 +60,16 @@ pub struct HealthStats {
     pub deaths_by_cause: [u64; N_CAUSE],
     /// Deaths by [`Cause::idx`] and age band (`[0,1,15,45,65,85]`, see [`crate::mortality::SHARE_BANDS`]).
     pub deaths_by_cause_band: [[u64; 6]; N_CAUSE],
+    /// ... of women only, same layout.
+    pub deaths_by_cause_band_female: [[u64; 6]; N_CAUSE],
     /// Expected deaths attributable to care failure.
     pub attributable: f64,
     /// ... by [`Cause::idx`].
     pub attributable_by_cause: [f64; N_CAUSE],
+    /// ... by [`Cause::idx`] as `[forgone, delayed, low quality]`.
+    pub attrib_split_by_cause: [[f64; 3]; N_CAUSE],
+    /// Kidney-cause deaths by the person's state at death: `[CKD, dialysis, transplanted, none]`, with their attributable shares.
+    pub kidney_deaths_by_state: [(u64, f64); 4],
     /// ... forgone care.
     pub attrib_forgone: f64,
     /// ... delayed care.
@@ -263,8 +269,21 @@ impl HealthSystem {
             st.deaths_by_cause[d.cause.idx()] += 1;
             let band = crate::mortality::SHARE_BANDS.iter().rposition(|&a| a <= age).unwrap_or(0);
             st.deaths_by_cause_band[d.cause.idx()][band.min(5)] += 1;
+            if female {
+                st.deaths_by_cause_band_female[d.cause.idx()][band.min(5)] += 1;
+            }
             st.attributable += attrib;
             st.attributable_by_cause[d.cause.idx()] += attrib;
+            if d.cause == Cause::Kidney {
+                let ph = &self.store[i];
+                let k = if ph.c[Cond::Esrd.idx()].has() { 1 + (ph.c[Cond::Esrd.idx()].stage == 2) as usize } else if ph.c[Cond::Ckd.idx()].has() { 0 } else { 3 };
+                st.kidney_deaths_by_state[k].0 += 1;
+                st.kidney_deaths_by_state[k].1 += attrib;
+            }
+            let sp = &mut st.attrib_split_by_cause[d.cause.idx()];
+            sp[0] += d.forgone as f64;
+            sp[1] += d.delayed as f64;
+            sp[2] += d.quality as f64;
             st.attrib_forgone += d.forgone as f64;
             st.attrib_delayed += d.delayed as f64;
             st.attrib_quality += d.quality as f64;

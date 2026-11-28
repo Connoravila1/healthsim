@@ -83,6 +83,16 @@ evidence = "assumption"
 note = "How long progression stays accelerated after a care failure."
 
 [[param]]
+key = "health.general.delayed_care_max_relative_rise"
+value = 1.0
+low = 0.5
+high = 3.0
+unit = "ratio"
+source = "Time-to-treatment evidence is per hour or per day, never per month: door-to-balloon delay raises one-year death after myocardial infarction by about 7.5% per 30 minutes (De Luca 2004 Circulation); each hour to antibiotics in septic shock lowers survival by about 8% (Kumar 2006 Crit Care Med); trauma-centre against other care lowers death by 20-25% (MacKenzie 2006 NEJM). Bounded here at a doubling."
+evidence = "assumption"
+note = "Largest rise in an acute episode's death probability when the care is received but late, as a multiple of the probability with timely care (1 means at most double). Care that is never received (the forgone part) is not capped, and still uses the untreated probability. Before this bound a delay of one month on an emergent need counted as no care at all, which gave eight-fold rises for a late trauma admission."
+
+[[param]]
 key = "health.general.gap_hazard_months"
 value = 6.0
 low = 3

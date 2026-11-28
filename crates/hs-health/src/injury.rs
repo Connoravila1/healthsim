@@ -39,6 +39,8 @@ pub struct InjuryParams {
     pub major_cf_t: AgeCurve,
     /// ... without care.
     pub major_cf_u: AgeCurve,
+    /// Multipliers of the major-injury death probabilities for women and men under 45 (fading to 1 at 65).
+    pub major_cf_sex: [f32; 2],
     /// Quality sensitivity.
     pub major_kq: f32,
     /// Inpatient days (surgery included) of a major injury.
@@ -71,6 +73,7 @@ impl InjuryParams {
             hip_share_old: ld.f("health.injury.hip_fracture_share_65plus"),
             major_cf_t: ld.curve("health.injury.major_case_fatality_treated", 1.0),
             major_cf_u: ld.curve("health.injury.major_case_fatality_untreated", 1.0),
+            major_cf_sex: [ld.f("health.injury.major_case_fatality_female_mult"), ld.f("health.injury.major_case_fatality_male_mult")],
             major_kq: ld.f("health.injury.major_quality_sensitivity"),
             major_days: ld.f("health.injury.major_inpatient_days"),
             hip_days: ld.f("health.injury.hip_inpatient_days"),
@@ -114,8 +117,10 @@ impl Params {
         if d.u(2) < prob(i.major.at(a.who.age, a.who.female) * m) as f64 {
             let hip = a.who.age >= 65 && d.u(5) < i.hip_share_old as f64;
             let fr = 1.0 + self.cvd.frail_cf * a.ph.frailty;
-            let p_t = (i.major_cf_t.at(a.who.age) * fr).min(0.9);
-            let p_u = i.major_cf_u.at(a.who.age).max(p_t);
+            let fade = ((65.0 - a.who.age as f32) / 20.0).clamp(0.0, 1.0);
+            let sm = 1.0 + (i.major_cf_sex[!a.who.female as usize] - 1.0) * fade;
+            let p_t = (i.major_cf_t.at(a.who.age) * fr * sm).min(0.9);
+            let p_u = (i.major_cf_u.at(a.who.age) * sm).min(0.95).max(p_t);
             let days = if hip { i.hip_days } else { i.major_days };
             let lines = [
                 Line::emergent(S::Emergency, 1.0, sh.w_emergency),

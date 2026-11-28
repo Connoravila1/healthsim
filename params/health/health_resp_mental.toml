@@ -336,6 +336,16 @@ source = "none; guess"
 evidence = "assumption"
 
 [[param]]
+key = "health.respiratory.moderate_case_fatality_age_exponent"
+value = 2.0
+low = 0.5
+high = 3.0
+unit = "exponent"
+source = "none; guess, shaped by CDC WONDER: asthma and COPD deaths are concentrated at older ages (asthma about 0.2 per 100,000 under 35 against 1.5 at 65 and over)"
+evidence = "assumption"
+note = "The moderate-exacerbation death probabilities apply in full from age 65 and fall as (age/65)^e below it (floor 5%), so young asthma and COPD patients carry far less than the old."
+
+[[param]]
 key = "health.respiratory.moderate_case_fatality_untreated"
 value = 0.003
 low = 0.0005

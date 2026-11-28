@@ -50,6 +50,8 @@ pub struct RespParams {
     pub moderate_cf_t: f32,
     /// ... without care.
     pub moderate_cf_u: f32,
+    /// Exponent of the age ramp of the moderate-exacerbation death probabilities (full value from 65).
+    pub moderate_age_exp: f32,
 }
 
 impl RespParams {
@@ -73,6 +75,7 @@ impl RespParams {
             asthma_days: ld.f("health.asthma.severe_inpatient_days"),
             moderate_cf_t: ld.f("health.respiratory.moderate_case_fatality_treated"),
             moderate_cf_u: ld.f("health.respiratory.moderate_case_fatality_untreated"),
+            moderate_age_exp: ld.f("health.respiratory.moderate_case_fatality_age_exponent"),
         }
     }
 }
@@ -133,7 +136,8 @@ impl Params {
             Line::new(S::UrgentCare, 1.0, U::Urgent, 0.8, 0),
             Line::new(S::PharmacyGeneric, 0.5, U::Urgent, 0.2, 0),
         ];
-        self.emit_episode(a, c, &lines, r.moderate_cf_t, r.moderate_cf_u, 0, 0.01, 1.3, (work, 0.3));
+        let ramp = (a.who.age as f32 / 65.0).powf(r.moderate_age_exp).clamp(0.05, 1.0);
+        self.emit_episode(a, c, &lines, r.moderate_cf_t * ramp, r.moderate_cf_u * ramp, 0, 0.01, 1.3, (work, 0.3));
     }
 
     /// Cause and quality sensitivity of the acute codes of this module.

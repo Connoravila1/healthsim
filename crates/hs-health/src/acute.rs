@@ -9,7 +9,7 @@
 //! need carries a share of `p_u - p_t` as its `consequence_if_forgone`.
 //! In `apply_results` the death probability is
 //!
-//! `p = p_t + sum(forgone needs' shares) + sum(late needs' shares x delay fraction) + p_t x kq x (q_ref - q)`
+//! `p = p_t + sum(forgone needs' shares) + min(sum(late needs' shares x delay fraction), p_t x delayed_max_rise) + p_t x kq x (q_ref - q)`
 //!
 //! and the outcome is decided by comparing `p` with the uniform drawn from
 //! the `Health` stream keyed by (person, month, outcome salt), which is the same
@@ -153,6 +153,8 @@ impl Params {
                 qw += w;
             }
         }
+        // Care that arrives late is still care: it cannot take the episode further than `delayed_max_rise` above the timely-care risk (no care at all is the forgone part).
+        let delayed = delayed.min(rec.p_t * self.gp.delayed_max_rise);
         let quality_part = if any && qw > 0.0 { rec.p_t * kq * (self.risk.rf.q_ref - qsum / qw) } else { 0.0 };
         let p = (rec.p_t + forgone + delayed + quality_part).clamp(0.0, 0.995);
         let mut d = Draws::new(clk, id, salt::OUTCOME);

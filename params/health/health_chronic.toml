@@ -2815,6 +2815,16 @@ evidence = "estimated"
 note = "Death hazard of the condition itself (events modelled separately are not included)."
 
 [[param]]
+key = "health.esrd.excess_mortality_age_exponent"
+value = 0.8
+low = 0.3
+high = 1.2
+unit = "exponent"
+source = "USRDS Annual Data Report 2020, adjusted mortality of dialysis patients by age: about 70 per 1,000 patient-years at 22-44, 130 at 45-64, 170 at 65-74"
+evidence = "estimated"
+note = "Excess hazard scales with (age/70)^e (age floored at 30), so that the absolute excess rises with age as in registry data."
+
+[[param]]
 key = "health.esrd.excess_mortality_untreated_mult"
 value = 20.0
 low = 10.0
@@ -4563,6 +4573,16 @@ unit = "annual death hazard when controlled"
 source = "Excess mortality from cohort/registry studies, rounded"
 evidence = "estimated"
 note = "Death hazard of the condition itself (events modelled separately are not included)."
+
+[[param]]
+key = "health.smi.excess_mortality_age_exponent"
+value = 1.5
+low = 0.5
+high = 2.5
+unit = "exponent"
+source = "Walker 2015 JAMA Psychiatry: mortality ratio about 2.2 across serious mental illness, the absolute excess scaling with the age-specific population death rate (about 3 times higher at 70 than at 30 in the NCHS life table); a flat 0.0045 gave young women excess deaths several times the ratio implies"
+evidence = "estimated"
+note = "Excess hazard scales with (age/70)^e (age floored at 30), so that the absolute excess rises with age as in registry data."
 
 [[param]]
 key = "health.smi.excess_mortality_untreated_mult"

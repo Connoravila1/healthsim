@@ -379,6 +379,26 @@ source = "HCUP hip fracture shares, rounded"
 evidence = "estimated"
 
 [[param]]
+key = "health.injury.major_case_fatality_female_mult"
+value = 0.65
+low = 0.4
+high = 1.0
+unit = "multiplier"
+source = "CDC WONDER 2019: unintentional-injury death rates at 15-44 (excluding poisoning) about 9 per 100,000 for women and 31 for men, while hospitalised-injury rates differ much less by sex (HCUP)"
+evidence = "estimated"
+note = "Multiplier of the major-injury death probabilities (with and without care) for under-45s, fading linearly to 1 at 65. Men's injuries are more often severe (vehicle, firearm, falls from height), so the death rate differs by sex far more than the incidence does."
+
+[[param]]
+key = "health.injury.major_case_fatality_male_mult"
+value = 1.35
+low = 1.0
+high = 1.8
+unit = "multiplier"
+source = "CDC WONDER 2019: unintentional-injury death rates at 15-44 (excluding poisoning) about 9 per 100,000 for women and 31 for men, while hospitalised-injury rates differ much less by sex (HCUP)"
+evidence = "estimated"
+note = "Multiplier of the major-injury death probabilities (with and without care) for under-45s, fading linearly to 1 at 65. Men's injuries are more often severe (vehicle, firearm, falls from height), so the death rate differs by sex far more than the incidence does."
+
+[[param]]
 key = "health.injury.major_case_fatality_treated.a0"
 value = 0.02
 low = 0.014
