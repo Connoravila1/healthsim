@@ -2,6 +2,7 @@
 
 pub mod assumptions;
 pub mod compare;
+pub mod compare_charts;
 pub mod explore;
 pub mod left_behind;
 pub mod lives;
