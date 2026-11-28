@@ -2,19 +2,34 @@
 //!
 //! # Method
 //!
-//! Employed workers (not self-employed) are grouped by industry and ownership sector (private,
-//! public, nonprofit). Each worker draws a firm-size band with probability proportional to the
-//! SUSB employment share of that band, tilted by the industry's large-firm tilt (private and
-//! nonprofit) or by the government size mix. Within a group and band, firms are carved off one
-//! at a time with sizes from a bounded power law whose exponent is fitted to the mean firm size of
-//! the band, so that the firm-size distribution of **employment** (most workers at large firms)
-//! and of **firms** (most firms small) both come out right. Micro, small and mid firms are local
-//! (workers from one region); large and jumbo firms draw workers from every region. Each
-//! self-employed worker forms a one-person firm (see [`crate::synth::Synthesized::sole_proprietor`]).
+//! Each [`Employer`] is an *agent* standing for one real firm, or for a group of real firms of the
+//! same industry, sector and size band (see "Sampled workers and true size" below). Employed
+//! workers (not self-employed) are grouped by industry and ownership sector (private, public,
+//! nonprofit). Each worker draws a firm-size band with probability proportional to the SUSB
+//! employment share of that band, tilted by the industry's large-firm tilt (private and nonprofit)
+//! or by the government size mix, so the size distribution of **employment** matches SUSB at any
+//! sample size. The size of the worker's real firm is then drawn from the size-biased version of
+//! the band's bounded power law (the exponent is fitted to the mean firm size of the band, so the
+//! firm-count distribution is right too).
 //!
-//! Leftover workers that cannot fill a firm of the band's minimum size join the last firm carved,
-//! so every worker has an employer; at small population sizes this can shift a few firms into a
-//! lower band (bands are always recomputed from the actual headcount).
+//! # Sampled workers and true size
+//!
+//! A sample of 20,000 people holds a handful of the workers of any large real firm. So:
+//!
+//! * `Employer::workforce.headcount` and `Employer::size_band` hold the **true size** of the real
+//!   firm the agent represents. Firm decisions (offer, self-funding, ERISA, COBRA, rating) must use
+//!   these two fields. Revenue, payroll and the full/part-time split are scaled to the true size.
+//! * The number of sampled workers attached to the agent is the count of people whose
+//!   `EmploymentStatus::Employed { employer }` points at it; [`Synthesized::sampled`](crate::Synthesized::sampled)
+//!   and [`LifeCourse::sampled_headcount`](crate::LifeCourse::sampled_headcount) report it. Age mix, risk and
+//!   median wage describe the sampled workers (shares and medians do not need scaling).
+//! * Micro, small and mid firms (under 200 workers) are one agent per sampled worker (a sampled
+//!   worker's coworkers are almost never also sampled). Large and jumbo firms are grouped: the
+//!   sampled workers of one industry, sector and band share agents of up to
+//!   `population.firm.max_sampled_per_agent` workers, and the agent's true size is drawn by a
+//!   low-discrepancy sequence from the size-biased distribution, so the mean true size of a worker's
+//!   employer is stable across sample sizes. Each self-employed worker forms a one-person firm (see
+//!   [`crate::synth::Synthesized::sole_proprietor`]).
 //!
 //! Employers are returned with `Funding::None` and an empty plan menu; benefits are the
 //! coverage crate's decision. A few dormant slots (headcount 0) are appended for firm births.
@@ -22,7 +37,7 @@
 use crate::config::PopParams;
 use crate::regions::RegionProfile;
 use crate::synth::{Builder, NO_IND, PERIOD_EMP};
-use crate::util::{bounded_power_law, pick};
+use crate::util::{bounded_power_law_at, pick};
 use hs_core::employer::{Employer, EmployerObjectives, Industry, Sector, SizeBand, WorkforceStats};
 use hs_core::ids::{EmployerId, RegionId};
 use hs_core::metrics::AgeBand;
@@ -48,6 +63,8 @@ fn sector_of(i: u8) -> Sector {
 }
 
 const BAND_MIN: [usize; 5] = [1, 10, 50, 200, 1000];
+/// Golden-ratio conjugate: step of the Kronecker sequence that stratifies true sizes of grouped agents.
+const PHI: f64 = 0.618_033_988_749_894_9;
 
 /// Fill an employer's union share, finances, labour-market position and objectives from the
 /// industry, sector and size. `premium` is the firm's log wage premium over the market; `payroll`
@@ -97,36 +114,21 @@ pub(crate) fn fill_employer(rng: &mut StreamRng, cfg: &PopParams, e: &mut Employ
     };
 }
 
-fn carve(len: usize, band: usize, cfg: &PopParams, rng: &mut StreamRng) -> Vec<(usize, usize)> {
-    let lo = BAND_MIN[band];
-    let hi = if band == 4 { cfg.firm.jumbo_max } else { BAND_MIN[band + 1] as f64 };
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < len {
-        let rem = len - i;
-        let size = (bounded_power_law(rng, cfg.firm.size_exponent[band], lo as f64, hi).floor() as usize).max(lo);
-        let mut take = size.min(rem);
-        if rem - take > 0 && rem - take < lo {
-            take = rem;
-        }
-        out.push((i, i + take));
-        i += take;
-    }
-    out
-}
-
 struct Ctx<'a> {
     cfg: &'a PopParams,
     seeds: &'a RunSeeds,
     nreg: usize,
 }
 
-/// Create one employer from its workers: applies the firm wage premium, sets employment and union
-/// membership of the workers, and fills the employer's attributes.
-fn make_firm(b: &mut Builder, cx: &Ctx, employers: &mut Vec<Employer>, ind: usize, sec: u8, pids: &[u32], sole: bool) {
+/// Create one employer agent from its sampled workers: applies the firm wage premium, sets
+/// employment and union membership of the workers, and fills the employer's attributes.
+/// `true_size` is the size of the real firm the agent stands for (at least the sample).
+#[allow(clippy::too_many_arguments)]
+fn make_firm(b: &mut Builder, cx: &Ctx, employers: &mut Vec<Employer>, ind: usize, sec: u8, pids: &[u32], true_size: u32, sole: bool) {
     let id = EmployerId::from_idx(employers.len());
     let mut rng = cx.seeds.stream(StreamKind::Population, id.raw(), PERIOD_EMP, 3);
-    let band = SizeBand::of(pids.len() as u32).index();
+    let true_size = true_size.max(pids.len() as u32);
+    let band = SizeBand::of(true_size).index();
     let premium = if sole { 0.0 } else { cx.cfg.firm.wage_premium_size[band] + cx.cfg.firm.wage_premium_sd * sample::standard_normal(&mut rng) };
     let factor = premium.exp();
     let mut seen = vec![false; cx.nreg];
@@ -141,8 +143,10 @@ fn make_firm(b: &mut Builder, cx: &Ctx, employers: &mut Vec<Employer>, ind: usiz
         payroll += new;
         seen[b.people.region[i].idx()] = true;
     }
+    // The real firm's wage bill: the sampled wages scaled up to its true size.
+    let payroll = payroll.mul_f64(true_size as f64 / pids.len().max(1) as f64);
     let first = seen.iter().position(|s| *s).unwrap_or(0);
-    let stats = WorkforceStats { headcount: pids.len() as u32, ..WorkforceStats::default() };
+    let stats = WorkforceStats { headcount: true_size, ..WorkforceStats::default() };
     let mut e = Employer::new(id, Industry(ind as u8), sector_of(sec), RegionId(first as u8), stats);
     e.regions = seen.iter().enumerate().filter(|(_, s)| **s).map(|(r, _)| RegionId(r as u8)).take(20).collect();
     fill_employer(&mut rng, cx.cfg, &mut e, premium, payroll);
@@ -156,8 +160,14 @@ fn make_firm(b: &mut Builder, cx: &Ctx, employers: &mut Vec<Employer>, ind: usiz
     employers.push(e);
 }
 
-/// Pass 2: assign every worker to an employer. Returns the employers (including dormant slots) and
-/// the sole-proprietor flags.
+/// Upper end (exclusive) of a size band, in workers.
+fn band_hi(band: usize, cfg: &PopParams) -> f64 {
+    if band == 4 { cfg.firm.jumbo_max } else { BAND_MIN[band + 1] as f64 }
+}
+
+/// Pass 2: assign every worker to an employer agent. Returns the employers (including dormant
+/// slots) and the sole-proprietor flags. Headcounts and size bands hold true firm sizes; the sampled
+/// counts are recovered by [`refresh_scaled`] in the caller.
 pub(crate) fn assign_employers(b: &mut Builder, cfg: &PopParams, regions: &[RegionProfile], seeds: &RunSeeds) -> (Vec<Employer>, Vec<bool>) {
     let cx = Ctx { cfg, seeds, nreg: regions.len() };
     let n = b.people.len();
@@ -178,10 +188,14 @@ pub(crate) fn assign_employers(b: &mut Builder, cfg: &PopParams, regions: &[Regi
     }
     for &p in &owners {
         let ind = b.industry[p as usize] as usize;
-        make_firm(b, &cx, &mut employers, ind, 0, &[p], true);
+        make_firm(b, &cx, &mut employers, ind, 0, &[p], 1, true);
         sole.push(true);
     }
     let hash = |pid: u32| hash_combine(seeds.world, pid as u64 | 0x6a6f_6200_0000_0000);
+    let max_agent = cfg.firm.max_sampled_per_agent.max(1.0) as usize;
+    // Running index of grouped agents per band: the Kronecker sequence is indexed by it.
+    let mut counter = [0u64; 5];
+    let phase = sample::uniform(&mut seeds.stream(StreamKind::Population, 0, PERIOD_EMP, 7));
     for ind in 0..Industry::COUNT as usize {
         for sec in 0..3u8 {
             let g = &groups[ind * 3 + sec as usize];
@@ -197,45 +211,36 @@ pub(crate) fn assign_employers(b: &mut Builder, cfg: &PopParams, regions: &[Regi
             let mut pools: [Vec<u32>; 5] = Default::default();
             for &p in g {
                 let mut r = seeds.stream(StreamKind::Population, p as u64, PERIOD_EMP, 1);
-                pools[pick(&mut r, &weights)].push(p);
+                let band = pick(&mut r, &weights);
+                if band <= 2 {
+                    // One agent per sampled worker, at the size of the worker's real firm: a draw
+                    // from the size-biased density (exponent a - 1).
+                    let mut rs = seeds.stream(StreamKind::Population, p as u64, PERIOD_EMP, 5);
+                    let u = sample::uniform(&mut rs);
+                    let hi = band_hi(band, cfg);
+                    let s = bounded_power_law_at(u, cfg.firm.size_exponent[band] - 1.0, BAND_MIN[band] as f64, hi).floor();
+                    let s = (s as u32).clamp(BAND_MIN[band] as u32, hi as u32 - 1);
+                    make_firm(b, &cx, &mut employers, ind, sec, &[p], s, false);
+                    sole.push(false);
+                } else {
+                    pools[band].push(p);
+                }
             }
-            for (band, pool) in pools.iter_mut().enumerate() {
+            for band in 3..5 {
+                let pool = &mut pools[band];
                 if pool.is_empty() {
                     continue;
                 }
-                let local = band <= 2;
-                let people: &People = &b.people;
-                if local {
-                    pool.sort_by_key(|&p| (people.region[p as usize], hash(p)));
-                } else {
-                    pool.sort_by_key(|&p| hash(p));
-                }
-                let key = ((ind * 3 + sec as usize) * 8 + band) as u64 | (1 << 40);
-                let mut rng = seeds.stream(StreamKind::Population, key, PERIOD_EMP, 2);
-                // Runs: one per region for local bands, one in total otherwise. A regional run too
-                // small to hold one firm of the band spills into a pooled run (a multi-region firm).
-                let mut spill: Vec<u32> = Vec::new();
-                let mut start = 0;
-                while start < pool.len() {
-                    let mut end = pool.len();
-                    if local {
-                        let r0 = b.people.region[pool[start] as usize];
-                        end = start + pool[start..].partition_point(|&p| b.people.region[p as usize] == r0);
-                    }
-                    let run: Vec<u32> = pool[start..end].to_vec();
-                    start = end;
-                    if local && run.len() < BAND_MIN[band] {
-                        spill.extend(run);
-                        continue;
-                    }
-                    for (s, e) in carve(run.len(), band, cfg, &mut rng) {
-                        make_firm(b, &cx, &mut employers, ind, sec, &run[s..e], false);
-                        sole.push(false);
-                    }
-                }
-                spill.sort_by_key(|&p| hash(p));
-                for (s, e) in carve(spill.len(), band, cfg, &mut rng) {
-                    make_firm(b, &cx, &mut employers, ind, sec, &spill[s..e], false);
+                pool.sort_by_key(|&p| hash(p));
+                let k = pool.len().div_ceil(max_agent);
+                let hi = band_hi(band, cfg);
+                for j in 0..k {
+                    let (s0, e0) = (pool.len() * j / k, pool.len() * (j + 1) / k);
+                    let u = (phase + counter[band] as f64 * PHI).fract();
+                    counter[band] += 1;
+                    let size = bounded_power_law_at(u, cfg.firm.size_exponent[band] - 1.0, BAND_MIN[band] as f64, hi).round() as u32;
+                    let size = size.clamp(BAND_MIN[band] as u32, hi as u32 - 1);
+                    make_firm(b, &cx, &mut employers, ind, sec, &pool[s0..e0], size, false);
                     sole.push(false);
                 }
             }
@@ -251,25 +256,33 @@ pub(crate) fn assign_employers(b: &mut Builder, cfg: &PopParams, regions: &[Regi
         employers.push(Employer::new(id, Industry(ind as u8), Sector::Private, reg, WorkforceStats::default()));
         sole.push(false);
     }
-    refresh_workforce_stats(&b.people, &mut employers, Month::ZERO, cfg.firm.ft_threshold);
     (employers, sole)
 }
 
 /// Recompute every employer's [`WorkforceStats`] (headcount, full/part-time split, median wage,
-/// wage dispersion, age mix, mean risk score) and size band from the people store. O(people) plus a
+/// wage dispersion, age mix, mean risk score) and size band from the people store, treating the
+/// sampled workers as the whole firm (headcount = number of people attached). O(people) plus a
 /// partial sort of each employer's wages. `ft_threshold` is the weekly hours at or above which a
-/// worker counts as full-time.
+/// worker counts as full-time. A synthesized world represents real firms at their true size; use
+/// [`refresh_scaled`] (or [`crate::LifeCourse`], which does) to keep that.
 pub fn refresh_workforce_stats(people: &People, employers: &mut [Employer], now: Month, ft_threshold: u8) {
-    refresh(people, employers, now, ft_threshold, true);
+    refresh(people, employers, now, ft_threshold, true, None);
 }
 
 /// As [`refresh_workforce_stats`] but only the cheap counts (headcount, full/part-time, age mix,
 /// risk score); median wage and dispersion are left as they were.
 pub fn refresh_workforce_counts(people: &People, employers: &mut [Employer], now: Month, ft_threshold: u8) {
-    refresh(people, employers, now, ft_threshold, false);
+    refresh(people, employers, now, ft_threshold, false, None);
 }
 
-fn refresh(people: &People, employers: &mut [Employer], now: Month, ft_threshold: u8, wages: bool) {
+/// As [`refresh_workforce_stats`] (with `wages`) or [`refresh_workforce_counts`], but every
+/// employer's `headcount` is set to `true_size(index, sampled_count)`, the size of the real firm it
+/// stands for, and the full/part-time split is scaled to it. Returns the sampled counts.
+pub fn refresh_scaled(people: &People, employers: &mut [Employer], now: Month, ft_threshold: u8, wages: bool, true_size: &dyn Fn(usize, u32) -> u32) -> Vec<u32> {
+    refresh(people, employers, now, ft_threshold, wages, Some(true_size))
+}
+
+fn refresh(people: &People, employers: &mut [Employer], now: Month, ft_threshold: u8, wages: bool, rep: Option<&dyn Fn(usize, u32) -> u32>) -> Vec<u32> {
     let ne = employers.len();
     let mut head = vec![0u32; ne];
     let mut ft = vec![0u32; ne];
@@ -322,9 +335,20 @@ fn refresh(people: &People, employers: &mut [Employer], now: Month, ft_threshold
     for (e, emp) in employers.iter_mut().enumerate() {
         let h = head[e];
         let w = &mut emp.workforce;
-        w.headcount = h;
-        w.full_time = ft[e];
-        w.part_time = h - ft[e];
+        match rep {
+            Some(f) => {
+                let t = f(e, h).max(h);
+                let share = if h > 0 { ft[e] as f64 / h as f64 } else { 0.0 };
+                w.headcount = t;
+                w.full_time = ((t as f64 * share).round() as u32).min(t);
+                w.part_time = t - w.full_time;
+            }
+            None => {
+                w.headcount = h;
+                w.full_time = ft[e];
+                w.part_time = h - ft[e];
+            }
+        }
         if h > 0 {
             for (k, m) in w.age_mix.iter_mut().enumerate() {
                 *m = age_mix[e][k] as f32 / h as f32;
@@ -351,4 +375,5 @@ fn refresh(people: &People, employers: &mut [Employer], now: Month, ft_threshold
         }
         emp.refresh_size_band();
     }
+    head
 }

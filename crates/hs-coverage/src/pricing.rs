@@ -204,7 +204,7 @@ impl Coverage {
         if prod.segment == Segment::Public {
             return self.public_premium(prod);
         }
-        if pays_bills(prod.kind) && !matches!(prod.kind, ProductKind::Lmo | ProductKind::Capitated | ProductKind::Sharing) {
+        if pays_bills(prod.kind) && !matches!(prod.kind, ProductKind::Lmo | ProductKind::Capitated | ProductKind::Sharing | ProductKind::Wraparound) {
             return prod.manual * self.rate_factor(prod, r) * self.region_factor(r.region);
         }
         if let ProductKind::Sharing = prod.kind {

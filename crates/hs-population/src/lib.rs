@@ -19,7 +19,7 @@ pub mod synth;
 pub mod tax;
 pub mod util;
 
-pub use employers::{refresh_workforce_counts, refresh_workforce_stats};
+pub use employers::{refresh_scaled, refresh_workforce_counts, refresh_workforce_stats};
 pub use regions::{RegionClass, RegionProfile};
 pub use synth::{NO_PARTNER, Synthesized, start_unemployment, synthesize, synthesize_with};
 pub use life::{ChangeKind, EmploymentChange, JobOffer, LifeCourse, MonthStats, apply_job_change};

@@ -269,3 +269,13 @@ unit = "share of the indicated change taken per year"
 source = "none; guess"
 evidence = "assumption"
 note = "Rate smoothing: insurers take this share of the indicated rate change each year, which damps boom and bust pricing cycles."
+
+[[param]]
+key = "coverage.rating.model_anchor_weight"
+value = 0.4
+low = 0.0
+high = 0.8
+unit = "weight"
+source = "none; guess"
+evidence = "assumption"
+note = "Share of each year's manual rate taken from the actuarial expected-cost price (projected with trend) rather than from last year's rate adjusted by experience; keeps one noisy or still-ramping year from driving prices."

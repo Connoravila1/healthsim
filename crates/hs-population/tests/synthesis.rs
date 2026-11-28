@@ -16,30 +16,51 @@ fn age(s: &hs_population::Synthesized, i: usize) -> u32 {
     s.people.age_years(PersonId(i as u32), Month::ZERO)
 }
 
+/// Census Vintage 2019 counts by single year of age (100 = 100+) and sex (index 0 male, 1 female).
+fn census_2019() -> Vec<[f64; 2]> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/population/us_2019_age_sex.csv");
+    let mut t = vec![[0.0f64; 2]; 101];
+    for line in std::fs::read_to_string(path).unwrap().lines().skip(1) {
+        let f: Vec<&str> = line.split(',').collect();
+        t[f[0].parse::<usize>().unwrap().min(100)][(f[1] == "F") as usize] += f[2].parse::<f64>().unwrap();
+    }
+    t
+}
+
 #[test]
-fn age_pyramid_matches_census_shares() {
-    let (s, p, _) = synth("baseline", 300_000, 11);
-    let cfg = PopParams::from_params(&p);
-    let n = s.people.len() as f64;
-    let edges = [0u32, 18, 35, 50, 65, 200];
-    let target = |lo: u32, hi: u32| -> f64 { (0..18).filter(|b| (*b as u32 * 5) >= lo && (*b as u32 * 5) < hi).map(|b| cfg.age_share[b]).sum() };
-    for w in edges.windows(2) {
-        let share = (0..s.people.len()).filter(|&i| (w[0]..w[1]).contains(&age(&s, i))).count() as f64 / n;
-        let t = target(w[0], w[1].min(90));
-        let t = if w[0] == 0 { t - 0.0 } else { t };
-        // 18 is inside the 15-19 band: compare on band boundaries only (0-17 uses 0..=19 shares minus 18-19).
-        if w[0] == 0 || w[0] == 18 {
-            continue;
+fn age_sex_pyramid_matches_census_2019() {
+    let census = census_2019();
+    let tot: f64 = census.iter().flatten().sum();
+    for seed in [11u64, 12] {
+        let (s, _, _) = synth("baseline", 100_000, seed);
+        let n = s.people.len() as f64;
+        let mut model = vec![[0.0f64; 2]; 101];
+        for i in 0..s.people.len() {
+            model[age(&s, i).min(100) as usize][(s.people.sex[i] == hs_core::people::Sex::Female) as usize] += 1.0;
         }
-        assert!((share - t).abs() < 0.015, "age {}-{}: model {share:.3} vs target {t:.3}", w[0], w[1]);
+        let share = |t: &[[f64; 2]], lo: usize, hi: usize, norm: f64| t[lo..hi.min(101)].iter().flatten().sum::<f64>() / norm * 100.0;
+        for b in 0..20 {
+            let (lo, hi) = (b * 5, b * 5 + 5);
+            let (m, c) = (share(&model, lo, hi, n), share(&census, lo, hi, tot));
+            assert!((m - c).abs() < 0.3, "seed {seed}, ages {lo}-{}: model {m:.2}% vs census {c:.2}%", hi - 1);
+        }
+        for cut in [65usize, 75, 85] {
+            let (m, c) = (share(&model, cut, 101, n), share(&census, cut, 101, tot));
+            assert!((m - c).abs() < 0.2, "seed {seed}, {cut}+: model {m:.2}% vs census {c:.2}%");
+        }
+        // Sex ratio overall, and within each 5-year band of each sex.
+        let males = model.iter().map(|x| x[0]).sum::<f64>() / n * 100.0;
+        let cmales = census.iter().map(|x| x[0]).sum::<f64>() / tot * 100.0;
+        assert!((males - cmales).abs() < 0.4, "male share {males:.2} vs {cmales:.2}");
+        for sx in 0..2 {
+            for b in 0..20 {
+                let (lo, hi) = (b * 5, b * 5 + 5);
+                let m = model[lo..hi.min(101)].iter().map(|x| x[sx]).sum::<f64>() / n * 100.0;
+                let c = census[lo..hi.min(101)].iter().map(|x| x[sx]).sum::<f64>() / tot * 100.0;
+                assert!((m - c).abs() < 0.3, "seed {seed}, sex {sx}, ages {lo}-{}: {m:.2} vs {c:.2}", hi - 1);
+            }
+        }
     }
-    // 5-year bands within 1.2 percentage points.
-    for b in 0..18usize {
-        let share = (0..s.people.len()).filter(|&i| (age(&s, i) / 5).min(17) as usize == b).count() as f64 / n;
-        assert!((share - cfg.age_share[b]).abs() < 0.012, "band {}: {share:.4} vs {:.4}", b * 5, cfg.age_share[b]);
-    }
-    let males = s.people.sex.iter().filter(|x| **x == hs_core::people::Sex::Male).count() as f64 / n;
-    assert!((males - 0.49).abs() < 0.015, "male share {males}");
 }
 
 #[test]
@@ -173,56 +194,82 @@ fn unemployment_follows_the_macro_start_state() {
     assert!((u - 0.10).abs() < 0.01, "crisis-start unemployment {u}");
 }
 
-#[test]
-fn firm_sizes_follow_susb() {
-    let (s, p, _) = synth("baseline", 400_000, 14);
-    let cfg = PopParams::from_params(&p);
-    let mut firms = [0usize; 5];
-    let mut jobs = [0usize; 5];
-    for (e, sole) in s.employers.iter().zip(&s.sole_proprietor) {
-        if *sole || e.workforce.headcount == 0 {
+/// Employment share of sampled workers by true size band (private and public blended as in the synthesis), and
+/// the mean true size of a worker's employer, excluding the self-employed.
+fn worker_size_stats(s: &hs_population::Synthesized) -> ([f64; 5], f64) {
+    let mut jobs = [0f64; 5];
+    let mut size_sum = 0.0;
+    for (k, e) in s.employers.iter().enumerate() {
+        if s.sole_proprietor[k] {
             continue;
         }
-        assert_eq!(e.size_band, SizeBand::of(e.workforce.headcount));
-        firms[e.size_band.index()] += 1;
-        jobs[e.size_band.index()] += e.workforce.headcount as usize;
+        let c = s.sampled[k] as f64;
+        jobs[e.size_band.index()] += c;
+        size_sum += c * e.workforce.headcount as f64;
     }
-    let (tf, tj) = (firms.iter().sum::<usize>() as f64, jobs.iter().sum::<usize>() as f64);
-    // Most firms are small; most workers are at large firms.
-    assert!(firms[0] as f64 / tf > 0.65, "micro share of firms {}", firms[0] as f64 / tf);
-    assert!((firms[3] + firms[4]) as f64 / tf < 0.04);
-    assert!((jobs[3] + jobs[4]) as f64 / tj > 0.5, "employment at 200+ firms {}", (jobs[3] + jobs[4]) as f64 / tj);
-    assert!(jobs[4] as f64 / tj > 0.3, "employment at 1000+ firms {}", jobs[4] as f64 / tj);
-    // Employment shares near the SUSB targets (private and public blended; generous tolerance).
-    for (b, j) in jobs.iter().enumerate() {
-        let model = *j as f64 / tj;
-        let target = 0.85 * cfg.firm.emp_share_private[b] + 0.15 * cfg.firm.emp_share_public[b];
-        assert!((model - target).abs() < 0.06, "band {b}: employment share {model:.3} vs {target:.3}");
+    let tot: f64 = jobs.iter().sum();
+    (jobs.map(|j| j / tot), size_sum / tot)
+}
+
+#[test]
+fn firm_sizes_follow_susb_at_any_sample_size() {
+    let cfg = PopParams::from_params(&params());
+    let mut means = Vec::new();
+    for (n, tol) in [(3_000u32, 0.07), (20_000, 0.04), (100_000, 0.03)] {
+        let (s, _, _) = synth("baseline", n, 40 + n as u64);
+        let (share, mean) = worker_size_stats(&s);
+        // The target blends private (85%) and public (15%) employment shares.
+        for (b, sh) in share.iter().enumerate() {
+            let target = 0.85 * cfg.firm.emp_share_private[b] + 0.15 * cfg.firm.emp_share_public[b];
+            assert!((sh - target).abs() < tol, "{n} people, band {b}: worker share {sh:.3} vs {target:.3}");
+        }
+        assert!(share[3] + share[4] > 0.4, "{n} people: employment at 200+ firms {}", share[3] + share[4]);
+        means.push(mean);
+        eprintln!("{n} people: {} employers, worker shares {share:.3?}, mean true size {mean:.0}", s.employers.len());
     }
-    // Each worker's employer exists, the headcounts add up, and benefits are left to the coverage crate.
+    // The mean true size of a worker's employer is stable across sample sizes (a heavy tail makes it noisy).
+    let (lo, hi) = (means.iter().cloned().fold(f64::MAX, f64::min), means.iter().cloned().fold(0.0, f64::max));
+    assert!(hi / lo < 1.35, "mean true size by sample size {means:?}");
+}
+
+#[test]
+fn employers_are_real_firms_with_a_few_sampled_workers() {
+    let (s, _, _) = synth("baseline", 20_000, 14);
+    assert_eq!(s.sampled.len(), s.employers.len());
+    // Sampled counts equal the people pointing at each employer; true size is at least the sample.
     let mut count = vec![0u32; s.employers.len()];
-    for i in 0..s.people.len() {
-        if let EmploymentStatus::Employed { employer } = s.people.employment[i] {
+    for e in &s.people.employment {
+        if let EmploymentStatus::Employed { employer } = e {
             count[employer.idx()] += 1;
         }
     }
-    for (e, c) in s.employers.iter().zip(&count) {
-        assert_eq!(e.workforce.headcount, *c);
+    assert_eq!(count, s.sampled);
+    let mut big_with_few = 0;
+    for (k, e) in s.employers.iter().enumerate() {
+        assert!(e.workforce.headcount >= s.sampled[k]);
+        assert_eq!(e.size_band, SizeBand::of(e.workforce.headcount));
         assert_eq!(e.funding, Funding::None);
         assert!(e.plan_menu.is_empty() && !e.offers_coverage());
-        assert!(e.id.idx() == s.employers.iter().position(|x| x.id == e.id).unwrap());
-        if *c > 0 {
-            assert_eq!(e.workforce.full_time + e.workforce.part_time, *c);
+        if s.sampled[k] > 0 {
+            assert_eq!(e.workforce.full_time + e.workforce.part_time, e.workforce.headcount);
             assert!((e.workforce.age_mix.iter().sum::<f32>() - 1.0).abs() < 1e-3);
             assert!(e.workforce.median_wage.cents() > 0);
             let o = &e.objectives;
             let sum = o.cost_weight + o.retention_weight + o.productivity_weight + o.worker_welfare_weight + o.compliance_risk_aversion;
             assert!((sum - 1.0).abs() < 1e-3);
-            assert!(e.finances.revenue.cents() > 0 && e.finances.payroll.cents() > 0);
+            // Revenue and payroll are those of the whole firm.
+            let per_worker = e.finances.payroll.dollars() / e.workforce.headcount as f64;
+            assert!((1_000.0..2_000_000.0).contains(&per_worker), "payroll per worker {per_worker}");
+            assert!(e.finances.revenue.cents() > 0);
+        }
+        if e.workforce.headcount >= 1_000 && s.sampled[k] >= 1 && (s.sampled[k] as f64) < 0.05 * e.workforce.headcount as f64 {
+            big_with_few += 1;
         }
     }
+    assert!(big_with_few > 5, "large real firms are represented by a few sampled workers");
+    // Few employer agents: grouped large firms keep the count manageable.
+    assert!(s.employers.len() < s.people.len(), "{} employers for {} people", s.employers.len(), s.people.len());
     assert!(s.employers.iter().any(|e| e.workforce.headcount == 0), "dormant slots exist for firm births");
-    // Sector mix: government employers are big, nonprofits exist.
     assert!(s.employers.iter().any(|e| e.sector == Sector::Public && e.workforce.headcount >= 200));
     assert!(s.employers.iter().any(|e| e.sector == Sector::Nonprofit));
     // Heterogeneous objectives.

@@ -1,0 +1,2022 @@
+# Fitted by `cargo run -p hs-population --example fit_age_tilt -- 3000000 20`; do not edit by hand.
+
+[[param]]
+key = "population.age_tilt.m.000"
+value = 0.21918
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.000"
+value = 0.22221
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.001"
+value = 0.20543
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.001"
+value = 0.20616
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.002"
+value = 0.05480
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.002"
+value = 0.05603
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.003"
+value = -0.04230
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.003"
+value = -0.04195
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.004"
+value = -0.08310
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.004"
+value = -0.08486
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.005"
+value = -0.11005
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.005"
+value = -0.10783
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.006"
+value = -0.11654
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.006"
+value = -0.11811
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.007"
+value = -0.10809
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.007"
+value = -0.11813
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.008"
+value = -0.10046
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.008"
+value = -0.10526
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.009"
+value = -0.11267
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.009"
+value = -0.11023
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.010"
+value = -0.11754
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.010"
+value = -0.12110
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.011"
+value = -0.08884
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.011"
+value = -0.09067
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.012"
+value = -0.08920
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.012"
+value = -0.08229
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.013"
+value = -0.10024
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.013"
+value = -0.10651
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.014"
+value = -0.12738
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.014"
+value = -0.13280
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.015"
+value = -0.17900
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.015"
+value = -0.18410
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.016"
+value = -0.23491
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.016"
+value = -0.23554
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.017"
+value = -0.28926
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.017"
+value = -0.28776
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.018"
+value = 0.92376
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.018"
+value = 0.33999
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.019"
+value = 0.25149
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.019"
+value = 0.06109
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.020"
+value = 0.17039
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.020"
+value = -0.02935
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.021"
+value = 0.12279
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.021"
+value = -0.08969
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.022"
+value = 0.03166
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.022"
+value = -0.18093
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.023"
+value = -0.04991
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.023"
+value = -0.27302
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.024"
+value = -0.08877
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.024"
+value = -0.31721
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.025"
+value = 0.04923
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.025"
+value = -0.18719
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.026"
+value = 0.23219
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.026"
+value = -0.01679
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.027"
+value = 0.20026
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.027"
+value = -0.04334
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.028"
+value = 0.17227
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.028"
+value = -0.07657
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.029"
+value = 0.11785
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.029"
+value = -0.13219
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.030"
+value = 0.13956
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.030"
+value = -0.13619
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.031"
+value = 0.17894
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.031"
+value = -0.09930
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.032"
+value = 0.12285
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.032"
+value = -0.17081
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.033"
+value = 0.09360
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.033"
+value = -0.20931
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.034"
+value = 0.14027
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.034"
+value = -0.17614
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.035"
+value = 0.23131
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.035"
+value = -0.11221
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.036"
+value = 0.25653
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.036"
+value = -0.08171
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.037"
+value = 0.21404
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.037"
+value = -0.10695
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.038"
+value = 0.15890
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.038"
+value = -0.14989
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.039"
+value = 0.16949
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.039"
+value = -0.16159
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.040"
+value = 0.14067
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.040"
+value = -0.16593
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.041"
+value = 0.18710
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.041"
+value = -0.11356
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.042"
+value = 0.15419
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.042"
+value = -0.13105
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.043"
+value = 0.13017
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.043"
+value = -0.15331
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.044"
+value = 0.14890
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.044"
+value = -0.12169
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.045"
+value = 0.12522
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.045"
+value = -0.12832
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.046"
+value = 0.14794
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.046"
+value = -0.08426
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.047"
+value = 0.20893
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.047"
+value = -0.01768
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.048"
+value = 0.26695
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.048"
+value = 0.07523
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.049"
+value = 0.29693
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.049"
+value = 0.10250
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.050"
+value = 0.15948
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.050"
+value = -0.01683
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.051"
+value = 0.07039
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.051"
+value = -0.08605
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.052"
+value = 0.09071
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.052"
+value = -0.04024
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.053"
+value = 0.14019
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.053"
+value = 0.01795
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.054"
+value = 0.20937
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.054"
+value = 0.12095
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.055"
+value = 0.13632
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.055"
+value = 0.06028
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.056"
+value = 0.05463
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.056"
+value = 0.01248
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.057"
+value = 0.07174
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.057"
+value = 0.06067
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.058"
+value = 0.09728
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.058"
+value = 0.12857
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.059"
+value = 0.13815
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.059"
+value = 0.18637
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.060"
+value = -0.00698
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.060"
+value = 0.08171
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.061"
+value = -0.11191
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.061"
+value = 0.00235
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.062"
+value = -0.10655
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.062"
+value = 0.03123
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.063"
+value = -0.12258
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.063"
+value = 0.04442
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.064"
+value = -0.04702
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.064"
+value = 0.15496
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.065"
+value = -0.09520
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.065"
+value = -0.02182
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.066"
+value = -0.09597
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.066"
+value = -0.00852
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.067"
+value = -0.10966
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.067"
+value = -0.00086
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.068"
+value = -0.09492
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.068"
+value = 0.00280
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.069"
+value = -0.09348
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.069"
+value = 0.01217
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.070"
+value = -0.08413
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.070"
+value = -0.01562
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.071"
+value = -0.06116
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.071"
+value = 0.01360
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.072"
+value = 0.02666
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.072"
+value = 0.09627
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.073"
+value = -0.23879
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.073"
+value = -0.17024
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.074"
+value = -0.21081
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.074"
+value = -0.13781
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.075"
+value = -0.13584
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.075"
+value = -0.03581
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.076"
+value = -0.02224
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.076"
+value = 0.07549
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.077"
+value = -0.11513
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.077"
+value = -0.01898
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.078"
+value = -0.18144
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.078"
+value = -0.07337
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.079"
+value = -0.18612
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.079"
+value = -0.10142
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.080"
+value = -0.09134
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.080"
+value = 0.01849
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.081"
+value = -0.01051
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.081"
+value = 0.07568
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.082"
+value = -0.08160
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.082"
+value = 0.00943
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.083"
+value = -0.07926
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.083"
+value = 0.00728
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.084"
+value = -0.10707
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.084"
+value = -0.02123
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.085"
+value = 0.00903
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.085"
+value = 0.19849
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.086"
+value = 0.04270
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.086"
+value = 0.19644
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.087"
+value = -0.00659
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.087"
+value = 0.15898
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.088"
+value = -0.05709
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.088"
+value = 0.11847
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.089"
+value = -0.10129
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.089"
+value = 0.07939
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.090"
+value = -0.21576
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.090"
+value = -0.02720
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.091"
+value = -0.32644
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.091"
+value = -0.09653
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.092"
+value = -0.41478
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.092"
+value = -0.19532
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.093"
+value = -0.60274
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.093"
+value = -0.33651
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.094"
+value = -0.75497
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.094"
+value = -0.50115
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.095"
+value = 0.07748
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.095"
+value = 1.02422
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.096"
+value = 0.07266
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.096"
+value = 1.05965
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.097"
+value = 0.00000
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.097"
+value = 0.00000
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.098"
+value = 0.00000
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.098"
+value = 0.00000
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.099"
+value = -0.55677
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.099"
+value = -0.20960
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.m.100"
+value = 0.00000
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+
+[[param]]
+key = "population.age_tilt.f.100"
+value = 0.00000
+low = -8
+high = 8
+unit = "log acceptance factor of a household member of this age and sex"
+source = "Fitted to US Census Bureau Vintage 2019 population by single year of age and sex (data/population/us_2019_age_sex.csv)"
+evidence = "assumption"
+note = "Calibration of the household-first synthesis: households are kept with probability min(1, exp(base + sum of member tilts))."
+

@@ -52,12 +52,12 @@ fn main() {
     // firms
     let mut firms = [0usize; 5];
     let mut jobs = [0usize; 5];
-    for (e, sole) in s.employers.iter().zip(&s.sole_proprietor) {
-        if *sole || e.workforce.headcount == 0 {
+    for (k, (e, sole)) in s.employers.iter().zip(&s.sole_proprietor).enumerate() {
+        if *sole || s.sampled[k] == 0 {
             continue;
         }
         firms[e.size_band.index()] += 1;
-        jobs[e.size_band.index()] += e.workforce.headcount as usize;
+        jobs[e.size_band.index()] += s.sampled[k] as usize;
     }
     let (tf, tj) = (firms.iter().sum::<usize>() as f64, jobs.iter().sum::<usize>() as f64);
     for b in SizeBand::ALL {

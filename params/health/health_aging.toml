@@ -4,8 +4,8 @@
 
 [[param]]
 key = "health.ltc.frailty_threshold.l1"
-value = 0.76
-low = 0.456
+value = 0.8
+low = 0.48
 high = 1.0
 unit = "frailty index"
 source = "none; guess"
@@ -14,8 +14,8 @@ note = "Frailty at which a dependency level begins."
 
 [[param]]
 key = "health.ltc.frailty_threshold.l2"
-value = 0.86
-low = 0.516
+value = 0.88
+low = 0.528
 high = 1.0
 unit = "frailty index"
 source = "none; guess"
@@ -24,8 +24,8 @@ note = "Frailty at which a dependency level begins."
 
 [[param]]
 key = "health.ltc.frailty_threshold.l3"
-value = 0.96
-low = 0.576
+value = 0.97
+low = 0.582
 high = 1.0
 unit = "frailty index"
 source = "none; guess"

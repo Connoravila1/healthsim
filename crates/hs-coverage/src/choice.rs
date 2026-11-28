@@ -90,12 +90,28 @@ pub struct Unit {
 impl Coverage {
     // ------------------------------------------------------------------ units
 
+    /// The adult who holds the family's policy: the household's best-paid adult with an employer offer (family
+    /// coverage through work is the main route for children), otherwise the household head.
+    pub(crate) fn family_head(&self, people: &People, h: hs_core::ids::HouseholdId) -> PersonId {
+        let head = people.household_head(h);
+        let mut best: Option<(PersonId, i64)> = None;
+        for m in people.living_members(h) {
+            if people.employment[m.idx()].is_employed() && people.offered_esi[m.idx()] && !matches!(people.employment[m.idx()], hs_core::people::EmploymentStatus::Retired) {
+                let w = people.wage_annual[m.idx()].0;
+                if best.is_none_or(|(_, bw)| w > bw) {
+                    best = Some((m, w));
+                }
+            }
+        }
+        best.map_or(head, |(m, _)| m)
+    }
+
     /// Dependents a household head can put on a policy: children under 26 who are not employed, and a spouse
     /// (another adult) who is not employed with an offer of coverage.
     pub(crate) fn dependents_of(&self, people: &People, head: PersonId, now: Month) -> SmallVec<[PersonId; 5]> {
         let h = people.household[head.idx()];
         let mut v = SmallVec::new();
-        if people.household_head(h) != head {
+        if self.family_head(people, h) != head {
             return v;
         }
         for m in people.living_members(h).filter(|m| *m != head) {
@@ -837,6 +853,7 @@ impl Coverage {
         let i = head.idx();
         let k_lit = people.health_literacy[i] as f64;
         let has_medicare = people.active_holdings(head, now).any(|h| self.products[h.product.idx()].program() == Some(hs_market_api::PublicProgram::Medicare));
+        let mut has_wrap = people.active_holdings(head, now).any(|h| self.products[h.product.idx()].kind == ProductKind::Wraparound);
         let mut buy: SmallVec<[(ProductId, f64); 3]> = SmallVec::new();
         let mut drop: SmallVec<[ProductId; 3]> = SmallVec::new();
         for prod in self.products.iter().filter(|p| p.segment == Segment::Individual && p.sold_in_region(unit.region) && matches!(p.owner, Owner::Bearer(_))) {
@@ -869,7 +886,8 @@ impl Coverage {
             };
             let noise = (u01(&ctx.seeds, StreamKind::Decision, head.raw() ^ ((prod.id.0 as u64) << 32), now.0, salt::CHOICE_NOISE + 7) - 0.5) * self.p.choice_logit_scale * (1.2 - k_lit);
             let want = value - self.p.choice_premium_weight * 0.5 * premium_total + noise > 0.0;
-            if want && !held {
+            if want && !held && !(prod.kind == ProductKind::Wraparound && has_wrap) {
+                has_wrap |= prod.kind == ProductKind::Wraparound;
                 buy.push((prod.id, premium_total));
             } else if !want && held && u01(&ctx.seeds, StreamKind::Decision, head.raw(), now.0, salt::CHOICE_ATTEND) < self.p.choice_attention_base + self.p.choice_attention_literacy * k_lit {
                 drop.push(prod.id);

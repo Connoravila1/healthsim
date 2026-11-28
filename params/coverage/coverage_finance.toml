@@ -459,3 +459,23 @@ unit = "consumer hours"
 source = "none; guess"
 evidence = "assumption"
 note = "Time spent on an appeal."
+
+[[param]]
+key = "coverage.bk.repay_horizon_years"
+value = 5.0
+low = 2.0
+high = 7.0
+unit = "years"
+source = "11 USC 1322(d) (Chapter 13 repayment plans run three to five years); filers weigh discharge against what they could repay over such a plan"
+evidence = "estimated"
+note = "Years of income-based repayment capacity that a household compares with its debt before filing for bankruptcy is worth it."
+
+[[param]]
+key = "coverage.bk.min_debt_to_income"
+value = 0.5
+low = 0.1
+high = 1.5
+unit = "ratio of debt to annual household income"
+source = "Sullivan, Warren and Westbrook, As We Forgive Our Debtors (1989) and later Consumer Bankruptcy Project waves: filers' unsecured debt is typically around a year of income or more; the threshold is a guess below that"
+evidence = "assumption"
+note = "Households whose debt is below this multiple of their income repay instead of filing (they can borrow or cut spending); households with no income are judgment-proof and never gain from filing."

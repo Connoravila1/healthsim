@@ -310,7 +310,7 @@ evidence = "assumption"
 
 [[param]]
 key = "health.ckd.to_esrd_annual"
-value = 0.08
+value = 0.05
 low = 0.03
 high = 0.15
 unit = "per year at stage 4-5"

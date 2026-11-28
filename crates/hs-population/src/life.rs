@@ -29,7 +29,8 @@
 //!   proportion; below `capacity_exit` workers leave work with disability income after a waiting period;
 //!   they search again once capacity is restored.
 //! * **Money.** Wages grow with the macro wage path plus an experience term; other income is
-//!   indexed to CPI; saving rises with income; unemployed people draw down assets (then borrow);
+//!   indexed to CPI; saving rises with income (rates are net of average expense shocks and card interest,
+//!   which are credited back); retirees spend assets down; unemployed people draw down assets (then borrow);
 //!   random expense shocks hit everyone; assets earn cash and equity returns by wealth class; home
 //!   equity follows house prices; unsecured debt accrues interest and is amortised from assets.
 //!   Marginal tax rates are refreshed each January.
@@ -47,7 +48,7 @@
 //! * Medical debt is untouched here (the delivery and coverage crates own it).
 
 use crate::config::PopParams;
-use crate::employers::{fill_employer, refresh_workforce_counts, refresh_workforce_stats};
+use crate::employers::{fill_employer, refresh_scaled};
 use crate::finance::refresh_all_marginal_rates;
 use crate::occupation;
 use crate::regions::RegionProfile;
@@ -189,6 +190,11 @@ pub struct LifeCourse {
     changes: Vec<EmploymentChange>,
     stats: MonthStats,
     pending_seekers: Vec<u32>,
+    /// Sampled workers currently attached to each employer.
+    sampled: Vec<u32>,
+    /// True size of the real firm each employer stands for, and the sample it had then.
+    base_true: Vec<u32>,
+    base_sampled: Vec<u32>,
     /// Log of the integral correction pulling simulated unemployment toward the macro rate.
     track: f64,
 }
@@ -229,9 +235,10 @@ impl LifeCourse {
         let target = synth
             .employers
             .iter()
-            .map(|e| e.workforce.headcount as f32 * (1.0 + cfg.labor.industries[e.industry.0 as usize].vacancy_rate as f32))
+            .zip(&synth.sampled)
+            .map(|(e, s)| *s as f32 * (1.0 + cfg.labor.industries[e.industry.0 as usize].vacancy_rate as f32))
             .collect();
-        let active = synth.employers.iter().map(|e| e.workforce.headcount > 0).collect();
+        let active = synth.sampled.iter().map(|s| *s > 0).collect();
         let quit_rate_ema = synth.employers.iter().map(|e| e.labor_market.quit_rate).collect();
         LifeCourse {
             regions: synth.regions.clone(),
@@ -253,6 +260,9 @@ impl LifeCourse {
             changes: Vec::new(),
             stats: MonthStats::default(),
             pending_seekers: Vec::new(),
+            sampled: synth.sampled.clone(),
+            base_true: synth.employers.iter().map(|e| e.workforce.headcount).collect(),
+            base_sampled: synth.sampled.clone(),
             track: 0.0,
             cfg,
         }
@@ -304,9 +314,16 @@ impl LifeCourse {
         self.generation.get(e.idx()).copied().unwrap_or(0)
     }
 
-    /// Current headcount target of the firm (openings are the target minus the headcount).
+    /// Current target of the firm's sampled workforce (openings are the target minus the sampled headcount).
     pub fn headcount_target(&self, e: EmployerId) -> f32 {
         self.target.get(e.idx()).copied().unwrap_or(0.0)
+    }
+
+    /// Sampled people currently employed by the employer. Its `workforce.headcount` is the size of
+    /// the real firm it stands for (see the `employers` module docs); this is the number of
+    /// simulated workers it has.
+    pub fn sampled_headcount(&self, e: EmployerId) -> u32 {
+        self.sampled.get(e.idx()).copied().unwrap_or(0)
     }
 
     /// `true` if the employer is a one-person (self-employed) firm.
@@ -343,10 +360,39 @@ impl LifeCourse {
             return false;
         }
         apply_job_change(people, employers, offer, now);
+        self.sampled[from.idx()] = self.sampled[from.idx()].saturating_sub(1);
+        self.sampled[to] += 1;
+        for k in [from.idx(), to] {
+            let c = self.sampled[k];
+            let (bt, bs) = (self.base_true[k], self.base_sampled[k]);
+            let t = if c == 0 { 0 } else if self.sole[k] { 1 } else if bs >= 5 { (bt as f64 * c as f64 / bs as f64).round() as u32 } else { bt.max(c) };
+            employers[k].workforce.headcount = t.max(c);
+            employers[k].refresh_size_band();
+        }
         self.full_wage[i] = offer.wage_annual;
         self.usual_hours[i] = offer.hours_per_week;
         self.changes.push(EmploymentChange { person: offer.person, from: Some(from), to: Some(offer.employer), kind: ChangeKind::JobToJob });
         true
+    }
+
+    /// Recompute workforce statistics, setting each employer's `headcount` to its true size: the
+    /// size of the real firm it stands for, scaled with the sampled workforce for grouped agents
+    /// (base sample of five or more) and held fixed (never below the sample) for single-worker agents.
+    fn rescale(&mut self, people: &People, employers: &mut [Employer], now: Month, wages: bool) {
+        let ft = self.cfg.firm.ft_threshold;
+        let (bt, bs, sole) = (&self.base_true, &self.base_sampled, &self.sole);
+        let rep = |e: usize, c: u32| -> u32 {
+            if c == 0 {
+                0
+            } else if sole.get(e).copied().unwrap_or(false) {
+                1
+            } else if bs[e] >= 5 {
+                (bt[e] as f64 * c as f64 / bs[e] as f64).round() as u32
+            } else {
+                bt[e].max(c)
+            }
+        };
+        self.sampled = refresh_scaled(people, employers, now, ft, wages, &rep);
     }
 
     fn ensure_ok(&mut self, people: &People, i: usize, to: usize) -> bool {
@@ -381,17 +427,16 @@ impl LifeCourse {
         self.stats = MonthStats::default();
         self.offers.clear();
         self.changes.clear();
-        let ft = self.cfg.firm.ft_threshold;
-        refresh_workforce_counts(people, employers, now, ft);
+        self.rescale(people, employers, now, false);
         self.step_firms(ctx, employers, &mac);
         let drivers = self.drivers(people, &mac);
         self.stats.unemployment_rate = drivers.u_sim;
         self.step_people(ctx, people, employers, work_capacity, pre65_access, &mac, &drivers);
         self.step_pairs(ctx, people);
-        refresh_workforce_counts(people, employers, now, ft);
+        self.rescale(people, employers, now, false);
         self.update_firm_labor_market(employers);
         if now.month_of_year() == ctx.annual_month {
-            refresh_workforce_stats(people, employers, now, ft);
+            self.rescale(people, employers, now, true);
             refresh_all_marginal_rates(people, &self.partner, &self.cfg, &self.regions, now);
             for e in employers.iter_mut() {
                 if self.active[e.id.idx()] && e.workforce.headcount > 0 {
@@ -470,7 +515,9 @@ impl LifeCourse {
             let nominal = mac.gdp_growth + mac.cpi_inflation;
             employers[e].finances.revenue = employers[e].finances.revenue.mul_f64(1.0 + nominal * cyc.min(1.5) / 12.0);
             let exit_year = (l.firm_exit[band] * l.firm_exit_regime[ri] * (1.0 + 0.5 * (cyc - 1.0))).clamp(0.0, 0.95);
-            if u_d < sample::annual_to_monthly_prob(exit_year) {
+            // Grouped agents (several sampled workers of different real firms) never close wholesale.
+            let groupe = !self.sole[e] && self.base_sampled[e] >= 5;
+            if !groupe && u_d < sample::annual_to_monthly_prob(exit_year) {
                 self.close_firm(&mut employers[e]);
                 self.stats.firm_deaths += 1;
                 free.push(e);
@@ -483,7 +530,7 @@ impl LifeCourse {
         let births = sample::poisson(&mut rng, lambda) as usize;
         free.sort_unstable();
         // Never reuse a slot closed this very month: its workers are still being laid off.
-        free.retain(|&slot| employers[slot].workforce.headcount == 0);
+        free.retain(|&slot| self.sampled[slot] == 0);
         for &slot in free.iter().take(births) {
             self.open_firm(ctx, &mut employers[slot], now);
             self.stats.firm_births += 1;
@@ -510,6 +557,9 @@ impl LifeCourse {
         let target = crate::util::bounded_power_law(&mut rng, self.cfg.firm.size_exponent[0], 1.0, 10.0).floor();
         *e = Employer::new(e.id, Industry(ind as u8), Sector::Private, RegionId(region as u8), WorkforceStats::default());
         e.workforce.headcount = 0;
+        self.base_true[i] = target as u32;
+        self.base_sampled[i] = target as u32;
+        self.sampled[i] = 0;
         self.target[i] = target as f32;
         self.active[i] = true;
         self.sole[i] = false;
@@ -527,7 +577,7 @@ impl LifeCourse {
                 e.labor_market.vacancy_rate = 0.0;
                 continue;
             }
-            let h = e.workforce.headcount as f32;
+            let h = self.sampled[i] as f32;
             let open = (self.target[i].round() - h).max(0.0);
             e.labor_market.vacancy_rate = if h > 0.0 { open / h } else { open.min(1.0) };
             e.labor_market.quit_rate = self.quit_rate_ema[i];
@@ -555,7 +605,7 @@ impl LifeCourse {
         let money = &cfg.money;
         let ne = employers.len();
         // Live headcounts, targets and cumulative openings for hiring.
-        let mut head: Vec<i64> = employers.iter().map(|e| e.workforce.headcount as i64).collect();
+        let mut head: Vec<i64> = self.sampled.iter().map(|&c| c as i64).collect();
         let tgt: Vec<i64> = (0..ne).map(|e| if self.active[e] { self.target[e].round() as i64 } else { 0 }).collect();
         let mut cum: Vec<f64> = Vec::with_capacity(ne);
         let mut acc = 0.0;
@@ -896,10 +946,18 @@ impl LifeCourse {
                 } else {
                     rate * net_m
                 };
-                if u[10] < money.expense_shock.0 {
-                    delta -= money.expense_shock.1 * (money.expense_shock.2 * u_to_z(u[11])).exp();
+                // Saving rates are net of the average unexpected expense, so the shock is mean-preserving:
+                // the expected cost is credited back and the realised cost deducted.
+                let (p_shock, med_shock, sd_shock) = money.expense_shock;
+                let k = rel.sqrt().clamp(0.3, 2.0);
+                delta += k * p_shock * med_shock * (0.5 * sd_shock * sd_shock).exp();
+                if u[10] < p_shock {
+                    delta -= k * med_shock * (sd_shock * u_to_z(u[11])).exp();
                 }
                 let a = people.assets[i].dollars();
+                if status == EmploymentStatus::Retired {
+                    delta -= a.max(0.0) * money.retiree_drawdown / 12.0;
+                }
                 if a > 0.0 {
                     let cls = if a < money.class_threshold[0] { 0 } else if a < money.class_threshold[1] { 1 } else if a < money.class_threshold[2] { 2 } else { 3 };
                     let eq = money.equity_share[cls];
@@ -912,7 +970,11 @@ impl LifeCourse {
                     assets = 0.0;
                 }
                 if debt > 0.0 {
-                    debt *= 1.0 + money.card_apr / 12.0;
+                    // Interest on revolving debt is paid out of current consumption of a worker with income (the
+                    // saving rates are net of it); it capitalises only for people without work income.
+                    if !people.employment[i].is_employed() || income_y <= 0.0 {
+                        debt *= 1.0 + money.card_apr / 12.0;
+                    }
                     let pay = (debt * money.min_payment).min(assets.max(0.0)).min(debt);
                     assets -= pay;
                     debt -= pay;
@@ -1143,22 +1205,15 @@ fn saving_rate(rates: &[f64; 3], rel: f64) -> f64 {
 }
 
 /// Move a worker to the offer's employer: new wage and hours, tenure restarts, job-lock counter reset,
-/// union membership redrawn from the new employer's share, headcounts and size bands updated.
-/// Leaves ESI fields for the coverage crate. Prefer [`LifeCourse::apply_job_change`], which also
+/// union membership redrawn from the new employer's share. Leaves firm headcounts alone (they are
+/// true firm sizes, see the `employers` module docs) and ESI fields for the coverage crate. Prefer [`LifeCourse::apply_job_change`], which also
 /// keeps the life course's own bookkeeping in step.
 pub fn apply_job_change(people: &mut People, employers: &mut [Employer], offer: &JobOffer, now: Month) {
     let i = offer.person.idx();
     let to = offer.employer.idx();
     let old_wage = people.wage_annual[i];
     let other = people.income[i] - old_wage;
-    if let Some(from) = people.employment[i].employer() {
-        let f = &mut employers[from.idx()];
-        f.workforce.headcount = f.workforce.headcount.saturating_sub(1);
-        f.refresh_size_band();
-    }
-    let t = &mut employers[to];
-    t.workforce.headcount += 1;
-    t.refresh_size_band();
+    let t = &employers[to];
     let u = hs_core::rng::hash_combine(offer.person.raw() ^ 0x6a6f_6263_6867, now.0 as u64) as f64 / u64::MAX as f64;
     people.union_member[i] = u < t.unionized_share as f64;
     people.employment[i] = EmploymentStatus::Employed { employer: offer.employer };

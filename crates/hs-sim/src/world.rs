@@ -82,6 +82,7 @@ pub struct World {
     /// Market (delivery, coverage, enterprises, life course, employers).
     pub market: Market,
     collector: Collector,
+    extra: hs_market::extras::YearAcc,
     scenario: Scenario,
     timings_on: bool,
     /// Phase wall times (when `SimOptions::timings`).
@@ -202,6 +203,7 @@ impl World {
             health,
             market,
             collector: Collector::new(),
+            extra: Default::default(),
             scenario: scenario.clone(),
             timings_on: opts.timings,
             times: PhaseTimes::default(),
@@ -333,11 +335,18 @@ impl World {
             w.collector.observe_care(&needs, &results);
             let deaths = w.health.take_death_log();
             w.collector.observe_people(&w.people, now, &deaths);
+            w.extra.observe_care(&w.market, &results);
+            w.extra.observe_deaths(&w.people, now, &deaths);
             if now.month_of_year() == 11 {
                 let firms = w.market.ents.active().filter(|e| e.model.has(hs_core::enterprise::CapabilityKind::BearRisk)).count();
                 w.ctx.sink.set_gauge(keys::FIRMS, firms as f64);
                 let snap = w.ctx.sink.close_year();
+                let measuring = w.collector.is_measuring();
                 w.collector.close_year(&w.ctx, &w.people, &w.market.employers, &snap, now);
+                let ex = w.extra.finish(&w.market, &w.people, now);
+                if let Some(y) = w.collector.years.last_mut().filter(|_| measuring) {
+                    y.extras = ex;
+                }
             }
             if now.month_of_year() == 11 {
                 let f = w.market.take_flows();

@@ -159,6 +159,7 @@ impl Coverage {
         let n = self.products.len();
         // The industry's experience is the complement of an insurer's own: small books borrow it (credibility theory).
         let (mp, mc) = self.products.iter().filter(|p| p.active && matches!(p.owner, Owner::Bearer(_)) && p.segment != Segment::Public && pays_bills(p.kind)).fold((0.0, 0.0), |a, p| (a.0 + p.exp.premium, a.1 + p.exp.claims));
+        let mut anchor: Vec<(usize, f64)> = Vec::new();
         let market_obs = if mp > 0.0 { mc / mp } else { f64::NAN };
         for i in 0..n {
             let (kind, seg, active, owner) = {
@@ -188,7 +189,9 @@ impl Coverage {
             }
             let floor = self.mlr_floor(seg, seg == Segment::Group) as f64;
             let p = &mut self.products[i];
-            p.manual = (p.manual * factor).max(0.0);
+            let experience_manual = p.manual * factor;
+            p.manual = experience_manual.max(0.0);
+            anchor.push((i, experience_manual));
             // Rebate under the loss-ratio floor, as a discount on next year's premium.
             let lr_adj = claims / prem.max(1.0);
             p.rebate_rate = if prem > 0.0 && lr_adj < floor && mm >= 12.0 { ((floor - lr_adj) * 1.0).min(0.2) } else { 0.0 };
@@ -209,7 +212,41 @@ impl Coverage {
             }
             p.risk_member_months = 0.0;
         }
-        // Risk-free "price level" gauge for next year's trend.
+        // Pull each manual rate toward the actuarial price at today's price level, so one noisy or still-ramping year
+        // of experience does not run the rate away from expected cost.
+        let w = self.p.rating_model_anchor_weight.clamp(0.0, 1.0);
+        for (i, experience_manual) in anchor {
+            let kind = self.products[i].kind;
+            if matches!(kind, ProductKind::MajorMedical | ProductKind::Catastrophic | ProductKind::Hdhp | ProductKind::ReferencePriced | ProductKind::ShortTerm) {
+                let model = self.initial_manual(&self.products[i]);
+                self.products[i].manual = ((1.0 - w) * experience_manual + w * model).max(0.0);
+            }
+        }
+    }
+
+    /// Carriers expand into regions where nobody sells a segment: the best-capitalised active carrier with a
+    /// product of that segment adds the region (entry follows unserved demand).
+    pub(crate) fn expand_into_unserved(&mut self, ents: &Enterprises) {
+        for seg in [Segment::Group, Segment::Individual] {
+            for r in 0..self.n_regions {
+                let served = self.products.iter().any(|p| p.active && p.segment == seg && pays_bills(p.kind) && matches!(p.owner, Owner::Bearer(_)) && p.sold_in_region(r));
+                if served {
+                    continue;
+                }
+                let best = self
+                    .bearers
+                    .keys()
+                    .copied()
+                    .filter(|b| ents.get(*b).is_active() && self.products.iter().any(|p| p.active && p.segment == seg && p.owner == Owner::Bearer(*b) && pays_bills(p.kind)))
+                    .max_by_key(|b| (ents.get(*b).capital, std::cmp::Reverse(b.0)));
+                let Some(b) = best else { continue };
+                for p in self.products.iter_mut().filter(|p| p.active && p.segment == seg && p.owner == Owner::Bearer(b)) {
+                    if r < p.sold_in.len() {
+                        p.sold_in[r] = true;
+                    }
+                }
+            }
+        }
     }
 
     /// Risk equalization transfers among bearers in the individual market, sized by `strength`.

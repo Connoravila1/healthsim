@@ -330,6 +330,8 @@ pub struct MoneyParams {
     pub avg_tax_ratio: f64,
     /// Floor on the after-tax income share used in flows.
     pub net_floor: f64,
+    /// Annual share of liquid assets retirees spend down.
+    pub retiree_drawdown: f64,
     /// Taxable share of retirees' non-wage income.
     pub retiree_taxable: f64,
     /// Equity share by wealth class.
@@ -401,6 +403,8 @@ pub struct FirmParams {
     pub ft_threshold: u8,
     /// Dormant slot share.
     pub dormant_share: f64,
+    /// Most sampled workers one employer agent of a large or jumbo firm group holds.
+    pub max_sampled_per_agent: f64,
 }
 
 /// Life-course settings.
@@ -507,6 +511,12 @@ pub struct PopParams {
     pub age_share: [f64; AGE_BANDS],
     /// Male share by band.
     pub male_share: [f64; AGE_BANDS],
+    /// Log acceptance tilt of a household member by single year of age (0..=100) and sex (index `2 * age + female`).
+    pub age_tilt: Vec<f64>,
+    /// Log of the base acceptance probability of a household.
+    pub age_tilt_base: f64,
+    /// Gain of the running-deficit feedback of the age-sex control cells.
+    pub age_feedback: f64,
     /// Household settings.
     pub household: HouseholdParams,
     /// Region settings.
@@ -726,6 +736,7 @@ impl PopParams {
             unemployed_spend: m("saving.unemployed_spend_rate"),
             avg_tax_ratio: m("saving.avg_to_marginal_tax_ratio"),
             net_floor: m("saving.net_of_tax_floor"),
+            retiree_drawdown: m("saving.retiree_drawdown_rate"),
             retiree_taxable: m("tax.retiree_taxable_share"),
             equity_share: arr(p, "population.returns.equity_share", ["low", "lower_mid", "upper_mid", "high"]),
             class_threshold: arr(p, "population.returns.class_threshold", ["t1", "t2", "t3"]),
@@ -786,6 +797,7 @@ impl PopParams {
             objectives_noise: f("objectives_noise_sd"),
             ft_threshold: f("ft_hours_threshold") as u8,
             dormant_share: f("dormant_slot_share"),
+            max_sampled_per_agent: f("max_sampled_per_agent"),
         };
 
         // ---- life
@@ -844,6 +856,9 @@ impl PopParams {
         PopParams {
             age_share,
             male_share,
+            age_tilt: (0..=100).flat_map(|a| ['m', 'f'].map(|s| (a, s))).map(|(a, s)| g(&format!("population.age_tilt.{s}.{a:03}"))).collect(),
+            age_tilt_base: g("population.age_tilt.base_log_accept"),
+            age_feedback: g("population.age_tilt.feedback_gain"),
             household,
             region,
             labor,

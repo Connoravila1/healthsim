@@ -58,6 +58,11 @@ pub fn trunc_normal(rng: &mut StreamRng, mean: f64, sd: f64, lo: f64, hi: f64) -
 /// A draw from the density proportional to `s^-a` on `[lo, hi]` (continuous bounded power law). One draw.
 pub fn bounded_power_law(rng: &mut StreamRng, a: f64, lo: f64, hi: f64) -> f64 {
     let u = sample::uniform(rng);
+    bounded_power_law_at(u, a, lo, hi)
+}
+
+/// As [`bounded_power_law`] from a given uniform (the inverse CDF).
+pub fn bounded_power_law_at(u: f64, a: f64, lo: f64, hi: f64) -> f64 {
     if (a - 1.0).abs() < 1e-9 {
         return lo * (hi / lo).powf(u);
     }

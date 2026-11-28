@@ -3,444 +3,2024 @@
 # re-checked against the table before use in published results; 'assumption' has no source.
 
 [[param]]
-key = "health.mortality.qx_per1000.female.a0"
-value = 4.7
-low = 3.995
-high = 5.405
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a1"
-value = 0.33
-low = 0.2805
-high = 0.3795
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a5"
-value = 0.12
-low = 0.102
-high = 0.138
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a10"
-value = 0.1
-low = 0.085
-high = 0.115
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a15"
-value = 0.25
-low = 0.2125
-high = 0.2875
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a20"
-value = 0.45
-low = 0.3825
-high = 0.5175
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a25"
-value = 0.6
-low = 0.51
-high = 0.69
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a30"
-value = 0.85
-low = 0.7225
-high = 0.9775
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a35"
-value = 1.1
-low = 0.935
-high = 1.265
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a40"
-value = 1.6
-low = 1.36
-high = 1.84
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a45"
-value = 2.4
-low = 2.04
-high = 2.76
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a50"
-value = 3.7
-low = 3.145
-high = 4.255
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a55"
-value = 5.6
-low = 4.76
-high = 6.44
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a60"
-value = 8.0
-low = 6.8
-high = 9.2
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a65"
-value = 11.5
-low = 9.775
-high = 13.225
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a70"
-value = 17.5
-low = 14.875
-high = 20.125
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a75"
-value = 28.0
-low = 23.8
-high = 32.2
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a80"
-value = 47.0
-low = 39.95
-high = 54.05
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a85"
-value = 82.0
-low = 69.7
-high = 94.3
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a90"
-value = 145.0
-low = 123.25
-high = 166.75
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a95"
-value = 250.0
-low = 212.5
-high = 287.5
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
-key = "health.mortality.qx_per1000.female.a100"
-value = 370.0
-low = 314.5
-high = 425.5
-unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
-
-[[param]]
 key = "health.mortality.qx_per1000.male.a0"
-value = 5.6
-low = 4.76
-high = 6.44
+value = 6.08
+low = 5.8976
+high = 6.2624
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a1"
-value = 0.4
-low = 0.34
-high = 0.46
+value = 0.415
+low = 0.40255
+high = 0.42745
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a2"
+value = 0.257
+low = 0.24929
+high = 0.26471
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a3"
+value = 0.193
+low = 0.18721
+high = 0.19879
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a4"
+value = 0.153
+low = 0.14841
+high = 0.15759
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a5"
-value = 0.15
-low = 0.1275
-high = 0.1725
+value = 0.149
+low = 0.14453
+high = 0.15347
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a6"
+value = 0.137
+low = 0.13289
+high = 0.14111
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a7"
+value = 0.126
+low = 0.12222
+high = 0.12978
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a8"
+value = 0.113
+low = 0.10961
+high = 0.11639
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a9"
+value = 0.101
+low = 0.09797
+high = 0.10403
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a10"
-value = 0.12
-low = 0.102
-high = 0.138
+value = 0.095
+low = 0.09215
+high = 0.09785
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a11"
+value = 0.106
+low = 0.10282
+high = 0.10918
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a12"
+value = 0.145
+low = 0.14065
+high = 0.14935
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a13"
+value = 0.221
+low = 0.21437
+high = 0.22763
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a14"
+value = 0.324
+low = 0.31428
+high = 0.33372
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a15"
-value = 0.5
-low = 0.425
-high = 0.575
+value = 0.438
+low = 0.42486
+high = 0.45114
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a16"
+value = 0.554
+low = 0.53738
+high = 0.57062
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a17"
+value = 0.679
+low = 0.65863
+high = 0.69937
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a18"
+value = 0.809
+low = 0.78473
+high = 0.83327
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a19"
+value = 0.94
+low = 0.9118
+high = 0.9682
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a20"
-value = 1.1
-low = 0.935
-high = 1.265
+value = 1.077
+low = 1.04469
+high = 1.10931
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a21"
+value = 1.211
+low = 1.17467
+high = 1.24733
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a22"
+value = 1.324
+low = 1.28428
+high = 1.36372
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a23"
+value = 1.407
+low = 1.36479
+high = 1.44921
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a24"
+value = 1.465
+low = 1.42105
+high = 1.50895
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a25"
-value = 1.5
-low = 1.275
-high = 1.725
+value = 1.514
+low = 1.46858
+high = 1.55942
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a26"
+value = 1.564
+low = 1.51708
+high = 1.61092
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a27"
+value = 1.614
+low = 1.56558
+high = 1.66242
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a28"
+value = 1.669
+low = 1.61893
+high = 1.71907
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a29"
+value = 1.73
+low = 1.6781
+high = 1.7819
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a30"
-value = 1.9
-low = 1.615
-high = 2.185
+value = 1.794
+low = 1.74018
+high = 1.84782
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a31"
+value = 1.858
+low = 1.80226
+high = 1.91374
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a32"
+value = 1.926
+low = 1.86822
+high = 1.98378
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a33"
+value = 1.998
+low = 1.93806
+high = 2.05794
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a34"
+value = 2.072
+low = 2.00984
+high = 2.13416
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a35"
-value = 2.3
-low = 1.955
-high = 2.645
+value = 2.154
+low = 2.08938
+high = 2.21862
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a36"
+value = 2.241
+low = 2.17377
+high = 2.30823
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a37"
+value = 2.323
+low = 2.25331
+high = 2.39269
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a38"
+value = 2.399
+low = 2.32703
+high = 2.47097
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a39"
+value = 2.476
+low = 2.40172
+high = 2.55028
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a40"
-value = 2.9
-low = 2.465
-high = 3.335
+value = 2.569
+low = 2.49193
+high = 2.64607
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a41"
+value = 2.685
+low = 2.60445
+high = 2.76555
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a42"
+value = 2.824
+low = 2.73928
+high = 2.90872
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a43"
+value = 2.983
+low = 2.89351
+high = 3.07249
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a44"
+value = 3.162
+low = 3.06714
+high = 3.25686
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a45"
-value = 4.0
-low = 3.4
-high = 4.6
+value = 3.365
+low = 3.26405
+high = 3.46595
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a46"
+value = 3.596
+low = 3.48812
+high = 3.70388
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a47"
+value = 3.856
+low = 3.74032
+high = 3.97168
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a48"
+value = 4.154
+low = 4.02938
+high = 4.27862
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a49"
+value = 4.497
+low = 4.36209
+high = 4.63191
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a50"
-value = 6.2
-low = 5.27
-high = 7.13
+value = 4.867
+low = 4.72099
+high = 5.01301
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a51"
+value = 5.284
+low = 5.12548
+high = 5.44252
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a52"
+value = 5.789
+low = 5.61533
+high = 5.96267
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a53"
+value = 6.385
+low = 6.19345
+high = 6.57655
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a54"
+value = 7.034
+low = 6.82298
+high = 7.24502
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a55"
-value = 9.4
-low = 7.99
-high = 10.81
+value = 7.687
+low = 7.45639
+high = 7.91761
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a56"
+value = 8.338
+low = 8.08786
+high = 8.58814
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a57"
+value = 9.024
+low = 8.75328
+high = 9.29472
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a58"
+value = 9.768
+low = 9.47496
+high = 10.06104
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a59"
+value = 10.575
+low = 10.25775
+high = 10.89225
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a60"
-value = 13.6
-low = 11.56
-high = 15.64
+value = 11.445
+low = 11.10165
+high = 11.78835
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a61"
+value = 12.342
+low = 11.97174
+high = 12.71226
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a62"
+value = 13.242
+low = 12.84474
+high = 13.63926
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a63"
+value = 14.13
+low = 13.7061
+high = 14.5539
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a64"
+value = 15.033
+low = 14.58201
+high = 15.48399
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a65"
-value = 18.5
-low = 15.725
-high = 21.275
+value = 16.003
+low = 15.52291
+high = 16.48309
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a66"
+value = 17.154
+low = 16.63938
+high = 17.66862
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a67"
+value = 18.348
+low = 17.79756
+high = 18.89844
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a68"
+value = 19.601
+low = 19.01297
+high = 20.18903
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a69"
+value = 20.915
+low = 20.28755
+high = 21.54245
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a70"
-value = 28.0
-low = 23.8
-high = 32.2
+value = 22.303
+low = 21.63391
+high = 22.97209
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a71"
+value = 23.93
+low = 23.2121
+high = 24.6479
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a72"
+value = 25.553
+low = 24.78641
+high = 26.31959
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a73"
+value = 28.257
+low = 27.40929
+high = 29.10471
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a74"
+value = 30.698
+low = 29.77706
+high = 31.61894
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a75"
-value = 43.0
-low = 36.55
-high = 49.45
+value = 33.891
+low = 32.87427
+high = 34.90773
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a76"
+value = 37.078
+low = 35.96566
+high = 38.19034
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a77"
+value = 41.154
+low = 39.91938
+high = 42.38862
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a78"
+value = 45.3
+low = 43.941
+high = 46.659
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a79"
+value = 49.951
+low = 48.45247
+high = 51.44953
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a80"
-value = 69.0
-low = 58.65
-high = 79.35
+value = 54.931
+low = 53.28307
+high = 56.57893
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a81"
+value = 60.709
+low = 58.88773
+high = 62.53027
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a82"
+value = 67.466
+low = 65.44202
+high = 69.48998
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a83"
+value = 74.945
+low = 72.69665
+high = 77.19335
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a84"
+value = 83.495
+low = 80.99015
+high = 85.99985
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a85"
-value = 113.0
-low = 96.05
-high = 129.95
+value = 93.585
+low = 90.77745
+high = 96.39255
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a86"
+value = 103.957
+low = 100.83829
+high = 107.07571
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a87"
+value = 116.315
+low = 112.82555
+high = 119.80445
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a88"
+value = 129.805
+low = 125.91085
+high = 133.69915
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a89"
+value = 144.448
+low = 140.11456
+high = 148.78144
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a90"
-value = 190.0
-low = 161.5
-high = 218.5
+value = 160.25
+low = 155.4425
+high = 165.0575
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a91"
+value = 177.194
+low = 171.87818
+high = 182.50982
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a92"
+value = 195.239
+low = 189.38183
+high = 201.09617
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a93"
+value = 214.316
+low = 207.88652
+high = 220.74548
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a94"
+value = 234.332
+low = 227.30204
+high = 241.36196
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a95"
-value = 300.0
-low = 255.0
-high = 345.0
+value = 255.162
+low = 247.50714
+high = 262.81686
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a96"
+value = 276.659
+low = 268.35923
+high = 284.95877
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a97"
+value = 298.653
+low = 289.69341
+high = 307.61259
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a98"
+value = 320.956
+low = 311.32732
+high = 330.58468
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.male.a99"
+value = 343.371
+low = 333.06987
+high = 353.67213
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.qx_per1000.male.a100"
-value = 420.0
-low = 357.0
-high = 483.0
+value = 1000.0
+low = 970.0
+high = 1000.0
 unit = "deaths per 1000 alive at exact age, per year"
-source = "SSA 2019 period life table (US), rounded"
-evidence = "estimated"
-note = "Rounded from the period life table; the model reproduces it when all care is received (all-care test)."
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a0"
+value = 5.045
+low = 4.89365
+high = 5.19635
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a1"
+value = 0.341
+low = 0.33077
+high = 0.35123
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a2"
+value = 0.209
+low = 0.20273
+high = 0.21527
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a3"
+value = 0.166
+low = 0.16102
+high = 0.17098
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a4"
+value = 0.137
+low = 0.13289
+high = 0.14111
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a5"
+value = 0.125
+low = 0.12125
+high = 0.12875
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a6"
+value = 0.112
+low = 0.10864
+high = 0.11536
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a7"
+value = 0.102
+low = 0.09894
+high = 0.10506
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a8"
+value = 0.096
+low = 0.09312
+high = 0.09888
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a9"
+value = 0.093
+low = 0.09021
+high = 0.09579
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a10"
+value = 0.095
+low = 0.09215
+high = 0.09785
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a11"
+value = 0.102
+low = 0.09894
+high = 0.10506
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a12"
+value = 0.116
+low = 0.11252
+high = 0.11948
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a13"
+value = 0.139
+low = 0.13483
+high = 0.14317
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a14"
+value = 0.17
+low = 0.1649
+high = 0.1751
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a15"
+value = 0.204
+low = 0.19788
+high = 0.21012
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a16"
+value = 0.241
+low = 0.23377
+high = 0.24823
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a17"
+value = 0.28
+low = 0.2716
+high = 0.2884
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a18"
+value = 0.319
+low = 0.30943
+high = 0.32857
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a19"
+value = 0.36
+low = 0.3492
+high = 0.3708
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a20"
+value = 0.404
+low = 0.39188
+high = 0.41612
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a21"
+value = 0.449
+low = 0.43553
+high = 0.46247
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a22"
+value = 0.49
+low = 0.4753
+high = 0.5047
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a23"
+value = 0.524
+low = 0.50828
+high = 0.53972
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a24"
+value = 0.553
+low = 0.53641
+high = 0.56959
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a25"
+value = 0.579
+low = 0.56163
+high = 0.59637
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a26"
+value = 0.608
+low = 0.58976
+high = 0.62624
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a27"
+value = 0.644
+low = 0.62468
+high = 0.66332
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a28"
+value = 0.69
+low = 0.6693
+high = 0.7107
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a29"
+value = 0.746
+low = 0.72362
+high = 0.76838
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a30"
+value = 0.808
+low = 0.78376
+high = 0.83224
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a31"
+value = 0.87
+low = 0.8439
+high = 0.8961
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a32"
+value = 0.933
+low = 0.90501
+high = 0.96099
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a33"
+value = 0.992
+low = 0.96224
+high = 1.02176
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a34"
+value = 1.049
+low = 1.01753
+high = 1.08047
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a35"
+value = 1.112
+low = 1.07864
+high = 1.14536
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a36"
+value = 1.178
+low = 1.14266
+high = 1.21334
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a37"
+value = 1.24
+low = 1.2028
+high = 1.2772
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a38"
+value = 1.295
+low = 1.25615
+high = 1.33385
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a39"
+value = 1.351
+low = 1.31047
+high = 1.39153
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a40"
+value = 1.414
+low = 1.37158
+high = 1.45642
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a41"
+value = 1.493
+low = 1.44821
+high = 1.53779
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a42"
+value = 1.593
+low = 1.54521
+high = 1.64079
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a43"
+value = 1.714
+low = 1.66258
+high = 1.76542
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a44"
+value = 1.851
+low = 1.79547
+high = 1.90653
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a45"
+value = 2.005
+low = 1.94485
+high = 2.06515
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a46"
+value = 2.172
+low = 2.10684
+high = 2.23716
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a47"
+value = 2.347
+low = 2.27659
+high = 2.41741
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a48"
+value = 2.534
+low = 2.45798
+high = 2.61002
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a49"
+value = 2.741
+low = 2.65877
+high = 2.82323
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a50"
+value = 2.964
+low = 2.87508
+high = 3.05292
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a51"
+value = 3.217
+low = 3.12049
+high = 3.31351
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a52"
+value = 3.519
+low = 3.41343
+high = 3.62457
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a53"
+value = 3.869
+low = 3.75293
+high = 3.98507
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a54"
+value = 4.246
+low = 4.11862
+high = 4.37338
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a55"
+value = 4.623
+low = 4.48431
+high = 4.76169
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a56"
+value = 5.0
+low = 4.85
+high = 5.15
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a57"
+value = 5.405
+low = 5.24285
+high = 5.56715
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a58"
+value = 5.853
+low = 5.67741
+high = 6.02859
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a59"
+value = 6.346
+low = 6.15562
+high = 6.53638
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a60"
+value = 6.891
+low = 6.68427
+high = 7.09773
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a61"
+value = 7.455
+low = 7.23135
+high = 7.67865
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a62"
+value = 8.004
+low = 7.76388
+high = 8.24412
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a63"
+value = 8.52
+low = 8.2644
+high = 8.7756
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a64"
+value = 9.033
+low = 8.76201
+high = 9.30399
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a65"
+value = 9.573
+low = 9.28581
+high = 9.86019
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a66"
+value = 10.236
+low = 9.92892
+high = 10.54308
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a67"
+value = 11.03
+low = 10.6991
+high = 11.3609
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a68"
+value = 12.018
+low = 11.65746
+high = 12.37854
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a69"
+value = 13.187
+low = 12.79139
+high = 13.58261
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a70"
+value = 14.484
+low = 14.04948
+high = 14.91852
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a71"
+value = 15.956
+low = 15.47732
+high = 16.43468
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a72"
+value = 17.382
+low = 16.86054
+high = 17.90346
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a73"
+value = 19.431
+low = 18.84807
+high = 20.01393
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a74"
+value = 21.198
+low = 20.56206
+high = 21.83394
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a75"
+value = 23.549
+low = 22.84253
+high = 24.25547
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a76"
+value = 25.917
+low = 25.13949
+high = 26.69451
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a77"
+value = 29.002
+low = 28.13194
+high = 29.87206
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a78"
+value = 32.22
+low = 31.2534
+high = 33.1866
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a79"
+value = 35.944
+low = 34.86568
+high = 37.02232
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a80"
+value = 40.043
+low = 38.84171
+high = 41.24429
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a81"
+value = 44.578
+low = 43.24066
+high = 45.91534
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a82"
+value = 50.431
+low = 48.91807
+high = 51.94393
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a83"
+value = 56.908
+low = 55.20076
+high = 58.61524
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a84"
+value = 63.205
+low = 61.30885
+high = 65.10115
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a85"
+value = 71.076
+low = 68.94372
+high = 73.20828
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a86"
+value = 80.252
+low = 77.84444
+high = 82.65956
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a87"
+value = 90.433
+low = 87.72001
+high = 93.14599
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a88"
+value = 101.682
+low = 98.63154
+high = 104.73246
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a89"
+value = 114.054
+low = 110.63238
+high = 117.47562
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a90"
+value = 127.59
+low = 123.7623
+high = 131.4177
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a91"
+value = 142.319
+low = 138.04943
+high = 146.58857
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a92"
+value = 158.25
+low = 153.5025
+high = 162.9975
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a93"
+value = 175.367
+low = 170.10599
+high = 180.62801
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a94"
+value = 193.631
+low = 187.82207
+high = 199.43993
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a95"
+value = 212.972
+low = 206.58284
+high = 219.36116
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a96"
+value = 233.293
+low = 226.29421
+high = 240.29179
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a97"
+value = 254.465
+low = 246.83105
+high = 262.09895
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a98"
+value = 276.333
+low = 268.04301
+high = 284.62299
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a99"
+value = 298.719
+low = 289.75743
+high = 307.68057
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
+
+[[param]]
+key = "health.mortality.qx_per1000.female.a100"
+value = 1000.0
+low = 970.0
+high = 1000.0
+unit = "deaths per 1000 alive at exact age, per year"
+source = "NCHS, United States Life Tables, 2019 (NVSR 70-19), single-year q(x); matches the SSA 2019 period table at age 0"
+evidence = "measured"
+note = "Period life table; the model reproduces it when all care is received (all-care test). Age 100 is 100 and over."
 
 [[param]]
 key = "health.mortality.infant_first_month_share"
@@ -453,64 +2033,164 @@ evidence = "estimated"
 note = "Share of first-year deaths in the first month of life."
 
 [[param]]
-key = "health.mortality.modeled_share.a0"
-value = 0.62
-low = 0.37
-high = 0.87
+key = "health.mortality.modeled_share.female.a0"
+value = 0.33
+low = 0.08
+high = 0.58
 unit = "fraction"
 source = "Calibration: set so that an all-care run reproduces the life table"
 evidence = "estimated"
-note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
 
 [[param]]
-key = "health.mortality.modeled_share.a1"
-value = 0.6
-low = 0.35
-high = 0.85
+key = "health.mortality.modeled_share.female.a1"
+value = 0.97
+low = 0.72
+high = 1.0
 unit = "fraction"
 source = "Calibration: set so that an all-care run reproduces the life table"
 evidence = "estimated"
-note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
 
 [[param]]
-key = "health.mortality.modeled_share.a15"
-value = 0.8
-low = 0.55
-high = 0.95
+key = "health.mortality.modeled_share.female.a15"
+value = 0.97
+low = 0.72
+high = 1.0
 unit = "fraction"
 source = "Calibration: set so that an all-care run reproduces the life table"
 evidence = "estimated"
-note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
 
 [[param]]
-key = "health.mortality.modeled_share.a45"
+key = "health.mortality.modeled_share.female.a45"
+value = 0.97
+low = 0.72
+high = 1.0
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.female.a65"
+value = 0.865
+low = 0.615
+high = 1.0
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.female.a85"
+value = 0.556
+low = 0.306
+high = 0.806
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.female.a90"
+value = 0.42
+low = 0.17
+high = 0.67
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.female.a95"
+value = 0.28
+low = 0.03
+high = 0.53
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.male.a0"
+value = 0.33
+low = 0.08
+high = 0.58
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.male.a1"
+value = 0.97
+low = 0.72
+high = 1.0
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.male.a15"
+value = 0.69
+low = 0.44
+high = 0.94
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.male.a45"
+value = 0.69
+low = 0.44
+high = 0.94
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.male.a65"
 value = 0.7
 low = 0.45
 high = 0.95
 unit = "fraction"
 source = "Calibration: set so that an all-care run reproduces the life table"
 evidence = "estimated"
-note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
 
 [[param]]
-key = "health.mortality.modeled_share.a65"
-value = 0.67
-low = 0.42
-high = 0.92
+key = "health.mortality.modeled_share.male.a85"
+value = 0.455
+low = 0.205
+high = 0.705
 unit = "fraction"
 source = "Calibration: set so that an all-care run reproduces the life table"
 evidence = "estimated"
-note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
 
 [[param]]
-key = "health.mortality.modeled_share.a85"
-value = 0.35
-low = 0.1
-high = 0.6
+key = "health.mortality.modeled_share.male.a90"
+value = 0.43
+low = 0.18
+high = 0.68
 unit = "fraction"
 source = "Calibration: set so that an all-care run reproduces the life table"
 evidence = "estimated"
-note = "Share of life-table deaths in this age band that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
+
+[[param]]
+key = "health.mortality.modeled_share.male.a95"
+value = 0.32
+low = 0.07
+high = 0.57
+unit = "fraction"
+source = "Calibration: set so that an all-care run reproduces the life table"
+evidence = "estimated"
+note = "Share of life-table deaths at this age and sex that the explicit mechanisms produce when all care is received; the rest is background hazard (double-counting control)."
 
 [[param]]
 key = "health.mortality.frailty_log_hazard_per_unit"

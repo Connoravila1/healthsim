@@ -22,7 +22,10 @@ fn sum_expected(r: &Run, bands: &[u32], exp: &mut [f64], deaths: &mut [f64], pre
         let id = PersonId::from_idx(i);
         let age = r.people.age_years(id, now);
         let b = bands.iter().rposition(|&a| a <= age).unwrap();
-        exp[b] += p.mort.life_table_monthly(r.people.age_months(id, now).0, r.people.sex[i] == Sex::Female) as f64;
+        // A newborn is created at the end of its birth month and first steps at one month old: the month it is born has no hazard.
+        if r.people.age_months(id, now).0 > 0 {
+            exp[b] += p.mort.life_table_monthly(r.people.age_months(id, now).0, r.people.sex[i] == Sex::Female) as f64;
+        }
         if !r.people.alive[i] {
             deaths[b] += 1.0;
             prev_alive[i] = false;
@@ -42,6 +45,9 @@ fn all_care_reproduces_life_table() {
         let tol = if b == 1 { 0.2 } else { 0.12 };
         assert!((ratio - 1.0).abs() < tol, "age band {}+: observed/life-table {ratio:.3}", bands[b]);
     }
+    // The crude rate on the population's own age mix matches the life table, not just each band.
+    let (e, o): (f64, f64) = (exp.iter().sum(), obs.iter().sum());
+    assert!((o / e - 1.0).abs() < 0.05, "crude all-care deaths {o} against life-table {e:.0}");
     let st = r.hs.stats();
     assert!(st.attributable < 0.01 * st.deaths as f64, "with all care received almost no deaths are attributable to care failure: {} of {}", st.attributable, st.deaths);
 }
@@ -439,7 +445,9 @@ fn calibration_report() {
             let b = bands.iter().rposition(|&a| a <= age).unwrap().min(5);
             if prev_alive[i] {
                 pm[b] += 1.0 / 12.0;
-                exp[b] += p.mort.life_table_monthly(r.people.age_months(id, now).0, r.people.sex[i] == hs_core::people::Sex::Female) as f64;
+                if r.people.age_months(id, now).0 > 0 {
+                    exp[b] += p.mort.life_table_monthly(r.people.age_months(id, now).0, r.people.sex[i] == hs_core::people::Sex::Female) as f64;
+                }
                 if !r.people.alive[i] {
                     obs[b] += 1.0;
                     prev_alive[i] = false;
@@ -452,13 +460,13 @@ fn calibration_report() {
     eprintln!("elapsed {:?}, person-years {:.0}, deaths {} -> crude {:.1} per 100k (US ~ 870)", t.elapsed(), py, st.deaths, st.deaths as f64 / py * 1e5);
     for b in 0..6 {
         let e = exp[b];
-        let sh = r.hs.params().mort.share[b];
+        let sh = r.hs.params().mort.share[0][b];
         eprintln!("band {:>3}+: py {:>9.0} life-table deaths {:>7.1} observed {:>7} ratio {:.2}  share now {:.2}", bands[b], pm[b], e, obs[b], obs[b] / e.max(1e-9), sh);
     }
     for b in 0..6 {
         let bg: f64 = st.deaths_by_cause_band[0][b] as f64;
         let modeled = obs[b] - bg;
-        let share = r.hs.params().mort.share[b] as f64;
+        let share = r.hs.params().mort.share[0][b] as f64;
         let m = bg / (exp[b].max(1e-9) * (1.0 - share));
         let sugg = 1.0 - (1.0 - modeled / exp[b].max(1e-9)) / m;
         eprintln!("band {:>3}+: modeled/LT {:.3}, background frailty multiplier {:.3}, suggested modeled_share {:.3}", bands[b], modeled / exp[b].max(1e-9), m, sugg);
@@ -666,4 +674,79 @@ fn needs_per_person_year_match_utilization_targets() {
         assert!((lo..=hi).contains(&ratio), "{slug}: {:.3} needs per person-year against a target of {:.3}", rate[s.index()], target);
     }
     assert!(total_target > 10.0);
+}
+
+/// With every need delivered, deaths at the Census 2019 age-sex mix reproduce the NCHS 2019 crude rate (869.7 per 100k).
+///
+/// Per sex and 5-year age group, the run's observed deaths are divided by the life-table deaths expected on the
+/// run's own exposure; that ratio is applied to the life-table deaths of the Census population, which keeps the
+/// within-group age mix of the (finite) run from biasing the comparison.
+#[test]
+fn all_care_crude_rate_on_census_2019_mix_matches_nchs() {
+    use hs_core::people::Sex;
+    let group = |age: u32| (age.min(100) / 5) as usize;
+    let (mut exp, mut obs) = ([[0.0f64; 21]; 2], [[0.0f64; 21]; 2]);
+    let (mut e_sb, mut o_sb) = ([[0.0f64; 8]; 2], [[0.0f64; 8]; 2]);
+    let mut prev: Vec<bool> = Vec::new();
+    run_with(200_000, 36, Care::All, 11, "baseline_us", false, |r| {
+        let now = r.ctx.month;
+        prev.resize(r.people.len(), true);
+        for i in 0..r.people.len() {
+            if !prev[i] {
+                continue;
+            }
+            let id = PersonId::from_idx(i);
+            let (age_y, age_m) = (r.people.age_years(id, now), r.people.age_months(id, now).0);
+            if age_m == 0 {
+                continue;
+            }
+            let (g, s) = (group(age_y), (r.people.sex[i] == Sex::Female) as usize);
+            let sb = [0u32, 1, 15, 45, 65, 85, 90, 95].iter().rposition(|&a| a <= age_y).unwrap();
+            let e = r.hs.params().mort.life_table_monthly(age_m, s == 1) as f64;
+            exp[s][g] += e;
+            e_sb[s][sb] += e;
+            if !r.people.alive[i] {
+                obs[s][g] += 1.0;
+                o_sb[s][sb] += 1.0;
+                prev[i] = false;
+            }
+        }
+    });
+    if std::env::var("SHOW").is_ok() {
+        for s in 0..2 {
+            let r: Vec<String> = (0..8).map(|b| format!("{:.2}", o_sb[s][b] / e_sb[s][b].max(1e-9))).collect();
+            eprintln!("sex {} observed/life-table by band (0,1,15,45,65,85,90,95): {}", ["male", "female"][s], r.join(" "));
+        }
+    }
+    let read = |f: &str| std::fs::read_to_string(format!("{}/../../data/{f}", env!("CARGO_MANIFEST_DIR"))).expect("data file");
+    let (pop_csv, lt_csv) = (read("population/us_2019_age_sex.csv"), read("lifetable/nchs_2019_period.csv"));
+    let mut pop = std::collections::HashMap::new();
+    let mut total = 0.0;
+    for l in pop_csv.lines().skip(1) {
+        let f: Vec<&str> = l.split(',').collect();
+        pop.insert((f[0].parse::<u32>().unwrap(), f[1].to_string()), f[2].parse::<f64>().unwrap());
+        total += f[2].parse::<f64>().unwrap();
+    }
+    // Life-table deaths of the Census population by sex and group (the closing 100-and-over row is left out, as in the 869.5 the table gives).
+    let mut table = [[0.0f64; 21]; 2];
+    for l in lt_csv.lines().skip(1) {
+        let f: Vec<&str> = l.split(',').collect();
+        let age: u32 = f[0].parse().unwrap();
+        if age < 100 {
+            table[(f[1] == "F") as usize][group(age)] += pop[&(age, f[1].to_string())] * f[2].parse::<f64>().unwrap();
+        }
+    }
+    let table_crude = table.iter().flatten().sum::<f64>() / total * 1e5;
+    let mut crude = 0.0;
+    for s in 0..2 {
+        for g in 0..20 {
+            if exp[s][g] > 0.0 {
+                crude += table[s][g] * obs[s][g] / exp[s][g];
+            }
+        }
+    }
+    let crude = crude / total * 1e5;
+    eprintln!("life table on the Census 2019 mix {table_crude:.1}; all-care model {crude:.1} per 100k (NCHS 869.7)");
+    assert!((table_crude / 869.7 - 1.0).abs() < 0.01, "the data files imply {table_crude:.1}");
+    assert!((crude / 869.7 - 1.0).abs() < 0.03, "{crude:.1} per 100k against 869.7");
 }

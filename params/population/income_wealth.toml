@@ -891,7 +891,7 @@ evidence = "assumption"
 
 [[param]]
 key = "population.saving.rate_low"
-value = 0
+value = 0.01
 low = -0.05
 high = 0.04
 unit = "fraction of after-tax income saved at 0.3x reference income"
@@ -900,7 +900,7 @@ evidence = "assumption"
 
 [[param]]
 key = "population.saving.rate_mid"
-value = 0.05
+value = 0.033
 low = 0.02
 high = 0.09
 unit = "fraction at reference income"
@@ -1060,3 +1060,14 @@ unit = "ratio"
 source = "none; guess (average income-plus-payroll tax rates run about 60 percent of marginal rates)"
 evidence = "assumption"
 note = "Converts a marginal rate into an average rate for after-tax saving flows."
+
+[[param]]
+key = "population.saving.retiree_drawdown_rate"
+value = 0.06
+low = 0
+high = 0.12
+unit = "share of liquid assets spent per year by retirees"
+source = "Life-cycle consumption; SCF and HRS show retirees' median liquid balances roughly flat to slowly falling in nominal terms (approximate)"
+evidence = "assumption"
+note = "Without it retirees would only accumulate, and median savings would outgrow wages over decades."
+

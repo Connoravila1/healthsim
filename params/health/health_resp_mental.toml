@@ -356,9 +356,9 @@ note = "Rate for a person with no mental illness; relative risks are normalised.
 
 [[param]]
 key = "health.suicide.rate_per1000.a15"
-value = 0.03
-low = 0.021
-high = 0.039
+value = 0.012
+low = 0.0084
+high = 0.0156
 unit = "per 1000 per year (female)"
 source = "CDC WONDER suicide rates (5.9/100k women), rounded"
 evidence = "estimated"

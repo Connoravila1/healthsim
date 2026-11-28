@@ -500,3 +500,14 @@ unit = "extra empty employer slots (as a fraction of employers) kept for firm bi
 source = "none; modelling choice"
 evidence = "assumption"
 note = "Slots are reused for firm births because the life course works on a fixed slice of employers."
+
+[[param]]
+key = "population.firm.max_sampled_per_agent"
+value = 25
+low = 5
+high = 200
+unit = "sampled workers"
+source = "none; modelling choice"
+evidence = "assumption"
+note = "Sampled workers of the same large or jumbo real firms (industry, sector, size band) share one employer agent of up to this many sampled workers; the agent carries the true firm size. Smaller values give more agents."
+

@@ -184,17 +184,23 @@ impl Coverage {
             }
             let model = self.expected.as_deref().expect("started");
             let risk = if n > 0 { ws.iter().map(|w| model.annual_cost(people, *w, now)).sum::<f64>() / (n as f64 * mean_cost) } else { 1.0 };
+            // A supplied employer list carries each firm's true size; the simulated workers are only a sample of it, so the
+            // size, and the full-time count scaled to it, stay as the caller set them.
+            let true_hc = if self.employers_supplied { rec.e.workforce.headcount.max(n) } else { n };
+            let ft_true = if n > 0 { ((ft as f64 / n as f64) * true_hc as f64).round() as u32 } else { 0 };
             rec.e.workforce = WorkforceStats {
-                headcount: n,
-                full_time: ft,
-                part_time: n - ft,
+                headcount: true_hc,
+                full_time: ft_true,
+                part_time: true_hc - ft_true,
                 median_wage: Money(wages.get(wages.len() / 2).copied().unwrap_or(0)),
                 wage_dispersion: rec.e.workforce.wage_dispersion,
                 age_mix: mix,
                 mean_risk_score: risk as f32,
             };
-            rec.e.refresh_size_band();
-            rec.e.finances.payroll = Money(wages.iter().sum());
+            if !self.employers_supplied {
+                rec.e.refresh_size_band();
+                rec.e.finances.payroll = Money(wages.iter().sum());
+            }
         }
     }
 

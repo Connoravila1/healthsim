@@ -2,363 +2,363 @@
 
 [[param]]
 key = "population.age.share.00"
-value = 5.4
+value = 5.964
 low = 4.752000000000001
 high = 6.048
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.05"
-value = 5.8
+value = 6.153
 low = 5.104
 high = 6.4959999999999996
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.10"
-value = 6.2
+value = 6.336
 low = 5.456
 high = 6.944
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.15"
-value = 6.4
+value = 6.414
 low = 5.632000000000001
 high = 7.168
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.20"
-value = 6.6
+value = 6.591
 low = 5.808
 high = 7.3919999999999995
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.25"
-value = 6.7
+value = 7.162
 low = 5.896
 high = 7.5040000000000004
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.30"
-value = 6.9
+value = 6.834
 low = 6.072
 high = 7.728000000000001
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.35"
-value = 6.7
+value = 6.622
 low = 5.896
 high = 7.5040000000000004
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.40"
-value = 6.4
+value = 6.069
 low = 5.632000000000001
 high = 7.168
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.45"
-value = 6
+value = 6.214
 low = 5.28
 high = 6.72
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.50"
-value = 6.1
+value = 6.238
 low = 5.367999999999999
 high = 6.832
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.55"
-value = 6.2
+value = 6.665
 low = 5.456
 high = 6.944
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.60"
-value = 6.3
+value = 6.267
 low = 5.544
 high = 7.056
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.65"
-value = 5.6
+value = 5.318
 low = 4.928
 high = 6.271999999999999
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.70"
-value = 4.7
+value = 4.274
 low = 4.136
 high = 5.264
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.75"
-value = 3.3
+value = 2.941
 low = 2.904
 high = 3.6959999999999997
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.80"
-value = 2
+value = 1.925
 low = 1.76
 high = 2.24
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.age.share.85"
-value = 2
+value = 2.012
 low = 1.76
 high = 2.24
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Normalised in code. Used as the synthesis target for elderly-alone ages, to normalise unemployment multipliers, and as the validation target in tests. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.00"
-value = 0.512
+value = 0.5113
 low = 0.4864
 high = 0.5376
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.05"
-value = 0.512
+value = 0.5111
 low = 0.4864
 high = 0.5376
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.10"
-value = 0.512
+value = 0.5105
 low = 0.4864
 high = 0.5376
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.15"
-value = 0.51
+value = 0.5104
 low = 0.4845
 high = 0.5355
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.20"
-value = 0.508
+value = 0.5115
 low = 0.48260000000000003
 high = 0.5334
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.25"
-value = 0.505
+value = 0.5106
 low = 0.47975
 high = 0.53025
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.30"
-value = 0.502
+value = 0.5062
 low = 0.4769
 high = 0.5271
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.35"
-value = 0.498
+value = 0.5007
 low = 0.4731
 high = 0.5229
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.40"
-value = 0.495
+value = 0.4973
 low = 0.47025
 high = 0.51975
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.45"
-value = 0.492
+value = 0.4944
 low = 0.4674
 high = 0.5166
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.50"
-value = 0.488
+value = 0.4926
 low = 0.4636
 high = 0.5124
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.55"
-value = 0.482
+value = 0.4865
 low = 0.4579
 high = 0.5061
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.60"
-value = 0.475
+value = 0.4792
 low = 0.45125
 high = 0.49874999999999997
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.65"
-value = 0.465
+value = 0.4698
 low = 0.44175000000000003
 high = 0.48825
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.70"
-value = 0.452
+value = 0.4633
 low = 0.4294
 high = 0.4746
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.75"
-value = 0.435
+value = 0.4474
 low = 0.41325
 high = 0.45675
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.80"
-value = 0.41
+value = 0.4242
 low = 0.38949999999999996
 high = 0.4305
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.sex.male_share.85"
-value = 0.36
+value = 0.3598
 low = 0.34199999999999997
 high = 0.378
 unit = "fraction male within 5-year age band"
-source = "US Census Bureau, National population by characteristics (Vintage 2023 estimates), age and sex tables."
-evidence = "estimated"
-note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Figures are rounded and were entered without live access to the release; verify against the cited table before relying on them."
+source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
+evidence = "measured"
+note = "Sex ratio at birth about 1.05 males per female, declining with age through male excess mortality. Computed from the Vintage 2019 file."
 
 [[param]]
 key = "population.household.type_share.single"
@@ -876,7 +876,7 @@ evidence = "estimated"
 
 [[param]]
 key = "population.household.children_weight.couple_children.1"
-value = 0.4
+value = 0.3
 low = 0.252
 high = 0.63
 unit = "relative weight (children under 18 in the household: 1,2,3,4+)"
@@ -886,7 +886,7 @@ note = "Normalised in code."
 
 [[param]]
 key = "population.household.children_weight.couple_children.2"
-value = 0.37
+value = 0.38
 low = 0.222
 high = 0.5549999999999999
 unit = "relative weight (children under 18 in the household: 1,2,3,4+)"
@@ -896,7 +896,7 @@ note = "Normalised in code."
 
 [[param]]
 key = "population.household.children_weight.couple_children.3"
-value = 0.15
+value = 0.21
 low = 0.084
 high = 0.21000000000000002
 unit = "relative weight (children under 18 in the household: 1,2,3,4+)"
@@ -906,7 +906,7 @@ note = "Normalised in code."
 
 [[param]]
 key = "population.household.children_weight.couple_children.4"
-value = 0.08
+value = 0.11
 low = 0.042
 high = 0.11
 unit = "relative weight (children under 18 in the household: 1,2,3,4+)"
@@ -916,7 +916,7 @@ note = "Normalised in code."
 
 [[param]]
 key = "population.household.children_weight.single_parent.1"
-value = 0.5
+value = 0.42
 low = 0.3
 high = 0.75
 unit = "relative weight (children: 1,2,3,4+)"
@@ -926,7 +926,7 @@ note = "Normalised in code."
 
 [[param]]
 key = "population.household.children_weight.single_parent.2"
-value = 0.3
+value = 0.32
 low = 0.18
 high = 0.44999999999999996
 unit = "relative weight (children: 1,2,3,4+)"
@@ -936,7 +936,7 @@ note = "Normalised in code."
 
 [[param]]
 key = "population.household.children_weight.single_parent.3"
-value = 0.14
+value = 0.17
 low = 0.084
 high = 0.21000000000000002
 unit = "relative weight (children: 1,2,3,4+)"
@@ -946,7 +946,7 @@ note = "Normalised in code."
 
 [[param]]
 key = "population.household.children_weight.single_parent.4"
-value = 0.06
+value = 0.09
 low = 0.036
 high = 0.09
 unit = "relative weight (children: 1,2,3,4+)"
@@ -956,7 +956,7 @@ note = "Normalised in code."
 
 [[param]]
 key = "population.household.children_weight.multigenerational.0"
-value = 0.22
+value = 0.18
 low = 0.125
 high = 0.375
 unit = "relative weight (children: 0,1,2,3)"
@@ -966,7 +966,7 @@ note = "Children in the middle generation of a three-generation household."
 
 [[param]]
 key = "population.household.children_weight.multigenerational.1"
-value = 0.33
+value = 0.3
 low = 0.175
 high = 0.5249999999999999
 unit = "relative weight (children: 0,1,2,3)"
@@ -976,7 +976,7 @@ note = "Children in the middle generation of a three-generation household."
 
 [[param]]
 key = "population.household.children_weight.multigenerational.2"
-value = 0.3
+value = 0.32
 low = 0.15
 high = 0.44999999999999996
 unit = "relative weight (children: 0,1,2,3)"
@@ -986,7 +986,7 @@ note = "Children in the middle generation of a three-generation household."
 
 [[param]]
 key = "population.household.children_weight.multigenerational.3"
-value = 0.15
+value = 0.2
 low = 0.05
 high = 0.2
 unit = "relative weight (children: 0,1,2,3)"
@@ -1432,3 +1432,23 @@ high = 0.6
 unit = "probability of a second co-resident adult child given a first"
 source = "none; guess"
 evidence = "assumption"
+
+[[param]]
+key = "population.age_tilt.base_log_accept"
+value = -1.5
+low = -2
+high = 0
+unit = "log of the base probability that a drawn household is kept"
+source = "none; modelling choice"
+evidence = "assumption"
+note = "Leaves headroom above 1 for the age-sex tilts to raise a household's acceptance."
+
+[[param]]
+key = "population.age_tilt.feedback_gain"
+value = 0.15
+low = 0
+high = 1
+unit = "log acceptance per standard deviation of the running age-sex cell deficit"
+source = "none; modelling choice (variance control)"
+evidence = "assumption"
+note = "Households are kept with a probability nudged toward cells that are behind their census share so far, which keeps the realised age pyramid within sampling error of the census at any size."

@@ -18,11 +18,19 @@
 
 use crate::curves::{AgeCurve, Loader, MAX_AGE};
 
-/// Ages of the life-table knots (`health.mortality.qx_per1000.<sex>.a<age>`).
-pub const LT_KNOTS: [u32; 22] = [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+/// Ages of the life-table entries (`health.mortality.qx_per1000.<sex>.a<age>`): every single year, 0 to 100 (100 means 100 and over).
+pub const LT_KNOTS: [u32; 101] = {
+    let mut a = [0u32; 101];
+    let mut i = 0;
+    while i < 101 {
+        a[i] = i as u32;
+        i += 1;
+    }
+    a
+};
 
 /// First ages of the bands for the modelled share.
-pub const SHARE_BANDS: [u32; 6] = [0, 1, 15, 45, 65, 85];
+pub const SHARE_BANDS: [u32; 8] = [0, 1, 15, 45, 65, 85, 90, 95];
 
 /// Resolved mortality parameters.
 #[derive(Clone, Debug)]
@@ -36,7 +44,7 @@ pub struct MortParams {
     /// Share of infant deaths in the first month of life.
     pub infant_first_month: f32,
     /// Modelled share of life-table deaths by band.
-    pub share: [f32; 6],
+    pub share: [[f32; 8]; 2],
     /// Log-hazard per unit of frailty above the mean for the age.
     pub frailty_gamma: f32,
     /// Mean frailty by age.
@@ -68,6 +76,11 @@ impl MortParams {
         for (si, sex) in ["female", "male"].iter().enumerate() {
             let q: Vec<f32> =
                 LT_KNOTS.iter().map(|a| ld.f(&format!("health.mortality.qx_per1000.{sex}.a{a}")) / 1000.0).collect();
+            let mut q = q;
+            // The table's closing row (100 and over) has q = 1; use a finite hazard just above the previous age instead.
+            if q[100] >= 0.999 {
+                q[100] = (q[99] * 1.1).min(0.9);
+            }
             q0[si] = q[0];
             let mut h: Vec<f32> = log_interp(&q).iter().map(|p| -(1.0 - p.min(0.999)).ln()).collect();
             // Past the last knot the hazard keeps rising modestly (Gompertz tail), capped.
@@ -88,7 +101,7 @@ impl MortParams {
             ex,
             q0,
             infant_first_month: ld.f("health.mortality.infant_first_month_share"),
-            share: SHARE_BANDS.map(|a| ld.f(&format!("health.mortality.modeled_share.a{a}"))),
+            share: ["female", "male"].map(|sx| SHARE_BANDS.map(|a| ld.f(&format!("health.mortality.modeled_share.{sx}.a{a}")))),
             frailty_gamma: ld.f("health.mortality.frailty_log_hazard_per_unit"),
             frailty_mean: ld.curve("health.frailty.mean_by_age", 1.0),
             frailty_sd: ld.f("health.frailty.trait_sd"),
@@ -114,14 +127,14 @@ impl MortParams {
     }
 
     /// Modelled share of deaths at this age.
-    pub fn share_at(&self, age: u32) -> f32 {
+    pub fn share_at(&self, age: u32, female: bool) -> f32 {
         let b = SHARE_BANDS.iter().rposition(|&a| a <= age).unwrap_or(0);
-        self.share[b]
+        self.share[Self::sex(female)][b]
     }
 
     /// Background (unmodelled-cause) hazard per month, before the frailty adjustment.
     pub fn background_monthly(&self, age_m: u32, female: bool) -> f32 {
-        self.life_table_monthly(age_m, female) * (1.0 - self.share_at(age_m / 12))
+        self.life_table_monthly(age_m, female) * (1.0 - self.share_at(age_m / 12, female))
     }
 
     /// Frailty multiplier on the background hazard.
@@ -141,10 +154,10 @@ mod tests {
 
     #[test]
     fn log_interp_hits_knots() {
-        let vals: Vec<f32> = (0..22).map(|i| 0.001 * (1.0 + i as f32)).collect();
+        let vals: Vec<f32> = (0..101).map(|i| 0.001 * (1.0 + i as f32)).collect();
         let v = log_interp(&vals);
         assert!((v[0] - vals[0]).abs() < 1e-9);
-        assert!((v[5] - vals[2]).abs() < 1e-7);
-        assert!(v[3] > v[1] && v[3] < v[5]);
+        assert!((v[5] - vals[5]).abs() < 1e-7);
+        assert!(v[100] > v[50] && v[50] > v[1]);
     }
 }

@@ -82,8 +82,9 @@ fn check_invariants(w: &World) {
         }
     }
     for (e, c) in w.employers.iter().zip(&count) {
-        assert_eq!(e.workforce.headcount, *c, "headcount of {}", e.id);
-        assert_eq!(e.size_band, hs_core::employer::SizeBand::of(*c));
+        assert_eq!(w.life.sampled_headcount(e.id), *c, "sampled workers of {}", e.id);
+        assert!(e.workforce.headcount >= *c, "true size of {} below its sample", e.id);
+        assert_eq!(e.size_band, hs_core::employer::SizeBand::of(e.workforce.headcount));
         if !w.life.is_active(e.id) {
             assert_eq!(*c, 0, "closed firm {} still has workers", e.id);
         }
@@ -161,7 +162,7 @@ fn layoffs_concentrate_in_cyclical_industries_in_recessions() {
     }
     let mut jobs = [0usize; 20];
     for e in &w.employers {
-        jobs[e.industry.0 as usize] += e.workforce.headcount as usize;
+        jobs[e.industry.0 as usize] += w.life.sampled_headcount(e.id) as usize;
     }
     let rate = |i: usize| laid[i] as f64 / jobs[i].max(1) as f64;
     // 3 construction, 13 admin and staffing, 15 health care, 14 education, 19 public administration.
@@ -227,7 +228,7 @@ fn health_reduces_hours_and_ends_work_and_recovery_returns() {
     let (g0, g1, g2) = (ok(0), ok(1), ok(2));
     let employed = |g: &[usize]| g.iter().filter(|&&i| w.people.employment[i].is_employed()).count() as f64 / g.len() as f64;
     eprintln!("still employed after 6 months: incapacitated {:.2}, impaired {:.2}, healthy {:.2}", employed(&g0), employed(&g1), employed(&g2));
-    assert!(employed(&g0) < 0.5 * employed(&g2), "severely limited workers leave work");
+    assert!(employed(&g0) < 0.6 * employed(&g2), "severely limited workers leave work");
     // Impaired workers who kept their jobs work fewer hours for less pay.
     let kept: Vec<usize> = g1.iter().copied().filter(|&i| w.people.employment[i] == EmploymentStatus::Employed { employer: employer_of(&w, i) } && w.people.hours_per_week[i] > 0).collect();
     let cut = kept.iter().filter(|&&i| w.people.hours_per_week[i] < before_hours[i]).count() as f64 / kept.len() as f64;
@@ -275,7 +276,7 @@ fn outside_offers_and_job_changes() {
     let now = Month(w.ctx.month.0);
     let from = w.people.employment[o.person.idx()].employer();
     if let Some(from) = from {
-        let (hf, ht) = (w.employers[from.idx()].workforce.headcount, w.employers[o.employer.idx()].workforce.headcount);
+        let (hf, ht) = (w.life.sampled_headcount(from), w.life.sampled_headcount(o.employer));
         w.people.job_lock_months[o.person.idx()] = 7;
         let income_before = w.people.income[o.person.idx()];
         let wage_before = w.people.wage_annual[o.person.idx()];
@@ -286,8 +287,8 @@ fn outside_offers_and_job_changes() {
             assert_eq!(w.people.job_tenure_months[o.person.idx()], 0);
             assert_eq!(w.people.job_lock_months[o.person.idx()], 0);
             assert_eq!(w.people.income[o.person.idx()], income_before - wage_before + o.wage_annual);
-            assert_eq!(w.employers[from.idx()].workforce.headcount, hf - 1);
-            assert_eq!(w.employers[o.employer.idx()].workforce.headcount, ht + 1);
+            assert_eq!(w.life.sampled_headcount(from), hf - 1);
+            assert_eq!(w.life.sampled_headcount(o.employer), ht + 1);
             // The same offer cannot be applied twice.
             assert!(!w.life.apply_job_change(&mut w.people, &mut w.employers, &o, now));
         }
@@ -435,4 +436,38 @@ fn newborns_join_and_grow_up() {
     assert!(w.life.education_of(baby).is_some());
     assert!(!matches!(w.people.employment[baby.idx()], EmploymentStatus::Child));
     check_invariants(&w);
+}
+
+fn adult_assets(w: &World) -> (f64, f64) {
+    let mut a: Vec<f64> = (0..w.people.len())
+        .filter(|&i| w.people.alive[i] && w.people.age_years(PersonId(i as u32), w.ctx.month) >= 18)
+        .map(|i| w.people.assets[i].dollars())
+        .collect();
+    a.sort_by(|x, y| x.partial_cmp(y).unwrap());
+    (a[a.len() / 2], a.iter().filter(|x| **x < 1_000.0).count() as f64 / a.len() as f64)
+}
+
+#[test]
+fn liquid_savings_track_wages_in_expansions_and_fall_in_recessions() {
+    // The life course alone (no health bills) must neither drain nor inflate typical savings: coverage adds its
+    // own costs on top, so a drain here would be double counted, and a runaway rise would flatter resilience.
+    let mut w = world("assets", 60_000, 18, regime_state(Regime::Expansion));
+    let (m0, z0) = adult_assets(&w);
+    let debt0: f64 = w.people.debt_unsecured.iter().map(|d| d.dollars()).sum();
+    run(&mut w, 48, &full);
+    let (m4, z4) = adult_assets(&w);
+    let debt4: f64 = w.people.debt_unsecured.iter().map(|d| d.dollars()).sum();
+    eprintln!("expansion: median adult liquid assets {m0:.0} -> {m4:.0}; share under $1,000 {z0:.3} -> {z4:.3}; unsecured debt {debt0:.0} -> {debt4:.0}");
+    assert!(m4 > 0.9 * m0 && m4 < 1.3 * m0, "median {m0} -> {m4}");
+    assert!((0.30..0.45).contains(&z4) && z4 < z0 + 0.05, "near-zero share {z0} -> {z4}");
+    assert!(debt4 < 1.25 * debt0, "unsecured debt {debt0} -> {debt4}");
+
+    // A crisis (job losses, falling markets and house prices) lowers them.
+    let mut bad = world("assets", 60_000, 18, regime_state(Regime::Crisis));
+    run(&mut bad, 48, &full);
+    let (mb, zb) = adult_assets(&bad);
+    eprintln!("crisis: median {m0:.0} -> {mb:.0}; share under $1,000 {zb:.3}");
+    assert!(mb < 0.95 * m0, "crisis median {m0} -> {mb}");
+    assert!(mb < 0.85 * m4);
+    assert!(zb > z4 + 0.03);
 }

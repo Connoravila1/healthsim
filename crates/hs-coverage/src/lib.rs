@@ -346,6 +346,17 @@ impl Coverage {
         std::array::from_fn(|i| if n[i] > 0.0 { o[i] / n[i] } else { 0.0 })
     }
 
+    /// Benchmark (second-lowest silver) premium per month in dollars for a person of `age`, before subsidies:
+    /// the mean over regions with a silver plan on sale of the regional benchmark, scaled by the rating age curve.
+    pub fn benchmark_premium_monthly(&self, age: u32) -> f64 {
+        let on_sale: Vec<f64> = self.benchmark.iter().copied().filter(|b| *b > 0.0).collect();
+        if on_sale.is_empty() {
+            return 0.0;
+        }
+        let mean = on_sale.iter().sum::<f64>() / on_sale.len() as f64;
+        mean * self.age_factor(age) / 12.0
+    }
+
     /// Is Medicaid expanded in the region?
     pub fn medicaid_expanded(&self, region: usize) -> bool {
         self.expansion.get(region).copied().unwrap_or(false)

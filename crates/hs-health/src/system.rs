@@ -262,7 +262,7 @@ impl HealthSystem {
             st.deaths += 1;
             st.deaths_by_cause[d.cause.idx()] += 1;
             let band = crate::mortality::SHARE_BANDS.iter().rposition(|&a| a <= age).unwrap_or(0);
-            st.deaths_by_cause_band[d.cause.idx()][band] += 1;
+            st.deaths_by_cause_band[d.cause.idx()][band.min(5)] += 1;
             st.attributable += attrib;
             st.attributable_by_cause[d.cause.idx()] += attrib;
             st.attrib_forgone += d.forgone as f64;
@@ -684,7 +684,7 @@ mod tests {
         let p = hs.params();
         // The life table is reproduced by the tabulated hazards at the knots (annual probability).
         let q = 1.0 - (-p.mort.hazard[0][65]).exp();
-        assert!((q - 0.0115).abs() < 0.0005, "female q65 {q}");
+        assert!((q - 0.0097).abs() < 0.0006, "female q65 {q}");
         // Dependency levels rise with frailty and with dementia stage.
         let a = &p.aging;
         assert_eq!(a.level(0.1, 0), 0);

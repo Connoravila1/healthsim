@@ -30,6 +30,7 @@
 
 pub mod consumer;
 pub mod entrepreneur;
+pub mod extras;
 pub mod jobs;
 pub mod params;
 

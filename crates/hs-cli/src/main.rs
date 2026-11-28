@@ -249,6 +249,10 @@ fn cmd_calibrate(o: &Opts) -> Result<(), String> {
         for (n, d) in calibrate::DERIVED {
             println!("  derived:{n:48} {d}");
         }
+        println!("\nMetrics the model cannot produce are reported as \"not modelled\" with a reason:");
+        for (n, d) in calibrate::NOT_MODELLED {
+            println!("  derived:{n:48} {d}");
+        }
         println!("\nOther derived metrics named in the targets files are reported as \"not computed\".");
         return Ok(());
     }
@@ -270,7 +274,8 @@ fn cmd_calibrate(o: &Opts) -> Result<(), String> {
     std::fs::write(&out, &text).map_err(|e| format!("{out}: {e}"))?;
     let computed = outcomes.iter().filter(|x| x.sim.is_some()).count();
     let passed = outcomes.iter().filter(|x| x.pass == Some(true)).count();
-    println!("{passed} of {computed} computed targets pass; {} not computed. Report: {out}", outcomes.len() - computed);
+    let nm = outcomes.iter().filter(|x| x.not_modelled).count();
+    println!("{passed} of {computed} computed targets pass; {} not computed; {nm} not modelled. Report: {out}", outcomes.len() - computed - nm);
     for x in outcomes.iter().filter(|x| x.pass == Some(false)) {
         println!("  FAIL {:44} target {:>12.4} simulated {:>12.4}", x.target.id, x.target.value, x.sim.unwrap_or(f64::NAN));
     }

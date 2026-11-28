@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::choice::Occasion;
-use crate::product::ProductKind;
+use crate::product::{ProductKind, pays_bills};
 use hs_core::care::{CareNeed, ConditionCode, Consequence, EpisodeId, Urgency};
 use hs_core::contract::{CostSharing, Duration, Network, PaymentMode, Portability, Pricing, ProductSpec, Scope, Trigger};
 use hs_core::employer::SizeBand;
@@ -113,7 +113,7 @@ impl World {
             n += 1.0;
             if self.people.active_holdings(id, now).any(|h| {
                 let p = &self.cov.products()[h.product.idx()];
-                p.segment == crate::product::Segment::Individual && matches!(p.spec.payment, PaymentMode::FeeForService) && matches!(p.owner, crate::product::Owner::Bearer(_))
+                p.segment == crate::product::Segment::Individual && matches!(p.owner, crate::product::Owner::Bearer(_)) && pays_bills(p.kind)
             }) {
                 k += 1.0;
             }
@@ -864,4 +864,36 @@ fn current_us_world_covers_most_people_under_65() {
     let under: Vec<_> = w.people.alive_ids().filter(|i| w.people.age_years(*i, now) < 65).collect();
     let unins = under.iter().filter(|i| !w.people.is_insured(**i, now)).count() as f64 / under.len() as f64;
     assert!((0.02..0.30).contains(&unins), "uninsured share under 65: {unins}");
+}
+
+// ------------------------------------------------------------------------------------- market stability
+
+#[test]
+fn medicare_wraparound_is_priced_from_expected_payout_and_held_once() {
+    let mut people = People::new();
+    let id = adult(&mut people, 70, 40_000, None, 1.5, 6, 30_000);
+    let mut w = world(Policy::default(), params_with(&[]), people, Enterprises::default(), 4);
+    let now = w.ctx.month;
+    let prod = w.cov.products().iter().find(|p| p.kind == ProductKind::Wraparound && p.active).expect("a wraparound product").clone();
+    let r = w.cov.rating_of(&w.people, id, now);
+    let prem = w.cov.premium_unchecked(&prod, &r, &w.people, id, now);
+    assert!(prem > 200.0, "a Medigap-style premium covers the expected payout, got {prem}");
+    for _ in 0..3 {
+        w.year();
+    }
+    let held = w.people.active_holdings(id, w.ctx.month).filter(|h| w.cov.products()[h.product.idx()].kind == ProductKind::Wraparound).count();
+    assert!(held <= 1, "one supplement per person, held {held}");
+}
+
+#[test]
+fn carriers_expand_into_regions_nobody_serves() {
+    let mut w = employer_world(0, 0, 3, 0, 5);
+    for p in w.cov.products.iter_mut().filter(|p| p.segment == crate::product::Segment::Group) {
+        for s in p.sold_in.iter_mut() {
+            *s = false;
+        }
+    }
+    assert!(!w.cov.products().iter().any(|p| p.active && p.segment == crate::product::Segment::Group && p.sold_in_region(0)));
+    w.cov.expand_into_unserved(&w.ents);
+    assert!(w.cov.products().iter().any(|p| p.active && p.segment == crate::product::Segment::Group && p.sold_in_region(0)));
 }

@@ -55,6 +55,50 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("medical_debt_collections_outstanding_usd_per_capita", "medical_debt_outstanding / population, dollars (all medical debt, not only debt in collections)"),
     ("nhe_growth_rate", "growth of (spending_total + admin_costs.total) from the previous year"),
     ("self_funded_share_of_covered_workers", "self_funded_worker_share: covered workers in self-funded plans / covered workers"),
+    ("coverage_share_employer", "share of people holding an employer (group) product at year end; a person holding several sources counts in each, as in Census coverage-type tables"),
+    ("coverage_share_medicaid", "share holding Medicaid/CHIP at year end (any holding, overlaps with other sources)"),
+    ("coverage_share_medicare", "share holding Medicare at year end (any holding, overlaps)"),
+    ("coverage_share_direct_purchase", "share holding an individual-segment product (marketplace or off-exchange) at year end (overlaps)"),
+    ("marketplace_enrollment_share", "share holding an on-exchange individual product at year end"),
+    ("medicare_enrollment_share", "same as coverage_share_medicare"),
+    ("medicaid_chip_enrollment_share", "same as coverage_share_medicaid"),
+    ("medicaid_expansion_jurisdictions", "share of simulated regions with Medicaid expanded, times 51 jurisdictions"),
+    ("uninsured_rate_age_19_64", "year-end share of people aged 19-64 with no covering holding"),
+    ("uninsured_rate_fpl_*", "year-end uninsured share by household income / poverty line (fpl_lt100, lt138, 100_199, 200_299, 300_399, ge400)"),
+    ("phc_share_medicare / medicaid / other_health_programs", "public payments by the paying product's program / spending_total (dual-eligible episodes are booked to the main product)"),
+    ("nhe_share_*", "payer dollars / (spending_total + insurer admin); private insurance includes insurer admin; other is the remainder (the model has no investment or public health)"),
+    ("spending_share_top_1pct / 5pct / 10pct / bottom_50pct", "share of the year's person-level billed spending (all alive people plus those who died in the year) by rank"),
+    ("esi_offer_rate_*", "share of firms with 3 or more workers offering coverage, by true headcount (3-9, 3-49, 50-199, 200+, overall)"),
+    ("esi_avg_premium_single_usd / family", "mean annual gross premium of enrolled workers with self-only / family coverage"),
+    ("esi_worker_contribution_single_usd / family", "mean annual worker-paid premium of enrolled workers"),
+    ("esi_worker_premium_share_single / family / nhe", "worker-paid / gross premium of enrolled workers (nhe: all enrolled)"),
+    ("esi_avg_deductible_single_usd", "mean deductible of the products of workers with self-only coverage"),
+    ("hdhp_savings_option_share_of_covered_workers", "share of enrolled workers whose product is an HDHP"),
+    ("marketplace_benchmark_premium_monthly_usd", "second-lowest silver premium, mean over regions, rating age 40, monthly dollars before subsidies"),
+    ("private_to_medicare_hospital_price_ratio", "delivery's negotiated hospital rates over administered Medicare rates, weighted by physical capacity times the Medicare rate"),
+    ("age_adjusted_death_rate_per_100k", "deaths by age band over year-end population, standardised to the 2000 US population"),
+    ("death_rate_per_100k_age_*", "deaths over year-end population in the band"),
+    ("infant_mortality_per_1000_births", "deaths under age 1 / births in the year * 1000"),
+    ("medical_debt_collections_prevalence", "share of adults with any medical debt (not only debt in collections)"),
+    ("community_hospitals", "active hospitals (community, academic, critical access) scaled to the 2019 US population"),
+    ("esi_enrollment_index_2019 / medicaid_chip_enrollment_index_2019", "enrolled people in the year over the same count in 2019 (same run)"),
+    ("nhe_growth_private_insurance / out_of_pocket / medicare / medicaid", "growth of that payer's spending from the previous year"),
+];
+
+/// Metrics the model cannot produce at all, with the reason (reported separately from "not computed").
+pub const NOT_MODELLED: &[(&str, &str)] = &[
+    ("nhe_total_usd_bn", "the population is scaled, so only per-capita spending is comparable (see nhe_per_capita_usd)"),
+    ("nhe_share_of_gdp", "no GDP level is modelled"),
+    ("hospitals_total", "no federal, psychiatric or long-term hospital types"),
+    ("community_hospital_beds_per_1000", "capacity is in resource units, not staffed beds"),
+    ("physicians_patient_care_per_10k", "no physician headcount: capacity is in resource units"),
+    ("rural_hospital_closures_per_year", "exits are not tracked by rural status"),
+    ("covid19_underlying_cause_deaths", "deaths carry no underlying cause"),
+    ("non_medical_insurance_usd_bn", "non-medical insurance products are not modelled"),
+    ("government_public_health_activities_usd_bn", "public health activities are not modelled"),
+    ("nhe_growth_hospital_care", "spending is by service line, not by hospital or dental category"),
+    ("nhe_growth_dental", "spending is by service line, not by hospital or dental category"),
+    ("marketplace_avg_premium_after_aptc_monthly_usd", "subsidised premiums are not recorded per enrollee"),
 ];
 
 /// `YearMetrics` money fields are cents in targets; `scalars()` reports dollars.
@@ -110,6 +154,82 @@ pub fn value_of(r: &RunResult, metric: &str, y: usize, y2019: Option<usize>) -> 
             Some(nhe(ym) / nhe(p).max(1e-9) - 1.0)
         }
         "self_funded_share_of_covered_workers" => Some(ym.self_funded_worker_share),
+        _ => extra_metric(r, ym, name, y, y2019),
+    }
+}
+
+/// Derived metrics read from `YearMetrics::extras` (see `hs_market::extras`).
+fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y: usize, y2019: Option<usize>) -> Option<f64> {
+    let e = |k: &str| ym.extras.get(k).copied();
+    let total = ym.spending_total.dollars().max(1e-9);
+    let sp = &ym.spending_by_payer;
+    // NHE basis: billed spending plus insurer administration; the model has no investment or public health.
+    let nhe = ym.spending_total.dollars() + ym.admin_costs.insurer_admin.dollars();
+    let direct = |k: &str| e(k);
+    if let Some(band) = name.strip_prefix("death_rate_per_100k_age_") {
+        return e(&format!("deaths.rate_{band}"));
+    }
+    if let Some(band) = name.strip_prefix("uninsured_rate_fpl_") {
+        return e(&format!("unins.fpl_{band}"));
+    }
+    match name {
+        "coverage_share_employer" => direct("cov.employer"),
+        "coverage_share_medicaid" | "medicaid_chip_enrollment_share" => direct("cov.medicaid"),
+        "coverage_share_medicare" | "medicare_enrollment_share" => direct("cov.medicare"),
+        "coverage_share_direct_purchase" => direct("cov.direct"),
+        "marketplace_enrollment_share" => direct("cov.marketplace"),
+        "medicaid_expansion_jurisdictions" => direct("medicaid_expansion_jurisdictions"),
+        "uninsured_rate_age_19_64" => direct("unins.age_19_64"),
+        "phc_share_medicare" => e("pay.medicare").map(|v| v / total),
+        "phc_share_medicaid" => e("pay.medicaid").map(|v| v / total),
+        "phc_share_other_health_programs" => e("pay.other_public").map(|v| v / total),
+        "nhe_share_out_of_pocket" => Some(sp.out_of_pocket.dollars() / nhe.max(1e-9)),
+        "nhe_share_private_insurance" => Some((sp.private_insurance.dollars() + ym.admin_costs.insurer_admin.dollars()) / nhe.max(1e-9)),
+        "nhe_share_medicare" => e("pay.medicare").map(|v| v / nhe.max(1e-9)),
+        "nhe_share_medicaid" => e("pay.medicaid").map(|v| v / nhe.max(1e-9)),
+        "nhe_share_other" => {
+            let used = sp.out_of_pocket.dollars() + sp.private_insurance.dollars() + ym.admin_costs.insurer_admin.dollars() + e("pay.medicare")? + e("pay.medicaid")?;
+            Some((nhe - used) / nhe.max(1e-9))
+        }
+        "spending_share_top_1pct" => direct("spend.top1"),
+        "spending_share_top_5pct" => direct("spend.top5"),
+        "spending_share_top_10pct" => direct("spend.top10"),
+        "spending_share_bottom_50pct" => direct("spend.bottom50"),
+        "esi_offer_rate_firms_overall" => direct("esi.offer_overall"),
+        "esi_offer_rate_3_9" => direct("esi.offer_3_9"),
+        "esi_offer_rate_3_49" => direct("esi.offer_3_49"),
+        "esi_offer_rate_50_199" => direct("esi.offer_50_199"),
+        "esi_offer_rate_200_plus" => direct("esi.offer_200_plus"),
+        "esi_avg_premium_single_usd" => direct("esi.prem_single"),
+        "esi_avg_premium_family_usd" => direct("esi.prem_family"),
+        "esi_worker_contribution_single_usd" => direct("esi.contrib_single"),
+        "esi_worker_contribution_family_usd" => direct("esi.contrib_family"),
+        "esi_worker_premium_share_single" => direct("esi.worker_share_single"),
+        "esi_worker_premium_share_family" => direct("esi.worker_share_family"),
+        "esi_worker_premium_share_nhe" => direct("esi.worker_share_all"),
+        "esi_avg_deductible_single_usd" => direct("esi.deductible_single"),
+        "hdhp_savings_option_share_of_covered_workers" => direct("esi.hdhp_share"),
+        "marketplace_benchmark_premium_monthly_usd" => direct("mkt.benchmark_monthly"),
+        "private_to_medicare_hospital_price_ratio" => direct("price.private_to_medicare_hospital"),
+        "age_adjusted_death_rate_per_100k" => direct("deaths.age_adjusted"),
+        "infant_mortality_per_1000_births" => direct("deaths.infant_per_1000_births"),
+        "medical_debt_collections_prevalence" => direct("debt.medical_prevalence"),
+        "community_hospitals" => direct("hospitals.community_scaled"),
+        "esi_enrollment_index_2019" | "medicaid_chip_enrollment_index_2019" => {
+            let k = if name.starts_with("esi") { "cov.employer" } else { "cov.medicaid" };
+            let base = r.years.get(y2019?)?;
+            Some(ym.extras.get(k)? * ym.population as f64 / (base.extras.get(k)? * base.population as f64).max(1e-9))
+        }
+        "nhe_growth_private_insurance" | "nhe_growth_out_of_pocket" | "nhe_growth_medicare" | "nhe_growth_medicaid" => {
+            let p = r.years.get(y.checked_sub(1)?)?;
+            let f = |m: &hs_core::metrics::YearMetrics| match name {
+                "nhe_growth_private_insurance" => Some(m.spending_by_payer.private_insurance.dollars()),
+                "nhe_growth_out_of_pocket" => Some(m.spending_by_payer.out_of_pocket.dollars()),
+                "nhe_growth_medicare" => m.extras.get("pay.medicare").copied(),
+                _ => m.extras.get("pay.medicaid").copied(),
+            };
+            Some(f(ym)? / f(p)?.max(1e-9) - 1.0)
+        }
         _ => None,
     }
 }
@@ -122,6 +242,8 @@ pub struct Outcome {
     pub spread: Option<Summary>,
     pub pass: Option<bool>,
     pub reason: String,
+    /// The model cannot produce this metric at all (as opposed to not yet computing it).
+    pub not_modelled: bool,
 }
 
 /// Evaluate targets against runs (a scenario's results). `start_year` maps calendar years to measured years.
@@ -129,7 +251,10 @@ pub fn evaluate(targets: &[Target], runs: &[RunResult], start_year: Option<i32>)
     targets
         .iter()
         .map(|t| {
-            let skip = |reason: &str| Outcome { target: t.clone(), sim: None, spread: None, pass: None, reason: reason.into() };
+            let skip = |reason: &str| Outcome { target: t.clone(), sim: None, spread: None, pass: None, reason: reason.into(), not_modelled: false };
+            if let Some((_, why)) = NOT_MODELLED.iter().find(|(m, _)| t.metric.strip_prefix("derived:") == Some(*m)) {
+                return Outcome { reason: (*why).into(), not_modelled: true, ..skip("") };
+            }
             let Some(sy) = start_year else { return skip("the scenario has no start_year") };
             let y = t.year - sy;
             if y < 0 || runs.first().is_none_or(|r| y as usize >= r.years.len()) {
@@ -148,7 +273,7 @@ pub fn evaluate(targets: &[Target], runs: &[RunResult], start_year: Option<i32>)
                 _ => None,
             };
             let pass = [rel, abs, in_band].into_iter().flatten().any(|b| b);
-            Outcome { target: t.clone(), sim: Some(sim), spread: Some(spread), pass: Some(pass), reason: String::new() }
+            Outcome { target: t.clone(), sim: Some(sim), spread: Some(spread), pass: Some(pass), reason: String::new(), not_modelled: false }
         })
         .collect()
 }
@@ -160,8 +285,9 @@ fn fmt(x: f64) -> String {
 /// The markdown report.
 pub fn report(scenario: &str, runs: usize, people: u32, outcomes: &[Outcome], date: &str) -> String {
     let computed = outcomes.iter().filter(|o| o.sim.is_some()).count();
+    let modelled_not = outcomes.iter().filter(|o| o.not_modelled).count();
     let passed = outcomes.iter().filter(|o| o.pass == Some(true)).count();
-    let mut s = format!("# Calibration report {date}\n\nScenario `{scenario}`, {runs} runs of {people} people. {passed} of {computed} computed targets pass; {} not computed.\n\nA target passes when the mean over runs is within its `tolerance` (relative) or `abs_tolerance`, or inside `[low, high]`.\n\n", outcomes.len() - computed);
+    let mut s = format!("# Calibration report {date}\n\nScenario `{scenario}`, {runs} runs of {people} people. {passed} of {computed} computed targets pass; {} not computed; {modelled_not} not modelled.\n\nA target passes when the mean over runs is within its `tolerance` (relative) or `abs_tolerance`, or inside `[low, high]`.\n\n", outcomes.len() - computed - modelled_not);
     s.push_str("| id | metric | year | target | band | simulated (mean) | p5 to p95 | result |\n|---|---|---|---|---|---|---|---|\n");
     for o in outcomes {
         let t = &o.target;
@@ -171,6 +297,7 @@ pub fn report(scenario: &str, runs: usize, people: u32, outcomes: &[Outcome], da
         };
         let (sim, spread, res) = match (o.sim, o.spread, o.pass) {
             (Some(m), Some(sp), Some(p)) => (fmt(m), format!("{} to {}", fmt(sp.p5), fmt(sp.p95)), if p { "pass".to_string() } else { "FAIL".to_string() }),
+            _ if o.not_modelled => ("not modelled".into(), String::new(), format!("not modelled ({})", o.reason)),
             _ => ("not computed".into(), String::new(), format!("not computed ({})", o.reason)),
         };
         s.push_str(&format!("| {} | {} | {} | {} | {} | {} | {} | {} |\n", t.id, t.metric, t.year, fmt(t.value), band, sim, spread, res));
@@ -180,13 +307,19 @@ pub fn report(scenario: &str, runs: usize, people: u32, outcomes: &[Outcome], da
         s.push_str(&format!("* `{}`: {}\n", o.target.id, o.target.source));
     }
     let mut by: BTreeMap<&str, usize> = BTreeMap::new();
-    for o in outcomes.iter().filter(|o| o.sim.is_none()) {
+    for o in outcomes.iter().filter(|o| o.sim.is_none() && !o.not_modelled) {
         *by.entry(o.reason.as_str()).or_default() += 1;
     }
     if !by.is_empty() {
         s.push_str("\nNot computed, by reason:\n\n");
         for (r, n) in by {
             s.push_str(&format!("* {n}: {r}\n"));
+        }
+    }
+    if modelled_not > 0 {
+        s.push_str("\nNot modelled (the model cannot produce the metric):\n\n");
+        for o in outcomes.iter().filter(|o| o.not_modelled) {
+            s.push_str(&format!("* `{}`: {}\n", o.target.id, o.reason));
         }
     }
     s
@@ -240,5 +373,28 @@ mod tests {
             let t = load_targets(dir.join(f).to_str().unwrap()).unwrap();
             assert!(t.len() > 50, "{f}: {}", t.len());
         }
+    }
+
+    #[test]
+    fn extras_metrics_and_not_modelled() {
+        let mut r = run(0.1, 9000);
+        r.years[0].extras.insert("cov.employer".into(), 0.5);
+        r.years[0].extras.insert("deaths.rate_25_34".into(), 130.0);
+        r.years[0].extras.insert("unins.fpl_lt138".into(), 0.2);
+        let t = vec![
+            target("derived:coverage_share_employer", 0.55, Some(0.1), None, None),
+            target("derived:death_rate_per_100k_age_25_34", 128.8, Some(0.05), None, None),
+            target("derived:uninsured_rate_fpl_lt138", 0.154, Some(0.05), None, None),
+            target("derived:nhe_share_of_gdp", 0.177, Some(0.05), None, None),
+            target("derived:coverage_share_medicare", 0.18, Some(0.05), None, None),
+        ];
+        let o = evaluate(&t, &[r], Some(2019));
+        assert_eq!(o[0].pass, Some(true));
+        assert_eq!(o[1].pass, Some(true));
+        assert_eq!(o[2].pass, Some(false));
+        assert!(o[3].not_modelled && o[3].sim.is_none() && !o[3].reason.is_empty());
+        assert!(!o[4].not_modelled && o[4].sim.is_none(), "a missing extra is not computed, not not modelled");
+        let text = report("s", 1, 1000, &o, "d");
+        assert!(text.contains("1 not modelled") && text.contains("Not modelled (the model cannot"));
     }
 }

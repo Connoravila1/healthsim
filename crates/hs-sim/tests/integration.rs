@@ -255,3 +255,28 @@ fn per_person_spending_does_not_depend_on_sample_size() {
         assert!((x / y - 1.0).abs() < 0.25, "spending per person {a:.0} / {b:.0} / {c:.0} differs by more than the noise");
     }
 }
+
+#[test]
+fn year_end_extras_are_consistent() {
+    let (p, sc) = (params(), small("extras", Policy::current_us()));
+    let (r, _) = run_one(&sc, &p, 0, &SimOptions::default()).unwrap();
+    for y in &r.years {
+        let e = |k: &str| *y.extras.get(k).unwrap_or_else(|| panic!("missing extra {k}"));
+        // Coverage by source: shares in [0, 1], the insured share matches the uninsured rate, sources overlap.
+        assert!((e("cov.insured") - (1.0 - y.uninsured_rate)).abs() < 1e-9);
+        let sum = e("cov.employer") + e("cov.medicaid") + e("cov.medicare") + e("cov.direct") + e("cov.other_public");
+        assert!(sum >= e("cov.insured") - 1e-9 && (sum - e("cov.insured") - 0.0) <= e("cov.multi") * 4.0 + 1e-9);
+        assert!(e("cov.marketplace") <= e("cov.direct") + 1e-12);
+        for k in ["unins.age_0_18", "unins.age_19_64", "unins.age_65_plus", "unins.fpl_lt100", "unins.fpl_ge400"] {
+            assert!((0.0..=1.0).contains(&e(k)), "{k}");
+        }
+        // Spending concentration is ordered and the public programs add up to the public payer.
+        assert!(e("spend.top1") <= e("spend.top5") && e("spend.top5") <= e("spend.top10") && e("spend.top10") <= 1.0);
+        assert!(e("spend.bottom50") <= 0.5 + 1e-9);
+        let public = e("pay.medicare") + e("pay.medicaid") + e("pay.other_public");
+        assert!((public - y.spending_by_payer.public.dollars()).abs() <= 0.001 * public.max(1.0), "{public} vs {}", y.spending_by_payer.public.dollars());
+        assert!(e("esi.offer_overall") > 0.0 && e("price.private_to_medicare_hospital") > 0.0);
+        // The benchmark is zero when no silver plan is on sale (insurers can leave a 1,500-person market).
+        assert!(e("mkt.benchmark_monthly") >= 0.0);
+    }
+}

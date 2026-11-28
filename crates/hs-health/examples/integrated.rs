@@ -72,7 +72,9 @@ fn main() {
                 }
                 let bnd = [0u32, 1, 15, 45, 65, 85].iter().rposition(|&x| x <= people.age_years(id, ctx.month)).unwrap();
                 py_b[bnd] += 1.0 / 12.0;
-                exp_b[bnd] += hs.params().mort.life_table_monthly(people.age_months(id, ctx.month).0, people.sex[i] == hs_core::people::Sex::Female) as f64;
+                if people.age_months(id, ctx.month).0 > 0 {
+                    exp_b[bnd] += hs.params().mort.life_table_monthly(people.age_months(id, ctx.month).0, people.sex[i] == hs_core::people::Sex::Female) as f64;
+                }
                 alive_before.push((i, bnd));
             }
         }
@@ -101,6 +103,7 @@ fn main() {
     println!("life-table crude {:.0} observed crude {:.0} per 100k", exp_b.iter().sum::<f64>() / py_b.iter().sum::<f64>() * 1e5, obs_b.iter().sum::<f64>() / py_b.iter().sum::<f64>() * 1e5);
     report("health-only, all care", hs.stats(), &base_all, pop_all);
     let (mut base, mut pop) = (HealthStats::default(), 0.0);
+    w.diag = Some(Default::default());
     let (mut last_d, mut last_a) = (0u64, 0.0f64);
     for m in 0..warm + 12 {
         if m % 12 == 0 && m > 0 {
@@ -116,4 +119,16 @@ fn main() {
         w.step_month();
     }
     report("integrated world", w.health.stats(), &base, pop);
+    if let Some(d) = &w.diag {
+        use hs_core::care::ServiceLine as S;
+        let names = ["not_sought", "unaffordable", "refused", "no_capacity", "not_available", "died"];
+        println!("measured-year needs by line and insurance (insured 1 / uninsured 0): needs delivered forgone-by-reason");
+        for svc in [S::Dialysis, S::PharmacySpecialty, S::PrimaryCare, S::Emergency, S::LongTermCare, S::PharmacyGeneric, S::InpatientMedical] {
+            for ins in [1usize, 0] {
+                let r = &d.rows[svc as usize][ins];
+                let f: Vec<String> = names.iter().zip(r.forgone).map(|(n, c)| format!("{n} {c}")).collect();
+                println!("  {:?} insured={ins}: needs {} delivered {} | {}", svc, r.needs, r.delivered, f.join(", "));
+            }
+        }
+    }
 }

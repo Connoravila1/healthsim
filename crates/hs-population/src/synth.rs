@@ -72,6 +72,10 @@ pub struct Synthesized {
     /// `Funding::None` and an empty plan menu. The last slots are dormant (headcount 0): they are
     /// reused by firm births in the life course.
     pub employers: Vec<Employer>,
+    /// Number of sampled people employed by each employer (aligned with `employers`). Each employer
+    /// stands for a real firm of `workforce.headcount` workers (and `size_band`), the true size;
+    /// only these few of its workers are in the sample. See the `employers` module docs.
+    pub sampled: Vec<u32>,
     /// The synthetic regions.
     pub regions: Vec<RegionProfile>,
     /// Education level of each person (0 below high school .. 4 graduate), used by the life course.
@@ -95,6 +99,9 @@ pub(crate) struct Builder {
     pub sector: Vec<u8>,
     pub selfemp: Vec<bool>,
     pub home_equity: Vec<Money>,
+    /// Persons kept so far, in total and by control cell (the feedback that holds the sample on the census pyramid).
+    pub kept: f64,
+    pub cell_count: [f64; N_CELLS],
 }
 
 /// Unemployment rate at simulation start implied by the scenario's macro specification: the
@@ -119,6 +126,8 @@ pub(crate) struct Tables {
     pub unemp_norm: f64,
     pub head_w_max: f64,
     pub elderly_weights: [f64; 5],
+    /// Target population share of each control cell (see [`N_CELLS`]).
+    pub cell_target: [f64; N_CELLS],
 }
 
 impl Tables {
@@ -150,8 +159,38 @@ impl Tables {
             unemp_norm: if lf > 0.0 { ue / lf } else { 1.0 },
             head_w_max: cfg.household.head_age_weight.iter().cloned().fold(f64::MIN, f64::max).max(1e-9),
             elderly_weights: ew,
+            cell_target: control_targets(cfg),
         }
     }
+}
+
+/// Control cells of the age-sex feedback: 18 five-year bands by sex, then the 65+, 75+ and 85+ totals.
+pub(crate) const N_CELLS: usize = 39;
+
+fn control_targets(cfg: &PopParams) -> [f64; N_CELLS] {
+    let mut t = [0.0; N_CELLS];
+    for b in 0..AGE_BANDS {
+        t[2 * b] = cfg.age_share[b] * cfg.male_share[b];
+        t[2 * b + 1] = cfg.age_share[b] * (1.0 - cfg.male_share[b]);
+    }
+    t[36] = cfg.age_share[13..].iter().sum();
+    t[37] = cfg.age_share[15..].iter().sum();
+    t[38] = cfg.age_share[17];
+    t
+}
+
+/// The control cells a person of `age` and `sex` counts toward: (band cell, then up to three aggregate cells).
+fn control_cells(age: u32, sex: Sex) -> ([usize; 4], usize) {
+    let b = ((age / 5) as usize).min(AGE_BANDS - 1);
+    let mut c = [2 * b + (sex == Sex::Female) as usize, 0, 0, 0];
+    let mut n = 1;
+    for (min_age, cell) in [(65, 36), (75, 37), (85, 38)] {
+        if age >= min_age {
+            c[n] = cell;
+            n += 1;
+        }
+    }
+    (c, n)
 }
 
 /// Labour-market age band of an age in years.
@@ -529,6 +568,8 @@ impl Builder {
             sector: Vec::with_capacity(n),
             selfemp: Vec::with_capacity(n),
             home_equity: Vec::new(),
+            kept: 0.0,
+            cell_count: [0.0; N_CELLS],
         }
     }
 
@@ -539,6 +580,31 @@ impl Builder {
         let region = &regions[ri];
         let ty = HouseholdType::ALL[pick(&mut rng, &cfg.household.type_share)];
         let members = build_members(&mut rng, cfg, t, ty, region.age_skew_years);
+        // Calibration of the age-sex pyramid: a household is kept with a probability that is a product of
+        // factors over its members (an exponential tilt, fitted to the Census single-year age-by-sex counts).
+        // On top of that, a feedback on the running deficit of each age-sex cell keeps the realised sample
+        // close to the census shares (variance control: errors do not random-walk with the sample size).
+        let mut log_keep = cfg.age_tilt_base;
+        let mut fb = 0.0;
+        for m in &members {
+            log_keep += cfg.age_tilt[2 * (m.age_years.min(100) as usize) + (m.sex == Sex::Female) as usize];
+            let (cells, n) = control_cells(m.age_years, m.sex);
+            for &c in &cells[..n] {
+                let expect = t.cell_target[c] * self.kept;
+                fb += (expect - self.cell_count[c]) / (expect + 4.0).sqrt();
+            }
+        }
+        log_keep += (cfg.age_feedback * fb).clamp(-2.0, 2.0);
+        if sample::uniform(&mut rng) >= log_keep.exp().min(1.0) {
+            return;
+        }
+        for m in &members {
+            let (cells, n) = control_cells(m.age_years, m.sex);
+            for &c in &cells[..n] {
+                self.cell_count[c] += 1.0;
+            }
+        }
+        self.kept += members.len() as f64;
 
         // Education: adults first, then children conditioned on the head's level.
         let mut edu = vec![0u8; members.len()];
@@ -616,9 +682,26 @@ pub fn synthesize_with(cfg: &PopParams, population: usize, n_regions: usize, u0:
         b.add_household(k, cfg, &tables, &regions, seeds, u0);
         k += 1;
     }
-    let (employers, sole) = crate::employers::assign_employers(&mut b, cfg, &regions, seeds);
+    let (mut employers, sole) = crate::employers::assign_employers(&mut b, cfg, &regions, seeds);
+    let truth: Vec<u32> = employers.iter().map(|e| e.workforce.headcount).collect();
+    let sampled = crate::employers::refresh_scaled(&b.people, &mut employers, Month::ZERO, cfg.firm.ft_threshold, true, &|e, _| truth[e]);
     crate::finance::finish_households(&mut b, cfg, &regions, seeds);
     let Builder { people, education, partner, home_equity, .. } = b;
     debug_assert!(people.is_consistent());
-    Synthesized { people, employers, regions, education, partner, home_equity, sole_proprietor: sole }
+    Synthesized { people, employers, regions, education, partner, home_equity, sole_proprietor: sole, sampled }
+}
+
+/// The members (as `2 * age + female` cell indices) of household draws `0..count` before the age-sex
+/// calibration is applied: what the fitting example tilts. Uses the same streams as synthesis.
+#[doc(hidden)]
+pub fn raw_household_cells(cfg: &PopParams, regions: &[RegionProfile], seeds: &RunSeeds, count: u64) -> Vec<Vec<usize>> {
+    let t = Tables::new(cfg, regions);
+    (0..count)
+        .map(|k| {
+            let mut rng = seeds.stream(hs_core::rng::StreamKind::Population, k, PERIOD_HH, 1);
+            let ri = pick_region(&mut rng, &t);
+            let ty = HouseholdType::ALL[pick(&mut rng, &cfg.household.type_share)];
+            build_members(&mut rng, cfg, &t, ty, regions[ri].age_skew_years).iter().map(|m| 2 * (m.age_years.min(100) as usize) + (m.sex == Sex::Female) as usize).collect()
+        })
+        .collect()
 }

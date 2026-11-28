@@ -31,6 +31,7 @@ impl Coverage {
         self.update_snapshot(delivery);
         self.close_books(ctx, ents);
         self.reprice_all(ctx, ents);
+        self.expand_into_unserved(ents);
         self.risk_equalize(ctx);
         self.compute_benchmark();
         let first = !self.started_employers;
@@ -39,6 +40,24 @@ impl Coverage {
         self.search_all(ctx, people, ents);
         self.donations(ctx, people, ents);
         self.open_enrollment(ctx, people, ents);
+        if std::env::var("HS_COV_DEBUG").is_ok() {
+            let now = ctx.month;
+            // [kids] uninsured children by household FPL band and by whether a parent is insured / Medicaid-eligible
+            let mut t = [[0u32; 4]; 5]; // band: (kids, uninsured, uninsured with insured adult in hh, uninsured medicaid-eligible)
+            for id in people.alive_ids() {
+                if people.age_years(id, now) >= 19 { continue }
+                let ratio = self.fpl_ratio(people, id);
+                let b = if ratio < 1.38 { 0 } else if ratio < 2.55 { 1 } else if ratio < 4.0 { 2 } else if ratio < 6.0 { 3 } else { 4 };
+                t[b][0] += 1;
+                if !people.is_insured(id, now) {
+                    t[b][1] += 1;
+                    let hh = people.household[id.idx()];
+                    if people.living_members(hh).any(|m| m != id && people.age_years(m, now) >= 19 && people.is_insured(m, now)) { t[b][2] += 1; }
+                    if self.medicaid_eligible(people, id, now) { t[b][3] += 1; }
+                }
+            }
+            eprintln!("[kids] by FPL band (<138,<255,<400,<600,>=600): (kids, uninsured, w/ insured adult, medicaid-eligible) {t:?}");
+        }
         self.stat_year = crate::Stats::default();
     }
 
@@ -162,7 +181,7 @@ impl Coverage {
             if people.age_years(id, now) < 18 {
                 continue;
             }
-            if people.household_head(people.household[id.idx()]) == id { heads.push(id) } else { others.push(id) }
+            if self.family_head(people, people.household[id.idx()]) == id { heads.push(id) } else { others.push(id) }
         }
         for id in heads.into_iter().chain(others) {
             let i = id.idx();
@@ -174,6 +193,42 @@ impl Coverage {
                 continue;
             }
             self.choose_for(ctx, people, ents, id, Occasion::Open);
+        }
+        self.cover_children_of_insured_adults(people, &ids, now);
+    }
+
+    /// Parents who hold a private policy put their uninsured children on it: leaving children bare while covering
+    /// oneself is rare, and the family-head rule leaves children out when the policyholder is another adult. The
+    /// child's premium is added to the policy's flows at the usual employer share.
+    fn cover_children_of_insured_adults(&mut self, people: &mut People, ids: &[PersonId], now: hs_core::units::Month) {
+        for &id in ids {
+            if people.age_years(id, now) >= 19 || people.is_insured(id, now) {
+                continue;
+            }
+            let h = people.household[id.idx()];
+            let parent = people.living_members(h).find(|m| {
+                *m != id
+                    && people.age_years(*m, now) >= 19
+                    && matches!(self.pc.source[m.idx()], Source::Employer(_) | Source::Individual)
+                    && self.pc.prem[m.idx()].product.is_some_and(|p| self.products[p.idx()].active)
+            });
+            let Some(parent) = parent else { continue };
+            let pid = self.pc.prem[parent.idx()].product.expect("checked");
+            let unit = self.unit_of(people, id, now);
+            let rec = match self.pc.source[parent.idx()] {
+                Source::Employer(e) => self.employers.get(e.idx()),
+                _ => None,
+            };
+            let Some(prem) = self.unit_premiums(&self.products[pid.idx()], rec, &unit, people, now) else { continue };
+            let gross: f64 = prem.iter().sum();
+            let employer = rec.map_or(0.0, |r| r.e.contribution.employer_pays(crate::util::money(gross), true).dollars().clamp(0.0, gross));
+            self.grant(people, id, pid, hs_core::people::HolderRole::Dependent, now, now + 1);
+            self.pc.source[id.idx()] = Source::Dependent(parent);
+            let flow = &mut self.pc.prem[parent.idx()];
+            flow.gross += crate::util::money(gross / 12.0);
+            flow.employer += crate::util::money(employer / 12.0);
+            flow.person += crate::util::money((gross - employer) / 12.0);
+            flow.lives = flow.lives.saturating_add(1);
         }
     }
 

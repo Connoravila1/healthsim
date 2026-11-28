@@ -144,6 +144,11 @@ pub struct YearMetrics {
     pub government_spending: Money,
     /// Taxes collected for health (cents).
     pub health_taxes: Money,
+    /// Further yearly measures computed from the state at year end (coverage by source, uninsured by age and
+    /// income, spending by program, spending concentration, ESI and marketplace detail, death rates by age).
+    /// Keys are listed in `hs-sim`'s `extras` module; they appear in `scalars()` as `extra.<key>`.
+    #[serde(default)]
+    pub extras: BTreeMap<String, f64>,
 }
 
 impl YearMetrics {
@@ -201,6 +206,7 @@ impl YearMetrics {
             employer_health_cost_total: Money::ZERO,
             government_spending: Money::ZERO,
             health_taxes: Money::ZERO,
+            extras: BTreeMap::new(),
         }
     }
 
@@ -425,6 +431,9 @@ impl YearMetrics {
         }
         for (s, x) in ServiceLine::ALL.iter().zip(&self.mean_wait_days_by_service) {
             push(&format!("mean_wait_days.{}", s.slug()), *x);
+        }
+        for (k, x) in &self.extras {
+            push(&format!("extra.{k}"), *x);
         }
         v
     }

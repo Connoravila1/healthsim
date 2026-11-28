@@ -380,18 +380,18 @@ evidence = "estimated"
 
 [[param]]
 key = "health.injury.major_case_fatality_treated.a0"
-value = 0.04
-low = 0.028
-high = 0.052
+value = 0.02
+low = 0.014
+high = 0.026
 unit = "death probability"
 source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
 evidence = "estimated"
 
 [[param]]
 key = "health.injury.major_case_fatality_treated.a15"
-value = 0.05
-low = 0.035
-high = 0.065
+value = 0.03
+low = 0.021
+high = 0.039
 unit = "death probability"
 source = "Trauma registry (NTDB) mortality (injury-certified share), rounded"
 evidence = "estimated"

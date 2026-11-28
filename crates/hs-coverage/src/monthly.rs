@@ -199,7 +199,7 @@ impl Coverage {
                 continue;
             }
             let h = people.household[k];
-            let head = people.household_head(h);
+            let head = self.family_head(people, h);
             if head == id {
                 continue;
             }
