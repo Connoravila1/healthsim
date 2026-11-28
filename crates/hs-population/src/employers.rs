@@ -62,7 +62,7 @@ fn sector_of(i: u8) -> Sector {
     }
 }
 
-const BAND_MIN: [usize; 5] = [1, 10, 50, 200, 1000];
+pub(crate) const BAND_MIN: [usize; 5] = [1, 10, 50, 200, 1000];
 /// Golden-ratio conjugate: step of the Kronecker sequence that stratifies true sizes of grouped agents.
 const PHI: f64 = 0.618_033_988_749_894_9;
 

@@ -12,7 +12,7 @@
 //! the public products by owner.
 
 use crate::Market;
-use hs_core::care::CareResult;
+use hs_core::care::{CareResult, ForgoneReason, ServiceLine};
 use hs_core::ids::PersonId;
 use hs_core::people::{EsiStatus, People};
 use hs_core::units::Month;
@@ -26,6 +26,24 @@ pub const DEATH_AGE_EDGES: [u32; 11] = [0, 1, 5, 15, 25, 35, 45, 55, 65, 75, 85]
 pub const DEATH_AGE_NAMES: [&str; 11] = ["under1", "1_4", "5_14", "15_24", "25_34", "35_44", "45_54", "55_64", "65_74", "75_84", "85plus"];
 /// The year-2000 US standard population (per 1,000) for direct age standardisation, by band.
 const STD_POP_2000: [f64; 11] = [13.818, 55.317, 145.565, 138.646, 135.573, 162.613, 134.834, 87.247, 66.037, 44.842, 15.508];
+
+/// Age bands of the spending decomposition (`dec.*` extras): 0-18, 19-44, 45-64, 65-74, 75-84, 85 and over.
+pub const DEC_AGE_NAMES: [&str; 6] = ["0_18", "19_44", "45_64", "65_74", "75_84", "85plus"];
+/// Payer components of the spending decomposition, in array order: out of pocket, private insurance, Medicare
+/// (including Advantage), Medicaid/CHIP, other public programs, charity, uncompensated.
+pub const DEC_COMPS: [&str; 7] = ["oop", "private", "medicare", "medicaid", "other_public", "charity", "uncompensated"];
+
+/// Index of the decomposition age band of an age in years.
+pub fn dec_band(age: u32) -> usize {
+    match age {
+        0..=18 => 0,
+        19..=44 => 1,
+        45..=64 => 2,
+        65..=74 => 3,
+        75..=84 => 4,
+        _ => 5,
+    }
+}
 
 /// Index of the death-rate age band of an age in years.
 pub fn death_band(age: u32) -> usize {
@@ -41,29 +59,77 @@ pub struct YearAcc {
     deaths: [u64; 11],
     /// Expected deaths attributable to care failure, by death-rate age band.
     attrib: [f64; 11],
+    /// Spending decomposition in cents: by age band, service line and payer component.
+    dec: Vec<[[i64; 7]; 6]>,
+    /// Needs and delivered episodes by service line and age band.
+    dec_n: Vec<[[u32; 2]; 6]>,
+    /// Each person's year of delivered care in cents, by payer component (the order of [`DEC_COMPS`]).
+    spend_by_person: Vec<[i64; 7]>,
+    /// Each person's year of needs: needs, delivered, not sought, unaffordable, refused, no capacity.
+    needs_by_person: Vec<[u16; 6]>,
 }
 
 impl YearAcc {
     /// Record one month's results.
-    pub fn observe_care(&mut self, market: &Market, results: &[CareResult]) {
+    pub fn observe_care(&mut self, market: &Market, people: &People, now: Month, results: &[CareResult]) {
         let prods = market.coverage.products();
+        if self.dec.is_empty() {
+            self.dec = vec![[[0; 7]; 6]; ServiceLine::COUNT];
+            self.dec_n = vec![[[0; 2]; 6]; ServiceLine::COUNT];
+        }
         for r in results {
+            let i = r.person.idx();
+            if self.needs_by_person.len() <= i {
+                self.needs_by_person.resize(i + 1, [0; 6]);
+            }
+            let np = &mut self.needs_by_person[i];
+            np[0] = np[0].saturating_add(1);
+            let slot = if r.received {
+                1
+            } else {
+                match r.forgone_reason {
+                    Some(ForgoneReason::NotSought) => 2,
+                    Some(ForgoneReason::Unaffordable) => 3,
+                    Some(ForgoneReason::Refused) => 4,
+                    Some(ForgoneReason::NoCapacity) => 5,
+                    _ => 0,
+                }
+            };
+            if slot > 0 {
+                np[slot] = np[slot].saturating_add(1);
+            }
+            let n = &mut self.dec_n[r.service as usize][dec_band(people.age_years(r.person, now))];
+            n[0] += 1;
+            n[1] += r.received as u32;
             if r.price_paid_total.cents() <= 0 {
                 continue;
             }
             let i = r.person.idx();
             if self.spend.len() <= i {
                 self.spend.resize(i + 1, 0);
+                self.spend_by_person.resize(i + 1, [0; 7]);
             }
             self.spend[i] += r.price_paid_total.cents();
             let public = r.payer_split.public.cents();
+            let mut class = 2;
             if public > 0 {
-                let class = r.product.and_then(|p| prods.get(p.idx())).map_or(2, |p| match p.owner {
+                class = r.product.and_then(|p| prods.get(p.idx())).map_or(2, |p| match p.owner {
                     Owner::Program(PublicProgram::Medicare) => 0,
                     Owner::Program(PublicProgram::Medicaid) => 1,
                     _ => 2,
                 });
                 self.pay_public[class] += public;
+            }
+            let s = &r.payer_split;
+            let mut comps = [s.out_of_pocket.cents(), s.private_insurance.cents(), 0, 0, 0, s.charity.cents(), s.uncompensated.cents()];
+            comps[2 + class] = public;
+            let cell = &mut self.dec[r.service as usize][dec_band(people.age_years(r.person, now))];
+            for (c, v) in cell.iter_mut().zip(comps) {
+                *c += v;
+            }
+            let pc = &mut self.spend_by_person[i];
+            for (c, v) in pc.iter_mut().zip(comps) {
+                *c += v;
             }
         }
     }
@@ -187,17 +253,119 @@ impl YearAcc {
         put("spend.top10", top(0.10));
         put("spend.bottom50", 1.0 - top(0.50));
 
-        // Employer-sponsored coverage: offer rates by firm size (firm-weighted, true headcount).
+        // Spending decomposition: by age band and payer, by service line and payer, and per enrollee of each program.
+        if !self.dec.is_empty() {
+            let mut by_age = [[0i64; 7]; 6];
+            for (si, row) in self.dec.iter().enumerate() {
+                let slug = ServiceLine::ALL[si].slug();
+                let mut svc = [0i64; 7];
+                for (ab, cell) in row.iter().enumerate() {
+                    let t: i64 = cell.iter().sum();
+                    put(&format!("dec.agesvc.{}.{slug}", DEC_AGE_NAMES[ab]), t as f64 / 100.0);
+                    put(&format!("dec.needs.{}.{slug}", DEC_AGE_NAMES[ab]), self.dec_n[si][ab][0] as f64);
+                    put(&format!("dec.delivered.{}.{slug}", DEC_AGE_NAMES[ab]), self.dec_n[si][ab][1] as f64);
+                    for c in 0..7 {
+                        by_age[ab][c] += cell[c];
+                        svc[c] += cell[c];
+                    }
+                }
+                for (c, v) in svc.iter().enumerate() {
+                    put(&format!("dec.svc.{slug}.{}", DEC_COMPS[c]), *v as f64 / 100.0);
+                }
+            }
+            for (ab, row) in by_age.iter().enumerate() {
+                for (c, v) in row.iter().enumerate() {
+                    put(&format!("dec.age.{}.{}", DEC_AGE_NAMES[ab], DEC_COMPS[c]), *v as f64 / 100.0);
+                }
+            }
+        }
+        {
+            // Groups by year-end holding: n, and the year's care by payer component of the people in it.
+            const GROUPS: [&str; 10] = ["all", "medicare", "medicare_dual", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "uninsured", "ma"];
+            let mut g = [(0u64, [0i64; 7]); 10];
+            let mut gn = [[0u64; 6]; 10];
+            let mut pop_age = [0u64; 6];
+            for p in people.alive_ids() {
+                let (mut m, mut a, mut ma) = (false, false, false);
+                let mut ins = false;
+                for h in people.coverage[p.idx()].iter().filter(|h| h.covers(now)) {
+                    let Some(pr) = prods.get(h.product.idx()) else { continue };
+                    ins = true;
+                    match pr.owner {
+                        Owner::Program(PublicProgram::Medicare) => m = true,
+                        Owner::Program(PublicProgram::Medicaid) => a = true,
+                        _ => {}
+                    }
+                    ma |= pr.kind == ProductKind::MedicareAdvantage;
+                }
+                let age = people.age_years(p, now);
+                pop_age[dec_band(age)] += 1;
+                let comps = self.spend_by_person.get(p.idx()).copied().unwrap_or([0; 7]);
+                let np = self.needs_by_person.get(p.idx()).copied().unwrap_or([0; 6]);
+                let mut add = |i: usize| {
+                    g[i].0 += 1;
+                    for (t, v) in gn[i].iter_mut().zip(np) {
+                        *t += v as u64;
+                    }
+                    for (t, v) in g[i].1.iter_mut().zip(comps) {
+                        *t += v;
+                    }
+                };
+                add(0);
+                if m {
+                    add(1);
+                }
+                if m && a {
+                    add(2);
+                }
+                if a {
+                    add(3);
+                    add(if age <= 18 { 5 } else if age <= 64 { 6 } else { 7 });
+                    if m {
+                        add(4);
+                    }
+                }
+                if !ins {
+                    add(8);
+                }
+                if ma {
+                    add(9);
+                }
+            }
+            for (ab, v) in pop_age.iter().enumerate() {
+                put(&format!("dec.pop.{}", DEC_AGE_NAMES[ab]), *v as f64);
+            }
+            for (name, (cnt, comps)) in GROUPS.iter().zip(g) {
+                put(&format!("enr.{name}.n"), cnt as f64);
+                for (c, k) in ["needs", "delivered", "not_sought", "unaffordable", "refused", "no_capacity"].iter().enumerate() {
+                    put(&format!("enr.{name}.{k}"), gn[GROUPS.iter().position(|x| x == name).unwrap_or(0)][c] as f64);
+                }
+                for (c, v) in comps.iter().enumerate() {
+                    put(&format!("enr.{name}.{}", DEC_COMPS[c]), *v as f64 / 100.0);
+                }
+            }
+        }
+
+        // Employer-sponsored coverage: offer rates by firm size. Each agent stands for the real firm(s) of its sampled
+        // workers (one agent per sampled worker below 200 workers), so a firm-weighted rate weights an agent by
+        // its sampled workers over its true size.
+        let mut sampled = vec![0u32; market.employers.len()];
+        for p in people.alive_ids() {
+            if let Some(e) = people.employment[p.idx()].employer().filter(|e| e.idx() < sampled.len()) {
+                sampled[e.idx()] += 1;
+            }
+        }
         let (mut f_all, mut o_all) = (0.0, 0.0);
         let mut bins = [(0.0, 0.0); 4]; // 3-9, 3-49, 50-199, 200+
         for e in market.employers.iter().filter(|e| e.workforce.headcount >= 3) {
             let h = e.workforce.headcount;
-            let off = e.offers_coverage() as u8 as f64;
-            f_all += 1.0;
+            let wt = sampled[e.id.idx()] as f64 / h as f64;
+            let off = e.offers_coverage() as u8 as f64 * wt;
+            f_all += wt;
             o_all += off;
             for (i, inb) in [(3..=9).contains(&h), (3..=49).contains(&h), (50..=199).contains(&h), h >= 200].into_iter().enumerate() {
                 if inb {
-                    bins[i].0 += 1.0;
+                    bins[i].0 += wt;
                     bins[i].1 += off;
                 }
             }

@@ -122,6 +122,10 @@ pub fn seek_probability(
     literacy: f32,
     present_bias: f32,
 ) -> f64 {
+    // A newborn in need of emergent neonatal care is always brought in: the parents do not decide to forgo it.
+    if need.urgency == Urgency::Emergent && need.service == hs_core::care::ServiceLine::Neonatal {
+        return 1.0;
+    }
     let base = prm.base_p[need.urgency.index()].clamp(1e-4, 1.0 - 1e-4);
     let mut z = (base / (1.0 - base)).ln();
     z += prm.trust_weight * 2.0 * (care_seeking as f64 - 0.5);

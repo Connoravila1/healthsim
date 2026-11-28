@@ -113,6 +113,8 @@ pub struct DiagRow {
     pub delivered: u64,
     pub billed_cents: i64,
     pub forgone: [u64; 6],
+    /// Delivered needs by months of delay: 0, 1, 2, 3 or more.
+    pub delay: [u64; 4],
 }
 
 /// Load the parameter registry from a `params/` directory.
@@ -321,6 +323,7 @@ impl World {
                 row.base_units += n.base_units as f64;
                 if r.received {
                     row.delivered += 1;
+                    row.delay[(r.delay_months as usize).min(3)] += 1;
                     row.billed_cents += r.price_paid_total.cents();
                 } else if let Some(f) = r.forgone_reason {
                     row.forgone[f as usize] += 1;
@@ -337,7 +340,7 @@ impl World {
             w.collector.observe_care(&needs, &results);
             let deaths = w.health.take_death_log();
             w.collector.observe_people(&w.people, now, &deaths);
-            w.extra.observe_care(&w.market, &results);
+            w.extra.observe_care(&w.market, &w.people, now, &results);
             w.extra.observe_deaths(&w.people, now, &deaths);
             if now.month_of_year() == 11 {
                 let firms = w.market.ents.active().filter(|e| e.model.has(hs_core::enterprise::CapabilityKind::BearRisk)).count();

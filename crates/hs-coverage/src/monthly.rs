@@ -13,7 +13,7 @@ use hs_core::metrics::LifeEventKind;
 use hs_core::people::{HolderRole, People};
 use hs_core::sink::keys;
 use hs_core::units::{Money, Month};
-use hs_market_api::Enterprises;
+use hs_market_api::{Enterprises, PublicProgram};
 
 impl Coverage {
     /// Pick up the policy in force this month.
@@ -219,6 +219,13 @@ impl Coverage {
         !(self.holds_public_primary(people, id, now) && self.primary_program(people, id, now).is_none())
     }
 
+    /// Cover the babies born this month before their first care is resolved: they are born into their parents'
+    /// coverage (`begin_month` has already run, so without this the delivery stay is billed to an uninsured infant).
+    pub fn cover_newborns(&mut self, people: &mut People, now: Month) {
+        self.grow_tables(people);
+        self.init_newborns(people, now);
+    }
+
     fn init_newborns(&mut self, people: &mut People, now: Month) {
         let n = people.len();
         for k in self.checked_births..n {
@@ -239,9 +246,18 @@ impl Coverage {
                 self.grant(people, id, pid, HolderRole::Dependent, now, now + 1);
                 self.pc.source[k] = Source::Dependent(head);
                 self.pc.prem[head.idx()].lives = self.pc.prem[head.idx()].lives.saturating_add(1);
+            } else if people.age_years(id, now) == 0 && !self.parent_holds_private(people, head, now) && self.medicaid_eligible(people, id, now) {
+                // Babies of families with no private policy who qualify are covered from birth (deemed newborn eligibility).
+                let mdp = self.program_product(PublicProgram::Medicaid);
+                self.grant(people, id, mdp, HolderRole::Primary, now, now + 1);
+                self.pc.source[k] = Source::Public;
             }
         }
         self.checked_births = n;
+    }
+
+    fn parent_holds_private(&self, people: &People, head: PersonId, now: Month) -> bool {
+        people.active_holdings(head, now).any(|h| self.products[h.product.idx()].segment != crate::product::Segment::Public)
     }
 
     /// End a unit's private policy: the person and dependents lose it effective now.

@@ -647,6 +647,43 @@ fn medicaid_expansion_is_a_state_attribute_and_covers_poor_adults() {
 }
 
 #[test]
+fn a_baby_born_to_a_family_without_private_coverage_is_covered_from_birth() {
+    let mut people = People::new();
+    let mut mothers = vec![];
+    for k in 0..40 {
+        let mut np = NewPerson::new(-12 * (24 + (k % 10) as i32), Sex::Female, RegionId(0));
+        np.income = Money::from_whole_dollars(9_000);
+        np.employment = EmploymentStatus::Unemployed;
+        np.traits = traits();
+        mothers.push(people.add_person(np));
+    }
+    let mut w = world(Policy::default(), params_with(&[("coverage.medicaid.expansion_share", 1.0)]), people, Enterprises::default(), 31);
+    for _ in 0..3 {
+        w.month();
+    }
+    // The babies arrive after the month began (as the health model adds them); care is resolved before the next month starts.
+    let now = w.ctx.month;
+    let babies: Vec<PersonId> = mothers
+        .iter()
+        .map(|m| {
+            let mut np = NewPerson::new(now.0 as i32, Sex::Male, RegionId(0));
+            np.household = Some(w.people.household[m.idx()]);
+            np.traits = traits();
+            w.people.add_person(np)
+        })
+        .collect();
+    let mdp = w.cov.program_product(PublicProgram::Medicaid);
+    assert!(babies.iter().all(|b| w.people.active_holdings(*b, now).next().is_none()), "born uncovered");
+    w.cov.cover_newborns(&mut w.people, now);
+    let on = babies.iter().filter(|b| w.people.active_holdings(**b, now).any(|h| h.product == mdp)).count();
+    assert!(on >= babies.len() * 3 / 4, "{on} of {} newborns on Medicaid in the birth month", babies.len());
+    // Asking again changes nothing, and the next month does not cover them twice.
+    w.cov.cover_newborns(&mut w.people, now);
+    w.month();
+    assert!(babies.iter().all(|b| w.people.coverage[b.idx()].iter().filter(|h| h.product == mdp).count() <= 1));
+}
+
+#[test]
 fn medicaid_squeeze_rises_in_recessions() {
     let w = employer_world(0, 0, 2, 0, 3);
     assert_eq!(w.cov.squeeze, 0.0);

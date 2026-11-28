@@ -20,7 +20,9 @@
 //! * **Firms.** Headcount targets follow GDP growth (Okun-style) and firm-specific noise that is
 //!   larger for small firms; firms die with size-dependent hazards that rise in recessions and crises
 //!   (their workers are laid off); births reuse dormant or dead slots (see
-//!   [`crate::synth::Synthesized::employers`]), fewer in downturns. `workforce` statistics, size
+//!   [`crate::synth::Synthesized::employers`]), fewer in downturns. The sample is of workers, so births are
+//!   counted in workers: each is one sampled worker at a new firm whose size is drawn size-biased, in the size
+//!   mix of the exits (micro, small, mid, self-employed), so job turnover does not drift toward micro firms. `workforce` statistics, size
 //!   bands, vacancy and quit rates are refreshed every month.
 //! * **Life events.** Leaving school, entering the labour force at 18, retirement (hazard by age,
 //!   shifted for ages 55 to 64 by a caller-supplied coverage-access signal), partnership and
@@ -48,7 +50,7 @@
 //! * Medical debt is untouched here (the delivery and coverage crates own it).
 
 use crate::config::PopParams;
-use crate::employers::{fill_employer, refresh_scaled};
+use crate::employers::{BAND_MIN, fill_employer, refresh_scaled};
 use crate::finance::refresh_all_marginal_rates;
 use crate::occupation;
 use crate::regions::RegionProfile;
@@ -494,14 +496,15 @@ impl LifeCourse {
         let ri = mac.regime.index();
         let now = ctx.month;
         let mut free: Vec<usize> = Vec::new();
-        let mut n_active = 0usize;
+        // Sampled workers expected to lose their firm this year, by the single-worker agents' band (micro, small, mid)
+        // and, last, the self-employed.
+        let mut exits = [0.0f64; 4];
         #[allow(clippy::needless_range_loop)]
         for e in 0..employers.len() {
             if !self.active[e] {
                 free.push(e);
                 continue;
             }
-            n_active += 1;
             let band = employers[e].size_band.index();
             let cyc = self.cfg.labor.industries[employers[e].industry.0 as usize].cyclicality;
             let mut rng = ctx.rng(StreamKind::Life, e as u64 | ((self.generation[e] as u64) << 32), SALT_FIRM);
@@ -517,22 +520,33 @@ impl LifeCourse {
             let exit_year = (l.firm_exit[band] * l.firm_exit_regime[ri] * (1.0 + 0.5 * (cyc - 1.0))).clamp(0.0, 0.95);
             // Grouped agents (several sampled workers of different real firms) never close wholesale.
             let groupe = !self.sole[e] && self.base_sampled[e] >= 5;
+            let exit_base = l.firm_exit[band] * (1.0 + 0.5 * (cyc - 1.0));
+            if self.sole[e] {
+                exits[3] += exit_base * self.sampled[e] as f64;
+            } else if band < 3 {
+                exits[band] += exit_base * self.sampled[e] as f64;
+            }
             if !groupe && u_d < sample::annual_to_monthly_prob(exit_year) {
                 self.close_firm(&mut employers[e]);
                 self.stats.firm_deaths += 1;
                 free.push(e);
-                n_active -= 1;
             }
         }
-        // Births into free slots.
+        // Births into free slots. The sample is of workers, so a birth is one sampled worker at a new firm whose size is
+        // drawn size-biased. Entry replaces exit worker for worker in the normal course (the sampled workers a firm of
+        // each size class loses at its baseline exit hazard), at the ratio of the birth rate to the micro-firm exit
+        // rate, and moves with the regime's birth multiplier alone.
         let mut rng = ctx.rng(StreamKind::Life, GLOBAL_ENTITY, SALT_BIRTHS);
-        let lambda = l.firm_birth / 12.0 * l.firm_birth_regime[ri] * n_active as f64;
+        let total_exit: f64 = exits.iter().sum();
+        let band_w: Vec<f64> = if total_exit > 0.0 { exits.to_vec() } else { vec![1.0, 0.0, 0.0, 0.0] };
+        let lambda = l.firm_birth / l.firm_exit[0].max(1e-6) * l.firm_birth_regime[ri] * total_exit / 12.0;
         let births = sample::poisson(&mut rng, lambda) as usize;
         free.sort_unstable();
         // Never reuse a slot closed this very month: its workers are still being laid off.
         free.retain(|&slot| self.sampled[slot] == 0);
         for &slot in free.iter().take(births) {
-            self.open_firm(ctx, &mut employers[slot], now);
+            let pick = crate::util::pick(&mut rng, &band_w);
+            self.open_firm(ctx, &mut employers[slot], now, pick.min(2), pick == 3);
             self.stats.firm_births += 1;
         }
     }
@@ -546,7 +560,7 @@ impl LifeCourse {
         e.broker = None;
     }
 
-    fn open_firm(&mut self, ctx: &Ctx, e: &mut Employer, now: Month) {
+    fn open_firm(&mut self, ctx: &Ctx, e: &mut Employer, now: Month, band: usize, sole: bool) {
         let i = e.id.idx();
         self.generation[i] += 1;
         let mut rng = ctx.rng(StreamKind::Life, e.id.raw() | ((self.generation[i] as u64) << 32), SALT_NEWFIRM);
@@ -554,15 +568,17 @@ impl LifeCourse {
         let ind = crate::util::pick(&mut rng, &w);
         let wr: Vec<f64> = self.regions.iter().map(|r| r.population_share).collect();
         let region = crate::util::pick(&mut rng, &wr);
-        let target = crate::util::bounded_power_law(&mut rng, self.cfg.firm.size_exponent[0], 1.0, 10.0).floor();
+        // One sampled worker at a real firm of the start-up size, drawn size-biased as at synthesis.
+        let size = crate::util::bounded_power_law(&mut rng, self.cfg.firm.size_exponent[band] - 1.0, BAND_MIN[band] as f64, BAND_MIN[band + 1] as f64).floor().min(BAND_MIN[band + 1] as f64 - 1.0);
+        let size = if sole { 1.0 } else { size };
         *e = Employer::new(e.id, Industry(ind as u8), Sector::Private, RegionId(region as u8), WorkforceStats::default());
         e.workforce.headcount = 0;
-        self.base_true[i] = target as u32;
-        self.base_sampled[i] = target as u32;
+        self.base_true[i] = size as u32;
+        self.base_sampled[i] = 1;
         self.sampled[i] = 0;
-        self.target[i] = target as f32;
+        self.target[i] = 1.0;
         self.active[i] = true;
-        self.sole[i] = false;
+        self.sole[i] = sole;
         self.quit_rate_ema[i] = self.cfg.labor.industries[ind].quit_rate as f32;
         // Attributes as at synthesis; headcount 0 is treated as 1 for revenue.
         let premium = self.cfg.firm.wage_premium_size[0] + self.cfg.firm.wage_premium_sd * sample::standard_normal(&mut rng);

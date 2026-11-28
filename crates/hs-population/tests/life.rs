@@ -361,6 +361,49 @@ fn firms_are_born_and_die_more_in_crises() {
     }
 }
 
+/// Share of employed people whose employer is micro (under 10 workers), by the employer's true size.
+fn micro_share(w: &World) -> f64 {
+    let (mut micro, mut all) = (0usize, 0usize);
+    for i in 0..w.people.len() {
+        if let Some(e) = w.people.employment[i].employer().filter(|_| w.people.alive[i]) {
+            let k = &w.employers[e.idx()];
+            if w.life.is_sole_proprietor(e) {
+                continue;
+            }
+            all += 1;
+            micro += (k.workforce.headcount < 10) as usize;
+        }
+    }
+    micro as f64 / all.max(1) as f64
+}
+
+#[test]
+fn firm_births_and_deaths_keep_the_size_mix_of_employment() {
+    let mut w = world("m", 30_000, 17, regime_state(Regime::Expansion));
+    let start = micro_share(&w);
+    let bands = |w: &World| {
+        let mut c = [0usize; 5];
+        for i in 0..w.people.len() {
+            if let Some(e) = w.people.employment[i].employer().filter(|_| w.people.alive[i]) {
+                c[w.employers[e.idx()].size_band.index()] += 1;
+            }
+        }
+        c
+    };
+    eprintln!("bands at start {:?}", bands(&w));
+    let (mut b, mut d) = (0, 0);
+    for _ in 0..72 {
+        run(&mut w, 1, &full);
+        b += w.life.last_month().firm_births;
+        d += w.life.last_month().firm_deaths;
+    }
+    eprintln!("bands at end {:?} births {b} deaths {d}", bands(&w));
+    let end = micro_share(&w);
+    eprintln!("micro-firm share of employment: start {start:.3}, after 6 years {end:.3}");
+    assert!((end - start).abs() < 0.03, "micro share drifted from {start:.3} to {end:.3}");
+    check_invariants(&w);
+}
+
 #[test]
 fn money_responds_to_returns_unemployment_and_saving() {
     let mut boom_state = regime_state(Regime::Expansion);

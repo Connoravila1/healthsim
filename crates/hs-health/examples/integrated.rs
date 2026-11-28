@@ -149,11 +149,11 @@ fn main() {
         use hs_core::care::ServiceLine as S;
         let names = ["not_sought", "unaffordable", "refused", "no_capacity", "not_available", "died"];
         println!("measured-year needs by line and insurance (insured 1 / uninsured 0): needs delivered forgone-by-reason");
-        for svc in [S::Neonatal, S::Dialysis, S::PharmacySpecialty, S::PrimaryCare, S::Emergency, S::LongTermCare, S::PharmacyGeneric, S::InpatientMedical] {
+        for svc in [S::Neonatal, S::Dialysis, S::PharmacySpecialty, S::PrimaryCare, S::Emergency, S::LongTermCare, S::PharmacyGeneric, S::InpatientMedical, S::OncologyChemo, S::OncologyRadiation, S::Rehab, S::Maternity, S::InpatientSurgical] {
             for ins in [1usize, 0] {
                 let r = &d.rows[svc as usize][ins];
                 let f: Vec<String> = names.iter().zip(r.forgone).map(|(n, c)| format!("{n} {c}")).collect();
-                println!("  {:?} insured={ins}: needs {} delivered {} | {}", svc, r.needs, r.delivered, f.join(", "));
+                println!("  {:?} insured={ins}: needs {} delivered {} delay 0/1/2/3+ months {:?} | {}", svc, r.needs, r.delivered, r.delay, f.join(", "));
             }
         }
     }

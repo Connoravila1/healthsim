@@ -498,6 +498,7 @@ impl CareSystem for Market {
 
     fn resolve(&mut self, ctx: &mut Ctx, people: &mut People, needs: &[CareNeed]) -> Vec<CareResult> {
         let t = self.t();
+        self.coverage.cover_newborns(people, ctx.month);
         let ext = self.decide_externally(ctx, people, needs);
         if let Some(t) = t {
             self.timings.resolve_decide += t.elapsed();

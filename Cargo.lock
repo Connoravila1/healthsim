@@ -1124,6 +1124,7 @@ name = "hs-sim"
 version = "0.1.0"
 dependencies = [
  "hs-core",
+ "hs-delivery",
  "hs-health",
  "hs-llm",
  "hs-market",
