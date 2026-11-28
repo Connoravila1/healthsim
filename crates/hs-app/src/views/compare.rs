@@ -5,7 +5,7 @@ use super::compare_charts::{diff_chart, payer_bars, range_strip, verdict_color, 
 use super::empty_state;
 use crate::analysis::{format_delta, format_delta_compact, format_range, format_range_compact, format_value, metric_info, paired_reduced, paired_series, Better, Fmt, GroupMetric, Reduction, ResultSet, HEADLINE};
 use crate::app::App;
-use crate::compare_calc::{axis_cap, change, group_values, payer_shares, plain, run_value, summary_sentences, Change, Split, Verdict, US_POPULATION};
+use crate::compare_calc::{change, group_values, payer_shares, percent_text, plain, ratio_axis, run_value, summary_sentences, Change, Split, Verdict, US_POPULATION};
 use crate::plots::{grouped_bars, legend_row, plot_bands, series_plot, Band, Decor};
 use crate::style::{self, pal, scenario_color};
 use eframe::egui::{self, Color32, RichText};
@@ -34,11 +34,13 @@ pub struct CompareState {
     other: Option<u64>,
     time: TimeMode,
     split: Split,
+    /// How many result sets were selected last frame, to reset the time view when a comparison appears.
+    last_sets: usize,
 }
 
 impl Default for CompareState {
     fn default() -> Self {
-        CompareState { metric: HEADLINE[0].into(), red: Reduction::Final, ribbons: true, shading: true, markers: true, reference: None, other: None, time: TimeMode::default(), split: Split::default() }
+        CompareState { metric: HEADLINE[0].into(), red: Reduction::Final, ribbons: true, shading: true, markers: true, reference: None, other: None, time: TimeMode::default(), split: Split::default(), last_sets: 0 }
     }
 }
 
@@ -63,19 +65,36 @@ pub fn delta_color(better: Better, v: f64) -> Color32 {
 impl App {
     /// The compare page.
     pub fn compare_page(&mut self, ui: &mut egui::Ui) {
-        style::page_title(ui, "Compare", "What one health system does differently from another, on the same synthetic people and the same random events.");
+        const TITLE: (&str, &str) = ("Compare", "What one health system does differently from another, on the same synthetic people and the same random events.");
+        // On a phone the title scrolls away with the page instead of taking its top 120 px.
+        let narrow = style::narrow();
+        if !narrow {
+            style::page_title(ui, TITLE.0, TITLE.1);
+        }
         let App { sets, selected, cmp, .. } = self;
         let sel: Vec<&ResultSet> = sets.iter().filter(|s| selected.contains(&s.id)).collect();
         if sel.is_empty() {
+            if narrow {
+                style::page_title(ui, TITLE.0, TITLE.1);
+            }
             empty_state(ui, "Compare needs one or more result sets.");
             return;
         }
+        if cmp.last_sets < 2 && sel.len() >= 2 {
+            cmp.time = TimeMode::Difference;
+        }
+        cmp.last_sets = sel.len();
         let p = pal();
         let (reference, other) = pick(cmp, &sel);
         cmp.reference = Some(reference.id);
         cmp.other = other.map(|o| o.id);
         let others: Vec<&ResultSet> = sel.iter().copied().filter(|s| s.id != reference.id).collect();
         egui::ScrollArea::vertical().id_salt("compare-scroll").show(ui, |ui| {
+            // Nothing below may be wider than the panel.
+            ui.set_max_width(ui.available_width());
+            if narrow {
+                style::page_title(ui, TITLE.0, TITLE.1);
+            }
             controls(ui, cmp, &sel);
             ui.add_space(10.0);
             // 1. In words.
@@ -90,7 +109,7 @@ impl App {
                 style::caption(ui, if others.len() > 1 { format!("Change in each headline outcome from {}, on the same seeds.", reference.name) } else { format!("Change from {} to {}, as a percentage of {}.", reference.name, others[0].name, reference.name) });
                 style::card(ui, |ui| {
                     ui.set_min_width(ui.available_width());
-                    let (rows, cap) = diff_rows(reference, &others, cmp.red, &cmp.metric);
+                    let (rows, cap, ticks) = diff_rows(reference, &others, cmp.red, &cmp.metric);
                     if rows.is_empty() {
                         style::caption(ui, "These results share no runs, so there is nothing to pair.");
                     } else {
@@ -101,18 +120,18 @@ impl App {
                             verdict_legend(ui);
                         }
                         ui.add_space(4.0);
-                        if let Some(i) = diff_chart(ui, &rows, cap, others.len() > 1, &reference.name) {
+                        if let Some(i) = diff_chart(ui, &rows, cap, &ticks, others.len() > 1, &reference.name) {
                             cmp.metric = rows[i].key.clone();
                         }
                         ui.add_space(4.0);
-                        style::caption(ui, "Bar: average change over run pairs. Line: the range holding 90% of pairs. Select a row to see it over time below.");
+                        style::caption(ui, "Scale: compared with reference, so \u{d7}2 is double and \u{f7}2 is half. Bar: average change over run pairs. Line: the range holding 90% of pairs. Select a row to see it over time below.");
                     }
                 });
                 ui.add_space(14.0);
             }
             // 3. Cards.
             style::section_label(ui, "Headline outcomes");
-            let nc = style::card_columns(ui, 4);
+            let nc = card_columns(ui.available_width());
             for chunk in HEADLINE.chunks(nc) {
                 ui.columns(nc, |cols| {
                     for (i, key) in chunk.iter().enumerate() {
@@ -129,7 +148,7 @@ impl App {
             over_time(ui, cmp, reference, &others, &sel);
             ui.add_space(14.0);
             // 5 and 6. Who pays, who is affected.
-            if !style::narrow() && ui.available_width() >= 900.0 {
+            if !style::narrow() && ui.available_width() >= 860.0 {
                 ui.columns(2, |cols| {
                     money_section(&mut cols[0], &sel, cmp.red);
                     people_section(&mut cols[1], &sel, cmp);
@@ -209,7 +228,7 @@ fn summary_card(ui: &mut egui::Ui, reference: &ResultSet, other: &ResultSet, red
 }
 
 /// Rows of the difference chart and the half-width of its axis.
-fn diff_rows(reference: &ResultSet, others: &[&ResultSet], red: Reduction, selected: &str) -> (Vec<DiffRow>, f64) {
+fn diff_rows(reference: &ResultSet, others: &[&ResultSet], red: Reduction, selected: &str) -> (Vec<DiffRow>, f64, Vec<f64>) {
     let mut rows = Vec::new();
     let mut extents = Vec::new();
     for key in HEADLINE {
@@ -218,10 +237,11 @@ fn diff_rows(reference: &ResultSet, others: &[&ResultSet], red: Reduction, selec
         let mut tips = Vec::new();
         for o in others {
             let Ok(c) = change(reference, o, key, red) else { continue };
-            let pct = c.percent();
-            if let Some((m, lo, hi)) = pct {
-                extents.push(m.abs().max(lo.abs()).max(hi.abs()));
+            let pos = c.log_ratio();
+            if let Some((m, lo, hi)) = pos {
+                extents.extend([m.abs(), lo.abs(), hi.abs()].into_iter().filter(|x| x.is_finite()).fold(None, |a: Option<f64>, x| Some(a.map_or(x, |y| y.max(x)))));
             }
+            let pct_text = c.percent().map(|x| percent_text(x.0)).unwrap_or_default();
             tips.push(format!(
                 "{}: {} to {} ({}), 90% of pairs {}",
                 o.name,
@@ -230,13 +250,19 @@ fn diff_rows(reference: &ResultSet, others: &[&ResultSet], red: Reduction, selec
                 format_delta_compact(pl.fmt, c.diff.mean),
                 format_range_compact(pl.fmt, c.diff.p5, c.diff.p95)
             ));
-            entries.push(DiffEntry { name: o.name.clone(), color: scenario_color(o.color), pct, verdict: c.verdict(pl.better), text: format_delta_compact(pl.fmt, c.diff.mean) });
+            entries.push(DiffEntry { name: o.name.clone(), color: scenario_color(o.color), pos, pct_text, verdict: c.verdict(pl.better), text: format_delta_compact(pl.fmt, c.diff.mean) });
         }
         if !entries.is_empty() {
             rows.push(DiffRow { key: key.to_string(), label: pl.label.to_string(), entries, selected: selected == key, tip: format!("{} ({})\n{}", pl.label, pl.unit, tips.join("\n")) });
         }
     }
-    (rows, axis_cap(&extents))
+    let (cap, ticks) = ratio_axis(&extents);
+    (rows, cap, ticks)
+}
+
+/// Columns of headline cards: as many as fit at 220 px each (four at most), at least one.
+fn card_columns(width: f32) -> usize {
+    (((width + 8.0) / 228.0).floor() as usize).clamp(1, 4)
 }
 
 /// Everything a card shows.
@@ -291,27 +317,47 @@ fn change_card(ui: &mut egui::Ui, c: &Card, selected: bool) -> egui::Response {
         ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
             ui.label(RichText::new(c.label).size(14.0));
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 0.0;
-                    ui.label(RichText::new("Reference").size(11.0).color(p.muted));
-                    ui.label(RichText::new(&c.reference).size(14.5).color(p.muted));
-                });
-                if let Some(o) = &c.other {
-                    let (r, _) = ui.allocate_exact_size(egui::vec2(18.0, 20.0), egui::Sense::hover());
-                    let (a, b) = (r.left_center() + egui::vec2(0.0, 6.0), r.right_center() + egui::vec2(0.0, 6.0));
-                    let st = egui::Stroke::new(1.2, p.faint);
-                    ui.painter().line_segment([a, b], st);
-                    ui.painter().line_segment([b, b + egui::vec2(-4.0, -3.5)], st);
-                    ui.painter().line_segment([b, b + egui::vec2(-4.0, 3.5)], st);
+            // Side by side when they fit, otherwise one above the other; never wrapped inside a word.
+            let side = ui.available_width() >= 180.0;
+            let value = |ui: &mut egui::Ui, name: &str, v: &str, strong: bool| {
+                ui.spacing_mut().item_spacing = egui::vec2(6.0, 0.0);
+                let t = RichText::new(v).size(14.5);
+                if side {
                     ui.vertical(|ui| {
                         ui.spacing_mut().item_spacing.y = 0.0;
-                        ui.label(RichText::new("Compared").size(11.0).color(p.muted));
-                        ui.label(RichText::new(o).size(14.5));
+                        ui.add(egui::Label::new(RichText::new(name).size(11.0).color(p.muted)).wrap_mode(egui::TextWrapMode::Extend));
+                        ui.add(egui::Label::new(if strong { t } else { t.color(p.muted) }).wrap_mode(egui::TextWrapMode::Extend));
+                    });
+                } else {
+                    ui.horizontal(|ui| {
+                        ui.add(egui::Label::new(RichText::new(name).size(11.0).color(p.muted)).wrap_mode(egui::TextWrapMode::Extend));
+                        ui.add(egui::Label::new(if strong { t } else { t.color(p.muted) }).wrap_mode(egui::TextWrapMode::Extend));
                     });
                 }
-            });
+            };
+            let arrow = |ui: &mut egui::Ui| {
+                let (r, _) = ui.allocate_exact_size(egui::vec2(18.0, 20.0), egui::Sense::hover());
+                let (a, b) = (r.left_center() + egui::vec2(0.0, 6.0), r.right_center() + egui::vec2(0.0, 6.0));
+                let st = egui::Stroke::new(1.2, p.faint);
+                ui.painter().line_segment([a, b], st);
+                ui.painter().line_segment([b, b + egui::vec2(-4.0, -3.5)], st);
+                ui.painter().line_segment([b, b + egui::vec2(-4.0, 3.5)], st);
+            };
+            if side {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    value(ui, "Reference", &c.reference, false);
+                    if let Some(o) = &c.other {
+                        arrow(ui);
+                        value(ui, "Compared", o, true);
+                    }
+                });
+            } else {
+                value(ui, "Reference", &c.reference, false);
+                if let Some(o) = &c.other {
+                    value(ui, "Compared", o, true);
+                }
+            }
             match &c.delta {
                 Some(d) => {
                     ui.horizontal(|ui| {
@@ -369,9 +415,8 @@ fn over_time(ui: &mut egui::Ui, cmp: &mut CompareState, reference: &ResultSet, o
             });
         });
     });
-    if others.is_empty() {
-        cmp.time = TimeMode::Levels;
-    } else {
+    let mode = if others.is_empty() { TimeMode::Levels } else { cmp.time };
+    if !others.is_empty() {
         ui.horizontal(|ui| {
             style::tab_value(ui, &mut cmp.time, TimeMode::Difference, "Difference from reference");
             style::tab_value(ui, &mut cmp.time, TimeMode::Levels, "Levels");
@@ -380,7 +425,7 @@ fn over_time(ui: &mut egui::Ui, cmp: &mut CompareState, reference: &ResultSet, o
     ui.add_space(4.0);
     style::card(ui, |ui| {
         ui.set_min_width(ui.available_width());
-        if cmp.time == TimeMode::Difference {
+        if mode == TimeMode::Difference {
             ui.label(RichText::new(format!("Change in {}", info.label)).size(16.0));
             style::caption(ui, format!("Each year, the compared system minus {} on the same seeds. The band holds 90% of pairs; above zero means higher than the reference.", reference.name));
             let mut bands = Vec::new();
@@ -639,8 +684,8 @@ mod tests {
         let card = card_data(&a, Some(&b), "uninsured_rate", Reduction::Final);
         assert_eq!(card.verdict, Verdict::Better);
         assert_eq!(card_data(&a, None, "uninsured_rate", Reduction::Final).delta, None);
-        let (rows, cap) = diff_rows(&a, &[&b], Reduction::Final, "uninsured_rate");
-        assert!(!rows.is_empty() && cap >= 1.0);
+        let (rows, cap, ticks) = diff_rows(&a, &[&b], Reduction::Final, "uninsured_rate");
+        assert!(!rows.is_empty() && cap > 0.0 && !ticks.is_empty());
         assert!(rows.iter().any(|r| r.selected && r.key == "uninsured_rate"));
     }
 
@@ -655,8 +700,8 @@ mod tests {
                 {
                     summary_card(ui, &a, &b, Reduction::Final);
                     for others in [vec![&b], vec![&b, &c]] {
-                        let (rows, cap) = diff_rows(&a, &others, Reduction::Mean, "uninsured_rate");
-                        diff_chart(ui, &rows, cap, others.len() > 1, &a.name);
+                        let (rows, cap, ticks) = diff_rows(&a, &others, Reduction::Mean, "uninsured_rate");
+                        diff_chart(ui, &rows, cap, &ticks, others.len() > 1, &a.name);
                     }
                     change_card(ui, &card_data(&a, Some(&b), "uninsured_rate", Reduction::Final), true);
                     change_card(ui, &card_data(&a, None, "uninsured_rate", Reduction::Final), false);

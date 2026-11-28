@@ -105,6 +105,20 @@ impl Change {
         }
     }
 
+    /// log2 of compared over reference for the mean, p5 and p95 (so doubling is +1 and halving is -1), on the scale of the
+    /// average reference. `None` when either average is zero or negative. A range end that reaches zero or below is minus infinity.
+    pub fn log_ratio(&self) -> Option<(f64, f64, f64)> {
+        let r = self.reference;
+        if !(r > 0.0 && self.other > 0.0 && r.is_finite() && self.other.is_finite()) {
+            return None;
+        }
+        let l = |d: f64| {
+            let v = (r + d) / r;
+            if v > 0.0 { v.log2() } else { f64::NEG_INFINITY }
+        };
+        Some((l(self.diff.mean), l(self.diff.p5), l(self.diff.p95)))
+    }
+
     /// Mean, p5 and p95 of the difference as a percentage of the reference; `None` when the reference is zero.
     pub fn percent(&self) -> Option<(f64, f64, f64)> {
         let r = self.reference.abs();
@@ -139,28 +153,29 @@ pub fn change(reference: &ResultSet, other: &ResultSet, key: &str, red: Reductio
 // The difference chart's axis
 // ---------------------------------------------------------------------------
 
-/// The half-width of the shared axis (a percentage) for the largest extents of each row. A single row far
-/// beyond the rest does not squash the others: the axis then fits the second largest and that row is clipped.
-pub fn axis_cap(extents: &[f64]) -> f64 {
-    let mut e: Vec<f64> = extents.iter().copied().filter(|x| x.is_finite()).collect();
-    e.sort_by(|a, b| b.total_cmp(a));
-    let raw = match (e.first(), e.get(1)) {
-        (Some(&a), Some(&b)) if a > 3.0 * b && b > 0.0 => b * 1.15,
-        (Some(&a), _) => a,
-        _ => 100.0,
-    };
-    nice_ceiling(raw.max(1.0))
-}
+/// Axis steps (as ratios of compared to reference) the difference chart can end on.
+const RATIO_STEPS: [f64; 13] = [1.25, 1.5, 2.0, 4.0, 10.0, 20.0, 40.0, 100.0, 200.0, 1000.0, 1e4, 1e5, 1e6];
 
-/// The smallest of 1, 2, 2.5, 5 (times a power of ten) that is at least `x`.
-fn nice_ceiling(x: f64) -> f64 {
-    let p = 10f64.powf(x.log10().floor());
-    for m in [1.0, 2.0, 2.5, 5.0, 10.0] {
-        if m * p >= x * (1.0 - 1e-9) {
-            return m * p;
+/// The half-width of the shared log axis and its tick ratios (largest first), for the largest extents of each
+/// row in log2 units. The axis ends on a round ratio at or beyond every finite extent; ticks are spaced so labels do not touch.
+pub fn ratio_axis(extents: &[f64]) -> (f64, Vec<f64>) {
+    let max = extents.iter().copied().filter(|x| x.is_finite()).fold(0.0, f64::max);
+    let cap = RATIO_STEPS.iter().copied().find(|s| s.log2() >= max * (1.0 - 1e-9)).unwrap_or(RATIO_STEPS[RATIO_STEPS.len() - 1]);
+    let cap = if extents.iter().any(|x| x.is_finite()) { cap } else { 4.0 };
+    let unit = 0.28 * cap.ln();
+    let mut ticks: Vec<f64> = Vec::new();
+    for t in RATIO_STEPS.iter().rev().copied().filter(|t| *t <= cap) {
+        let last = ticks.last().copied().unwrap_or(f64::INFINITY);
+        if t.ln() >= unit && (last.ln() - t.ln() >= unit || ticks.is_empty()) {
+            ticks.push(t);
         }
     }
-    10.0 * p
+    (cap.log2(), ticks)
+}
+
+/// A tick label: "\u{d7}4" for a ratio above one, "\u{f7}4" below.
+pub fn ratio_label(t: f64, up: bool) -> String {
+    format!("{}{t}", if up { "\u{d7}" } else { "\u{f7}" })
 }
 
 /// A signed percentage for a label: "\u{2212}47%", "+3.2%".
@@ -409,13 +424,31 @@ mod tests {
     }
 
     #[test]
-    fn the_axis_fits_the_rows_but_not_one_outlier() {
-        assert_eq!(axis_cap(&[12.0, 30.0, 47.0]), 50.0);
-        assert_eq!(axis_cap(&[12.0, 30.0, 80.0]), 100.0);
-        // One row at 900 % would flatten the rest, so the axis fits the next largest.
-        assert_eq!(axis_cap(&[20.0, 40.0, 900.0]), 50.0);
-        assert_eq!(axis_cap(&[]), 100.0);
-        assert_eq!(nice_ceiling(2.1), 2.5);
+    fn ratios_map_to_a_symmetric_log_scale() {
+        let (m, lo, hi) = ch(100.0, 50.0, 150.0, 100.0).log_ratio().unwrap();
+        assert!((m - 1.0).abs() < 1e-12, "doubling is +1");
+        assert!((lo - 1.5f64.log2()).abs() < 1e-12 && (hi - 2.5f64.log2()).abs() < 1e-12);
+        let (m, _, _) = ch(-50.0, -60.0, -40.0, 100.0).log_ratio().unwrap();
+        assert!((m + 1.0).abs() < 1e-12, "halving is -1");
+        // Equal factors up and down are equally far from zero.
+        let up = ch(300.0, 300.0, 300.0, 100.0).log_ratio().unwrap().0;
+        let down = ch(-75.0, -75.0, -75.0, 100.0).log_ratio().unwrap().0;
+        assert!((up + down).abs() < 1e-12);
+        // A range reaching zero is cut off at minus infinity; a zero or negative value has no ratio.
+        assert_eq!(ch(-60.0, -100.0, -20.0, 100.0).log_ratio().unwrap().1, f64::NEG_INFINITY);
+        assert!(ch(5.0, 1.0, 9.0, 0.0).log_ratio().is_none());
+        assert!(ch(-100.0, -110.0, -90.0, 100.0).log_ratio().is_none());
+    }
+
+    #[test]
+    fn the_ratio_axis_ends_on_a_round_ratio_with_spaced_ticks() {
+        let (cap, ticks) = ratio_axis(&[0.4, 2.9, 1.0]);
+        assert!((cap - 10f64.log2()).abs() < 1e-12);
+        assert_eq!(ticks, vec![10.0, 4.0, 2.0]);
+        assert_eq!(ratio_axis(&[0.5, f64::INFINITY]).1, vec![1.5, 1.25]);
+        assert_eq!(ratio_axis(&[]).1, vec![4.0, 2.0]);
+        assert_eq!(ratio_label(4.0, true), "\u{d7}4");
+        assert_eq!(ratio_label(1.5, false), "\u{f7}1.5");
     }
 
     #[test]

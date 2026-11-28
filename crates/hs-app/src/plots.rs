@@ -198,6 +198,8 @@ pub fn grouped_bars(ui: &mut egui::Ui, id: &str, categories: &[String], series: 
         .allow_zoom(!style_narrow())
         .allow_boxed_zoom(!style_narrow())
         .y_axis_min_width(46.0)
+        .include_x(-0.6)
+        .include_x(count as f64 - 0.4)
         .x_grid_spacer(move |_: GridInput| (0..count).step_by(step).map(|i| GridMark { value: i as f64, step_size: 1_000.0 }).collect())
         .x_axis_formatter(move |m, _| {
             let i = m.value.round();

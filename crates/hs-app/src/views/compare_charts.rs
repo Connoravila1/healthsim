@@ -1,7 +1,7 @@
 //! The painter-drawn charts of the Compare page: the difference chart, the range strip of a card,
 //! and the stacked spending-by-payer bars. Flat fills, thin rules, direct labels.
 
-use crate::compare_calc::{percent_text, PayerShares, Verdict};
+use crate::compare_calc::{ratio_label, PayerShares, Verdict};
 use crate::style::{self, pal, scenario_color, soft};
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Shape, Stroke};
 
@@ -30,8 +30,10 @@ pub struct DiffEntry {
     pub name: String,
     /// Series colour of the system (used when several systems share the chart).
     pub color: Color32,
-    /// Mean, p5 and p95 of the change as a percentage of the reference.
-    pub pct: Option<(f64, f64, f64)>,
+    /// log2 of compared over reference: mean, p5 and p95 (minus infinity when a range end reaches zero); `None` when no ratio exists.
+    pub pos: Option<(f64, f64, f64)>,
+    /// The average change as a percentage of the reference ("\u{2212}47%"), empty when undefined.
+    pub pct_text: String,
     /// Better, worse or neither.
     pub verdict: Verdict,
     /// The change in the metric's own unit ("-$490", "-9.1 pts").
@@ -86,12 +88,6 @@ fn swatch(ui: &mut egui::Ui, c: Color32) {
     ui.painter().rect_filled(r, 0.0, c);
 }
 
-/// A tick label such as "\u{2212}50%".
-fn tick_text(v: f64) -> String {
-    let body = if (v - v.round()).abs() < 1e-9 { format!("{:.0}", v.abs()) } else { format!("{}", v.abs()) };
-    format!("{}{body}%", if v < 0.0 { "\u{2212}" } else { "" })
-}
-
 /// A small triangle at `tip` pointing left or right: the bar or whisker runs off the axis.
 fn clip_mark(painter: &egui::Painter, tip: Pos2, right: bool, color: Color32) {
     let s = if right { 1.0 } else { -1.0 };
@@ -99,9 +95,9 @@ fn clip_mark(painter: &egui::Painter, tip: Pos2, right: bool, color: Color32) {
 }
 
 /// The difference chart: one row per metric, a bar from zero to the average change with a whisker over the paired
-/// 90% range (one system), or a dot and whisker per system in its series colour (several). `cap` is the axis half-width in
-/// percent. Returns the row clicked, if any.
-pub fn diff_chart(ui: &mut egui::Ui, rows: &[DiffRow], cap: f64, multi: bool, reference: &str) -> Option<usize> {
+/// 90% range (one system), or a dot and whisker per system in its series colour (several). The axis is the ratio of
+/// compared to reference on a log scale: `cap` is its half-width in log2 units and `ticks` the ratios labelled. Returns the row clicked, if any.
+pub fn diff_chart(ui: &mut egui::Ui, rows: &[DiffRow], cap: f64, ticks: &[f64], multi: bool, reference: &str) -> Option<usize> {
     if rows.is_empty() {
         return None;
     }
@@ -116,7 +112,7 @@ pub fn diff_chart(ui: &mut egui::Ui, rows: &[DiffRow], cap: f64, multi: bool, re
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, rows.len() as f32 * row_h + axis_h), Sense::click());
     let painter = ui.painter_at(rect);
     let (plot_l, plot_r) = if stacked {
-        (rect.left() + 8.0, rect.right() - 8.0 - if multi { 46.0 } else { 0.0 })
+        (rect.left() + 20.0, rect.right() - 20.0 - if multi { 46.0 } else { 0.0 })
     } else {
         let label_w = (w * 0.26).clamp(150.0, 230.0);
         (rect.left() + label_w + 8.0, rect.right() - if multi { 110.0 } else { 120.0 } - 12.0)
@@ -124,8 +120,9 @@ pub fn diff_chart(ui: &mut egui::Ui, rows: &[DiffRow], cap: f64, multi: bool, re
     let (label_size, body_size) = if style::narrow() { (15.0, 12.5) } else { (13.5, 12.0) };
     let x_of = |v: f64| -> f32 { plot_l + ((v / cap).clamp(-1.0, 1.0) as f32 * 0.5 + 0.5) * (plot_r - plot_l) };
     let bottom = rect.top() + rows.len() as f32 * row_h;
-    let ticks = [-cap, -cap / 2.0, 0.0, cap / 2.0, cap];
-    for t in ticks {
+    let marks: Vec<(f64, String)> = ticks.iter().rev().map(|t| (-t.log2(), ratio_label(*t, false))).chain([(0.0, "same".to_string())]).chain(ticks.iter().map(|t| (t.log2(), ratio_label(*t, true)))).collect();
+    for (t, _) in &marks {
+        let t = *t;
         painter.line_segment([Pos2::new(x_of(t), rect.top()), Pos2::new(x_of(t), bottom)], Stroke::new(1.0, p.border));
     }
     let hovered = resp.hover_pos().and_then(|h| (rect.contains(h) && h.y < bottom).then(|| ((h.y - rect.top()) / row_h) as usize));
@@ -143,7 +140,7 @@ pub fn diff_chart(ui: &mut egui::Ui, rows: &[DiffRow], cap: f64, multi: bool, re
         let y0 = if stacked {
             painter.text(Pos2::new(rect.left() + 10.0, top + 5.0), Align2::LEFT_TOP, &row.label, font(label_size), p.text);
             if !multi {
-                let pct = first.pct.filter(|_| w >= 420.0).map(|x| format!("  {}", percent_text(x.0))).unwrap_or_default();
+                let pct = if w >= 420.0 && !first.pct_text.is_empty() { format!("  {}", first.pct_text) } else { String::new() };
                 painter.text(Pos2::new(rect.right() - 8.0, top + 5.0), Align2::RIGHT_TOP, format!("{}{pct}", first.text), font(label_size), verdict_text(first.verdict));
             }
             top + 30.0
@@ -154,7 +151,7 @@ pub fn diff_chart(ui: &mut egui::Ui, rows: &[DiffRow], cap: f64, multi: bool, re
         };
         for (j, e) in row.entries.iter().enumerate() {
             let cy = y0 + j as f32 * (lane_h + gap) + lane_h / 2.0;
-            match e.pct {
+            match e.pos {
                 Some((m, lo, hi)) => {
                     let (xz, xm) = (x_of(0.0), x_of(m));
                     let c = verdict_color(e.verdict);
@@ -178,7 +175,7 @@ pub fn diff_chart(ui: &mut egui::Ui, rows: &[DiffRow], cap: f64, multi: bool, re
                     }
                 }
                 None => {
-                    painter.text(Pos2::new(plot_l + 6.0, cy), Align2::LEFT_CENTER, "reference is zero", font(body_size), p.muted);
+                    painter.text(Pos2::new(plot_l + 6.0, cy), Align2::LEFT_CENTER, "no ratio: a value is zero", font(body_size), p.muted);
                 }
             }
             if !stacked {
@@ -187,19 +184,19 @@ pub fn diff_chart(ui: &mut egui::Ui, rows: &[DiffRow], cap: f64, multi: bool, re
                     painter.text(Pos2::new(x, cy), Align2::LEFT_CENTER, &e.text, font(body_size), verdict_text(e.verdict));
                 } else {
                     painter.text(Pos2::new(x, cy - 7.0), Align2::LEFT_CENTER, &e.text, font(14.0), verdict_text(e.verdict));
-                    if let Some((m, _, _)) = e.pct {
-                        painter.text(Pos2::new(x, cy + 8.0), Align2::LEFT_CENTER, percent_text(m), font(11.5), p.muted);
+                    if !e.pct_text.is_empty() {
+                        painter.text(Pos2::new(x, cy + 8.0), Align2::LEFT_CENTER, &e.pct_text, font(11.5), p.muted);
                     }
                 }
-            } else if multi && let Some((m, _, _)) = e.pct {
-                painter.text(Pos2::new(rect.right() - 6.0, cy), Align2::RIGHT_CENTER, percent_text(m), font(11.5), verdict_text(e.verdict));
+            } else if multi && !e.pct_text.is_empty() {
+                painter.text(Pos2::new(rect.right() - 6.0, cy), Align2::RIGHT_CENTER, &e.pct_text, font(11.5), verdict_text(e.verdict));
             }
         }
     }
     // The zero line over the bars, then the axis labels.
     painter.line_segment([Pos2::new(x_of(0.0), rect.top()), Pos2::new(x_of(0.0), bottom + 4.0)], Stroke::new(1.5, p.faint));
-    for t in ticks {
-        painter.text(Pos2::new(x_of(t), bottom + 6.0), Align2::CENTER_TOP, tick_text(t), font(11.5), p.muted);
+    for (t, text) in &marks {
+        painter.text(Pos2::new(x_of(*t), bottom + 6.0), Align2::CENTER_TOP, text, font(11.5), p.muted);
     }
     let (lo_word, hi_word) = if stacked { ("Lower".to_string(), "Higher".to_string()) } else { (format!("Lower than {reference}"), format!("Higher than {reference}")) };
     painter.text(Pos2::new(plot_l, bottom + 24.0), Align2::LEFT_TOP, lo_word, font(11.5), p.muted);
@@ -255,11 +252,11 @@ pub fn payer_bars(ui: &mut egui::Ui, rows: &[(String, PayerShares)]) {
     let legend: Vec<(String, Color32)> = payer_parts(&rows[0].1).iter().map(|(n, _, c)| (n.to_string(), *c)).collect();
     swatch_legend(ui, &legend);
     let w = ui.available_width();
-    let stacked = style::narrow() || w < 480.0;
+    let stacked = style::narrow() || w < 520.0;
     let row_h = if stacked { 74.0 } else { 56.0 };
     let (rect, _) = ui.allocate_exact_size(egui::vec2(w, rows.len() as f32 * row_h), Sense::hover());
     let painter = ui.painter_at(rect);
-    let (bar_l, bar_r) = if stacked { (rect.left() + 2.0, rect.right() - 2.0) } else { (rect.left() + (w * 0.2).clamp(110.0, 170.0), rect.right() - 64.0) };
+    let (bar_l, bar_r) = if stacked { (rect.left() + 2.0, rect.right() - 2.0) } else { (rect.left() + (w * 0.2).clamp(110.0, 170.0), rect.right() - 72.0) };
     let ink = if style::is_dark() { Color32::from_rgb(20, 20, 20) } else { Color32::WHITE };
     let size = if style::narrow() { 14.5 } else { 13.0 };
     for (i, (name, s)) in rows.iter().enumerate() {
