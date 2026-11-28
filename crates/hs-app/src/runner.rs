@@ -3,7 +3,8 @@
 //! * [`Runner`]: what the simulation provides (the later `hs-sim` crate
 //!   implements it; [`crate::demo::DemoRunner`] stands in until then).
 //! * [`RunManager`]: a queue of jobs. One job runs at a time on a background
-//!   thread; the UI polls once per frame.
+//!   thread; the UI polls once per frame. Where there are no threads (the browser) a runner that offers a
+//!   [`Stepper`] is advanced in time-boxed slices from `poll` instead, so the UI keeps drawing.
 //!
 //! # Implementing `Runner` in `hs-sim`
 //!
@@ -22,7 +23,10 @@ use hs_core::Result;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use hs_core::time::{Duration, Instant};
+
+/// How long one call of [`RunManager::poll`] may spend advancing an inline job (one frame at 60 Hz is 16 ms).
+pub const SLICE: Duration = Duration::from_millis(12);
 
 /// Progress of a job.
 #[derive(Clone, Debug, PartialEq)]
@@ -68,6 +72,24 @@ pub trait Runner: Send {
     fn is_demo(&self) -> bool {
         false
     }
+    /// A sliced version of the job for targets without threads; `None` if the runner only runs on a thread.
+    fn stepper(&self, _scenario: &Scenario) -> Option<Box<dyn Stepper>> {
+        None
+    }
+}
+
+/// What a [`Stepper`] reports after a slice.
+pub enum StepOutcome {
+    /// Not finished; here is where it stands.
+    Running(Progress),
+    /// Every Monte-Carlo run is done.
+    Done(Vec<RunResult>),
+}
+
+/// A job that advances in small slices on the calling thread. Dropping it cancels the job.
+pub trait Stepper {
+    /// Advance for about `budget` (at least one simulated month), then return.
+    fn step(&mut self, budget: Duration) -> Result<StepOutcome>;
 }
 
 /// Where a job stands.
@@ -114,6 +136,7 @@ pub struct Job {
     pub demo: bool,
     progress_rx: Option<Receiver<Progress>>,
     events_rx: Option<Receiver<Event>>,
+    stepper: Option<Box<dyn Stepper>>,
 }
 
 enum Event {
@@ -141,6 +164,7 @@ pub struct RunManager {
     runner_name: String,
     runner_demo: bool,
     root: PathBuf,
+    inline: bool,
     /// All jobs, oldest first.
     pub jobs: Vec<Job>,
     next_id: u64,
@@ -150,7 +174,18 @@ impl RunManager {
     /// A manager that saves under `<root>/runs`.
     pub fn new(runner: Box<dyn Runner>, root: PathBuf) -> RunManager {
         let (runner_name, runner_demo) = (runner.name().to_string(), runner.is_demo());
-        RunManager { runner: Arc::new(Mutex::new(runner)), runner_name, runner_demo, root, jobs: Vec::new(), next_id: 1 }
+        RunManager { runner: Arc::new(Mutex::new(runner)), runner_name, runner_demo, root, inline: cfg!(target_arch = "wasm32"), jobs: Vec::new(), next_id: 1 }
+    }
+
+    /// Advance jobs in slices from `poll` instead of on a thread (the default on wasm32). Such jobs keep their
+    /// results in memory and save nothing.
+    pub fn set_inline(&mut self, on: bool) {
+        self.inline = on;
+    }
+
+    /// `true` when jobs are advanced from `poll`, so the UI should repaint every frame while busy.
+    pub fn is_inline(&self) -> bool {
+        self.inline
     }
 
     /// Name of the runner.
@@ -178,6 +213,7 @@ impl RunManager {
             demo: self.runner_demo,
             progress_rx: None,
             events_rx: None,
+            stepper: None,
         });
         id
     }
@@ -187,6 +223,11 @@ impl RunManager {
         if let Some(j) = self.jobs.iter_mut().find(|j| j.id == id) {
             match j.state {
                 JobState::Queued => j.state = JobState::Cancelled,
+                JobState::Running if j.stepper.is_some() => {
+                    j.stepper = None;
+                    j.state = JobState::Cancelled;
+                    j.elapsed = j.started.map(|s| s.elapsed());
+                }
                 JobState::Running => {
                     j.state = JobState::Cancelling;
                     j.progress_rx = None; // the runner's next report fails: that is the signal
@@ -210,6 +251,26 @@ impl RunManager {
     pub fn poll(&mut self) -> Vec<Finished> {
         let mut done = Vec::new();
         for j in &mut self.jobs {
+            if let Some(st) = &mut j.stepper {
+                match st.step(SLICE) {
+                    Ok(StepOutcome::Running(p)) => j.progress = Some(p),
+                    Ok(StepOutcome::Done(results)) => {
+                        j.elapsed = j.started.map(|s| s.elapsed());
+                        j.stepper = None;
+                        let meta = RunMeta::for_scenario(&j.scenario, &self.runner_name, self.runner_demo);
+                        let dir = io::memory_dir(&j.scenario, &meta);
+                        j.state = JobState::Done;
+                        j.dir = Some(dir.clone());
+                        done.push(Finished { job: j.id, scenario: j.scenario.clone(), dir, results, meta });
+                    }
+                    Err(e) => {
+                        j.elapsed = j.started.map(|s| s.elapsed());
+                        j.stepper = None;
+                        j.state = if e.to_string().contains(CANCELLED) { JobState::Cancelled } else { JobState::Failed(e.to_string()) };
+                    }
+                }
+                continue;
+            }
             if let Some(rx) = &j.progress_rx {
                 while let Ok(p) = rx.try_recv() {
                     j.progress = Some(p);
@@ -245,6 +306,16 @@ impl RunManager {
     }
 
     fn start(&mut self, i: usize) {
+        if self.inline {
+            let stepper = self.runner.lock().ok().and_then(|r| r.stepper(&self.jobs[i].scenario));
+            if let Some(st) = stepper {
+                let j = &mut self.jobs[i];
+                j.state = JobState::Running;
+                j.started = Some(Instant::now());
+                j.stepper = Some(st);
+                return;
+            }
+        }
         let (ptx, prx) = mpsc::channel();
         let (etx, erx) = mpsc::channel();
         let runner = Arc::clone(&self.runner);
@@ -352,6 +423,54 @@ mod tests {
         wait_for(&mut m, |m| !m.busy());
         assert_eq!(m.jobs[0].state, JobState::Cancelled);
         assert!(io::list_saved(&root).is_empty(), "cancelled jobs save nothing");
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    /// Runs a few slices, then finishes; the second slice can be cancelled.
+    struct Sliced(u32);
+    impl Stepper for Sliced {
+        fn step(&mut self, _budget: Duration) -> Result<StepOutcome> {
+            self.0 += 1;
+            if self.0 < 3 {
+                return Ok(StepOutcome::Running(Progress { run: 0, of: 1, fraction: self.0 as f32 / 3.0, message: "slice".into() }));
+            }
+            Ok(StepOutcome::Done(vec![crate::demo::demo_run(&tiny("s", 1), 0)]))
+        }
+    }
+    struct SlicedRunner;
+    impl Runner for SlicedRunner {
+        fn run(&self, _s: &Scenario, _tx: Sender<Progress>) -> Result<Vec<RunResult>> {
+            Err(Error::Invalid(vec!["must not run on a thread".into()]))
+        }
+        fn stepper(&self, _s: &Scenario) -> Option<Box<dyn Stepper>> {
+            Some(Box::new(Sliced(0)))
+        }
+    }
+
+    #[test]
+    fn inline_jobs_advance_from_poll_keep_results_in_memory_and_cancel() {
+        let root = temp_root("inline");
+        let mut m = RunManager::new(Box::new(SlicedRunner), root.clone());
+        m.set_inline(true);
+        assert!(m.is_inline());
+        let a = m.queue(tiny("a", 1));
+        assert!(m.poll().is_empty(), "the first poll only starts the job");
+        assert_eq!(m.jobs[0].state, JobState::Running);
+        assert!(m.poll().is_empty());
+        assert!((m.jobs[0].progress.as_ref().unwrap().overall() - 1.0 / 3.0).abs() < 1e-6);
+        assert!(m.poll().is_empty());
+        let done = m.poll();
+        assert_eq!(done.len(), 1);
+        assert_eq!(done[0].job, a);
+        assert_eq!(m.jobs[0].state, JobState::Done);
+        assert!(!done[0].dir.exists(), "nothing is written to disk");
+        assert!(io::list_saved(&root).is_empty());
+        let b = m.queue(tiny("b", 1));
+        m.poll();
+        m.poll();
+        m.cancel(b);
+        assert_eq!(m.jobs[1].state, JobState::Cancelled);
+        assert!(!m.busy());
         let _ = std::fs::remove_dir_all(root);
     }
 

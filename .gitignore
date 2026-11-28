@@ -9,3 +9,5 @@
 /search/
 /target/
 __pycache__/
+/crates/hs-app/assets/results/*.json
+!/crates/hs-app/assets/results/index.json

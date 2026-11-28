@@ -2,11 +2,13 @@
 //! shortcuts and persistence. Pages live in `views/`.
 
 use crate::analysis::{human_name, CalibrationStatus, ResultSet};
+#[cfg(not(target_arch = "wasm32"))]
 use crate::demo::DemoRunner;
 use crate::io::{self, Res};
 use crate::runner::{JobState, RunManager, Runner};
 use crate::scenario_edit::{policy_presets, ScenarioDraft};
 use crate::style::{self, pal};
+use crate::web;
 use crate::views::{assumptions::AssumptionsState, compare::CompareState, explore::ExploreState, left_behind::LeftBehindState, lives::LivesState, market::MarketState, money::MoneyState, scenario::EditorState};
 use eframe::egui::{self, RichText};
 use hs_core::params::ParamSet;
@@ -15,6 +17,20 @@ use hs_core::scenario::Scenario;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
+
+/// How many of the calibration targets the 2019 check currently meets, and how many there are
+/// (`healthsim-cli calibrate`). Update these two numbers when the check is re-run.
+pub const CALIBRATION_PASSED: u32 = 22;
+/// Number of calibration targets in the 2019 check.
+pub const CALIBRATION_TARGETS: u32 = 75;
+const _: () = assert!(CALIBRATION_PASSED <= CALIBRATION_TARGETS);
+
+/// The one quiet line about how far to trust the numbers, shown in the header.
+pub fn uncalibrated_note() -> String {
+    format!(
+        "Not yet calibrated: the 2019 check passes {CALIBRATION_PASSED} of {CALIBRATION_TARGETS} targets. Read results as illustrations of mechanisms, not forecasts."
+    )
+}
 
 /// The pages of the app.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -146,6 +162,7 @@ pub struct App {
     /// Time (egui seconds) of the last scan of `runs/`.
     pub saved_at: f64,
     screenshot: Option<ScreenshotJob>,
+    inbox: web::Inbox,
 }
 
 struct ScreenshotJob {
@@ -165,12 +182,20 @@ impl App {
             Ok(p) => (p, None),
             Err(e) => (ParamSet::new(), Some(e)),
         };
-        let draft = saved
+        let mut draft = saved
             .draft_toml
             .as_deref()
             .and_then(|t| Scenario::from_toml_str(t).ok())
             .map(|s| ScenarioDraft::from_scenario(&s))
-            .unwrap_or_else(|| ScenarioDraft::with_policy("untitled", "A scenario built in the app.", Policy::default()));
+            .unwrap_or_else(|| {
+                let mut d = ScenarioDraft::with_policy("untitled", "A scenario built in the app.", Policy::default());
+                web::start_small(&mut d.scenario);
+                d
+            });
+        if web::IS_WEB {
+            draft.scenario.population_size = draft.scenario.population_size.min(web::MAX_PEOPLE);
+            draft.scenario.runs = draft.scenario.runs.min(web::MAX_RUNS);
+        }
         let mut app = App {
             scenario_files: io::list_scenarios(&root),
             manager: RunManager::new(runner, root.clone()),
@@ -201,8 +226,11 @@ impl App {
             saved: Vec::new(),
             saved_at: f64::MIN,
             screenshot: None,
+            inbox: web::Inbox::default(),
         };
-        let restore = std::env::var("HEALTHSIM_SCREENSHOT").is_err();
+        #[cfg(target_arch = "wasm32")]
+        web::spawn_results_load(app.inbox.clone(), cc.egui_ctx.clone());
+        let restore = std::env::var("HEALTHSIM_SCREENSHOT").is_err() && !web::IS_WEB;
         for dir in saved.loaded.iter().filter(|_| restore) {
             if dir.exists() {
                 let _ = app.load_dir(dir.clone(), saved.selected.contains(dir));
@@ -223,6 +251,40 @@ impl App {
     /// `true` while the app is taking a screenshot (set by environment variables).
     pub fn screenshot_mode(&self) -> bool {
         self.screenshot.is_some()
+    }
+
+    /// Add one precomputed result set (a file of `healthsim-cli bundle`). The reference scenario, single payer and
+    /// the free market start ticked, so the comparison pages have something to show.
+    pub fn add_bundled_set(&mut self, text: &str) -> Res<String> {
+        let set = hs_sim::bundle::BundledSet::from_json(text).map_err(|e| e.to_string())?;
+        let l = io::loaded_from_set(set)?;
+        let shown = matches!(l.scenario.as_ref().map(|s| s.name.as_str()), Some("baseline_us" | "single_payer" | "free_market"));
+        let id = self.next_set_id;
+        let mut set = ResultSet::from_loaded(id, l)?;
+        self.next_set_id += 1;
+        set.color = self.next_color;
+        self.next_color += 1;
+        let name = set.name.clone();
+        self.sets.push(set);
+        if shown {
+            self.selected.insert(id);
+        }
+        self.disambiguate();
+        Ok(name)
+    }
+
+    /// Take in what the background loader has fetched so far (called every frame).
+    fn poll_inbox(&mut self) {
+        let items: Vec<web::Fetched> = std::mem::take(&mut *self.inbox.borrow_mut());
+        for item in items {
+            match item {
+                web::Fetched::Set(text) => match self.add_bundled_set(&text) {
+                    Ok(name) => self.status = (false, format!("Loaded the precomputed results for {name}.")),
+                    Err(e) => self.status = (true, format!("A precomputed result could not be read: {e}")),
+                },
+                web::Fetched::Failed(e) => self.status = (true, format!("The precomputed results could not be loaded: {e}")),
+            }
+        }
     }
 
     /// Load a result directory as a new set; `select` adds it to the comparison.
@@ -286,6 +348,11 @@ impl App {
     pub fn run_draft(&mut self) {
         match self.draft.to_scenario() {
             Ok(s) => {
+                if let Err(why) = web::check_limits(web::IS_WEB, &s) {
+                    self.page = Page::Scenario;
+                    self.status = (true, format!("Cannot run: {why}"));
+                    return;
+                }
                 let name = s.name.clone();
                 self.manager.queue(s);
                 self.page = Page::Runs;
@@ -324,13 +391,13 @@ impl App {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
-        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::O)) {
+        if !web::IS_WEB && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::O)) {
             self.open_results_dialog();
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::R)) {
             self.run_draft();
         }
-        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::S)) {
+        if !web::IS_WEB && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::S)) {
             self.save_scenario_dialog();
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F1)) {
@@ -360,29 +427,31 @@ impl App {
     fn header(&mut self, ui: &mut egui::Ui) {
         let p = pal();
         egui::MenuBar::new().ui(ui, |ui| {
-            ui.menu_button("File", |ui| {
-                if ui.button("Open results\u{2026}    Ctrl+O").clicked() {
-                    self.open_results_dialog();
-                    ui.close();
-                }
-                if ui.button("Save scenario\u{2026}    Ctrl+S").clicked() {
-                    self.save_scenario_dialog();
-                    ui.close();
-                }
-                if ui.button("Reload scenario list").clicked() {
-                    self.scenario_files = io::list_scenarios(&self.root);
-                    ui.close();
-                }
-                if ui.button("Quit").clicked() {
-                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-                }
-            });
+            if !web::IS_WEB {
+                ui.menu_button("File", |ui| {
+                    if ui.button("Open results\u{2026}    Ctrl+O").clicked() {
+                        self.open_results_dialog();
+                        ui.close();
+                    }
+                    if ui.button("Save scenario\u{2026}    Ctrl+S").clicked() {
+                        self.save_scenario_dialog();
+                        ui.close();
+                    }
+                    if ui.button("Reload scenario list").clicked() {
+                        self.scenario_files = io::list_scenarios(&self.root);
+                        ui.close();
+                    }
+                    if ui.button("Quit").clicked() {
+                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+                    }
+                });
+            }
             ui.menu_button("Run", |ui| {
                 if ui.button("Run scenario    Ctrl+R").clicked() {
                     self.run_draft();
                     ui.close();
                 }
-                if ui.button("Queue demo comparison").clicked() {
+                if !web::IS_WEB && ui.button("Queue demo comparison").clicked() {
                     self.queue_demo_comparison();
                     self.page = Page::Runs;
                     ui.close();
@@ -426,16 +495,17 @@ impl App {
             ui.add_space(8.0);
             ui.separator();
             ui.add_space(8.0);
-            if style::button(ui, "Open results\u{2026}").clicked() {
+            if !web::IS_WEB && style::button(ui, "Open results\u{2026}").clicked() {
                 self.open_results_dialog();
             }
-            if style::button(ui, "Save scenario\u{2026}").clicked() {
+            if !web::IS_WEB && style::button(ui, "Save scenario\u{2026}").clicked() {
                 self.save_scenario_dialog();
             }
             if style::primary_button(ui, "\u{25B6}  Run").on_hover_text("Run the scenario being edited (Ctrl+R)").clicked() {
                 self.run_draft();
             }
         });
+        ui.label(RichText::new(uncalibrated_note()).size(12.0).color(p.muted));
         ui.add_space(6.0);
     }
 
@@ -470,7 +540,7 @@ impl App {
         ui.add_space(6.0);
         style::section_label(ui, "Results");
         if self.sets.is_empty() {
-            style::caption(ui, "Nothing loaded. Run a scenario or open results (Ctrl+O).");
+            style::caption(ui, if web::IS_WEB { "Nothing loaded. Run a scenario." } else { "Nothing loaded. Run a scenario or open results (Ctrl+O)." });
         }
         let mut remove = None;
         egui::ScrollArea::vertical().id_salt("nav-sets").max_height(260.0).show(ui, |ui| {
@@ -631,7 +701,13 @@ impl App {
                 ui.label("Plots: drag to pan, scroll to zoom, double-click to reset, click a legend entry to hide it. Shaded bands are recessions or crises; dashed lines are policy changes and shocks.");
                 ui.label("Ctrl+O open results, Ctrl+R run, Ctrl+S save scenario, Alt+1..9 pages, F1 help.");
                 ui.separator();
-                ui.label("Until hs-sim is connected the runner produces DEMO DATA: invented numbers that exercise the interface.");
+                if web::IS_WEB {
+                    ui.label(format!("In the browser a run advances a few months per frame on this page, up to {} people. LLM deciders and saving files are desktop only.", web::MAX_PEOPLE));
+                } else {
+                    ui.label("Until hs-sim is connected the runner produces DEMO DATA: invented numbers that exercise the interface.");
+                }
+                ui.separator();
+                ui.label(uncalibrated_note());
             });
             self.help = open;
         }
@@ -664,11 +740,17 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.poll_inbox();
         for f in self.manager.poll() {
             self.add_finished(f);
         }
         if self.manager.busy() {
-            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+            if self.manager.is_inline() {
+                // Runs advance from `poll`, one slice per frame.
+                ctx.request_repaint();
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+            }
         }
         self.shortcuts(&ctx);
         self.screenshot_tick(&ctx);
@@ -748,6 +830,7 @@ impl eframe::App for App {
 }
 
 /// Run the app with `runner` (the demo runner until hs-sim is connected).
+#[cfg(not(target_arch = "wasm32"))]
 pub fn run_native_with(runner: Box<dyn Runner>) -> eframe::Result {
     let slot = std::sync::Mutex::new(Some(runner));
     eframe::run_native(
@@ -765,11 +848,36 @@ pub fn run_native_with(runner: Box<dyn Runner>) -> eframe::Result {
 }
 
 /// Run the app with the demo runner.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn run_native() -> eframe::Result {
     run_native_with(Box::new(DemoRunner::new()))
+}
+
+/// The simulation on the parameters compiled into the app, for the browser.
+#[cfg(target_arch = "wasm32")]
+pub fn web_runner() -> Box<dyn Runner> {
+    #[cfg(not(feature = "web"))]
+    compile_error!("build hs-app for the browser with `--no-default-features --features web`");
+    #[cfg(feature = "web")]
+    {
+        let params = ParamSet::load_bundled().expect("the compiled-in parameters are valid");
+        Box::new(crate::real::SimRunner::with_params(params))
+    }
 }
 
 /// Built-in policy presets, re-exported for views.
 pub fn presets() -> Vec<(&'static str, &'static str, Policy)> {
     policy_presets()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_uncalibrated_line_takes_its_numbers_from_the_constants() {
+        let n = uncalibrated_note();
+        assert!(n.starts_with("Not yet calibrated: the 2019 check passes 22 of 75 targets."), "{n}");
+        assert!(n.ends_with("not forecasts."));
+    }
 }

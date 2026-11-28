@@ -14,7 +14,7 @@ use hs_core::policy::{
     AdvisorFeeRules, AiLicensing, CobraRules, Deductible, EmployerMandate, LicensingReciprocity, NpScope, Policy, PublicCoverage,
     RateSetting, RatingRule, SafetyNet,
 };
-use hs_core::scenario::{ActorKind, DeciderKind, Scenario};
+use hs_core::scenario::{ActorKind, DeciderKind};
 use hs_core::units::{Money, Month};
 
 /// View state of the scenario page.
@@ -70,9 +70,10 @@ impl App {
         ui.add_space(8.0);
         ui.label(RichText::new("Choosing one replaces the scenario being edited.").size(11.5).color(p.muted));
         if let Some(path) = load {
-            match Scenario::load(&path) {
+            match crate::io::read_scenario(&path) {
                 Ok(s) => {
                     self.draft = ScenarioDraft::from_scenario(&s);
+                    crate::web::start_small(&mut self.draft.scenario);
                     self.draft_path = Some(path.clone());
                     self.ed.stage = 0;
                     self.status = (false, format!("Loaded {}", path.display()));
@@ -82,6 +83,7 @@ impl App {
         }
         if let Some((name, desc, policy)) = preset {
             self.draft = ScenarioDraft::with_policy(&name.to_lowercase().replace([' ', ',', '-'], "_"), desc, policy);
+            crate::web::start_small(&mut self.draft.scenario);
             self.draft_path = None;
             self.ed.stage = 0;
         }
@@ -176,8 +178,8 @@ fn basics(ui: &mut egui::Ui, d: &mut ScenarioDraft) {
         ui.label("Seed").on_hover_text("Scenarios with the same seed see the same illnesses for the same people");
         ui.add(egui::DragValue::new(&mut s.seed).speed(1.0));
         ui.end_row();
-        ui.label("Population");
-        ui.add(egui::DragValue::new(&mut s.population_size).speed(500.0).range(100..=10_000_000));
+        ui.label("Population").on_hover_text(if crate::web::IS_WEB { "The web version simulates up to 10,000 people; the desktop app has no cap" } else { "People simulated in each run" });
+        ui.add(egui::DragValue::new(&mut s.population_size).speed(500.0).range(100..=crate::web::people_limit()));
         ui.end_row();
         ui.label("Measured years");
         ui.add(egui::DragValue::new(&mut s.years).range(1..=100));
@@ -186,7 +188,7 @@ fn basics(ui: &mut egui::Ui, d: &mut ScenarioDraft) {
         ui.add(egui::DragValue::new(&mut s.warmup_years).range(0..=50));
         ui.end_row();
         ui.label("Runs").on_hover_text("Monte-Carlo runs; results are reported as ranges");
-        ui.add(egui::DragValue::new(&mut s.runs).range(1..=10_000));
+        ui.add(egui::DragValue::new(&mut s.runs).range(1..=crate::web::runs_limit()));
         ui.end_row();
         ui.label("Regions");
         ui.add(egui::DragValue::new(&mut s.regions).range(1..=100));
@@ -708,9 +710,11 @@ fn deciders_section(ui: &mut egui::Ui, d: &mut ScenarioDraft) {
                 ActorKind::Firm => &mut d.scenario.deciders.firm,
             };
             ui.horizontal_wrapped(|ui| {
-                let cur = DECIDER_NAMES.iter().position(|n| *n == decider_name(slot)).unwrap_or(0);
-                if let Some(n) = pick(ui, &format!("dec-{k:?}"), &DECIDER_NAMES, cur) {
-                    *slot = decider_from_name(DECIDER_NAMES[n], slot);
+                // The LLM service is a desktop process; the browser offers the other deciders only.
+                let names = if crate::web::IS_WEB { &DECIDER_NAMES[..3] } else { &DECIDER_NAMES[..] };
+                let cur = names.iter().position(|n| *n == decider_name(slot)).unwrap_or(0);
+                if let Some(n) = pick(ui, &format!("dec-{k:?}"), names, cur) {
+                    *slot = decider_from_name(names[n], slot);
                 }
                 if let DeciderKind::Llm { sample, model } = slot {
                     let mut all = sample.is_none();
@@ -741,7 +745,11 @@ fn deciders_section(ui: &mut egui::Ui, d: &mut ScenarioDraft) {
             ui.end_row();
         }
     });
-    style::caption(ui, "LLM deciders never draw from the health-event random stream; their decisions are logged and replayed.");
+    if crate::web::IS_WEB {
+        style::caption(ui, "LLM deciders: desktop only.");
+    } else {
+        style::caption(ui, "LLM deciders never draw from the health-event random stream; their decisions are logged and replayed.");
+    }
 }
 
 fn overrides_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorState, params: &ParamSet, err: Option<&str>) {

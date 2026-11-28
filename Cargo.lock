@@ -26,7 +26,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54dae3d1d7b8956f3506c4e999a74e77f932a59153ccf38ab8cf96db74bb9dc0"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "serde",
@@ -316,6 +315,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ca0197aee26d1ae37445ee532fefce43251d24cc7c166799f4d46817f1d3973"
 dependencies = [
  "crossbeam-utils",
+]
+
+[[package]]
+name = "console_error_panic_hook"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a06aeb73f470f66dcdbf7223caeebb85984942f22f1adb2a088cf9668146bbbc"
+dependencies = [
+ "cfg-if",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -1006,6 +1015,7 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 name = "hs-app"
 version = "0.1.0"
 dependencies = [
+ "console_error_panic_hook",
  "eframe",
  "egui_extras",
  "egui_plot",
@@ -1016,6 +1026,9 @@ dependencies = [
  "serde",
  "serde_json",
  "toml",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
@@ -1041,6 +1054,7 @@ dependencies = [
  "smallvec",
  "thiserror 2.0.21",
  "toml",
+ "web-time",
 ]
 
 [[package]]
@@ -1069,7 +1083,6 @@ version = "0.1.0"
 dependencies = [
  "hs-core",
  "hs-sim",
- "rayon",
  "serde",
  "smallvec",
 ]
@@ -1130,7 +1143,6 @@ dependencies = [
  "hs-market",
  "hs-market-api",
  "hs-population",
- "rayon",
  "serde",
  "serde_json",
 ]

@@ -492,7 +492,17 @@ impl PathMacro {
     /// Read a CSV file.
     pub fn load_csv(path: impl AsRef<Path>, start: Month) -> Result<PathMacro> {
         let path = path.as_ref();
-        let text = std::fs::read_to_string(path).map_err(|e| Error::io(path, e))?;
+        let text = match std::fs::read_to_string(path) {
+            Ok(t) => t,
+            // No file system (the browser) or no such file: fall back on the compiled-in macro paths.
+            #[cfg(feature = "bundled")]
+            Err(e) => match crate::bundled::data_file(path) {
+                Some(t) => t.to_string(),
+                None => return Err(Error::io(path, e)),
+            },
+            #[cfg(not(feature = "bundled"))]
+            Err(e) => return Err(Error::io(path, e)),
+        };
         PathMacro::from_csv_str(&text, start)
     }
 }

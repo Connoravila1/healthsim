@@ -6,7 +6,7 @@
 //! decisions in one batch. See the crate docs for how a composer should use it.
 
 use crate::rules::{default_response, validate_action};
-use crate::service::{Backend, BackendItem, NoBackend, ServiceClient, ServiceConfig};
+use crate::service::{Backend, BackendItem, NoBackend, ServiceConfig};
 use crate::wire::{Usage, WireResponse};
 use hs_core::decide::{
     DecisionKey, DecisionLog, DecisionPoint, DecisionRequest, DecisionResponse, Decider,
@@ -171,7 +171,14 @@ impl LlmDecider {
 
     /// A decider backed by the Python service started from `cfg`.
     pub fn with_service(cfg: ServiceConfig, fallback: Arc<dyn Decider>) -> Self {
-        Self::new(Arc::new(ServiceClient::new(cfg)), fallback)
+        #[cfg(feature = "llm")]
+        let backend: Arc<dyn Backend> = Arc::new(crate::process::ServiceClient::new(cfg));
+        #[cfg(not(feature = "llm"))]
+        let backend: Arc<dyn Backend> = {
+            let _ = cfg;
+            Arc::new(NoBackend)
+        };
+        Self::new(backend, fallback)
     }
 
     /// A decider that answers from `log` only and never calls anything:

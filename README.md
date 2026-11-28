@@ -6,6 +6,8 @@ Prices, waits, products, provider entry and exit, and coverage all emerge from p
 
 **Status:** early. It runs end to end but is not yet calibrated. Treat results as illustrations of mechanisms, not forecasts.
 
+Try it in the browser at [healthsim.avilalabs.org](https://healthsim.avilalabs.org/); how it is built and deployed is in [docs/WEB.md](docs/WEB.md).
+
 ## Layout
 
 | Path | What |
@@ -17,7 +19,7 @@ Prices, waits, products, provider entry and exit, and coverage all emerge from p
 | `crates/hs-coverage` | Insurers, public programs, employer benefits, household finance |
 | `crates/hs-market` | Joins delivery and coverage; care-seeking; new enterprises |
 | `crates/hs-sim`, `crates/hs-cli` | Runner, Monte Carlo, search, calibration |
-| `crates/hs-app` | Desktop interface (egui) |
+| `crates/hs-app` | Desktop and web interface (egui) |
 | `crates/hs-llm`, `py/llm_agent` | Optional LLM agents in place of rule-based actors |
 | `params/` | Every numeric assumption, with source, evidence grade and range |
 | `scenarios/` | Ready-made systems and shocks |

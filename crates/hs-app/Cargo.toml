@@ -8,22 +8,38 @@ license.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[features]
+default = ["desktop"]
+# The native desktop app: runs on background threads, the Python LLM service, disk files, Wayland and X11.
+desktop = ["hs-sim/parallel", "hs-sim/llm", "eframe/wayland", "eframe/x11"]
+# The browser build (wasm32, `--no-default-features --features web`): parameters and scenarios are compiled in, the precomputed
+# results are fetched from beside the page, and runs advance in slices on the UI thread.
+web = ["hs-core/bundled", "hs-sim/bundled"]
+
 [[bin]]
 name = "healthsim"
 path = "src/main.rs"
+required-features = ["desktop"]
 
 [lib]
 name = "hs_app"
 path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 hs-core.workspace = true
 hs-llm.workspace = true
-hs-sim.workspace = true
+hs-sim = { path = "../hs-sim", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true
-eframe = { version = "=0.36.1", default-features = false, features = ["glow", "default_fonts", "persistence", "wayland", "x11"] }
+eframe = { version = "=0.36.1", default-features = false, features = ["glow", "default_fonts", "persistence"] }
 egui_extras = { version = "=0.36.1", default-features = false }
 egui_plot = "=0.37.0"
 image = { version = "=0.25.10", default-features = false, features = ["png"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+console_error_panic_hook = "0.1.7"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Document", "HtmlCanvasElement", "Response", "Window"] }

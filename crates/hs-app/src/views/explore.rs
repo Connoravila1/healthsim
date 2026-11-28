@@ -100,6 +100,11 @@ impl App {
                     Ok(r) => ex.set_data(r),
                     Err(e) => ex.error = Some(e),
                 }
+            } else if let Some(text) = crate::web::bundled_search() {
+                match serde_json::from_str(text) {
+                    Ok(r) => ex.set_data(r),
+                    Err(e) => ex.error = Some(format!("The precomputed search could not be read: {e}")),
+                }
             } else if demo {
                 ex.set_data(crate::demo::demo_search(1));
             }

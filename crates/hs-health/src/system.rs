@@ -15,7 +15,7 @@ use hs_core::params::ParamSet;
 use hs_core::people::{NewPerson, People, PersonFlags, Sex, NO_SLOT};
 use hs_core::sink::keys as core_keys;
 use hs_core::units::Month;
-use rayon::prelude::*;
+use hs_core::par::*;
 
 /// Extra sink counter names written by the health model (beyond [`hs_core::sink::keys`]).
 pub mod keys {

@@ -29,11 +29,13 @@ use hs_core::scenario::{ActorKind, DeciderKind, Scenario};
 use hs_core::sink::keys;
 use hs_core::units::Month;
 use hs_health::HealthSystem;
-use hs_llm::{LlmDecider, ServiceConfig};
+use hs_llm::LlmDecider;
+#[cfg(feature = "llm")]
+use hs_llm::ServiceConfig;
 use hs_market::Market;
 use std::collections::BTreeMap;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use hs_core::time::{Duration, Instant};
 
 /// Options of a run.
 #[derive(Clone, Default)]
@@ -169,11 +171,15 @@ impl World {
         }
         let mut ctx = Ctx::with_macro(scenario, params.clone(), run_index, model);
         // External deciders.
+        #[cfg_attr(not(feature = "llm"), allow(unused_mut))]
         let mut llm = opts.llm.clone();
         for kind in ActorKind::ALL {
             if let DeciderKind::Llm { sample, model } = scenario.deciders.get(kind) {
                 let d = match &llm {
                     Some(d) => d.clone(),
+                    #[cfg(not(feature = "llm"))]
+                    None => return Err(Error::Invalid(vec![format!("{model} deciders need the desktop app: this build has no LLM service")])),
+                    #[cfg(feature = "llm")]
                     None => {
                         let cfg = ServiceConfig::from_decider_kind(scenario.deciders.get(kind))
                             .ok_or_else(|| Error::Invalid(vec![format!("no service config for {model}")]))?;

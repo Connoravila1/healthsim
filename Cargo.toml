@@ -33,15 +33,16 @@ rayon = "=1.12.0"
 thiserror = "=2.0.21"
 smallvec = { version = "=1.16.5", features = ["serde"] }
 
-# Internal crates
-hs-core = { path = "crates/hs-core" }
+# Internal crates. Those with features (parallel, llm, bundled) are listed without defaults so the web build can leave
+# them out; each dependent names the features it wants.
+hs-core = { path = "crates/hs-core", default-features = false }
 hs-market-api = { path = "crates/hs-market-api" }
-hs-health = { path = "crates/hs-health" }
+hs-health = { path = "crates/hs-health", default-features = false }
 hs-population = { path = "crates/hs-population" }
 hs-delivery = { path = "crates/hs-delivery" }
 hs-coverage = { path = "crates/hs-coverage" }
-hs-llm = { path = "crates/hs-llm" }
-hs-market = { path = "crates/hs-market" }
+hs-llm = { path = "crates/hs-llm", default-features = false }
+hs-market = { path = "crates/hs-market", default-features = false }
 hs-sim = { path = "crates/hs-sim" }
 
 [profile.dev]

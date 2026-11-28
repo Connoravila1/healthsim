@@ -29,7 +29,7 @@ impl App {
                     if style::button(ui, "Queue scenario being edited").clicked() {
                         self.run_draft();
                     }
-                    if style::button(ui, "Queue demo comparison").on_hover_text("Current US, single payer and a mostly free market, same seeds").clicked() {
+                    if !crate::web::IS_WEB && style::button(ui, "Queue demo comparison").on_hover_text("Current US, single payer and a mostly free market, same seeds").clicked() {
                         self.queue_demo_comparison();
                     }
                     if ui.add_enabled(self.manager.jobs.iter().any(|j| j.state.is_final()), egui::Button::new("Clear finished")).clicked() {
@@ -81,7 +81,9 @@ impl App {
                     if let Some(e) = j.elapsed {
                         style::caption(ui, format!("took {:.1} s", e.as_secs_f32()));
                     }
-                    if let Some(d) = &j.dir {
+                    if let Some(d) = &j.dir
+                        && !self.manager.is_inline()
+                    {
                         style::caption(ui, format!("saved to {}", d.display()));
                     }
                 });
@@ -95,6 +97,11 @@ impl App {
                     Ok(_) => self.page = Page::Compare,
                     Err(e) => self.status = (true, e),
                 }
+            }
+            if crate::web::IS_WEB {
+                ui.add_space(12.0);
+                style::caption(ui, "Results stay in this tab; reloading the page keeps the scenario you were editing and the precomputed results, not your own runs.");
+                return;
             }
             ui.add_space(12.0);
             style::section_label(ui, "Saved results (runs/)");

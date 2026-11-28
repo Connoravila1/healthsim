@@ -17,6 +17,8 @@ USAGE
   healthsim-cli calibrate [scenario.toml] [options]   score a scenario against calibration targets (see `calibrate --help`)
   healthsim-cli replay <results.json> [scenario.toml] show a saved run; with a scenario, re-run and check it is identical
   healthsim-cli search [scenario.toml] [options]      search policy space and write candidates and noteworthy findings
+  healthsim-cli bundle [scenarios-dir] [options]      run every scenario in the directory (default scenarios/) with shared seeds
+                                                      and write the precomputed results the web app opens with
 
 COMMON OPTIONS
   --runs N        Monte-Carlo runs (overrides the scenario)
@@ -29,6 +31,10 @@ COMMON OPTIONS
   --out PATH      where to write results (run: JSON array of runs; compare: paired difference JSON)
   --timings       print where the wall time went, by phase
   --quiet         no progress messages
+
+BUNDLE OPTIONS (defaults: 20000 people, 2 runs, 20 years, 4 life histories per run; see docs/WEB.md)
+  --people N --runs N --years N --life-histories N --params DIR
+  --out DIR       where to write index.json and one <scenario>.json each (default crates/hs-app/assets/results)
 
 SEARCH OPTIONS
   --candidates N  random candidates besides the structured ones (default 40)
@@ -360,6 +366,47 @@ fn cmd_search(o: &Opts) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_bundle(o: &Opts) -> Result<(), String> {
+    let dir = o.pos.first().map_or("scenarios", String::as_str);
+    let mut opts = hs_sim::bundle::BundleOptions::default();
+    if let Some(v) = o.num::<u32>("--people")? {
+        opts.people = v;
+    }
+    if let Some(v) = o.num::<u32>("--runs")? {
+        opts.runs = v;
+    }
+    if let Some(v) = o.num::<u32>("--years")? {
+        opts.years = v;
+    }
+    if let Some(v) = o.num::<u32>("--life-histories")? {
+        opts.life_history_sample = v;
+    }
+    let out = o.get("--out").unwrap_or("crates/hs-app/assets/results");
+    let scenarios = hs_sim::bundle::standard_scenarios(dir).map_err(|e| e.to_string())?;
+    let quiet = o.flag("--quiet");
+    if !quiet {
+        eprintln!("bundling {} scenarios from {dir}: {} runs of {} people, {} years each, seed shared with {}", scenarios.len(), opts.runs, opts.people, opts.years, scenarios[0].name);
+    }
+    let started = std::time::Instant::now();
+    let last = std::sync::Mutex::new(String::new());
+    let progress = |name: &str, run: u32, f: f32| {
+        if !quiet && f >= 0.999 {
+            let key = format!("{name}/{run}");
+            if let Ok(mut l) = last.lock()
+                && *l != key
+            {
+                eprintln!("  {name}: run {} finished ({:.0}s)", run + 1, started.elapsed().as_secs_f64());
+                *l = key;
+            }
+        }
+        true
+    };
+    let bundle = hs_sim::bundle::build(scenarios, &params(o)?, &opts, &progress).map_err(|e| e.to_string())?;
+    let index = bundle.write_dir(out).map_err(|e| e.to_string())?;
+    eprintln!("wrote {out}/index.json and {} scenario files ({:.1} MB)", index.sets.len(), index.sets.iter().map(|s| s.bytes).sum::<u64>() as f64 / 1e6);
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((cmd, rest)) = args.split_first() else {
@@ -377,6 +424,7 @@ fn main() {
             "calibrate" => cmd_calibrate(&o),
             "replay" => cmd_replay(&o),
             "search" => cmd_search(&o),
+            "bundle" => cmd_bundle(&o),
             other => Err(format!("unknown command `{other}`; try --help")),
         }),
     };

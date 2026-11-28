@@ -8,7 +8,16 @@ license.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[features]
+default = ["parallel"]
+# Data parallelism with rayon; without it the same loops run sequentially (the browser).
+parallel = ["dep:rayon"]
+# Compile params/, scenarios/ and data/macro/*.csv into the binary (the browser, tests).
+bundled = []
+
 [dependencies]
+rayon = { workspace = true, optional = true }
+web-time = "=1.1.0"
 serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true

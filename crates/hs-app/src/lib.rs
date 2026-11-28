@@ -6,6 +6,8 @@
 //! [`scenario_edit`] (editable scenario drafts). UI: [`style`], [`plots`],
 //! [`app`] and [`views`].
 //!
+//! The same crate builds for the browser (`web` feature, wasm32): see [`web`].
+//!
 //! To connect the real simulation, implement [`runner::Runner`] in `hs-sim`
 //! and start the app with [`app::run_native_with`].
 
@@ -21,6 +23,8 @@ pub mod runner;
 pub mod scenario_edit;
 pub mod style;
 pub mod views;
+pub mod web;
 
+#[cfg(not(target_arch = "wasm32"))]
 pub use app::{run_native, run_native_with};
 pub use runner::{Progress, Runner};

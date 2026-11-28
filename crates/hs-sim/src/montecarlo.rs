@@ -7,7 +7,7 @@ use hs_core::error::{Error, Result};
 use hs_core::metrics::RunResult;
 use hs_core::params::ParamSet;
 use hs_core::scenario::Scenario;
-use rayon::prelude::*;
+use hs_core::par::*;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -37,12 +37,9 @@ pub fn max_concurrent_runs(population: u32, memory_bytes: u64, cores: usize) -> 
 /// Progress callback: `(run index, fraction of the run done)`. Return `false` to cancel.
 pub type ProgressFn<'a> = &'a (dyn Fn(u32, f32) -> bool + Sync);
 
-/// Run every Monte-Carlo run of `scenario`.
-///
-/// For `Historical` and `Steady` macro modes the macro model is built once and shared. Results come
-/// back in run-index order. A cancelled run (progress returned `false`) yields an error whose message is
-/// `"cancelled"`.
-pub fn run_scenario(scenario: &Scenario, base: &ParamSet, opts: &SimOptions, progress: ProgressFn<'_>) -> Result<(Vec<RunResult>, PhaseTimes)> {
+/// Validate `scenario` and share its deterministic macro model (read once) across runs, as [`run_scenario`] does.
+/// Callers that drive worlds themselves (one month at a time, as the browser does) start from these options.
+pub fn prepare_options(scenario: &Scenario, opts: &SimOptions) -> Result<SimOptions> {
     scenario.validate()?;
     let mut opts = opts.clone();
     if opts.macro_model.is_none()
@@ -51,12 +48,20 @@ pub fn run_scenario(scenario: &Scenario, base: &ParamSet, opts: &SimOptions, pro
     {
         opts.macro_model = Some(m);
     }
-    let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
-    let n_threads = max_concurrent_runs(scenario.population_size, memory_budget(), cores).min(scenario.runs as usize);
-    let pool = rayon::ThreadPoolBuilder::new().num_threads(n_threads).build().map_err(|e| Error::Invalid(vec![e.to_string()]))?;
+    Ok(opts)
+}
+
+/// Run every Monte-Carlo run of `scenario`.
+///
+/// For `Historical` and `Steady` macro modes the macro model is built once and shared. Results come
+/// back in run-index order. A cancelled run (progress returned `false`) yields an error whose message is
+/// `"cancelled"`.
+pub fn run_scenario(scenario: &Scenario, base: &ParamSet, opts: &SimOptions, progress: ProgressFn<'_>) -> Result<(Vec<RunResult>, PhaseTimes)> {
+    let opts = prepare_options(scenario, opts)?;
+    let n_threads = max_concurrent_runs(scenario.population_size, memory_budget(), hs_core::par::cores()).min(scenario.runs as usize);
     let cancelled = AtomicU32::new(0);
     let opts = Arc::new(opts);
-    let results: Vec<Result<(RunResult, PhaseTimes)>> = pool.install(|| {
+    let results: Vec<Result<(RunResult, PhaseTimes)>> = hs_core::par::install(n_threads, || {
         (0..scenario.runs)
             .into_par_iter()
             .map(|i| {
@@ -78,7 +83,7 @@ pub fn run_scenario(scenario: &Scenario, base: &ParamSet, opts: &SimOptions, pro
                 Ok((w.finish(), times))
             })
             .collect()
-    });
+    })?;
     let mut runs = Vec::with_capacity(results.len());
     let mut times = PhaseTimes::default();
     for r in results {

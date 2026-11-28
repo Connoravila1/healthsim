@@ -53,7 +53,7 @@ use hs_market_api::{CoverageMarket, DeliveryMarket, Enterprises, Refusal, Settle
 use hs_population::{LifeCourse, RegionClass, Synthesized};
 use params::MarketParams;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use hs_core::time::{Duration, Instant};
 
 /// Money flows of care episodes over a year (reset with [`Market::take_flows`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

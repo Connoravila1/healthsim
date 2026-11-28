@@ -14,6 +14,7 @@
 //! Scenarios with the same `seed` share run seeds, so run `i` of any two scenarios sees the same people,
 //! the same illnesses and the same macro path until their decisions make the histories diverge.
 
+pub mod bundle;
 pub mod collect;
 pub mod macro_path;
 pub mod montecarlo;
@@ -21,7 +22,7 @@ pub mod noteworthy;
 pub mod search;
 pub mod world;
 
-pub use montecarlo::{ProgressFn, max_concurrent_runs, run_scenario};
+pub use montecarlo::{ProgressFn, max_concurrent_runs, prepare_options, run_scenario};
 pub use world::{effective_regions, Diag, DiagRow, PhaseTimes, SimOptions, World, default_params_dir, load_params, run_one};
 
 use hs_core::error::Result;
@@ -44,6 +45,12 @@ impl SimRunner {
         Ok(SimRunner { params: load_params(dir)?, opts: SimOptions::default() })
     }
 
+    /// A runner on the parameters compiled into the binary (the `bundled` feature), for targets with no file system.
+    #[cfg(feature = "bundled")]
+    pub fn bundled() -> Result<SimRunner> {
+        Ok(SimRunner { params: ParamSet::load_bundled()?, opts: SimOptions::default() })
+    }
+
     /// Run a scenario with progress `(run, fraction)`.
     pub fn run(&self, scenario: &Scenario, progress: ProgressFn<'_>) -> Result<(Vec<RunResult>, PhaseTimes)> {
         run_scenario(scenario, &self.params, &self.opts, progress)
@@ -52,7 +59,7 @@ impl SimRunner {
 
 /// Local time-stamp for file names and result headers, `YYYYMMDD-HHMMSS` (UTC).
 pub fn timestamp() -> String {
-    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    let secs = hs_core::time::SystemTime::now().duration_since(hs_core::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
     let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
     // Civil date from days since 1970-01-01 (Howard Hinnant's algorithm).
     let z = days + 719_468;

@@ -14,7 +14,7 @@ use hs_core::params::ParamSet;
 use hs_core::policy::*;
 use hs_core::scenario::Scenario;
 use hs_core::units::Money;
-use rayon::prelude::*;
+use hs_core::par::*;
 use std::collections::BTreeMap;
 
 /// Objective keys, all minimised (see `hs_core::explore`).
@@ -319,17 +319,14 @@ pub fn random_vectors(space: &[Dim], count: usize, seed: u64, existing: &[Vector
     out
 }
 
-fn pool_for(population: u32) -> Result<rayon::ThreadPool> {
-    let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
-    // Several clones of a warmed world live at once; allow as many tasks as memory fits.
-    let n = max_concurrent_runs(population, memory_budget(), cores);
-    rayon::ThreadPoolBuilder::new().num_threads(n).build().map_err(|e| Error::Invalid(vec![e.to_string()]))
+/// Worker threads for tasks that each hold a clone of a warmed world: as many as memory fits.
+fn threads_for(population: u32) -> usize {
+    max_concurrent_runs(population, memory_budget(), hs_core::par::cores())
 }
 
 /// Build the warm worlds (one per run index) under the scenario's own initial policy.
 pub fn warm_worlds(scenario: &Scenario, params: &ParamSet, runs: u32, opts: &SimOptions) -> Result<Vec<World>> {
-    let pool = pool_for(scenario.population_size)?;
-    pool.install(|| {
+    hs_core::par::install(threads_for(scenario.population_size), || {
         (0..runs)
             .into_par_iter()
             .map(|i| {
@@ -338,16 +335,15 @@ pub fn warm_worlds(scenario: &Scenario, params: &ParamSet, runs: u32, opts: &Sim
                 Ok(w)
             })
             .collect()
-    })
+    })?
 }
 
 /// Evaluate `vectors` over the given warm worlds for `years` measured years.
 pub fn evaluate(space: &[Dim], vectors: &[Vector], warm: &[World], years: u32, population: u32, progress: &(dyn Fn(usize) + Sync)) -> Result<Vec<Eval>> {
-    let pool = pool_for(population)?;
     let done = std::sync::atomic::AtomicUsize::new(0);
     let warm: Vec<std::sync::Mutex<&World>> = warm.iter().map(std::sync::Mutex::new).collect();
     let tasks: Vec<(usize, usize)> = (0..vectors.len()).flat_map(|c| (0..warm.len()).map(move |r| (c, r))).collect();
-    let runs: Vec<(usize, RunEval)> = pool.install(|| {
+    let runs: Vec<(usize, RunEval)> = hs_core::par::install(threads_for(population), || {
         tasks
             .par_iter()
             .map(|(c, r)| {
@@ -360,7 +356,7 @@ pub fn evaluate(space: &[Dim], vectors: &[Vector], warm: &[World], years: u32, p
                 (*c, ev)
             })
             .collect()
-    });
+    })?;
     let mut by: Vec<Vec<RunEval>> = vec![Vec::new(); vectors.len()];
     for (c, e) in runs {
         by[c].push(e);

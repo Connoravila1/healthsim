@@ -10,7 +10,7 @@ use hs_core::scenario::Scenario;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use hs_core::time::{SystemTime, UNIX_EPOCH};
 
 /// Error text for the UI.
 pub type Res<T> = Result<T, String>;
@@ -143,8 +143,28 @@ pub fn format_timestamp(secs: u64) -> String {
     format!("{y:04}{m:02}{d:02}-{:02}{:02}{:02}", rem / 3600, (rem % 3600) / 60, rem % 60)
 }
 
-/// Scenario files in `<root>/scenarios`, sorted by name.
+/// Where results that were never written to disk (a browser run, or precomputed results) are said to live.
+pub fn memory_dir(scenario: &Scenario, meta: &RunMeta) -> PathBuf {
+    PathBuf::from("browser").join(safe_name(&scenario.name)).join(&meta.created)
+}
+
+/// Scenario files in `<root>/scenarios`, sorted by name. In the browser, the scenarios compiled into the app.
 pub fn list_scenarios(root: &Path) -> Vec<PathBuf> {
+    #[cfg(feature = "web")]
+    {
+        let _ = root;
+        let mut v: Vec<PathBuf> = hs_core::bundled::scenarios().iter().filter(|(p, _)| !p.contains("/history/")).map(|(p, _)| PathBuf::from(p)).collect();
+        v.sort();
+        v
+    }
+    #[cfg(not(feature = "web"))]
+    {
+        list_scenarios_on_disk(root)
+    }
+}
+
+#[cfg(not(feature = "web"))]
+fn list_scenarios_on_disk(root: &Path) -> Vec<PathBuf> {
     let mut v: Vec<PathBuf> = std::fs::read_dir(root.join("scenarios"))
         .into_iter()
         .flatten()
@@ -156,9 +176,39 @@ pub fn list_scenarios(root: &Path) -> Vec<PathBuf> {
     v
 }
 
-/// Load the parameter registry from `<root>/params`.
+/// Load a scenario listed by [`list_scenarios`]: from disk, or in the browser from the compiled-in copy.
+pub fn read_scenario(path: &Path) -> Res<Scenario> {
+    #[cfg(feature = "web")]
+    {
+        let text = hs_core::bundled::scenarios().iter().find(|(p, _)| Path::new(p) == path).map(|(_, t)| *t).ok_or_else(|| format!("no bundled scenario {}", path.display()))?;
+        Scenario::from_toml_str(text).map_err(|e| e.to_string())
+    }
+    #[cfg(not(feature = "web"))]
+    {
+        Scenario::load(path).map_err(|e| e.to_string())
+    }
+}
+
+/// Load the parameter registry from `<root>/params`; in the browser, the compiled-in copy.
 pub fn load_params(root: &Path) -> Res<ParamSet> {
-    ParamSet::load_dir(root.join("params")).map_err(|e| e.to_string())
+    #[cfg(feature = "web")]
+    {
+        let _ = root;
+        ParamSet::load_bundled().map_err(|e| e.to_string())
+    }
+    #[cfg(not(feature = "web"))]
+    {
+        ParamSet::load_dir(root.join("params")).map_err(|e| e.to_string())
+    }
+}
+
+/// One precomputed result set as `healthsim-cli bundle` wrote it, as if loaded from a directory called
+/// `bundled/<scenario>`.
+pub fn loaded_from_set(set: hs_sim::bundle::BundledSet) -> Res<LoadedResults> {
+    let scenario = Scenario::from_toml_str(&set.scenario).map_err(|e| e.to_string())?;
+    let mut meta = RunMeta::for_scenario(&scenario, &format!("healthsim simulation, precomputed ({} people, {} runs)", scenario.population_size, set.runs.len()), false);
+    meta.created = set.created;
+    Ok(LoadedResults { dir: PathBuf::from("bundled").join(safe_name(&scenario.name)), runs: set.runs, meta, scenario: Some(scenario) })
 }
 
 /// A scenario name made safe for a directory name.
@@ -275,6 +325,22 @@ mod tests {
         assert_eq!(format_timestamp(0), "19700101-000000");
         assert_eq!(format_timestamp(951_782_400 + 3_661), "20000229-010101");
         assert_eq!(format_timestamp(1_795_000_000), "20261118-110640");
+    }
+
+    #[test]
+    fn a_bundled_set_becomes_a_loadable_result_set() {
+        use hs_sim::bundle::BundledSet;
+        let sc = Scenario { name: "single payer".into(), population_size: 2_000, years: 2, warmup_years: 1, runs: 2, ..Scenario::default() };
+        let set = BundledSet { created: "20260101-000000".into(), scenario: sc.to_toml_string().unwrap(), runs: (0..2).map(|i| crate::demo::demo_run(&sc, i)).collect() };
+        let text = serde_json::to_string(&set).unwrap();
+        let loaded = loaded_from_set(BundledSet::from_json(&text).unwrap()).unwrap();
+        assert_eq!(loaded.runs.len(), 2);
+        assert_eq!(loaded.dir, PathBuf::from("bundled/single_payer"));
+        assert_eq!(loaded.meta.created, "20260101-000000");
+        assert!(!loaded.meta.demo);
+        let set = crate::analysis::ResultSet::from_loaded(1, loaded).unwrap();
+        assert_eq!(set.runs.len(), 2);
+        assert!(BundledSet::from_json("{").is_err());
     }
 
     #[test]

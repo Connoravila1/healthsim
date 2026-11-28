@@ -17,6 +17,8 @@
 //! * [`sink`]: counters and events collected during a run.
 //! * [`ctx`]: the per-run context.
 
+#[cfg(feature = "bundled")]
+pub mod bundled;
 pub mod care;
 pub mod contract;
 pub mod ctx;
@@ -28,12 +30,14 @@ pub mod explore;
 pub mod ids;
 pub mod macroecon;
 pub mod metrics;
+pub mod par;
 pub mod params;
 pub mod people;
 pub mod policy;
 pub mod rng;
 pub mod scenario;
 pub mod sink;
+pub mod time;
 pub mod units;
 
 pub use error::{Error, Result};

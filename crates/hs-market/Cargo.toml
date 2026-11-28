@@ -8,6 +8,10 @@ license.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[features]
+default = ["llm"]
+llm = ["hs-llm/llm"]
+
 [dependencies]
 hs-core.workspace = true
 hs-market-api.workspace = true

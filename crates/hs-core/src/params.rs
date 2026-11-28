@@ -165,6 +165,17 @@ impl ParamSet {
         Ok(set)
     }
 
+    /// The parameters compiled into the binary (the `bundled` feature): the same files `load_dir` reads
+    /// from the workspace `params/` directory, in the same order.
+    #[cfg(feature = "bundled")]
+    pub fn load_bundled() -> Result<Self> {
+        let mut set = ParamSet::new();
+        for (name, text) in crate::bundled::params() {
+            set.add_toml_str(name, text)?;
+        }
+        Ok(set)
+    }
+
     /// Number of parameters.
     pub fn len(&self) -> usize {
         self.params.len()

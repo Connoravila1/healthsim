@@ -1,0 +1,9 @@
+[build]
+target = "index.html"
+dist = "../../dist/web"
+public_url = "./"
+release = true
+
+[serve]
+port = 8080
+open = false

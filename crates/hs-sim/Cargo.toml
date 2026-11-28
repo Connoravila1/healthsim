@@ -8,6 +8,15 @@ license.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[features]
+default = ["parallel", "llm"]
+# Rayon over runs and people; off in the browser (results are identical).
+parallel = ["hs-core/parallel", "hs-health/parallel"]
+# The Python LLM service as a child process; off in the browser.
+llm = ["hs-llm/llm", "hs-market/llm"]
+# Parameters, scenarios and macro paths compiled into the binary.
+bundled = ["hs-core/bundled"]
+
 [dependencies]
 hs-core.workspace = true
 hs-market-api.workspace = true
@@ -15,7 +24,6 @@ hs-health.workspace = true
 hs-population.workspace = true
 hs-market.workspace = true
 hs-llm.workspace = true
-rayon.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

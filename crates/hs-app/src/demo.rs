@@ -339,7 +339,7 @@ const SERVICE_DRIFT_EXTRA: [f64; 22] = [
     0.0, 0.0, 0.004, 0.003, 0.004, 0.003, -0.004, -0.006, 0.0, 0.01, 0.004, 0.002, 0.0, 0.0, 0.002, 0.006, 0.0, 0.008, -0.004, 0.012, 0.025, -0.01,
 ];
 
-fn demo_run(s: &Scenario, run: u32) -> RunResult {
+pub(crate) fn demo_run(s: &Scenario, run: u32) -> RunResult {
     let seed = s.run_seed(run);
     let name_h = hash_str(&s.name);
     let regimes = macro_path(s, seed);

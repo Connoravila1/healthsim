@@ -1,3 +1,4 @@
+#![cfg(feature = "llm")]
 //! The real Python service in `--dry-run` mode (no API calls). Skipped, with a
 //! note, when no Python with the service's dependencies is available; point
 //! `HS_LLM_PYTHON` at one (for example a venv with `pip install pydantic`).

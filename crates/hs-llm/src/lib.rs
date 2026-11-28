@@ -14,7 +14,7 @@
 //! * [`LlmDecider`]: implements [`hs_core::decide::Decider`], logs every
 //!   decision, can reuse identical ones, and falls back to the native
 //!   rule-based answer when the model cannot be asked.
-//! * [`ServiceClient`] / [`ServiceConfig`]: the child process. Anything that
+//! * `ServiceClient` / [`ServiceConfig`]: the child process (the default-on `llm` feature; the web build leaves it out). Anything that
 //!   implements [`Backend`] works in its place (tests use fakes).
 //! * [`LlmStats`]: counters for the UI ("N decisions fell back").
 //!
@@ -75,13 +75,17 @@ pub const SUPPORTED_MODELS: &[(&str, &str)] = &[
 
 pub mod decider;
 pub mod examples;
+#[cfg(feature = "llm")]
+pub mod process;
 pub mod rules;
 pub mod service;
 pub mod wire;
 
 pub use decider::{FallbackCounts, FallbackReason, LlmDecider, LlmStats};
 pub use rules::{NeutralDecider, default_response, request_name, validate_action};
-pub use service::{Backend, BackendItem, NoBackend, ServiceClient, ServiceConfig, ServiceError};
+pub use service::{Backend, BackendItem, NoBackend, ServiceConfig, ServiceError};
+#[cfg(feature = "llm")]
+pub use process::ServiceClient;
 pub use wire::{Usage, WireResponse};
 
 #[cfg(test)]
