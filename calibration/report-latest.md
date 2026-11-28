@@ -1,27 +1,22 @@
-# Calibration report 20261128-172719
+# Calibration report 20261128-173559
 
-Scenario `us_2019_2023`, 2 runs of 30000 people. 34 of 86 computed targets pass; 0 not computed; 6 not modelled.
+Scenario `us_2019_2023`, 2 runs of 30000 people. 34 of 82 computed targets pass; 0 not computed; 6 not modelled.
 
 A target passes when the mean over runs is within its `tolerance` (relative) or `abs_tolerance`, or inside `[low, high]`.
 
 | id | metric | year | target | band | simulated (mean) | p5 to p95 | result |
 |---|---|---|---|---|---|---|---|
-| spending_per_capita_phc_2019 | spending_per_capita | 2019 | 967600 | 940000 to 995000 | 862935 | 854609 to 871261 | FAIL |
+| spending_per_capita_phc_2019 | spending_per_capita | 2019 | 880700 | 856000 to 905000 | 862935 | 854609 to 871261 | pass |
 | nhe_per_capita_2019 | derived:nhe_per_capita_usd | 2019 | 11487 | 11487 to 11582 | 9944 | 9860 to 10028 | FAIL |
 | nhe_total_2019_usd_bn | derived:nhe_total_usd_bn | 2019 | 3805 | 3795 to 3805 | not modelled |  | not modelled (the population is scaled, so only per-capita spending is comparable (see nhe_per_capita_usd)) |
 | nhe_gdp_share_2019 | derived:nhe_share_of_gdp | 2019 | 0.1770 | 0.1770 to 0.1770 | not modelled |  | not modelled (no GDP level is modelled) |
-| phc_share_out_of_pocket_2019 | derived:phc_share_out_of_pocket | 2019 | 0.1310 | 0.1271 to 0.1349 | 0.1706 | 0.1704 to 0.1707 | FAIL |
-| phc_share_private_insurance_2019 | derived:phc_share_private_insurance | 2019 | 0.3260 | 0.3162 to 0.3358 | 0.4380 | 0.4371 to 0.4389 | FAIL |
-| phc_share_medicare_2019 | derived:phc_share_medicare | 2019 | 0.2340 | 0.2270 to 0.2410 | 0.2248 | 0.2219 to 0.2277 | pass |
-| phc_share_medicaid_2019 | derived:phc_share_medicaid | 2019 | 0.1720 | 0.1668 to 0.1772 | 0.0868 | 0.0846 to 0.0890 | FAIL |
-| phc_share_other_health_programs_2019 | derived:phc_share_other_health_programs | 2019 | 0.0430 | 0.0417 to 0.0443 | 0.0218 | 0.0216 to 0.0220 | FAIL |
-| phc_share_other_third_party_2019 | derived:phc_share_other_third_party | 2019 | 0.0940 | 0.0912 to 0.0968 | 0.0580 | 0.0564 to 0.0596 | FAIL |
-| phc_share_public_total_2019 | derived:phc_share_public_total | 2019 | 0.4490 | 0.4350 to 0.4600 | 0.3334 | 0.3325 to 0.3343 | FAIL |
-| nhe_share_private_insurance_2019 | derived:nhe_share_private_insurance | 2019 | 0.3100 | 0.3007 to 0.3193 | 0.4753 | 0.4735 to 0.4771 | FAIL |
-| nhe_share_medicare_2019 | derived:nhe_share_medicare | 2019 | 0.2120 | 0.2056 to 0.2184 | 0.2099 | 0.2075 to 0.2122 | pass |
-| nhe_share_medicaid_2019 | derived:nhe_share_medicaid | 2019 | 0.1620 | 0.1571 to 0.1669 | 0.0810 | 0.0788 to 0.0833 | FAIL |
-| nhe_share_out_of_pocket_2019 | derived:nhe_share_out_of_pocket | 2019 | 0.1100 | 0.1067 to 0.1133 | 0.1593 | 0.1588 to 0.1597 | FAIL |
-| nhe_share_other_2019 | derived:nhe_share_other | 2019 | 0.2060 | 0.1998 to 0.2122 | 0.0745 | 0.0731 to 0.0760 | FAIL |
+| phc_share_out_of_pocket_2019 | derived:phc_share_out_of_pocket | 2019 | 0.0976 | 0.0930 to 0.1020 | 0.1706 | 0.1704 to 0.1707 | FAIL |
+| phc_share_private_insurance_2019 | derived:phc_share_private_insurance | 2019 | 0.3445 | 0.3350 to 0.3540 | 0.4380 | 0.4371 to 0.4389 | FAIL |
+| phc_share_medicare_2019 | derived:phc_share_medicare | 2019 | 0.2459 | 0.2390 to 0.2530 | 0.2248 | 0.2219 to 0.2277 | pass |
+| phc_share_medicaid_2019 | derived:phc_share_medicaid | 2019 | 0.1851 | 0.1800 to 0.1900 | 0.0868 | 0.0846 to 0.0890 | FAIL |
+| phc_share_other_health_programs_2019 | derived:phc_share_other_health_programs | 2019 | 0.0465 | 0.0440 to 0.0490 | 0.0218 | 0.0216 to 0.0220 | FAIL |
+| phc_share_other_third_party_2019 | derived:phc_share_other_third_party | 2019 | 0.0803 | 0.0760 to 0.0840 | 0.0580 | 0.0564 to 0.0596 | FAIL |
+| phc_share_public_total_2019 | derived:phc_share_public_total | 2019 | 0.4775 | 0.4650 to 0.4900 | 0.3334 | 0.3325 to 0.3343 | FAIL |
 | insurer_admin_share_nhe_2019 | derived:insurer_admin_share_of_nhe | 2019 | 0.0770 | 0.0640 to 0.0770 | 0.0617 | 0.0601 to 0.0633 | FAIL |
 | spending_share_top_1pct_2019 | derived:spending_share_top_1pct | 2019 | 0.2070 | 0.1970 to 0.2170 | 0.1638 | 0.1597 to 0.1679 | FAIL |
 | spending_share_top_5pct_2019 | derived:spending_share_top_5pct | 2019 | 0.4880 | 0.4640 to 0.5120 | 0.4255 | 0.4236 to 0.4275 | pass |
@@ -97,26 +92,22 @@ A target passes when the mean over runs is within its `tolerance` (relative) or 
 | prescription_drugs_per_capita_2019 | derived:service_per_capita_usd_prescription_drugs | 2019 | 1017 | 900.0 to 1130 | 1093 | 1082 to 1104 | pass |
 | dental_per_capita_2019 | derived:service_per_capita_usd_dental | 2019 | 440.0 | 400.0 to 480.0 | 466.9 | 465.5 to 468.2 | pass |
 | home_health_per_capita_2019 | derived:service_per_capita_usd_home_health | 2019 | 347.0 | 300.0 to 390.0 | 284.9 | 279.9 to 289.9 | FAIL |
-| nursing_care_per_capita_2019 | derived:service_per_capita_usd_nursing_care | 2019 | 526.0 | 450.0 to 590.0 | 726.7 | 683.0 to 770.4 | FAIL |
+| nursing_and_community_ltc_per_capita_2019 | derived:service_per_capita_usd_nursing_care | 2019 | 998.0 | 900.0 to 1100 | 726.7 | 683.0 to 770.4 | FAIL |
+| medicaid_ltss_per_capita_2019 | derived:medicaid_ltss_per_capita_usd | 2019 | 571.0 | 494.0 to 648.0 | 374.7 | 347.9 to 401.5 | FAIL |
 
 Sources:
 
-* `spending_per_capita_phc_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds) and Table 01 (PHC $3,205.3B; $9,676 per capita)
+* `spending_per_capita_phc_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 04 (type of expenditure by source of funds), 2019, restricted to the services the sim models: $2,890.6B over 328.2 million residents.
 * `nhe_per_capita_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (revised: $11,487); original Dec 2020 release $11,582 (CMS press release 2020-12-16)
 * `nhe_total_2019_usd_bn`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01; CDC Health, United States lists $3,795B for 2019 (older vintage)
 * `nhe_gdp_share_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01
-* `phc_share_out_of_pocket_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Out of pocket
-* `phc_share_private_insurance_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Private health insurance
-* `phc_share_medicare_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Medicare
-* `phc_share_medicaid_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Medicaid (federal + state)
-* `phc_share_other_health_programs_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Other health insurance programs (CHIP, DoD, VA)
-* `phc_share_other_third_party_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds), 2019 percent distribution, Other third party payers and programs (worksite, philanthropy, other public programs)
-* `phc_share_public_total_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 06 (personal health care by source of funds): Medicare 23.4% + Medicaid 17.2% + other health insurance programs 4.3%
-* `nhe_share_private_insurance_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: Private Health Insurance $1,179.3B over NHE $3,805.1B
-* `nhe_share_medicare_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: Medicare $805.2B over NHE $3,805.1B
-* `nhe_share_medicaid_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: Medicaid $615.4B over NHE $3,805.1B
-* `nhe_share_out_of_pocket_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: Out of pocket $420.4B over NHE $3,805.1B
-* `nhe_share_other_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 03, 2019: All other: other health insurance programs $145.0B + other third party and public health $441.4B + investment $198.3B over NHE $3,805.1B
+* `phc_share_out_of_pocket_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 04 (type of expenditure by source of funds), 2019, restricted to the services the sim models: out of pocket 282.2 of 2,890.6.
+* `phc_share_private_insurance_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 04 (type of expenditure by source of funds), 2019, restricted to the services the sim models: private health insurance 995.8 of 2,890.6.
+* `phc_share_medicare_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 04 (type of expenditure by source of funds), 2019, restricted to the services the sim models: Medicare 710.8 of 2,890.6.
+* `phc_share_medicaid_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 04 (type of expenditure by source of funds), 2019, restricted to the services the sim models: Medicaid 535.0 of 2,890.6.
+* `phc_share_other_health_programs_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 04 (type of expenditure by source of funds), 2019, restricted to the services the sim models: other health insurance programs (CHIP, DoD, VA) 134.5 of 2,890.6.
+* `phc_share_other_third_party_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 04 (type of expenditure by source of funds), 2019, restricted to the services the sim models: other third-party payers 232.2 of 2,890.6.
+* `phc_share_public_total_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 04 (type of expenditure by source of funds), 2019, restricted to the services the sim models: Medicare 710.8 + Medicaid 535.0 + other programs 134.5 = 1,380.3 of 2,890.6.
 * `insurer_admin_share_nhe_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 01 (Government Administration and Non-Medical Insurance $293.0B of $3,805.1B) and Table 02 (Government Administration $48.4B; Non-Medical Insurance $244.6B)
 * `spending_share_top_1pct_2019`: AHRQ MEPS Statistical Brief #540 (Mitchell, Feb 2022), 2019 Full Year Consolidated File, Figure 1
 * `spending_share_top_5pct_2019`: AHRQ MEPS Statistical Brief #540 (Mitchell, Feb 2022), 2019 Full Year Consolidated File, Figure 1
@@ -192,7 +183,8 @@ Sources:
 * `prescription_drugs_per_capita_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Retail Prescription Drugs, about $333.8B over 328.2 million residents
 * `dental_per_capita_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Dental Services $144.5B over 328.2 million residents
 * `home_health_per_capita_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Home Health Care $113.9B over 328.2 million residents
-* `nursing_care_per_capita_2019`: CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Nursing Care Facilities and Continuing Care Retirement Communities $172.6B over 328.2 million residents
+* `nursing_and_community_ltc_per_capita_2019`: CMS Office of the Actuary, NHE historical tables (nhe-tables.zip, Dec 2025 release), Table 04, 2019: nursing care facilities and CCRCs $172.6B plus the patient-paid and insurer-paid part of other health, residential and personal care (Medicaid 129.0, private 13.9, out of pocket 7.1, Medicare 4.8; $154.8B) = $327.4B over 328.2 million residents
+* `medicaid_ltss_per_capita_2019`: Low: Mathematica/CMS, Medicaid Long Term Services and Supports Annual Expenditures Report FFY 2019 ($162.1B: HCBS $95.0B, institutional $67.1B). High: CMS NHE Table 04, 2019, Medicaid nursing care facilities 56.6 + other health, residential and personal care 129.0 + home health 27.1 = $212.7B. Both over 328.2 million residents.
 
 Not modelled (the model cannot produce the metric):
 

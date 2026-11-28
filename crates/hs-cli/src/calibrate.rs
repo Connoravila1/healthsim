@@ -88,6 +88,7 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("medicare_under65_share", "share of all people under 65 who hold Medicare at year end (divided by the whole population, as the KFF count of beneficiaries under 65 is by the national population)"),
     ("ssi_recipients_share", "share of all people receiving SSI in the last month of the year (all ages)"),
     ("medicaid_disabled_share", "people in the disability state who hold Medicaid at year end, over the whole population"),
+    ("medicaid_ltss_per_capita_usd", "Medicaid payments for skilled nursing, long-term care and home health per person, dollars"),
     ("medicaid_disabled_spend_per_enrollee_usd", "Medicaid payments over the year for the care of people in the disability state who hold Medicaid at year end, per such person, dollars (care of the year, not capitation)"),
 ];
 
@@ -244,6 +245,14 @@ fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y
         "medicare_under65_share" => direct("cov.medicare_under65"),
         "ssi_recipients_share" => direct("ssi.recipients_share"),
         "medicaid_disabled_share" => Some(e("enr.medicaid_disabled.n")? / ym.population.max(1) as f64),
+        "medicaid_ltss_per_capita_usd" => {
+            use hs_core::care::ServiceLine as S;
+            let mut sum = 0.0;
+            for l in [S::SkilledNursing, S::LongTermCare, S::HomeHealth] {
+                sum += e(&format!("dec.svc.{}.medicaid", l.slug()))?;
+            }
+            Some(sum / ym.population.max(1) as f64)
+        }
         "medicaid_disabled_spend_per_enrollee_usd" => Some(e("enr.medicaid_disabled.medicaid")? / e("enr.medicaid_disabled.n")?.max(1.0)),
         "esi_enrollment_index_2019" | "medicaid_chip_enrollment_index_2019" => {
             let k = if name.starts_with("esi") { "cov.employer" } else { "cov.medicaid" };
