@@ -161,6 +161,10 @@ pub struct App {
     pub saved: Vec<io::SavedRun>,
     /// Time (egui seconds) of the last scan of `runs/`.
     pub saved_at: f64,
+    /// Phone layout: the navigation panel is open instead of the page.
+    pub nav_open: bool,
+    /// Phone layout: the metric inspector is expanded.
+    pub inspector_open: bool,
     screenshot: Option<ScreenshotJob>,
     inbox: web::Inbox,
 }
@@ -225,6 +229,8 @@ impl App {
             saved_checked: BTreeSet::new(),
             saved: Vec::new(),
             saved_at: f64::MIN,
+            nav_open: false,
+            inspector_open: false,
             screenshot: None,
             inbox: web::Inbox::default(),
         };
@@ -424,7 +430,29 @@ impl App {
         }
     }
 
+    /// The phone header: a menu toggle, the title and the Run button, then the one-line caveat.
+    fn header_narrow(&mut self, ui: &mut egui::Ui) {
+        let p = pal();
+        ui.horizontal(|ui| {
+            if ui.add(egui::Button::new(if self.nav_open { "Close" } else { "Menu" }).min_size(egui::vec2(76.0, 42.0))).clicked() {
+                self.nav_open = !self.nav_open;
+            }
+            ui.label(RichText::new("healthsim").size(22.0));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if style::primary_button(ui, "Run").clicked() {
+                    self.run_draft();
+                    self.nav_open = false;
+                }
+            });
+        });
+        ui.label(RichText::new(uncalibrated_note()).size(12.5).color(p.muted));
+        ui.add_space(4.0);
+    }
+
     fn header(&mut self, ui: &mut egui::Ui) {
+        if style::narrow() {
+            return self.header_narrow(ui);
+        }
         let p = pal();
         egui::MenuBar::new().ui(ui, |ui| {
             if !web::IS_WEB {
@@ -519,20 +547,22 @@ impl App {
         ui.add_space(10.0);
         for page in Page::ALL {
             let selected = self.page == page;
-            let (rect, resp) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 30.0), egui::Sense::click());
+            let row_h = if style::narrow() { 46.0 } else { 30.0 };
+            let (rect, resp) = ui.allocate_exact_size(egui::vec2(ui.available_width(), row_h), egui::Sense::click());
             if selected {
-                ui.painter().rect_filled(egui::Rect::from_min_size(rect.left_top() + egui::vec2(0.0, 5.0), egui::vec2(3.0, 20.0)), 1.5, p.accent);
+                ui.painter().rect_filled(egui::Rect::from_min_size(rect.left_top() + egui::vec2(0.0, 5.0), egui::vec2(3.0, row_h - 10.0)), 0.0, p.accent);
             } else if resp.hovered() {
-                ui.painter().rect_filled(rect, 6.0, p.sunken);
+                ui.painter().rect_filled(rect, 0.0, p.sunken);
             }
             let col = if selected { p.text } else { p.muted };
             let busy = page == Page::Runs && self.manager.busy();
-            ui.painter().text(rect.left_center() + egui::vec2(14.0, 0.0), egui::Align2::LEFT_CENTER, page.label(), egui::FontId::proportional(15.0), col);
+            ui.painter().text(rect.left_center() + egui::vec2(14.0, 0.0), egui::Align2::LEFT_CENTER, page.label(), egui::FontId::proportional(if style::narrow() { 17.0 } else { 15.0 }), col);
             if busy {
                 ui.painter().circle_filled(rect.right_center() - egui::vec2(10.0, 0.0), 4.0, p.accent);
             }
             if resp.clicked() {
                 self.page = page;
+                self.nav_open = false;
             }
         }
         ui.add_space(12.0);
@@ -577,11 +607,28 @@ impl App {
         ui.add_space(6.0);
         style::section_label(ui, "Data");
         ui.label(RichText::new(self.data_note().unwrap_or("Results come from the simulation.")).size(12.0).color(p.muted));
+        if style::narrow() {
+            // The phone header has no menu bar: the theme and the help live here.
+            ui.add_space(12.0);
+            ui.separator();
+            ui.add_space(6.0);
+            if ui.add(egui::Button::new(if self.dark { "Light theme" } else { "Dark theme" }).min_size(egui::vec2(ui.available_width(), 44.0))).clicked() {
+                self.dark = !self.dark;
+                style::configure(ui.ctx(), self.dark);
+            }
+            if ui.add(egui::Button::new("Using healthsim").min_size(egui::vec2(ui.available_width(), 44.0))).clicked() {
+                self.help = true;
+                self.nav_open = false;
+            }
+            ui.add_space(20.0);
+        }
     }
 
     fn status_bar(&mut self, ui: &mut egui::Ui) {
         let p = pal();
-        ui.horizontal(|ui| {
+        let phone = style::narrow();
+        let layout = if phone { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Center) };
+        ui.with_layout(layout, |ui| {
             if self.manager.busy() {
                 let t = ui.ctx().input(|i| i.time);
                 let pulse = ((t * 2.4).sin() as f32 + 1.0) * 0.5;
@@ -595,8 +642,8 @@ impl App {
             {
                 text = if text.is_empty() { n.to_string() } else { format!("{text}  {n}") };
             }
-            ui.label(RichText::new(text).color(col));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.add(egui::Label::new(RichText::new(text).color(col)).truncate());
+            ui.with_layout(if phone { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::right_to_left(egui::Align::Center) }, |ui| {
                 if let Some(j) = self.manager.jobs.iter().find(|j| matches!(j.state, JobState::Running | JobState::Cancelling))
                     && let Some(pr) = &j.progress
                 {
@@ -610,10 +657,10 @@ impl App {
         if let Some(mut d) = self.open_dialog.take() {
             let mut keep = true;
             let mut load: Option<PathBuf> = None;
-            egui::Window::new("Open results").open(&mut keep).default_width(560.0).show(ctx, |ui| {
+            egui::Window::new("Open results").open(&mut keep).default_width(560.0_f32.min(ctx.content_rect().width() - 24.0)).show(ctx, |ui| {
                 style::section_label(ui, "Result directory or run file");
                 ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut d.path).desired_width(380.0).hint_text("runs/<scenario>/<timestamp>"));
+                    ui.add(egui::TextEdit::singleline(&mut d.path).desired_width(style::field_w(380.0)).hint_text("runs/<scenario>/<timestamp>"));
                     if style::button(ui, "Open").clicked() && !d.path.trim().is_empty() {
                         load = Some(PathBuf::from(d.path.trim()));
                     }
@@ -651,8 +698,8 @@ impl App {
         if let Some(mut d) = self.save_dialog.take() {
             let mut keep = true;
             let mut save = false;
-            egui::Window::new("Save scenario as TOML").open(&mut keep).default_width(560.0).show(ctx, |ui| {
-                ui.add(egui::TextEdit::singleline(&mut d.path).desired_width(500.0));
+            egui::Window::new("Save scenario as TOML").open(&mut keep).default_width(560.0_f32.min(ctx.content_rect().width() - 24.0)).show(ctx, |ui| {
+                ui.add(egui::TextEdit::singleline(&mut d.path).desired_width(style::field_w(500.0)));
                 match self.draft.to_toml() {
                     Ok(_) => {
                         if style::button(ui, "Save").clicked() {
@@ -692,7 +739,7 @@ impl App {
         }
         if self.help {
             let mut open = true;
-            egui::Window::new("Using healthsim").open(&mut open).default_width(520.0).show(ctx, |ui| {
+            egui::Window::new("Using healthsim").open(&mut open).default_width(520.0_f32.min(ctx.content_rect().width() - 24.0)).show(ctx, |ui| {
                 ui.label("1. Scenario: pick a base scenario, edit policy, timeline, macro conditions, deciders and parameter overrides.");
                 ui.label("2. Run (Ctrl+R): queues the scenario on a background thread. Results are saved to runs/<scenario>/<timestamp>/.");
                 ui.label("3. Tick result sets in the left panel, then use Compare, Left behind, Lives, Market and Money.");
@@ -737,6 +784,23 @@ impl App {
     }
 }
 
+impl App {
+    /// The contents of the metric inspector (the right panel on the desktop, a drawer under the page on a phone).
+    fn inspector_body(&self, ui: &mut egui::Ui, explore_action: &mut Option<crate::views::explore::ExploreAction>) {
+        if self.page == Page::Explore {
+            *explore_action = crate::views::explore::inspector(ui, &self.explore);
+            return;
+        }
+        let sel: Vec<&ResultSet> = self.sets.iter().filter(|s| self.selected.contains(&s.id)).collect();
+        match self.page {
+            Page::Compare => crate::views::compare::inspector(ui, &sel, &self.cmp),
+            Page::LeftBehind => crate::views::left_behind::inspector(ui, &sel, &self.lb),
+            Page::Lives => crate::views::lives::inspector(ui, &sel, &self.lives),
+            _ => {}
+        }
+    }
+}
+
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
@@ -754,54 +818,67 @@ impl eframe::App for App {
         }
         self.shortcuts(&ctx);
         self.screenshot_tick(&ctx);
+        style::set_width(&ctx, ctx.content_rect().width());
+        let phone = style::narrow();
         let p = pal();
-        egui::Panel::top("header").frame(egui::Frame::new().fill(p.canvas).inner_margin(egui::Margin::symmetric(12, 6))).show(ui, |ui| self.header(ui));
+        let margin = if phone { egui::Margin::symmetric(10, 4) } else { egui::Margin::symmetric(12, 6) };
+        egui::Panel::top("header").frame(egui::Frame::new().fill(p.canvas).inner_margin(margin)).show(ui, |ui| self.header(ui));
         egui::Panel::bottom("status")
-            .frame(egui::Frame::new().fill(p.surface).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(egui::Margin::symmetric(12, 6)))
+            .frame(egui::Frame::new().fill(p.surface).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(margin))
             .show(ui, |ui| self.status_bar(ui));
-        egui::Panel::left("navigation")
-            .default_size(230.0)
-            .min_size(190.0)
-            .max_size(320.0)
-            .frame(egui::Frame::new().fill(p.canvas).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(egui::Margin::symmetric(12, 6)))
-            .show(ui, |ui| {
-                egui::ScrollArea::vertical().id_salt("nav-scroll").show(ui, |ui| self.navigation(ui));
-            });
+        let has_inspector = self.page == Page::Explore || (matches!(self.page, Page::Compare | Page::LeftBehind | Page::Lives) && !self.selected.is_empty());
         let mut explore_action = None;
-        if self.page == Page::Explore {
-            egui::Panel::right("inspector")
-                .default_size(300.0)
-                .min_size(240.0)
-                .max_size(420.0)
-                .frame(egui::Frame::new().fill(p.canvas).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(egui::Margin::symmetric(14, 10)))
-                .show(ui, |ui| {
-                    egui::ScrollArea::vertical().id_salt("inspector-scroll").show(ui, |ui| {
-                        explore_action = crate::views::explore::inspector(ui, &self.explore);
+        if phone {
+            // The inspector sits under the page: one toggle row, and the panel opens above the status bar.
+            if has_inspector && !self.nav_open {
+                let max_h = (ctx.content_rect().height() * 0.45).max(160.0);
+                egui::Panel::bottom("inspector")
+                    .frame(egui::Frame::new().fill(p.canvas).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(egui::Margin::symmetric(12, 4)))
+                    .show(ui, |ui| {
+                        let label = if self.inspector_open { "Hide the metric inspector" } else { "Show the metric inspector" };
+                        if ui.add(egui::Button::new(label).min_size(egui::vec2(ui.available_width(), 42.0))).clicked() {
+                            self.inspector_open = !self.inspector_open;
+                        }
+                        if self.inspector_open {
+                            egui::ScrollArea::vertical().id_salt("inspector-scroll").max_height(max_h).show(ui, |ui| {
+                                ui.set_min_width(ui.available_width());
+                                self.inspector_body(ui, &mut explore_action);
+                            });
+                        }
                     });
+            }
+        } else {
+            egui::Panel::left("navigation")
+                .default_size(230.0)
+                .min_size(190.0)
+                .max_size(320.0)
+                .frame(egui::Frame::new().fill(p.canvas).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(egui::Margin::symmetric(12, 6)))
+                .show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("nav-scroll").show(ui, |ui| self.navigation(ui));
                 });
+            if has_inspector {
+                egui::Panel::right("inspector")
+                    .default_size(300.0)
+                    .min_size(240.0)
+                    .max_size(420.0)
+                    .frame(egui::Frame::new().fill(p.canvas).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(egui::Margin::symmetric(14, 10)))
+                    .show(ui, |ui| {
+                        egui::ScrollArea::vertical().id_salt("inspector-scroll").show(ui, |ui| self.inspector_body(ui, &mut explore_action));
+                    });
+            }
         }
         if let Some(a) = explore_action {
             self.explore_action(a);
         }
-        if matches!(self.page, Page::Compare | Page::LeftBehind | Page::Lives) && !self.selected.is_empty() {
-            egui::Panel::right("inspector")
-                .default_size(300.0)
-                .min_size(240.0)
-                .max_size(420.0)
-                .frame(egui::Frame::new().fill(p.canvas).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(egui::Margin::symmetric(14, 10)))
-                .show(ui, |ui| {
-                    egui::ScrollArea::vertical().id_salt("inspector-scroll").show(ui, |ui| {
-                        let sel: Vec<&ResultSet> = self.sets.iter().filter(|s| self.selected.contains(&s.id)).collect();
-                        match self.page {
-                            Page::Compare => crate::views::compare::inspector(ui, &sel, &self.cmp),
-                            Page::LeftBehind => crate::views::left_behind::inspector(ui, &sel, &self.lb),
-                            Page::Lives => crate::views::lives::inspector(ui, &sel, &self.lives),
-                            _ => {}
-                        }
-                    });
+        let central_margin = if phone { egui::Margin::symmetric(10, 6) } else { egui::Margin::symmetric(18, 8) };
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(p.canvas).inner_margin(central_margin)).show(ui, |ui| {
+            if phone && self.nav_open {
+                egui::ScrollArea::vertical().id_salt("nav-scroll").show(ui, |ui| {
+                    ui.set_min_width(ui.available_width());
+                    self.navigation(ui);
                 });
-        }
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(p.canvas).inner_margin(egui::Margin::symmetric(18, 8))).show(ui, |ui| {
+                return;
+            }
             match self.page {
                 Page::Scenario => self.scenario_page(ui),
                 Page::Runs => self.runs_page(ui),

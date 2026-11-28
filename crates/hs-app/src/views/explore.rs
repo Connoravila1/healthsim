@@ -120,8 +120,8 @@ impl App {
         }
         area.show(ui, |ui| {
             egui::CollapsingHeader::new("Source").id_salt("ex-source").default_open(ex.data.is_none()).show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut ex.path).desired_width(320.0).hint_text("search/latest.json"));
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut ex.path).desired_width(style::field_w(320.0)).hint_text("search/latest.json"));
                     if style::button(ui, "Open").clicked() {
                         match crate::explore::load(&root.join(ex.path.trim())) {
                             Ok(r) => ex.set_data(r),
@@ -153,7 +153,7 @@ impl App {
                     continue;
                 }
                 ui.add_space(4.0);
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(kind.heading()).size(15.0));
                     if kind == NoteKind::Suspicious {
                         style::chip(ui, "For review");
@@ -164,7 +164,7 @@ impl App {
                     let out = egui::Frame::new()
                         .fill(if selected { p.sunken } else { p.surface })
                         .stroke(egui::Stroke::new(1.0, p.border))
-                        .corner_radius(8.0)
+                        .corner_radius(0.0)
                         .inner_margin(egui::Margin::symmetric(14, 10))
                         .show(ui, |ui| {
                             ui.set_min_width(ui.available_width());
@@ -176,7 +176,7 @@ impl App {
                         });
                     if kind == NoteKind::Suspicious {
                         let r = out.response.rect;
-                        ui.painter().rect_filled(egui::Rect::from_min_max(r.left_top() + egui::vec2(0.0, 6.0), egui::pos2(r.left() + 3.0, r.bottom() - 6.0)), 1.5, p.warn);
+                        ui.painter().rect_filled(egui::Rect::from_min_max(r.left_top() + egui::vec2(0.0, 6.0), egui::pos2(r.left() + 3.0, r.bottom() - 6.0)), 0.0, p.warn);
                     }
                     if out.response.interact(egui::Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                         ex.note = Some(i);
@@ -215,6 +215,9 @@ impl App {
                     .show_background(false)
                     .grid_color(p.border)
                     .allow_scroll(false)
+                    .allow_drag(!style::narrow())
+                    .allow_zoom(!style::narrow())
+                    .allow_boxed_zoom(!style::narrow())
                     .x_axis_label(ox.axis)
                     .y_axis_label(oy.axis)
                     .y_axis_min_width(52.0)
@@ -273,6 +276,7 @@ impl App {
                     let (ca, cb) = (&data.candidates[a], &data.candidates[b]);
                     cb.non_dominated.cmp(&ca.non_dominated).then(cb.robustness.unwrap_or(0.0).total_cmp(&ca.robustness.unwrap_or(0.0)))
                 });
+                style::hscroll(ui, "explore-table-1-x", 290.0 + 72.0 * cols.len() as f32, |ui| {
                 let mut tb = TableBuilder::new(ui).id_salt("explore-table-1").striped(true).sense(egui::Sense::click()).column(Column::initial(170.0).at_least(110.0).clip(true));
                 for _ in &cols {
                     tb = tb.column(Column::initial(72.0).at_least(50.0).clip(true));
@@ -321,6 +325,7 @@ impl App {
                             }
                         });
                     });
+                });
             });
             ui.add_space(20.0);
         });
@@ -396,7 +401,7 @@ pub fn inspector(ui: &mut egui::Ui, ex: &ExploreState) -> Option<ExploreAction> 
         return None;
     };
     ui.label(RichText::new(candidate_name(c)).size(20.0));
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         if c.non_dominated {
             style::chip(ui, "Non-dominated");
         }

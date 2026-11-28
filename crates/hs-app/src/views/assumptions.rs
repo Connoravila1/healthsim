@@ -47,7 +47,7 @@ impl App {
             ui.colored_label(p.bad, format!("Parameters could not be loaded from params/: {e}"));
             return;
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             style::tab_value(ui, &mut self.assump.tab, 0, "Parameters");
             ui.add_space(12.0);
             style::tab_value(ui, &mut self.assump.tab, 1, "Sensitivity");
@@ -59,12 +59,20 @@ impl App {
         }
         let App { params, draft, assump, sets, selected, root, .. } = self;
         let (m, e, a) = params.evidence_counts();
-        ui.columns(4, |c| {
-            style::metric_card(&mut c[0], "Parameters", &params.len().to_string(), "in params/*.toml", false);
-            style::metric_card(&mut c[1], "Measured", &m.to_string(), "from a published figure", false);
-            style::metric_card(&mut c[2], "Estimated", &e.to_string(), "derived or fitted", false);
-            style::metric_card(&mut c[3], "Assumption", &a.to_string(), "a modelling guess; wide range", false);
-        });
+        let nc = style::card_columns(ui, 4);
+        let cards = [
+            ("Parameters", params.len().to_string(), "in params/*.toml"),
+            ("Measured", m.to_string(), "from a published figure"),
+            ("Estimated", e.to_string(), "derived or fitted"),
+            ("Assumption", a.to_string(), "a modelling guess; wide range"),
+        ];
+        for chunk in cards.chunks(nc) {
+            ui.columns(nc, |c| {
+                for (i, (label, value, caption)) in chunk.iter().enumerate() {
+                    style::metric_card(&mut c[i], label, value, caption, false);
+                }
+            });
+        }
         ui.add_space(8.0);
         // Overrides in force: the draft's and those of the selected result sets.
         let mut overrides: BTreeSet<String> = draft.scenario.param_overrides.keys().cloned().collect();
@@ -73,7 +81,7 @@ impl App {
         }
         let prefixes: BTreeSet<String> = params.keys().filter_map(|k| k.split('.').next()).map(String::from).collect();
         ui.horizontal_wrapped(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut assump.text).hint_text("search key, unit, source or note").desired_width(280.0));
+            ui.add(egui::TextEdit::singleline(&mut assump.text).hint_text("search key, unit, source or note").desired_width(style::field_w(280.0)));
             for (i, (l, _)) in [("Measured", Evidence::Measured), ("Estimated", Evidence::Estimated), ("Assumption", Evidence::Assumption)].iter().enumerate() {
                 ui.checkbox(&mut assump.show[i], *l);
             }
@@ -99,6 +107,7 @@ impl App {
         ui.horizontal_top(|ui| {
             let w = if wide { ui.available_width() - 380.0 } else { ui.available_width() - 20.0 };
             ui.allocate_ui_with_layout(egui::vec2(w, h), egui::Layout::top_down(egui::Align::Min), |ui| {
+                style::hscroll(ui, "assumptions-table-1-x", 1100.0, |ui| {
                 TableBuilder::new(ui).id_salt("assumptions-table-1")
                     .striped(true)
                     .sense(egui::Sense::click())
@@ -152,6 +161,7 @@ impl App {
                             }
                         });
                     });
+                });
             });
             if wide {
                 ui.add_space(8.0);
@@ -165,7 +175,7 @@ impl App {
                                 return;
                             };
                             ui.label(RichText::new(&x.key).size(17.0));
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 style::chip(ui, &format!("{:?}", x.evidence));
                                 style::caption(ui, &x.unit);
                             });
@@ -181,7 +191,7 @@ impl App {
                             }
                             ui.add_space(8.0);
                             let cur = draft.scenario.param_overrides.get(&x.key).copied();
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 if style::button(ui, if cur.is_some() { "Reset override" } else { "Override in the scenario being edited" }).clicked() {
                                     if cur.is_some() {
                                         draft.remove_override(&x.key);
@@ -213,8 +223,8 @@ impl App {
             style::section_label(ui, "Sensitivity (Sobol indices)");
             ui.label("Which assumptions actually change each result. Sobol sweeps are produced by a separate tool; this view reads its output.");
             style::caption(ui, "Expected file: a JSON array of { param_key, metric, first_order, total_order }.");
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut a.sobol_path).desired_width(360.0));
+            ui.horizontal_wrapped(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut a.sobol_path).desired_width(style::field_w(360.0)));
                 if style::button(ui, "Load").clicked() {
                     let path = self.root.join(&a.sobol_path);
                     match load_sobol(&path) {
@@ -252,13 +262,13 @@ impl App {
         let mut rows: Vec<&SobolEntry> = a.sobol.iter().filter(|e| e.metric == cur).collect();
         rows.sort_by(|x, y| y.total_order.total_cmp(&x.total_order));
         for e in rows.into_iter().take(25) {
-            ui.horizontal(|ui| {
-                ui.add_sized([280.0, 18.0], egui::Label::new(&e.param_key).truncate());
-                let (r, resp) = ui.allocate_exact_size(egui::vec2(320.0, 14.0), egui::Sense::hover());
-                ui.painter().rect_filled(r, 3.0, p.sunken);
+            ui.horizontal_wrapped(|ui| {
+                ui.add_sized([style::field_w(280.0), 18.0], egui::Label::new(&e.param_key).truncate());
+                let (r, resp) = ui.allocate_exact_size(egui::vec2(style::field_w(320.0), 14.0), egui::Sense::hover());
+                ui.painter().rect_filled(r, 0.0, p.sunken);
                 let w = |v: f64| r.width() * v.clamp(0.0, 1.0) as f32;
-                ui.painter().rect_filled(egui::Rect::from_min_size(r.min, egui::vec2(w(e.total_order), r.height())), 3.0, style::soft(p.accent, 0.45));
-                ui.painter().rect_filled(egui::Rect::from_min_size(r.min, egui::vec2(w(e.first_order), r.height())), 3.0, p.accent);
+                ui.painter().rect_filled(egui::Rect::from_min_size(r.min, egui::vec2(w(e.total_order), r.height())), 0.0, style::soft(p.accent, 0.45));
+                ui.painter().rect_filled(egui::Rect::from_min_size(r.min, egui::vec2(w(e.first_order), r.height())), 0.0, p.accent);
                 resp.on_hover_text(format!("first order {:.3}, total order {:.3}", e.first_order, e.total_order));
                 ui.label(format!("{:.2} / {:.2}", e.first_order, e.total_order));
             });
@@ -276,7 +286,7 @@ fn range_bar(ui: &mut egui::Ui, x: &Param, value: f64, selected: bool) {
     let p = pal();
     let (r, _) = ui.allocate_exact_size(egui::vec2(130.0, 14.0), egui::Sense::hover());
     let track = egui::Rect::from_center_size(r.center(), egui::vec2(r.width(), 4.0));
-    ui.painter().rect_filled(track, 2.0, if selected { style::soft(egui::Color32::WHITE, 0.4) } else { p.border });
+    ui.painter().rect_filled(track, 0.0, if selected { style::soft(egui::Color32::WHITE, 0.4) } else { p.border });
     let span = x.high - x.low;
     if span > 0.0 {
         let t = ((value - x.low) / span).clamp(0.0, 1.0) as f32;

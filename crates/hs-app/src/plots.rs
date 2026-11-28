@@ -2,7 +2,7 @@
 //! recession and shock shading, policy-change markers, and grouped bars.
 
 use crate::analysis::{format_value, metric_info, year_label, ChartMarker, Fmt, ResultSet};
-use crate::style::{pal, scenario_color, soft, regime_color};
+use crate::style::{narrow as style_narrow, pal, scenario_color, soft, regime_color};
 use eframe::egui::{self, Align2};
 use egui_plot::{Axis, Bar, BarChart, FilledArea, GridInput, GridMark, HLine, HoverPosition, Line, LineStyle, Plot, PlotPoint, Span, Text, VLine};
 use hs_core::macroecon::Regime;
@@ -110,6 +110,9 @@ pub fn plot_bands(ui: &mut egui::Ui, id: &str, bands: &[Band], fmt: Fmt, decor: 
         .show_background(false)
         .grid_color(p.border)
         .allow_scroll(false)
+        .allow_drag(!style_narrow())
+        .allow_zoom(!style_narrow())
+        .allow_boxed_zoom(!style_narrow())
         .y_axis_min_width(46.0)
         .y_axis_formatter(move |m, _| format_value(fmt, m.value))
         .label_formatter(move |h| match h {
@@ -191,6 +194,9 @@ pub fn grouped_bars(ui: &mut egui::Ui, id: &str, categories: &[String], series: 
         .show_background(false)
         .grid_color(p.border)
         .allow_scroll(false)
+        .allow_drag(!style_narrow())
+        .allow_zoom(!style_narrow())
+        .allow_boxed_zoom(!style_narrow())
         .y_axis_min_width(46.0)
         .x_grid_spacer(move |_: GridInput| (0..count).step_by(step).map(|i| GridMark { value: i as f64, step_size: 1_000.0 }).collect())
         .x_axis_formatter(move |m, _| {
@@ -223,6 +229,9 @@ pub fn stacked_years(ui: &mut egui::Ui, id: &str, parts: &[(String, egui::Color3
         .show_background(false)
         .grid_color(p.border)
         .allow_scroll(false)
+        .allow_drag(!style_narrow())
+        .allow_zoom(!style_narrow())
+        .allow_boxed_zoom(!style_narrow())
         .y_axis_min_width(46.0)
         .y_axis_formatter(move |m, _| format_value(fmt, m.value))
         .show(ui, move |pu| {

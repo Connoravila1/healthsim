@@ -94,7 +94,7 @@ impl App {
             });
             ui.label("Groups");
             combo(ui, "lb-kind", &mut lb.kind, &[(Kind::Overview, "Single dimensions and flags"), (Kind::Cells, "Age, income and risk cells (90)"), (Kind::All, "Everything")]);
-            ui.add(egui::TextEdit::singleline(&mut lb.text).hint_text("Filter by name").desired_width(150.0));
+            ui.add(egui::TextEdit::singleline(&mut lb.text).hint_text("Filter by name").desired_width(style::field_w(150.0)));
         });
         egui::CollapsingHeader::new("Filter by age, income, health and flag").id_salt("lb-filters").show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
@@ -139,7 +139,7 @@ impl App {
             {
                     // Bar comparison across scenarios.
                     style::section_label(ui, "Across scenarios");
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.label("Outcome");
                         let opts: Vec<(GroupMetric, &str)> = GroupMetric::ALL.iter().map(|m| (*m, m.label())).collect();
                         combo(ui, "lb-bar", &mut lb.bar, &opts);
@@ -162,6 +162,7 @@ impl App {
                     let sort = &mut lb.sort;
                     let desc = &mut lb.desc;
                     let selected_label = &mut lb.selected;
+                style::hscroll(ui, "left_behind-table-1-x", 274.0 + 80.0 * GroupMetric::ALL.len() as f32, |ui| {
                     let mut tb = TableBuilder::new(ui).id_salt("left_behind-table-1").striped(true).sense(egui::Sense::click()).resizable(true).column(Column::initial(210.0).at_least(120.0).clip(true)).column(Column::initial(64.0).at_least(50.0));
                     for i in 0..GroupMetric::ALL.len() {
                         tb = tb.column(if i + 1 == GroupMetric::ALL.len() { Column::remainder().at_least(60.0).clip(true) } else { Column::initial(80.0).at_least(60.0).clip(true) });
@@ -211,6 +212,7 @@ impl App {
                                 }
                             });
                         });
+                });
             }
             ui.add_space(20.0);
         });

@@ -72,8 +72,9 @@ impl App {
             });
             ui.add_space(10.0);
             style::section_label(ui, "Headline metrics");
-            for chunk in HEADLINE.chunks(4) {
-                ui.columns(4, |cols| {
+            let nc = style::card_columns(ui, 4);
+            for chunk in HEADLINE.chunks(nc) {
+                ui.columns(nc, |cols| {
                     for (i, key) in chunk.iter().enumerate() {
                         let ui = &mut cols[i];
                         let info = metric_info(key);
@@ -97,10 +98,10 @@ impl App {
             ui.add_space(8.0);
             // Time series.
             let info = metric_info(&cmp.metric);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 style::section_label(ui, "Over time");
                 let keys: Vec<String> = reference.agg.metrics.keys().cloned().collect();
-                egui::ComboBox::from_id_salt("cmp-metric").width(280.0).selected_text(info.label.clone()).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("cmp-metric").width(style::field_w(280.0)).selected_text(info.label.clone()).show_ui(ui, |ui| {
                     egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
                         for k in &keys {
                             if style::option(ui, *k == cmp.metric, metric_info(k).label).clicked() {
@@ -112,7 +113,7 @@ impl App {
             });
             style::card(ui, |ui| {
                 ui.label(RichText::new(&info.label).size(16.0));
-                style::caption(ui, "Measured years; the warm-up is excluded. Hover for values, drag to pan, scroll to zoom, double-click to reset.");
+                style::caption(ui, if style::narrow() { "Measured years; the warm-up is excluded. Tap for values." } else { "Measured years; the warm-up is excluded. Hover for values, drag to pan, scroll to zoom, double-click to reset." });
                 series_plot(ui, "cmp-series", &sel, &cmp.metric, 300.0, cmp.shading, cmp.markers, cmp.ribbons);
             });
             egui::CollapsingHeader::new("Plot options").id_salt("cmp-opts").show(ui, |ui| {
@@ -149,6 +150,7 @@ impl App {
             ui.add_space(8.0);
             egui::CollapsingHeader::new("All scenarios").id_salt("cmp-all").default_open(true).show(ui, |ui| {
                 let n = sel.len();
+                style::hscroll(ui, "compare-table-1-x", 210.0 + 150.0 * n as f32, |ui| {
                 let mut tb = TableBuilder::new(ui).id_salt("compare-table-1").striped(true).column(Column::auto().at_least(210.0));
                 for _ in 0..n {
                     tb = tb.column(Column::remainder().at_least(150.0));
@@ -179,8 +181,10 @@ impl App {
                         }
                     });
                 });
+                });
             });
             egui::CollapsingHeader::new("Paired differences for every headline metric").id_salt("cmp-paired-table").show(ui, |ui| {
+                style::hscroll(ui, "compare-table-2-x", 760.0, |ui| {
                 TableBuilder::new(ui)
                     .id_salt("compare-table-2")
                     .striped(true)
@@ -225,6 +229,7 @@ impl App {
                             }
                         });
                     });
+                });
             });
             ui.add_space(20.0);
         });

@@ -2,19 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181818">
   <meta name="description" content="healthsim: a health-system simulation. Compare policies on a simulated population in your browser.">
   <title>healthsim</title>
   <link data-trunk rel="rust" data-target-name="hs_app" data-cargo-no-default-features data-cargo-features="web" data-wasm-opt="z">
   <link data-trunk rel="copy-dir" href="assets/results">
   <style>
-    :root { font-family: system-ui, sans-serif; color: #e6e7ee; background: #14151b; color-scheme: dark; }
+    :root { font-family: system-ui, sans-serif; color: #e4e4e4; background: #181818; color-scheme: dark; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
-    #healthsim-canvas { display: block; width: 100%; height: 100%; }
-    #loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; background: #14151b; text-align: center; }
-    #loading p { max-width: 520px; line-height: 1.6; color: #9a9db0; }
-    a { color: #9db4ff; text-underline-offset: 3px; }
+    /* The app scrolls itself; the page never does, so a drag on a phone belongs to egui. */
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body { position: fixed; inset: 0; height: 100dvh; }
+    #healthsim-canvas { display: block; width: 100%; height: 100%; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; background: #181818; text-align: center; }
+    #loading p { max-width: 520px; line-height: 1.6; color: #a2a2a2; }
+    a { color: #7ab2a8; text-underline-offset: 3px; }
   </style>
 </head>
 <body>

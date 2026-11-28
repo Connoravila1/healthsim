@@ -49,10 +49,13 @@ impl App {
         let p = pal();
         let nruns = sel.iter().map(|s| s.runs.len()).min().unwrap_or(1).max(1);
         lives.run = lives.run.min(nruns - 1);
-        let h = ui.available_height();
-        ui.horizontal_top(|ui| {
-            ui.allocate_ui_with_layout(egui::vec2(290.0, h - 4.0), egui::Layout::top_down(egui::Align::Min), |ui| {
-                ui.horizontal(|ui| {
+        let phone = style::narrow();
+        // On a phone the list sits above the person, in one column that scrolls as a whole.
+        let h = if phone { 4000.0 } else { ui.available_height() };
+        let list_w = if phone { ui.available_width() } else { 290.0 };
+        let mut body = |ui: &mut egui::Ui| {
+            ui.allocate_ui_with_layout(egui::vec2(list_w, h - 4.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Run");
                     ui.add(egui::DragValue::new(&mut lives.run).range(0..=nruns - 1));
                     style::caption(ui, format!("of {nruns}; same seed in every scenario"));
@@ -89,7 +92,7 @@ impl App {
                     lives.person = Some(f.id);
                 }
                 style::caption(ui, format!("{} people", list.len()));
-                egui::ScrollArea::vertical().id_salt("lives-list").show(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("lives-list").max_height(if phone { 240.0 } else { f32::INFINITY }).show(ui, |ui| {
                     for s in list {
                         let hist = history_of(sel[0], lives.run, s.id);
                         let title = hist.map(person_title).unwrap_or_else(|| format!("Person {}", s.id));
@@ -111,7 +114,7 @@ impl App {
                 });
             });
             ui.add_space(8.0);
-            ui.allocate_ui_with_layout(egui::vec2(ui.available_width() - 20.0, h - 4.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+            ui.allocate_ui_with_layout(egui::vec2(ui.available_width() - if phone { 0.0 } else { 20.0 }, h - 4.0), egui::Layout::top_down(egui::Align::Min), |ui| {
                 let Some(person) = lives.person else {
                     style::card(ui, |ui| {
                         ui.set_min_width(ui.available_width());
@@ -125,7 +128,8 @@ impl App {
                 let n = hists.len();
                 // Equal columns from the width we have (the inner scroll area has none to give); scroll sideways when they would get too narrow.
                 let col_w = ((ui.available_width() - 30.0 - 12.0 * n as f32) / n as f32).max(170.0);
-                egui::ScrollArea::both().scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).id_salt("lives-cols").show(ui, |ui| {
+                let cols_area = if phone { egui::ScrollArea::horizontal() } else { egui::ScrollArea::both().scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible) };
+                cols_area.id_salt("lives-cols").show(ui, |ui| {
                     ui.horizontal_top(|ui| {
                         for (s, hist) in &hists {
                             ui.allocate_ui_with_layout(egui::vec2(col_w, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
@@ -140,14 +144,14 @@ impl App {
                                         ui.horizontal_wrapped(|ui| {
                                             ui.label(RichText::new(s.date(e.month.0 as i64)).size(12.0).color(p.faint));
                                             let (tick, _) = ui.allocate_exact_size(egui::vec2(3.0, 13.0), egui::Sense::hover());
-                                            ui.painter().rect_filled(tick, 1.0, kind_color(e.kind));
+                                            ui.painter().rect_filled(tick, 0.0, kind_color(e.kind));
                                             ui.label(RichText::new(life_kind_label(e.kind)).size(12.0).color(p.muted));
                                             if let Some(a) = e.amount {
                                                 ui.label(RichText::new(format_value(Fmt::Dollars, a.dollars())).size(12.0).color(p.muted));
                                             }
                                         });
                                         if e.kind == LifeEventKind::Decision {
-                                            egui::Frame::new().fill(p.sunken).corner_radius(6.0).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
+                                            egui::Frame::new().fill(p.sunken).corner_radius(0.0).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
                                                 ui.label(RichText::new(format!("Reason given: \"{}\"", e.detail)).italics().color(p.text));
                                             });
                                         } else {
@@ -161,7 +165,16 @@ impl App {
                     });
                 });
             });
-        });
+        };
+        if phone {
+            egui::ScrollArea::vertical().id_salt("lives-narrow").show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                body(ui);
+                ui.add_space(20.0);
+            });
+        } else {
+            ui.horizontal_top(body);
+        }
         let _ = p;
     }
 }
@@ -225,7 +238,7 @@ fn overview_strip(ui: &mut egui::Ui, hists: &[(&ResultSet, Option<&LifeHistory>)
             let label_w = 130.0;
             let bar = egui::Rect::from_min_max(egui::pos2(rect.left() + label_w, rect.top() + 4.0), egui::pos2(rect.right() - 8.0, rect.bottom() - 4.0));
             ui.painter().text(rect.left_center(), egui::Align2::LEFT_CENTER, &s.name, egui::FontId::proportional(12.5), p.muted);
-            ui.painter().rect_filled(bar, 3.0, p.sunken);
+            ui.painter().rect_filled(bar, 0.0, p.sunken);
             let Some(h) = h else { continue };
             let pos = |m: u32| egui::pos2(bar.left() + bar.width() * (m - lo) as f32 / span, bar.center().y);
             let mut hover = None;

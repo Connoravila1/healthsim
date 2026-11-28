@@ -34,6 +34,17 @@ impl App {
     /// The scenario page.
     pub fn scenario_page(&mut self, ui: &mut egui::Ui) {
         style::page_title(ui, "Scenario", "Start from a base scenario, change the rules, and run it.");
+        if style::narrow() {
+            // One column: the base scenarios fold away above the editor, and the page scrolls as a whole.
+            egui::ScrollArea::vertical().id_salt("scenario-narrow").show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                egui::CollapsingHeader::new("Base scenarios and starting points").id_salt("bases-narrow").show(ui, |ui| self.base_list(ui));
+                ui.add_space(6.0);
+                self.editor(ui);
+                ui.add_space(20.0);
+            });
+            return;
+        }
         let size = ui.available_size();
         ui.horizontal_top(|ui| {
             ui.allocate_ui_with_layout(egui::vec2(250.0, size.y - 4.0), egui::Layout::top_down(egui::Align::Min), |ui| {
@@ -63,7 +74,7 @@ impl App {
         style::section_label(ui, "Starting points");
         let mut preset = None;
         for (name, desc, policy) in presets() {
-            if ui.add_sized([ui.available_width(), 28.0], egui::Button::new(name)).on_hover_text(desc).clicked() {
+            if ui.add_sized([ui.available_width(), if style::narrow() { 42.0 } else { 28.0 }], egui::Button::new(name)).on_hover_text(desc).clicked() {
                 preset = Some((name, desc, policy));
             }
         }
@@ -104,7 +115,7 @@ impl App {
             for m in &problems {
                 ui.label(RichText::new(m).color(pal().bad));
             }
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if style::button(ui, "Copy TOML").clicked() {
                     match draft.to_toml() {
                         Ok(t) => {
@@ -140,7 +151,7 @@ fn card_section(ui: &mut egui::Ui, title: &str, subtitle: &str, open: bool, add:
 }
 
 fn grid(ui: &mut egui::Ui, id: &str, add: impl FnOnce(&mut egui::Ui)) {
-    egui::Grid::new(id.to_string()).num_columns(2).spacing([16.0, 8.0]).min_col_width(210.0).show(ui, add);
+    egui::Grid::new(id.to_string()).num_columns(2).spacing([16.0, 8.0]).min_col_width(if style::narrow() { 110.0 } else { 210.0 }).show(ui, add);
 }
 
 fn money_drag(ui: &mut egui::Ui, m: &mut Money) {
@@ -170,10 +181,10 @@ fn basics(ui: &mut egui::Ui, d: &mut ScenarioDraft) {
     let s = &mut d.scenario;
     grid(ui, "basics", |ui| {
         ui.label("Name");
-        ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(320.0));
+        ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(style::field_w(320.0)));
         ui.end_row();
         ui.label("Description");
-        ui.add(egui::TextEdit::multiline(&mut s.description).desired_rows(2).desired_width(420.0));
+        ui.add(egui::TextEdit::multiline(&mut s.description).desired_rows(2).desired_width(style::field_w(420.0)));
         ui.end_row();
         ui.label("Seed").on_hover_text("Scenarios with the same seed see the same illnesses for the same people");
         ui.add(egui::DragValue::new(&mut s.seed).speed(1.0));
@@ -208,8 +219,8 @@ fn policy_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorState
     let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width().min(760.0), 34.0), egui::Sense::hover());
     let x_of = |m: u32| rect.left() + rect.width() * (m as f32 / total.max(1) as f32).min(1.0);
     let painter = ui.painter();
-    painter.rect_filled(rect, 4.0, p.sunken);
-    painter.rect_filled(egui::Rect::from_min_max(rect.min, egui::pos2(x_of(warm), rect.bottom())), 4.0, style::soft(p.faint, 0.25));
+    painter.rect_filled(rect, 0.0, p.sunken);
+    painter.rect_filled(egui::Rect::from_min_max(rect.min, egui::pos2(x_of(warm), rect.bottom())), 0.0, style::soft(p.faint, 0.25));
     painter.text(rect.left_top() + egui::vec2(6.0, 2.0), egui::Align2::LEFT_TOP, "warm-up", egui::FontId::proportional(10.5), p.muted);
     for (i, s) in d.stages.iter().enumerate() {
         let x = x_of(s.month);
@@ -234,7 +245,7 @@ fn policy_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorState
         ui.label("Add a regime change at month");
         ui.add(egui::DragValue::new(&mut ed.new_month).range(1..=total.saturating_sub(1).max(1)));
         style::caption(ui, format!("({})", crate::analysis::date_label(ed.new_month as i64 - warm as i64, crate::io::scenario_start_year(&d.scenario))));
-        ui.add(egui::TextEdit::singleline(&mut ed.new_label).hint_text("label, e.g. switch to single payer").desired_width(240.0));
+        ui.add(egui::TextEdit::singleline(&mut ed.new_label).hint_text("label, e.g. switch to single payer").desired_width(style::field_w(240.0)));
         if style::button(ui, "Add change").clicked() {
             let label = if ed.new_label.trim().is_empty() { "policy change".to_string() } else { ed.new_label.trim().to_string() };
             ed.stage = d.add_change(ed.new_month, &label);
@@ -250,7 +261,7 @@ fn policy_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorState
             if ui.add(egui::DragValue::new(&mut m).range(1..=total.max(1))).changed() {
                 d.stages[i].month = m;
             }
-            ui.add(egui::TextEdit::singleline(&mut d.stages[i].label).desired_width(240.0));
+            ui.add(egui::TextEdit::singleline(&mut d.stages[i].label).desired_width(style::field_w(240.0)));
             if style::button(ui, "Remove this change").clicked() {
                 d.remove_stage(i);
                 ed.stage = 0;
@@ -309,7 +320,7 @@ fn policy_form(ui: &mut egui::Ui, pol: &mut Policy, stage: usize) {
             match &mut pol.coverage {
                 PublicCoverage::CurrentUs { medicare, medicaid, aca_subsidies } => {
                     ui.label("Programs");
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.checkbox(medicare, "Medicare");
                         ui.checkbox(medicaid, "Medicaid and CHIP");
                         ui.checkbox(aca_subsidies, "ACA subsidies");
@@ -608,7 +619,7 @@ fn macro_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorState)
             }
             MacroMode::Historical { path, start } => {
                 ui.label("Path file (CSV)");
-                ui.add(egui::TextEdit::singleline(path).desired_width(360.0));
+                ui.add(egui::TextEdit::singleline(path).desired_width(style::field_w(360.0)));
                 ui.end_row();
                 ui.label("Path starts at month");
                 ui.add(egui::DragValue::new(&mut start.0));
@@ -659,7 +670,7 @@ fn macro_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorState)
                     ui.label("capacity surge");
                     ui.add(egui::DragValue::new(capacity_surge).speed(0.01).range(0.0..=5.0));
                     ui.label("IFR table");
-                    ui.add(egui::TextEdit::singleline(ifr_by_age_ref).desired_width(160.0));
+                    ui.add(egui::TextEdit::singleline(ifr_by_age_ref).desired_width(style::field_w(160.0)));
                 }
                 ShockKind::FinancialCrisis { severity } => {
                     ui.label("severity");
@@ -684,7 +695,7 @@ fn macro_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorState)
                     }
                 }
                 ShockKind::Custom { key, value } => {
-                    ui.add(egui::TextEdit::singleline(key).desired_width(140.0));
+                    ui.add(egui::TextEdit::singleline(key).desired_width(style::field_w(140.0)));
                     ui.add(egui::DragValue::new(value).speed(0.05));
                 }
             }
@@ -696,7 +707,7 @@ fn macro_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorState)
     if let Some(i) = remove {
         d.scenario.macro_spec.shocks.remove(i);
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         if let Some(n) = pick(ui, "new-shock", &SHOCK_NAMES, ed.new_shock) {
             ed.new_shock = n;
         }
@@ -748,7 +759,7 @@ fn deciders_section(ui: &mut egui::Ui, d: &mut ScenarioDraft) {
                         }
                     });
                     if model_label(model).is_none() {
-                        ui.add(egui::TextEdit::singleline(model).hint_text("model id").desired_width(180.0));
+                        ui.add(egui::TextEdit::singleline(model).hint_text("model id").desired_width(style::field_w(180.0)));
                     }
                 }
             });
@@ -771,7 +782,7 @@ fn overrides_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorSt
     let mut remove = None;
     for k in &keys {
         let Some(p) = params.param(k) else {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.colored_label(pal().bad, format!("{k}: unknown parameter"));
                 if ui.small_button("Remove").clicked() {
                     remove = Some(k.clone());
@@ -801,8 +812,8 @@ fn overrides_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorSt
         style::caption(ui, "No overrides: every parameter uses its default.");
     }
     ui.add_space(6.0);
-    ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut ed.param_query).hint_text("find a parameter to override (key, unit or source)").desired_width(380.0));
+    ui.horizontal_wrapped(|ui| {
+        ui.add(egui::TextEdit::singleline(&mut ed.param_query).hint_text("find a parameter to override (key, unit or source)").desired_width(style::field_w(380.0)));
     });
     if let Some(e) = &ed.override_error {
         ui.colored_label(pal().bad, e);
@@ -815,7 +826,7 @@ fn overrides_section(ui: &mut egui::Ui, d: &mut ScenarioDraft, ed: &mut EditorSt
             .take(8)
             .collect();
         for p in matches {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if style::button(ui, "Override").clicked() {
                     match d.set_override(params, &p.key, p.value) {
                         Ok(()) => ed.override_error = None,

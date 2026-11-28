@@ -45,8 +45,9 @@ fn means(s: &ResultSet, key: &str) -> Vec<f64> {
 }
 
 fn grid2(ui: &mut egui::Ui, sel: &[&ResultSet], mut add: impl FnMut(&mut egui::Ui, &ResultSet)) {
-    for pair in sel.chunks(2) {
-        ui.columns(2, |cols| {
+    let nc = style::card_columns(ui, 2);
+    for pair in sel.chunks(nc) {
+        ui.columns(nc, |cols| {
             for (i, s) in pair.iter().enumerate() {
                 style::card(&mut cols[i], |ui| {
                     ui.label(RichText::new(&s.name).size(16.0));
@@ -68,7 +69,7 @@ impl App {
             empty_state(ui, "Money needs result sets.");
             return;
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (t, l) in [(Tab::Payers, "Who pays"), (Tab::Admin, "Administration"), (Tab::Government, "Government"), (Tab::Wages, "Premiums and wages"), (Tab::Employers, "Employers")] {
                 style::tab_value(ui, &mut money.tab, t, l);
                 ui.add_space(12.0);

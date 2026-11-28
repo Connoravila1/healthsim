@@ -38,7 +38,7 @@ impl App {
         let set = *sel.iter().find(|s| Some(s.id) == market.set).unwrap_or(&sel[0]);
         market.run = market.run.min(set.runs.len().saturating_sub(1));
         egui::ScrollArea::vertical().id_salt("market-scroll").show(ui, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Detail for");
                 egui::ComboBox::from_id_salt("mk-set").selected_text(set.name.clone()).show_ui(ui, |ui| {
                     for s in &sel {
@@ -64,6 +64,7 @@ impl App {
                     return;
                 }
                 style::caption(ui, "Share of runs in which the capability first appeared, and the median year of first appearance (measured years).");
+                style::hscroll(ui, "market-table-1-x", 240.0 + 150.0 * sel.len() as f32, |ui| {
                 let mut tb = TableBuilder::new(ui).id_salt("market-table-1").striped(true).column(Column::auto().at_least(240.0));
                 for _ in &sel {
                     tb = tb.column(Column::remainder().at_least(150.0));
@@ -94,6 +95,7 @@ impl App {
                             });
                         }
                     });
+                });
                 });
             });
             if let Some(run) = set.runs.get(market.run) {
@@ -133,7 +135,7 @@ impl App {
 
             // Prices.
             style::section_label(ui, "Price index by service line");
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Service line");
                 egui::ComboBox::from_id_salt("mk-line").selected_text(ServiceLine::ALL[market.line.min(ServiceLine::COUNT - 1)].label()).show_ui(ui, |ui| {
                     for (i, l) in ServiceLine::ALL.iter().enumerate() {
@@ -147,6 +149,7 @@ impl App {
             });
             ui.add_space(6.0);
             egui::CollapsingHeader::new("Final-year price index, every service line").id_salt("mk-price-table").show(ui, |ui| {
+                style::hscroll(ui, "market-table-2-x", 200.0 + 110.0 * sel.len() as f32, |ui| {
                 let mut tb = TableBuilder::new(ui).id_salt("market-table-2").striped(true).column(Column::auto().at_least(200.0));
                 for _ in &sel {
                     tb = tb.column(Column::remainder().at_least(110.0));
@@ -173,20 +176,24 @@ impl App {
                         }
                     });
                 });
+                });
             });
             ui.add_space(12.0);
 
             // Counts.
             style::section_label(ui, "Providers, firms and products");
-            ui.columns(3, |cols| {
-                for (i, k) in ["provider_count", "firm_count", "product_count"].iter().enumerate() {
-                    let ui = &mut cols[i];
-                    style::card(ui, |ui| {
-                        ui.label(RichText::new(metric_info(k).label).size(15.0));
-                        series_plot(ui, &format!("mk-count-{k}"), &sel, k, 200.0, false, true, true);
-                    });
-                }
-            });
+            let nc = style::card_columns(ui, 3);
+            for chunk in ["provider_count", "firm_count", "product_count"].chunks(nc) {
+                ui.columns(nc, |cols| {
+                    for (i, k) in chunk.iter().enumerate() {
+                        let ui = &mut cols[i];
+                        style::card(ui, |ui| {
+                            ui.label(RichText::new(metric_info(k).label).size(15.0));
+                            series_plot(ui, &format!("mk-count-{k}"), &sel, k, 200.0, false, true, true);
+                        });
+                    }
+                });
+            }
             ui.add_space(12.0);
 
             // Consolidation proxy.
@@ -204,7 +211,7 @@ impl App {
                 plot_bands(ui, "mk-consol", &bands, Fmt::Index, &Decor::from_sets(&sel, true, true), 220.0, false);
                 for s in &sel {
                     let exits: f64 = s.runs.iter().map(|r| r.market_history.events.iter().filter(|e| matches!(e.kind, MarketEventKind::ProviderExited | MarketEventKind::FirmExited)).count() as f64).sum::<f64>() / s.runs.len().max(1) as f64;
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         set_label(ui, s);
                         style::caption(ui, format!("{exits:.1} provider or firm exits per run"));
                     });
@@ -214,7 +221,7 @@ impl App {
 
             // Event log.
             style::section_label(ui, "Event log");
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Show");
                 let kinds = [None, Some(MarketEventKind::CapabilityFirstAppearance), Some(MarketEventKind::EnterpriseFounded), Some(MarketEventKind::EnterpriseExited), Some(MarketEventKind::ProductLaunched), Some(MarketEventKind::ProviderExited), Some(MarketEventKind::ProviderEntered), Some(MarketEventKind::Negotiation)];
                 egui::ComboBox::from_id_salt("mk-kind").selected_text(market.kind.map(market_kind_label).unwrap_or("all events")).show_ui(ui, |ui| {
@@ -225,6 +232,7 @@ impl App {
             });
             if let Some(run) = set.runs.get(market.run) {
                                 let events: Vec<_> = run.market_history.events.iter().filter(|e| market.kind.is_none_or(|k| k == e.kind)).collect();
+                style::hscroll(ui, "market-table-3-x", 520.0, |ui| {
                 TableBuilder::new(ui).id_salt("market-table-3")
                     .striped(true)
                     .column(Column::exact(70.0))
@@ -253,6 +261,7 @@ impl App {
                             });
                         });
                     });
+                });
             }
             ui.add_space(20.0);
         });

@@ -22,10 +22,10 @@ impl App {
             style::card(ui, |ui| {
                 ui.set_min_width(ui.available_width());
                 style::section_label(ui, "Runner");
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(self.manager.runner_name().to_string()).size(16.0));
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if style::button(ui, "Queue scenario being edited").clicked() {
                         self.run_draft();
                     }
@@ -47,7 +47,7 @@ impl App {
             for j in self.manager.jobs.iter().rev() {
                 style::card(ui, |ui| {
                     ui.set_min_width(ui.available_width());
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.label(RichText::new(crate::analysis::human_name(&j.scenario.name)).size(16.0));
                         let text = match &j.state {
                             JobState::Queued => "queued".to_string(),
@@ -59,24 +59,21 @@ impl App {
                         };
                         style::chip(ui, &text);
                         style::caption(ui, format!("{} runs, {} people, {} years", j.scenario.runs, j.scenario.population_size, j.scenario.years));
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if matches!(j.state, JobState::Queued | JobState::Running) && style::button(ui, "Cancel").clicked() {
-                                cancel = Some(j.id);
-                            }
-                            if let (JobState::Done, Some(d)) = (&j.state, &j.dir)
-                                && style::button(ui, "Compare").clicked()
-                            {
-                                show = Some(d.clone());
-                            }
-                        });
+                        if !style::narrow() {
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| job_buttons(ui, j, &mut cancel, &mut show));
+                        }
                     });
+                    if style::narrow() {
+                        // On a phone the buttons get their own row, under the title.
+                        ui.horizontal_wrapped(|ui| job_buttons(ui, j, &mut cancel, &mut show));
+                    }
                     if let Some(pr) = &j.progress
                         && matches!(j.state, JobState::Running | JobState::Cancelling)
                     {
-                        ui.add(egui::ProgressBar::new(pr.overall()).fill(p.primary).desired_height(8.0));
+                        ui.add(egui::ProgressBar::new(pr.overall()).fill(p.primary).corner_radius(0.0).desired_height(8.0));
                         style::caption(ui, format!("run {} of {}: {}", pr.run + 1, pr.of, pr.message));
                     } else if matches!(j.state, JobState::Running) {
-                        ui.add(egui::ProgressBar::new(0.0).fill(p.primary).animate(true).desired_height(8.0));
+                        ui.add(egui::ProgressBar::new(0.0).fill(p.primary).corner_radius(0.0).animate(true).desired_height(8.0));
                     }
                     if let Some(e) = j.elapsed {
                         style::caption(ui, format!("took {:.1} s", e.as_secs_f32()));
@@ -105,7 +102,7 @@ impl App {
             }
             ui.add_space(12.0);
             style::section_label(ui, "Saved results (runs/)");
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if style::button(ui, "Rescan").clicked() {
                     self.saved = io::list_saved(&self.root);
                 }
@@ -122,6 +119,7 @@ impl App {
                 }
             });
             let rows = self.saved.clone();
+                style::hscroll(ui, "runs-table-1-x", 520.0, |ui| {
             TableBuilder::new(ui).id_salt("runs-table-1")
                 .striped(true)
                 .column(Column::exact(28.0))
@@ -163,9 +161,22 @@ impl App {
                         });
                     });
                 });
+                });
             if rows.is_empty() {
                 style::caption(ui, "No saved results yet.");
             }
         });
+    }
+}
+
+/// The Cancel and Compare buttons of a queued job.
+fn job_buttons(ui: &mut egui::Ui, j: &crate::runner::Job, cancel: &mut Option<u64>, show: &mut Option<PathBuf>) {
+    if matches!(j.state, JobState::Queued | JobState::Running) && style::button(ui, "Cancel").clicked() {
+        *cancel = Some(j.id);
+    }
+    if let (JobState::Done, Some(d)) = (&j.state, &j.dir)
+        && style::button(ui, "Compare").clicked()
+    {
+        *show = Some(d.clone());
     }
 }
