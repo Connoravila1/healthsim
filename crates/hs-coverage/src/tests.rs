@@ -1315,3 +1315,132 @@ fn employers_spread_across_carriers_instead_of_all_taking_the_cheapest() {
     let top = n.values().copied().max().unwrap_or(0);
     assert!(total > 30 && n.len() >= 2 && (top as f64) < 0.9 * total as f64, "carrier shares {n:?}");
 }
+
+fn traditional_senior(w: &World) -> PersonId {
+    w.people
+        .alive_ids()
+        .find(|i| !holds_kind(w, *i, ProductKind::MedicareAdvantage) && !holds_kind(w, *i, ProductKind::Wraparound) && !holds_kind(w, *i, ProductKind::RetireeSupplement) && !w.people.active_holdings(*i, w.ctx.month).any(|h| w.cov.products()[h.product.idx()].program() == Some(PublicProgram::Medicaid)))
+        .expect("a traditional Medicare enrollee with no supplement")
+}
+
+fn claim(w: &mut World, id: PersonId, svc: ServiceLine, cond: ConditionCode, units: f32, billed: Money) -> hs_market_api::Adjudication {
+    let mut offer = offer_for(PayerKey::Public(PublicProgram::Medicare), billed);
+    offer.service = svc;
+    let mut n = need(id, svc, Urgency::Scheduled, 7);
+    n.condition = cond;
+    n.base_units = units;
+    let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
+    assert_eq!(a.private_paid + a.public_paid + a.patient_owes + a.written_off, billed, "{svc:?} must conserve the bill: {a:?}");
+    a
+}
+
+#[test]
+fn medicare_pays_for_dental_only_when_the_policy_adds_it() {
+    let billed = Money::from_whole_dollars(200);
+    let mut w = senior_world(80, &[], 41);
+    let id = traditional_senior(&w);
+    // Take the stand-alone plan draw out of the picture by looking at the whole run of people: Medicare itself pays nothing.
+    let a = claim(&mut w, id, ServiceLine::Dental, ConditionCode::DENTAL_PREVENTIVE, 0.7, billed);
+    assert_eq!(a.public_paid, Money::ZERO, "traditional Medicare has no dental benefit: {a:?}");
+    let mut people = People::new();
+    for k in 0..80 {
+        adult(&mut people, 66 + (k % 15) as i32, 45_000, None, 1.0, 4, 60_000);
+    }
+    let mut pol = Policy::default();
+    pol.benefits.medicare_dental = true;
+    let mut w = world(pol, params_with(&[]), people, Enterprises::default(), 41);
+    let id = traditional_senior(&w);
+    let a = claim(&mut w, id, ServiceLine::Dental, ConditionCode::DENTAL_PREVENTIVE, 0.7, billed);
+    assert!(a.public_paid > Money::ZERO, "Medicare pays when the policy covers dental: {a:?}");
+}
+
+#[test]
+fn medicaid_covers_a_childs_dental_care_and_an_adults_only_by_policy() {
+    let billed = Money::from_whole_dollars(300);
+    for (adult_dental, expect_adult) in [(true, true), (false, false)] {
+        let mut people = People::new();
+        let kid = adult(&mut people, 8, 0, None, 1.0, 3, 0);
+        let mom = adult(&mut people, 30, 8_000, None, 1.0, 3, 300);
+        let mut pol = Policy::default();
+        pol.benefits.medicaid_adult_dental = adult_dental;
+        let mut w = world(pol, params_with(&[]), people, Enterprises::default(), 42);
+        for _ in 0..2 {
+            w.year();
+        }
+        let holds_medicaid = |w: &World, p: PersonId| w.people.active_holdings(p, w.ctx.month).any(|h| w.cov.products()[h.product.idx()].program() == Some(PublicProgram::Medicaid));
+        if !(holds_medicaid(&w, kid) && holds_medicaid(&w, mom)) {
+            continue;
+        }
+        let a = claim(&mut w, kid, ServiceLine::Dental, ConditionCode::DENTAL_BASIC, 1.4, billed);
+        assert!(a.public_paid > Money::ZERO, "children's dental is always covered: {a:?}");
+        let a = claim(&mut w, mom, ServiceLine::Dental, ConditionCode::DENTAL_BASIC, 1.4, billed);
+        assert_eq!(a.public_paid > Money::ZERO, expect_adult, "adult dental follows the policy: {a:?}");
+        let a = claim(&mut w, mom, ServiceLine::Dental, ConditionCode::DENTAL_MAJOR, 4.5, billed);
+        assert_eq!(a.public_paid, Money::ZERO, "major adult dental is not covered by Medicaid: {a:?}");
+    }
+}
+
+#[test]
+fn medicare_skilled_nursing_has_a_copayment_after_day_twenty_and_home_health_has_none() {
+    let mut w = senior_world(80, &[], 43);
+    let id = traditional_senior(&w);
+    // 40 days at 450 dollars: days 1 to 20 free, days 21 to 40 at the copayment of 170.
+    let a = claim(&mut w, id, ServiceLine::SkilledNursing, ConditionCode(143), 40.0, Money::from_whole_dollars(18_000));
+    assert_eq!(a.patient_owes, Money::from_whole_dollars(20 * 170), "{a:?}");
+    // Past day 100 Medicare pays nothing: 120 days leaves 20 uncovered days on top of the copayments of days 21 to 100.
+    let a = claim(&mut w, id, ServiceLine::SkilledNursing, ConditionCode(143), 120.0, Money::from_whole_dollars(54_000));
+    assert_eq!(a.patient_owes, Money::from_whole_dollars(80 * 170 + 20 * 450), "{a:?}");
+    let a = claim(&mut w, id, ServiceLine::HomeHealth, ConditionCode(144), 10.0, Money::from_whole_dollars(1_400));
+    assert_eq!(a.patient_owes, Money::ZERO, "no cost sharing for home health: {a:?}");
+    let a = claim(&mut w, id, ServiceLine::Hospice, ConditionCode(145), 30.0, Money::from_whole_dollars(5_700));
+    assert_eq!(a.patient_owes, Money::ZERO, "no cost sharing for hospice: {a:?}");
+}
+
+#[test]
+fn private_dental_stops_at_the_annual_maximum() {
+    let mut people = People::new();
+    for k in 0..60 {
+        adult(&mut people, 40, 60_000, None, 1.0, 3 + (k % 3) as u8, 50_000);
+    }
+    let mut w = world(Policy::default(), params_with(&[("coverage.dental.rider_individual", 0.7), ("coverage.dental.standalone", 0.15)]), people, Enterprises::default(), 44);
+    w.year();
+    w.refresh();
+    let ids = w.people.alive_id_vec();
+    let bill = Money::from_whole_dollars(1_000);
+    // Some people have a dental benefit, and it pays on a first claim ...
+    let payers: Vec<PersonId> = ids.iter().copied().filter(|id| claim(&mut w, *id, ServiceLine::Dental, ConditionCode::DENTAL_PREVENTIVE, 0.7, bill).private_paid > Money::ZERO).collect();
+    assert!(!payers.is_empty(), "someone holds a dental benefit");
+    // ... and stops at the annual maximum (1,500 dollars) however many claims follow.
+    for id in payers {
+        let mut paid = Money::ZERO;
+        for _ in 0..4 {
+            paid += claim(&mut w, id, ServiceLine::Dental, ConditionCode::DENTAL_PREVENTIVE, 0.7, bill).private_paid;
+        }
+        assert!(paid <= Money::from_whole_dollars(1_500), "annual maximum exceeded: {paid:?}");
+    }
+}
+
+#[test]
+fn people_in_the_disability_state_get_medicare_and_medicaid_through_ssdi_and_ssi() {
+    let mut people = People::new();
+    let mut flagged = Vec::new();
+    let mut others = Vec::new();
+    for _ in 0..60 {
+        let id = adult(&mut people, 45, 9_000, None, 2.0, 4, 400);
+        people.flags[id.idx()].insert(hs_core::people::PersonFlags::WORK_LIMITED);
+        flagged.push(id);
+        others.push(adult(&mut people, 45, 9_000, None, 2.0, 4, 400));
+    }
+    let mut w = world(Policy::default(), params_with(&[]), people, Enterprises::default(), 45);
+    for _ in 0..2 {
+        w.year();
+    }
+    w.refresh();
+    let holds = |w: &World, p: PersonId, prog: PublicProgram| w.people.active_holdings(p, w.ctx.month).any(|h| w.cov.products()[h.product.idx()].program() == Some(prog));
+    let medicare = flagged.iter().filter(|p| holds(&w, **p, PublicProgram::Medicare)).count();
+    let medicaid = flagged.iter().filter(|p| holds(&w, **p, PublicProgram::Medicaid)).count();
+    let ssi = flagged.iter().filter(|p| w.cov.receives_ssi(**p)).count();
+    assert!(medicare >= 40, "disabled adults past the waiting period hold Medicare: {medicare}");
+    assert!(ssi >= 30 && medicaid >= 40, "poor disabled adults get SSI and categorical Medicaid: ssi {ssi}, medicaid {medicaid}");
+    assert!(others.iter().all(|p| !holds(&w, *p, PublicProgram::Medicare) && !w.cov.receives_ssi(*p)), "no Medicare or SSI without the disability state");
+}

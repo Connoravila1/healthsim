@@ -1,0 +1,496 @@
+# hs-health parameters: post-acute care, hospice and dental care. See crates/hs-health/src/postacute.rs.
+
+[[param]]
+key = "health.postacute.qualifying_stay_days"
+value = 3
+low = 2
+high = 5
+unit = "bed-days of a received hospital stay that can lead to skilled nursing or home health"
+source = "CMS Medicare & You 2019: Medicare covers skilled nursing only after a hospital stay of at least three days"
+evidence = "measured"
+
+[[param]]
+key = "health.postacute.snf_after_stay_65plus"
+value = 0.26
+low = 0.1
+high = 0.3
+unit = "probability of a skilled nursing stay after a qualifying hospital stay, age 65 and over"
+source = "MedPAC Report to the Congress March 2019: about 20 percent of Medicare hospital discharges go to a skilled nursing facility; verify before publication"
+evidence = "estimated"
+
+[[param]]
+key = "health.postacute.snf_after_stay_under65"
+value = 0.04
+low = 0.01
+high = 0.1
+unit = "same, under 65"
+source = "none; guess: much lower use below the Medicare ages"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.snf_mean_days"
+value = 26
+low = 15
+high = 40
+unit = "mean days of a skilled nursing stay"
+source = "MedPAC March 2019: average Medicare SNF stay about 27 days"
+evidence = "estimated"
+
+[[param]]
+key = "health.postacute.home_health_after_stay_65plus"
+value = 0.204
+low = 0.08
+high = 0.28
+unit = "probability of a home health course after a qualifying hospital stay, age 65 and over"
+source = "MedPAC March 2019: about 12 to 20 percent of Medicare hospital discharges go home with home health; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.postacute.home_health_after_stay_under65"
+value = 0.05
+low = 0.01
+high = 0.12
+unit = "same, under 65"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_course_visits"
+value = 14
+low = 6
+high = 30
+unit = "home health visits of a post-hospital course"
+source = "MedPAC March 2019: about 30 visits per 60-day episode for episodes with therapy; lower for the typical course; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.postacute.home_health_users.a0"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a15"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a25"
+value = 0.003
+low = 0.0012
+high = 0.003
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a35"
+value = 0.0045
+low = 0.0018
+high = 0.0045
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a45"
+value = 0.009
+low = 0.0036
+high = 0.009
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a55"
+value = 0.018
+low = 0.0072
+high = 0.018
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a65"
+value = 0.045
+low = 0.018
+high = 0.045
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a75"
+value = 0.12
+low = 0.048
+high = 0.12
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a85"
+value = 0.27
+low = 0.108
+high = 0.27
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_users.a95"
+value = 0.45
+low = 0.18
+high = 0.45
+unit = "share of people receiving continual home health (stable subset)"
+source = "CMS Home Health Compare and MCBS 2018: about 3.4 million Medicare home health users, concentrated at 75 and over; Medicaid home care for younger disabled; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.home_health_visits_per_month"
+value = 6
+low = 2
+high = 12
+unit = "visits a month of a continual home health user, hours folded into visit units"
+source = "none; guess matched to NHE home health care (113 billion dollars in 2019)"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.hospice_monthly_hazard"
+value = 0.03
+low = 0.02
+high = 0.12
+unit = "monthly all-cause death hazard at which a person is dying and eligible for hospice"
+source = "Medicare requires a prognosis of six months or less; a monthly hazard of 0.04 is a survival of about 60 percent a year; set so that about half of deaths have hospice care (NHPCO Facts and Figures 2019: 50.7 percent of Medicare decedents)"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.hospice_elect_monthly"
+value = 0.39
+low = 0.1
+high = 0.6
+unit = "monthly probability that an eligible person elects hospice"
+source = "NHPCO 2019: median hospice stay 18 days and mean about 90 days: late election; set to reproduce the time in hospice, guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.hospice_exit_monthly"
+value = 0.15
+low = 0.0
+high = 0.4
+unit = "monthly probability that a person in hospice whose hazard has fallen leaves it"
+source = "NHPCO 2019: about 17 percent of hospice patients are discharged alive; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.postacute.hospice_days_per_month"
+value = 30
+low = 30
+high = 30
+unit = "care-days of hospice a month"
+source = "a month of care"
+evidence = "measured"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a0"
+value = 0.72
+low = 0.36
+high = 0.9
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a15"
+value = 1.32
+low = 0.66
+high = 1.65
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a25"
+value = 1.2
+low = 0.6
+high = 1.5
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a35"
+value = 1.2
+low = 0.6
+high = 1.5
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a45"
+value = 1.32
+low = 0.66
+high = 1.65
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a55"
+value = 1.32
+low = 0.66
+high = 1.65
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a65"
+value = 1.2
+low = 0.6
+high = 1.5
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a75"
+value = 0.96
+low = 0.48
+high = 1.2
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a85"
+value = 0.6
+low = 0.3
+high = 0.75
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.preventive_visits_per_year.a95"
+value = 0.36
+low = 0.18
+high = 0.45
+unit = "preventive dental visits per person-year (exam, cleaning, x-rays)"
+source = "MEPS 2019: about 65 percent of children and 60 percent of adults have a dental visit in a year; ADA Health Policy Institute 2020; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a0"
+value = 0.24
+low = 0.12
+high = 0.3
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a15"
+value = 0.72
+low = 0.36
+high = 0.9
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a25"
+value = 0.66
+low = 0.33
+high = 0.825
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a35"
+value = 0.66
+low = 0.33
+high = 0.825
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a45"
+value = 0.72
+low = 0.36
+high = 0.9
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a55"
+value = 0.72
+low = 0.36
+high = 0.9
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a65"
+value = 0.6
+low = 0.3
+high = 0.75
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a75"
+value = 0.48
+low = 0.24
+high = 0.6
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a85"
+value = 0.3
+low = 0.15
+high = 0.375
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.basic_visits_per_year.a95"
+value = 0.18
+low = 0.09
+high = 0.225
+unit = "basic dental treatments per person-year (fillings, extractions, root canals)"
+source = "ADA Health Policy Institute dental procedure data 2019, MEPS dental expenditures; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a0"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a15"
+value = 0.036
+low = 0.018
+high = 0.045
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a25"
+value = 0.144
+low = 0.072
+high = 0.18
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a35"
+value = 0.18
+low = 0.09
+high = 0.225
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a45"
+value = 0.24
+low = 0.12
+high = 0.3
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a55"
+value = 0.264
+low = 0.132
+high = 0.33
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a65"
+value = 0.24
+low = 0.12
+high = 0.3
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a75"
+value = 0.192
+low = 0.096
+high = 0.24
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a85"
+value = 0.12
+low = 0.06
+high = 0.15
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.dental.major_visits_per_year.a95"
+value = 0.06
+low = 0.03
+high = 0.075
+unit = "major dental treatments per person-year (crowns, bridges, dentures, implants)"
+source = "ADA Health Policy Institute 2019; rounded; calibrated to NHE dental services"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.dental_units_preventive"
+value = 0.7
+low = 0.4
+high = 1.0
+unit = "resource units of a preventive dental visit (a unit is about the price of a basic filling visit scaled)"
+source = "none; the unit is about 180 dollars: a preventive visit of about 125 dollars, ADA fee survey"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.dental_units_basic"
+value = 1.4
+low = 1.0
+high = 2.0
+unit = "resource units of a basic dental treatment"
+source = "ADA fee survey: about 250 dollars"
+evidence = "assumption"
+
+[[param]]
+key = "health.postacute.dental_units_major"
+value = 4.5
+low = 3.0
+high = 7.0
+unit = "resource units of a major dental treatment"
+source = "ADA fee survey: about 800 to 1,200 dollars"
+evidence = "assumption"

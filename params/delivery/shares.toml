@@ -845,3 +845,84 @@ high = 1.0
 unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
 source = "none; guess informed by AHA/NAMCS/NHAMCS site-of-care splits (e.g. ASCs ~40% of outpatient surgery volume), rounded"
 evidence = "assumption"
+
+[[param]]
+key = "delivery.share.long_term_care_facility.skilled_nursing"
+value = 0.75
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.skilled_nursing"
+value = 0.25
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.long_term_care_facility.home_health"
+value = 0.6
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.home_health"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.home_health"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.long_term_care_facility.hospice"
+value = 0.8
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.community_hospital.hospice"
+value = 0.2
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.independent_practice.dental"
+value = 0.6
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.share.group_practice.dental"
+value = 0.4
+low = 0.0
+high = 1.0
+unit = "relative weight of the type in national volume of the service (normalised over the types present in a region)"
+source = "none; guess: post-acute care is mostly nursing facilities and agencies, dentistry is offices"
+evidence = "assumption"

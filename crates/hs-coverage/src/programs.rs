@@ -165,7 +165,11 @@ impl Coverage {
             return true;
         }
         let wait = |since: Option<Month>, months: f64| since.is_some_and(|s| now.since(s) as f64 >= months);
-        wait(self.pc.disability_since[i], self.p.medicare_disability_wait_months) || wait(self.pc.esrd_since[i], self.p.medicare_esrd_wait_months)
+        // Disability: SSDI entitlement five months after onset, Medicare 24 months after entitlement.
+        let dis_wait = self.p.medicare_disability_wait_months + self.p.ssdi_entitlement_lag_months;
+        (people.age_years(person, now) >= 18
+            && ((self.pc.disability_long[i] && people.flags[i].contains(PersonFlags::WORK_LIMITED)) || wait(self.pc.disability_since[i], dis_wait)))
+            || wait(self.pc.esrd_since[i], self.p.medicare_esrd_wait_months)
     }
 
     /// Medicaid or CHIP by age group, household income, region expansion and (for the aged and disabled) assets.
@@ -179,6 +183,17 @@ impl Coverage {
         let cut = 1.0 - self.squeeze;
         if age >= 18 && self.medicaid_ltc_eligible(people, person, now) {
             return true;
+        }
+        // People in the disability state: SSI recipients categorically, others by the disability pathways (children
+        // regardless of parental income up to the home-care option's limit, adults by income and assets).
+        if people.flags[i].contains(PersonFlags::WORK_LIMITED) && age < 65 {
+            if self.pc.ssi.get(i).copied().unwrap_or(false) {
+                return true;
+            }
+            if age < 19 {
+                return ratio <= self.p.medicaid_disabled_child_fpl * cut;
+            }
+            return ratio <= self.p.medicaid_aged_disabled_fpl * cut && people.assets[i].dollars() <= self.p.medicaid_disabled_asset_limit;
         }
         if age < 19 {
             return ratio <= self.p.medicaid_child_fpl * cut;
@@ -211,6 +226,62 @@ impl Coverage {
     /// A deterministic person-level flag for a direct-care program (veterans, IHS, military).
     pub(crate) fn has_direct_care(&self, ctx: &Ctx, people: &People, person: PersonId, now: Month) -> bool {
         people.age_years(person, now) >= 18 && u01(&ctx.seeds, StreamKind::Population, person.raw(), 0, salt::AFFINITY) < self.p.public_other_direct_share
+    }
+
+    // ------------------------------------------------------------------ disability: SSDI timing, SSI
+
+    /// Follow the work-limiting disability state set by the population crate: the month it began starts the SSDI and
+    /// Medicare waiting periods, and leaving it ends the entitlement.
+    pub(crate) fn track_disability(&mut self, people: &People, person: PersonId, now: Month) {
+        let i = person.idx();
+        // Children are not entitled to SSDI: the clocks start at 18.
+        let limited = people.flags[i].contains(PersonFlags::WORK_LIMITED) && people.age_years(person, now) >= 18;
+        match (limited, self.pc.disability_since[i]) {
+            (true, None) => self.pc.disability_since[i] = Some(now),
+            (false, Some(_)) => self.pc.disability_since[i] = None,
+            _ => {}
+        }
+        if !limited {
+            self.pc.disability_long[i] = false;
+        }
+    }
+
+    /// Supplemental Security Income: a federal cash benefit for the aged and for disabled people (and children) with
+    /// little income and few assets. Eligibility is a means test (benefit rate less countable income, a resource
+    /// limit); who applies is a stable draw. The cash is recorded as a government transfer. It is not added to the
+    /// household's income or assets, which assumes it is spent as it arrives (a simplification), but a recipient
+    /// is categorically eligible for Medicaid.
+    pub(crate) fn ssi_step(&mut self, ctx: &Ctx, people: &People, person: PersonId, annual: bool) {
+        let i = person.idx();
+        let now = ctx.month;
+        let age = people.age_years(person, now);
+        let limited = people.flags[i].contains(PersonFlags::WORK_LIMITED) && age < 65;
+        let mut amount = Money::ZERO;
+        if self.ssi_on() && (limited || age >= 65) {
+            let takeup = if limited { self.p.ssi_takeup_disabled } else { self.p.ssi_takeup_aged };
+            if u01(&ctx.seeds, StreamKind::Decision, person.raw(), 0, salt::SSI) < takeup {
+                let fbr = self.p.ssi_federal_benefit_monthly * self.cpi_level;
+                if age < 18 {
+                    if self.fpl_ratio(people, person) <= self.p.ssi_child_fpl {
+                        amount = money(fbr);
+                    }
+                } else if people.assets[i].dollars() <= self.p.ssi_asset_limit {
+                    let wage = people.wage_annual[i].dollars().max(0.0) / 12.0;
+                    let unearned = (people.income[i].dollars() / 12.0 - wage - self.p.ssi_general_exclusion_monthly * self.cpi_level).max(0.0);
+                    let earned = ((wage - self.p.ssi_earned_exclusion_monthly * self.cpi_level) * self.p.ssi_earned_countable_share).max(0.0);
+                    amount = money((fbr - unearned - earned).max(0.0));
+                }
+            }
+        }
+        self.pc.ssi[i] = amount > Money::ZERO;
+        if !annual {
+            self.gov.ssi_month += amount;
+        }
+    }
+
+    /// SSI runs with the federal programs (it does not exist in the no-government scenario).
+    pub(crate) fn ssi_on(&self) -> bool {
+        !matches!(self.pol.coverage, PublicCoverage::None)
     }
 
     // ------------------------------------------------------------------ ACA
@@ -288,6 +359,8 @@ impl Coverage {
         let next = now + 1;
         let mut covered = false;
         let year = ctx.year().0;
+        self.track_disability(people, person, now);
+        self.ssi_step(ctx, people, person, annual);
         // Universal programs: automatic enrollment of every resident while the program runs.
         for (prog, on) in [
             (PublicProgram::SinglePayer, matches!(self.pol.coverage, PublicCoverage::SinglePayer)),
@@ -314,6 +387,8 @@ impl Coverage {
         self.renew_senior_holdings(people, person, now, entitled);
         // Medicaid: renewal needs an income check; new enrollment needs eligibility, take-up and no private primary coverage.
         let mdp = self.program_product(PublicProgram::Medicaid);
+        // The disability pathways of Medicaid apply on top of other coverage (Medicaid wraps Medicare and private plans).
+        let limited_u65 = people.flags[i].contains(PersonFlags::WORK_LIMITED) && people.age_years(person, now) < 65;
         let enrolled = self.renewable(people, person, mdp, now);
         if enrolled {
             let procedural = u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_CHURN) < self.p.medicaid_procedural_loss_monthly;
@@ -333,11 +408,14 @@ impl Coverage {
             if self.medicaid_ltc_eligible(people, person, now) && u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::LTC_TAKEUP) < self.p.seniors_ltc_takeup {
                 self.grant(people, person, mdp, HolderRole::Primary, now, next);
                 covered = true;
-            } else if !has_private {
+            } else if !has_private || limited_u65 {
                 let eligible = self.medicaid_eligible(people, person, now);
-                let prior_covered = self.pc.uninsured_months[i] > 0 || annual;
+                let prior_covered = self.pc.uninsured_months[i] > 0 || annual || limited_u65;
                 if eligible && prior_covered {
-                    let draw = if annual {
+                    // SSI recipients are enrolled by the Social Security Administration's data match in most states.
+                    let draw = if self.pc.ssi[i] {
+                        true
+                    } else if annual {
                         self.medicaid_takes_up(ctx, people, person, year)
                     } else {
                         u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_REENROLL) < self.p.medicaid_reenroll_monthly

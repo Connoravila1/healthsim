@@ -112,4 +112,7 @@ pub mod salt {
     pub const RETIREE_OFFER: u32 = 0x175;
     pub const SENIOR_PDP: u32 = 0x176;
     pub const LTC_TAKEUP: u32 = 0x177;
+    pub const SSI: u32 = 0x178;
+    /// Dental benefit draws (rider and stand-alone plan), offsets 0..16.
+    pub const DENTAL: u32 = 0x180;
 }

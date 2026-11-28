@@ -37,6 +37,16 @@ pub fn condition_name(c: ConditionCode) -> String {
     if let Some(i) = Intervention::from_code(c) {
         return format!("prevention programme ({})", i.key().replace('_', " "));
     }
+    match c.0 {
+        139 => return "care of the work-limiting disability".to_string(),
+        140 => return "dental care (preventive)".to_string(),
+        141 => return "dental care (basic)".to_string(),
+        142 => return "dental care (major)".to_string(),
+        143 => return "skilled nursing stay".to_string(),
+        144 => return "home health care".to_string(),
+        145 => return "hospice care".to_string(),
+        _ => {}
+    }
     format!("episode {}", c.0)
 }
 

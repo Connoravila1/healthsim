@@ -356,6 +356,16 @@ fn policy_form(ui: &mut egui::Ui, pol: &mut Policy, stage: usize) {
             ui.label("Emergency care (EMTALA)");
             ui.checkbox(&mut pol.emergency.emtala, "hospitals must screen and stabilise regardless of ability to pay");
             ui.end_row();
+            ui.label("Dental care");
+            ui.vertical(|ui| {
+                ui.checkbox(&mut pol.benefits.medicare_dental, "Medicare covers dental care");
+                ui.checkbox(&mut pol.benefits.medicaid_adult_dental, "Medicaid covers adult dental care (children always)");
+                ui.checkbox(&mut pol.benefits.universal_dental, "the universal public plan covers dental care");
+            });
+            ui.end_row();
+            ui.label("Long-term care");
+            ui.checkbox(&mut pol.benefits.universal_long_term_care, "the universal public plan covers custodial long-term care");
+            ui.end_row();
         });
     });
 

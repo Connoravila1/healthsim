@@ -45,6 +45,11 @@ fn needs_prior_auth(s: ServiceLine) -> bool {
     )
 }
 
+/// Lines whose Medicare cost sharing follows its own rules (skilled nursing days, home health, hospice).
+fn is_post_acute_medicare(s: ServiceLine) -> bool {
+    s.is_post_acute()
+}
+
 /// The small, copyable facts about a product the claim path needs while it mutates state.
 #[derive(Clone, Copy)]
 pub(crate) struct PInfo {
@@ -164,6 +169,12 @@ impl Coverage {
             ProductKind::Wraparound if drug || custodial => return false,
             ProductKind::RetireeSupplement | ProductKind::MedicareAdvantage if custodial => return false,
             _ => {}
+        }
+        if need.service == ServiceLine::LongTermCare
+            && matches!(prod.kind, ProductKind::Public(PublicProgram::SinglePayer | PublicProgram::UniversalBasic | PublicProgram::UniversalCatastrophic))
+            && !self.pol.benefits.universal_long_term_care
+        {
+            return false;
         }
         if !s.conditions.is_empty() && need.condition.0 != 0 && !s.conditions.contains(&need.condition) {
             return false;
@@ -349,6 +360,10 @@ impl Coverage {
                 Some(p) => PayerKey::Public(p),
                 None => PayerKey::Product(prod.id),
             };
+            let mut covers = covers;
+            if covers.contains(&ServiceLine::Dental) && !self.dental_benefit(prod, person, people.age_years(person, now), year) {
+                covers.retain(|s| *s != ServiceLine::Dental);
+            }
             // The drug plan joins the Medicare entry (same payer to providers) instead of listing it twice.
             if Some(prod.id) == self.part_d
                 && let Some(c) = coverage.iter_mut().find(|c| c.payer == payer)
@@ -404,6 +419,9 @@ impl Coverage {
         self.stat_year.claims += 1;
         let billed = booking.billed.non_negative();
         let region = (offer.region.idx()).min(self.n_regions - 1);
+        if need.service == ServiceLine::Dental {
+            return self.adjudicate_dental(ctx, people, need, offer, billed, region, out);
+        }
         let held = self.ordered_payers(people, person, now);
         let mut time = Money::ZERO;
         let mut cs_resp = Money::ZERO;
@@ -457,7 +475,11 @@ impl Coverage {
                         // Not covered here (outside an exclusive network); the next payer may still be primary.
                         continue;
                     }
-                    let mut member = self.cost_share(person, pi.id, &terms, copay, a.amount, need, a.oon, year, true);
+                    let mut member = if pi.program == Some(PublicProgram::Medicare) && is_post_acute_medicare(need.service) {
+                        self.medicare_post_acute_member(need, a.amount)
+                    } else {
+                        self.cost_share(person, pi.id, &terms, copay, a.amount, need, a.oon, year, true)
+                    };
                     // Medicaid long-term care: the resident's income above the personal-needs allowance goes to the cost of care.
                     if pi.program == Some(PublicProgram::Medicaid) && need.service == ServiceLine::LongTermCare {
                         member = self.ltc_liability(people, person, a.amount, now);
@@ -774,5 +796,184 @@ impl Coverage {
             self.pc.ltc_last.resize(self.pc.ltc_last.len().max(need.person.idx() + 1), None);
             self.pc.ltc_last[need.person.idx()] = Some(now);
         }
+    }
+}
+
+// ---------------------------------------------------------------------- post-acute and dental care
+
+impl Coverage {
+    /// What a Medicare patient owes for skilled nursing (days 1 to 20 free, copayment on days 21 to 100, nothing
+    /// after day 100), home health and hospice (no cost sharing).
+    fn medicare_post_acute_member(&self, need: &CareNeed, allowed: Money) -> Money {
+        match need.service {
+            ServiceLine::SkilledNursing => {
+                let days = (need.base_units as f64).max(1.0);
+                let per_day = allowed.dollars() / days;
+                let covered = days.min(self.p.snf_covered_days);
+                let copay_days = (covered - self.p.snf_free_days).max(0.0);
+                money(copay_days * self.p.snf_copay_day.min(per_day) + (days - covered) * per_day).min(allowed)
+            }
+            _ => Money::ZERO,
+        }
+    }
+
+    /// The share of the allowed amount of a dental claim of `tier` (1 preventive, 2 basic, 3 major) that this
+    /// product pays for this person; zero if the product has no dental benefit for them.
+    fn dental_share(&self, prod: &Product, person: PersonId, age: u32, tier: u8, year: u32) -> f64 {
+        let b = &self.pol.benefits;
+        let tier = tier.clamp(1, 3);
+        let draw = |k: u32| self.seeds.map_or(1.0, |s| u01(&s, StreamKind::Decision, person.raw(), year, salt::DENTAL + k));
+        let private = |rider: f64, k: u32| {
+            if draw(k) < rider { [1.0, 1.0 - self.p.dental_coins_basic, 1.0 - self.p.dental_coins_major][tier as usize - 1] } else { 0.0 }
+        };
+        match prod.kind {
+            ProductKind::Public(PublicProgram::Medicaid) => {
+                if age < 21 || (b.medicaid_adult_dental && tier <= 2) {
+                    1.0
+                } else {
+                    0.0
+                }
+            }
+            ProductKind::Public(PublicProgram::Medicare) => {
+                if !b.medicare_dental {
+                    0.0
+                } else {
+                    [1.0, 1.0 - self.p.dental_coins_basic, self.p.dental_public_coins_major][tier as usize - 1]
+                }
+            }
+            ProductKind::Public(PublicProgram::SinglePayer | PublicProgram::UniversalBasic | PublicProgram::UniversalCatastrophic) => {
+                if b.universal_dental {
+                    1.0
+                } else {
+                    0.0
+                }
+            }
+            ProductKind::Public(_) => 0.0,
+            ProductKind::MedicareAdvantage => private(self.p.dental_rider_ma, 1),
+            ProductKind::RetireeSupplement => private(self.p.dental_rider_retiree, 2),
+            ProductKind::MajorMedical | ProductKind::Catastrophic | ProductKind::Hdhp | ProductKind::Capitated | ProductKind::ReferencePriced => match prod.segment {
+                Segment::Group => private(self.p.dental_rider_esi, 3),
+                Segment::Individual => private(self.p.dental_rider_individual, 4),
+                Segment::Public => 0.0,
+            },
+            _ => 0.0,
+        }
+    }
+
+    /// Does this product pay anything toward dental care for this person?
+    fn dental_benefit(&self, prod: &Product, person: PersonId, age: u32, year: u32) -> bool {
+        (1..=3u8).any(|t| self.dental_share(prod, person, age, t, year) > 0.0)
+    }
+
+    /// A dental claim. Dental benefits are not part of the medical plan's deductible: each payer that has a dental
+    /// benefit pays its share by tier (preventive in full, basic and major with coinsurance), private plans stop at
+    /// the annual maximum, and a stand-alone dental plan (claims paid outside the modelled insurers, premiums not
+    /// charged) covers some people with no other dental benefit.
+    #[allow(clippy::too_many_arguments)]
+    fn adjudicate_dental(&mut self, ctx: &mut Ctx, people: &People, need: &CareNeed, offer: &CareOffer, billed: Money, region: usize, mut out: Adjudication) -> Adjudication {
+        let now = ctx.month;
+        let year = now.year().0;
+        let person = need.person;
+        let i = person.idx();
+        let age = people.age_years(person, now);
+        let tier = need.condition.dental_tier().max(1);
+        let held = self.ordered_payers(people, person, now);
+        let (cy, cp) = self.pc.dental_paid[i];
+        let mut max_left = if cy as u32 == year { (self.p.dental_annual_max - cp as f64).max(0.0) } else { self.p.dental_annual_max };
+        let max_start = max_left;
+        let frag = self.frag_multiplier(region);
+        let mut cs = Money::ZERO;
+        let mut extra = Money::ZERO;
+        let mut wo = Money::ZERO;
+        let mut primary: Option<Money> = None;
+        let mut medicaid_paid = false;
+        for h in held.iter() {
+            let idx = h.product.idx();
+            let share = self.dental_share(&self.products[idx], person, age, tier, year);
+            if share <= 0.0 {
+                continue;
+            }
+            let pi = PInfo::of(&self.products[idx]);
+            let capped = self.products[idx].program().is_none();
+            let key = match pi.program {
+                Some(p) => PayerKey::Public(p),
+                None => PayerKey::Product(pi.id),
+            };
+            let pay = match primary {
+                None => {
+                    let mut a = self.allowed_amount(&self.products[idx], key, need, offer, billed, region);
+                    if a.amount.is_zero() && a.extra == billed && billed > Money::ZERO {
+                        continue;
+                    }
+                    // Plan holders see the dentist's network fee schedule even where no price was negotiated.
+                    if capped && a.extra.is_zero() && a.written_off.is_zero() {
+                        a.amount = billed.mul_f64(1.0 - self.p.dental_network_discount);
+                        a.written_off = billed - a.amount;
+                    }
+                    let mut pay = a.amount.mul_f64(share);
+                    if capped {
+                        pay = pay.min(money(max_left));
+                        max_left -= pay.dollars();
+                    }
+                    primary = Some(a.amount);
+                    cs = a.amount - pay;
+                    extra += a.extra;
+                    wo += a.written_off;
+                    out.allowed = a.amount;
+                    out.product = Some(if pi.kind == ProductKind::MedicareAdvantage { self.program_product(PublicProgram::Medicare) } else { pi.id });
+                    pay
+                }
+                Some(a0) => {
+                    if cs <= Money::ZERO {
+                        break;
+                    }
+                    let mut pay = cs.min(a0.mul_f64(share));
+                    if capped {
+                        pay = pay.min(money(max_left));
+                        max_left -= pay.dollars();
+                    }
+                    cs -= pay;
+                    pay
+                }
+            };
+            let admin = match pi.program {
+                Some(pr) => pay.mul_f64(self.program_admin_ratio(pr)),
+                None => money(self.p.adj_claim_admin_cost * frag),
+            };
+            out.payer_admin += admin;
+            self.book_payment(ctx, pi, pay, admin, person);
+            self.note_payment(&mut out, pi, pay);
+            medicaid_paid |= pi.program == Some(PublicProgram::Medicaid);
+        }
+        if primary.is_none() {
+            // No dental benefit: the patient owes the whole bill, unless a stand-alone dental plan pays a share.
+            let u = self.seeds.map_or(1.0, |s| u01(&s, StreamKind::Decision, person.raw(), year, salt::DENTAL + 5));
+            let rate = if age < 19 { self.p.dental_standalone_children } else { self.p.dental_standalone };
+            let share = [1.0, 1.0 - self.p.dental_coins_basic, 1.0 - self.p.dental_coins_major][tier as usize - 1];
+            if u < rate && max_left > 0.0 {
+                let amount = billed.mul_f64(1.0 - self.p.dental_network_discount);
+                let pay = amount.mul_f64(share).min(money(max_left));
+                max_left -= pay.dollars();
+                out.allowed = amount;
+                out.private_paid += pay;
+                self.ledger.private_claims += pay;
+                cs = amount - pay;
+                wo += billed - amount;
+            } else {
+                out.allowed = billed;
+                cs = billed;
+            }
+        }
+        // Providers cannot bill Medicaid enrollees for the rest of the allowed amount.
+        if medicaid_paid {
+            wo += cs;
+            cs = Money::ZERO;
+        }
+        self.pc.dental_paid[i] = (year as u16, (self.p.dental_annual_max - max_left).max(0.0).min(max_start.max(self.p.dental_annual_max)) as f32);
+        out.patient_owes = cs + extra;
+        out.written_off = wo;
+        out.allowed = out.allowed.min(billed);
+        debug_assert_eq!(out.private_paid + out.public_paid + out.patient_owes + out.written_off, billed, "dental adjudication must conserve the bill");
+        out
     }
 }

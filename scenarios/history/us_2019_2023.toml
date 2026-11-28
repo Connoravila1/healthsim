@@ -40,6 +40,12 @@ emtala = true
 [policy.initial.safety_net]
 kind = "charity_only"
 
+[policy.initial.benefits]
+medicare_dental = false
+medicaid_adult_dental = true
+universal_dental = false
+universal_long_term_care = false
+
 # Employer shared-responsibility payment and affordability threshold for 2019 (IRS: $2,500 per full-time employee
 # under 4980H(a); Rev. Proc. 2018-34: 9.86%). Money is cents.
 [policy.initial.employer.mandate]

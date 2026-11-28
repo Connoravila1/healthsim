@@ -403,6 +403,8 @@ struct Econ {
     sector: u8,
     selfemp: bool,
     other: f64,
+    /// Starts in the work-limiting disability state.
+    limited: bool,
 }
 
 fn draw_education(rng: &mut StreamRng, cfg: &PopParams, age: u32, parent_edu: Option<u8>) -> u8 {
@@ -458,7 +460,11 @@ fn draw_econ(rng: &mut StreamRng, cfg: &PopParams, t: &Tables, u0: f64, region: 
         sector: 0,
         selfemp: false,
         other: 0.0,
+        limited: false,
     };
+    if age < 18 {
+        e.limited = sample::bernoulli(rng, m.dis_init.0);
+    }
     if age < 16 {
         return e;
     }
@@ -504,6 +510,9 @@ fn draw_econ(rng: &mut StreamRng, cfg: &PopParams, t: &Tables, u0: f64, region: 
                 e.status = Status::Nilf;
                 if (25..65).contains(&age) && sample::bernoulli(rng, m.ssdi.0) {
                     e.other = m.ssdi.1 * (m.ss_sigma * sample::standard_normal(rng)).exp();
+                    e.limited = true;
+                } else if (18..65).contains(&age) && sample::bernoulli(rng, m.dis_init.1) {
+                    e.limited = true;
                 }
             }
         }
@@ -636,7 +645,7 @@ impl Builder {
                 Status::Nilf => EmploymentStatus::NotInLaborForce,
                 Status::Retired => EmploymentStatus::Retired,
             };
-            np.flags = PersonFlags::NONE;
+            np.flags = if econ.limited { PersonFlags::WORK_LIMITED } else { PersonFlags::NONE };
             np.traits = Traits::default();
             np.job = JobInfo {
                 wage_annual: dollars(econ.wage),

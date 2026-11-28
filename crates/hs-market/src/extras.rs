@@ -230,6 +230,29 @@ impl YearAcc {
             put(&format!("unins.{k}"), rate(c));
         }
         put("medicaid_expansion_jurisdictions", cov.medicaid_expansion_population_share(people) * 51.0);
+        // The work-limiting disability state and what it brings: SSI, Medicare before 65, Medicaid.
+        {
+            let (mut kids, mut kids_lim, mut ad, mut ad_lim, mut ssi, mut u65_mcr) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+            for p in people.alive_ids() {
+                let age = people.age_years(p, now);
+                let lim = people.flags[p.idx()].contains(hs_core::people::PersonFlags::WORK_LIMITED);
+                if age < 18 {
+                    kids += 1;
+                    kids_lim += lim as u64;
+                } else if age < 65 {
+                    ad += 1;
+                    ad_lim += lim as u64;
+                }
+                ssi += cov.receives_ssi(p) as u64;
+                let medicare = people.coverage[p.idx()].iter().filter(|h| h.covers(now)).any(|h| prods.get(h.product.idx()).is_some_and(|pr| matches!(pr.owner, Owner::Program(PublicProgram::Medicare))));
+                u65_mcr += (medicare && age < 65) as u64;
+            }
+            put("dis.prevalence_0_17", kids_lim as f64 / kids.max(1) as f64);
+            put("dis.prevalence_18_64", ad_lim as f64 / ad.max(1) as f64);
+            put("dis.share_all", (kids_lim + ad_lim) as f64 / n);
+            put("ssi.recipients_share", ssi as f64 / n);
+            put("cov.medicare_under65", u65_mcr as f64 / n);
+        }
 
         // Spending by public program and concentration of person-level spending (dollars).
         for (k, c) in ["medicare", "medicaid", "other_public"].iter().zip(self.pay_public) {
@@ -281,9 +304,9 @@ impl YearAcc {
         }
         {
             // Groups by year-end holding: n, and the year's care by payer component of the people in it.
-            const GROUPS: [&str; 10] = ["all", "medicare", "medicare_dual", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "uninsured", "ma"];
-            let mut g = [(0u64, [0i64; 7]); 10];
-            let mut gn = [[0u64; 6]; 10];
+            const GROUPS: [&str; 13] = ["all", "medicare", "medicare_dual", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "uninsured", "ma", "medicare_u65", "medicaid_disabled", "disabled"];
+            let mut g = [(0u64, [0i64; 7]); 13];
+            let mut gn = [[0u64; 6]; 13];
             let mut pop_age = [0u64; 6];
             for p in people.alive_ids() {
                 let (mut m, mut a, mut ma) = (false, false, false);
@@ -330,6 +353,16 @@ impl YearAcc {
                 }
                 if ma {
                     add(9);
+                }
+                let limited = people.flags[p.idx()].contains(hs_core::people::PersonFlags::WORK_LIMITED);
+                if m && age < 65 {
+                    add(10);
+                }
+                if a && limited {
+                    add(11);
+                }
+                if limited {
+                    add(12);
                 }
             }
             for (ab, v) in pop_age.iter().enumerate() {

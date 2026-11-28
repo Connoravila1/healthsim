@@ -42,6 +42,10 @@ fn main() {
     let pop = y.population as f64;
     let tot = y.spending_total.dollars();
     println!("year {} population {} spending/capita ${:.0}", y.year, y.population, tot / pop);
+    println!(
+        "disability: prevalence 0-17 {:.4}, 18-64 {:.4}, all {:.4}; SSI recipients {:.4} of population; Medicare under 65 {:.4} of population; Medicare {:.4}, Medicaid {:.4} of population",
+        x("dis.prevalence_0_17"), x("dis.prevalence_18_64"), x("dis.share_all"), x("ssi.recipients_share"), x("cov.medicare_under65"), x("cov.medicare"), x("cov.medicaid")
+    );
     let head = DEC_COMPS.iter().map(|c| format!("{c:>9}")).collect::<String>();
     println!("\nper capita by age band ($/person/year)\n{:8} {:>7} {:>8}{head}", "age", "pop", "total");
     for a in DEC_AGE_NAMES {
@@ -50,7 +54,7 @@ fn main() {
         println!("{a:8} {p:7.0} {:8.0}{}", row.iter().sum::<f64>(), row.iter().map(|v| format!("{v:9.0}")).collect::<String>());
     }
     println!("\nper enrollee (all care of people holding the program at year end, $/person/year)\n{:16} {:>7} {:>8}{head}", "group", "n", "total");
-    for g in ["all", "medicare", "medicare_dual", "ma", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "uninsured"] {
+    for g in ["all", "medicare", "medicare_dual", "ma", "medicare_u65", "medicaid", "medicaid_dual", "medicaid_0_18", "medicaid_19_64", "medicaid_65plus", "medicaid_disabled", "disabled", "uninsured"] {
         let p = x(&format!("enr.{g}.n")).max(1.0);
         let row: Vec<f64> = DEC_COMPS.iter().map(|c| x(&format!("enr.{g}.{c}")) / p).collect();
         println!("{g:16} {p:7.0} {:8.0}{}", row.iter().sum::<f64>(), row.iter().map(|v| format!("{v:9.0}")).collect::<String>());

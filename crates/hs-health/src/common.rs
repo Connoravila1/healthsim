@@ -255,6 +255,16 @@ pub mod code {
     pub const GENERAL_SPECIALTY_RX: ConditionCode = ConditionCode(137);
     /// Acute generic prescription not tied to a modelled condition.
     pub const GENERAL_RX: ConditionCode = ConditionCode(138);
+    /// Recurring care of a person in the work-limiting disability state.
+    pub const DISABILITY_CARE: ConditionCode = ConditionCode(139);
+    /// Dental care, preventive tier (the codes 140 to 142 are reserved in `hs_core::care`).
+    pub const DENTAL_PREVENTIVE: ConditionCode = ConditionCode::DENTAL_PREVENTIVE;
+    /// Skilled nursing stay after a hospital stay.
+    pub const SNF_STAY: ConditionCode = ConditionCode(143);
+    /// Home health: a course after a hospital stay or continual visits.
+    pub const HOME_HEALTH_COURSE: ConditionCode = ConditionCode(144);
+    /// Hospice care of a dying person.
+    pub const HOSPICE_CARE: ConditionCode = ConditionCode(145);
     pub const PREVENTION_BASE: u16 = 200;
 }
 
@@ -285,6 +295,10 @@ pub mod salt {
     pub const AGING: u32 = 11;
     /// Undifferentiated care.
     pub const GENERAL: u32 = 13;
+    /// Recurring care of the work-limiting disability state.
+    pub const DISABILITY: u32 = 14;
+    /// Post-acute care, hospice and dental care.
+    pub const POST_ACUTE: u32 = 15;
     /// Pandemic infection.
     pub const PANDEMIC: u32 = 12;
     /// Outcome of the care for an acute episode (apply step).
@@ -372,6 +386,8 @@ pub struct Who {
     pub care_seeking: f32,
     /// Health literacy `0..=1`.
     pub literacy: f32,
+    /// In the work-limiting disability state (`PersonFlags::WORK_LIMITED`).
+    pub limited: bool,
 }
 
 /// The month and the seeds: everything needed to derive a random stream.

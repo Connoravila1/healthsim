@@ -83,6 +83,12 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("community_hospitals", "real facilities represented by the active community, academic and critical-access hospitals (Delivery::represented)"),
     ("esi_enrollment_index_2019 / medicaid_chip_enrollment_index_2019", "enrolled people in the year over the same count in 2019 (same run)"),
     ("nhe_growth_private_insurance / out_of_pocket / medicare / medicaid", "growth of that payer's spending from the previous year"),
+    ("service_per_capita_usd_<group>", "spending on the service lines of an NHE category per person, dollars (groups: hospital, physician_clinical, prescription_drugs, dental, home_health, nursing_care; billed spending of delivered care, all payers)"),
+    ("disability_prevalence_18_64", "share of people aged 18-64 in the work-limiting disability state at year end"),
+    ("medicare_under65_share", "share of all people under 65 who hold Medicare at year end (divided by the whole population, as the KFF count of beneficiaries under 65 is by the national population)"),
+    ("ssi_recipients_share", "share of all people receiving SSI in the last month of the year (all ages)"),
+    ("medicaid_disabled_share", "people in the disability state who hold Medicaid at year end, over the whole population"),
+    ("medicaid_disabled_spend_per_enrollee_usd", "Medicaid payments over the year for the care of people in the disability state who hold Medicaid at year end, per such person, dollars (care of the year, not capitation)"),
 ];
 
 /// Metrics the model cannot produce at all, with the reason (reported separately from "not computed").
@@ -166,6 +172,25 @@ fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y
     // NHE basis: billed spending plus insurer administration; the model has no investment or public health.
     let nhe = ym.spending_total.dollars() + ym.admin_costs.insurer_admin.dollars();
     let direct = |k: &str| e(k);
+    if let Some(group) = name.strip_prefix("service_per_capita_usd_") {
+        use hs_core::care::ServiceLine as S;
+        let lines: &[S] = match group {
+            "hospital" => &[S::InpatientMedical, S::InpatientSurgical, S::Maternity, S::Neonatal, S::Emergency, S::OutpatientSurgery],
+            "physician_clinical" => &[S::PrimaryCare, S::UrgentCare, S::SpecialistVisit, S::Imaging, S::Lab, S::OncologyChemo, S::OncologyRadiation, S::MentalHealth, S::SubstanceUse, S::Rehab, S::Telehealth],
+            "prescription_drugs" => &[S::PharmacyGeneric, S::PharmacyBrand, S::PharmacySpecialty],
+            "dental" => &[S::Dental],
+            "home_health" => &[S::HomeHealth],
+            "nursing_care" => &[S::SkilledNursing, S::LongTermCare],
+            _ => return None,
+        };
+        let mut sum = 0.0;
+        for l in lines {
+            for c in ["oop", "private", "medicare", "medicaid", "other_public", "charity", "uncompensated"] {
+                sum += e(&format!("dec.svc.{}.{c}", l.slug()))?;
+            }
+        }
+        return Some(sum / ym.population.max(1) as f64);
+    }
     if let Some(band) = name.strip_prefix("death_rate_per_100k_age_") {
         return e(&format!("deaths.rate_{band}"));
     }
@@ -215,6 +240,11 @@ fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y
         "infant_mortality_per_1000_births" => direct("deaths.infant_per_1000_births"),
         "medical_debt_collections_prevalence" => direct("debt.medical_prevalence"),
         "community_hospitals" => direct("hospitals.community_scaled"),
+        "disability_prevalence_18_64" => direct("dis.prevalence_18_64"),
+        "medicare_under65_share" => direct("cov.medicare_under65"),
+        "ssi_recipients_share" => direct("ssi.recipients_share"),
+        "medicaid_disabled_share" => Some(e("enr.medicaid_disabled.n")? / ym.population.max(1) as f64),
+        "medicaid_disabled_spend_per_enrollee_usd" => Some(e("enr.medicaid_disabled.medicaid")? / e("enr.medicaid_disabled.n")?.max(1.0)),
         "esi_enrollment_index_2019" | "medicaid_chip_enrollment_index_2019" => {
             let k = if name.starts_with("esi") { "cov.employer" } else { "cov.medicaid" };
             let base = r.years.get(y2019?)?;

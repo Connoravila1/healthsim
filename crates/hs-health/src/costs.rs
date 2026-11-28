@@ -18,6 +18,8 @@ pub struct CostParams {
     pub ltc: [f32; 3],
     /// Annual expected cost of acute events as a multiple of `healthy` per unit frailty.
     pub frailty_mult: f32,
+    /// Annual cost (USD) of the recurring care of the work-limiting disability state.
+    pub disability: f32,
 }
 
 impl CostParams {
@@ -28,6 +30,7 @@ impl CostParams {
             pregnancy: ld.f("health.costs.pregnancy_usd"),
             ltc: std::array::from_fn(|i| ld.f(&format!("health.costs.long_term_care_usd.l{}", i + 1))),
             frailty_mult: ld.f("health.costs.frailty_multiplier"),
+            disability: ld.f("health.costs.disability_state_usd"),
         }
     }
 }
@@ -54,6 +57,9 @@ impl Params {
         }
         if ph.ltc_level > 0 {
             c += self.costs.ltc[ph.ltc_level as usize - 1];
+        }
+        if who.limited {
+            c += self.costs.disability / (1.0 + self.disability.overlap * ph.serious_burden() as f32);
         }
         c
     }

@@ -348,7 +348,7 @@ mod tests {
     use hs_core::ids::PersonId;
 
     fn who(age: u32, female: bool) -> Who {
-        Who { id: PersonId(0), idx: 0, age_m: age * 12, age, female, care_seeking: 0.5, literacy: 0.5 }
+        Who { id: PersonId(0), idx: 0, age_m: age * 12, age, female, care_seeking: 0.5, literacy: 0.5, limited: false }
     }
 
     #[test]

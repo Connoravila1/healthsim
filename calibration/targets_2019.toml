@@ -892,3 +892,124 @@ high = 0.037
 abs_tolerance = 0.0005
 source = "BLS Current Population Survey series LNS14000000 (via FRED UNRATE), mean of the twelve 2019 monthly values = 3.675%; BLS release gives 3.7%"
 note = "Exogenous input in historical macro mode, so this checks the macro path, not the model."
+
+[[target]]
+id = "disability_prevalence_18_64_2019"
+metric = "derived:disability_prevalence_18_64"
+year = 2019
+value = 0.057
+low = 0.045
+high = 0.07
+tolerance = 0.2
+source = "SSA Annual Statistical Supplement 2020, tables 5.A1 and 7.A1: about 8.2 million disabled-worker beneficiaries (December 2019) plus about 3 million adult SSI recipients who do not also receive SSDI, over about 197 million residents aged 18-64 (Census 2019 estimates)"
+note = "UNVERIFIED: counts from memory of the SSA tables, not re-read for this target. The model's state is SSA-level disability (unable to do substantial gainful work), not the ACS 'any disability' (about 10 percent of 18-64)."
+
+[[target]]
+id = "medicare_under65_share_2019"
+metric = "derived:medicare_under65_share"
+year = 2019
+value = 0.0262
+low = 0.0235
+high = 0.029
+tolerance = 0.1
+source = "KFF, 'A Snapshot of Sources of Coverage Among Medicare Beneficiaries' and CMS Medicare Enrollment Dashboard: about 8.6 million Medicare beneficiaries under 65 (disabled workers after the 24-month wait, and end-stage renal disease) in 2019, over a US population of 328.2 million"
+note = "UNVERIFIED: 8.5 to 8.6 million from memory of the KFF and CMS counts. Share of the whole population, as the sim reports it."
+
+[[target]]
+id = "ssi_recipients_share_2019"
+metric = "derived:ssi_recipients_share"
+year = 2019
+value = 0.0248
+low = 0.022
+high = 0.027
+tolerance = 0.1
+source = "SSA, SSI Annual Statistical Report 2019: 8.1 million recipients in December 2019 (about 1 million children, 5 million adults aged 18-64, 2.4 million aged 65 and over), over 328.2 million residents"
+note = "UNVERIFIED: counts from memory of the SSA report. All ages, recipients in the last month of the year."
+
+[[target]]
+id = "medicaid_disabled_share_2019"
+metric = "derived:medicaid_disabled_share"
+year = 2019
+value = 0.0305
+low = 0.027
+high = 0.034
+tolerance = 0.15
+source = "MACPAC MACStats (December 2020), Medicaid enrollment by eligibility group, FY 2019: about 10 million enrollees eligible on the basis of disability (a quarter of them also Medicare dual eligibles), over 328.2 million residents"
+note = "UNVERIFIED: about 10 million from memory of MACPAC's exhibit. The sim counts people in the disability state under 65 who hold Medicaid; the federal group also includes some adults over 65 classed as disabled."
+
+[[target]]
+id = "medicaid_disabled_spend_per_enrollee_2019"
+metric = "derived:medicaid_disabled_spend_per_enrollee_usd"
+year = 2019
+value = 20000
+low = 15000
+high = 26000
+tolerance = 0.3
+source = "KFF State Health Facts, Medicaid spending per enrollee by enrollment group, FY 2019 (disabled about $20,000 on a full-year-equivalent basis, including long-term services and supports); MACPAC MACStats"
+note = "UNVERIFIED: about $20,000 from memory (the task brief gives the same figure). The sim figure is Medicaid's payments for the care of the year over the enrollees at year end, and so leaves out spending that the model does not have (home- and community-based waivers and residential care beyond the home health and long-term care lines)."
+
+[[target]]
+id = "hospital_per_capita_2019"
+metric = "derived:service_per_capita_usd_hospital"
+year = 2019
+value = 3623
+low = 3300
+high = 3900
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Hospital Care $1,189.3B over 328.2 million residents"
+note = "The sim group is inpatient, surgery, emergency, maternity and neonatal lines; hospital-based outpatient imaging, lab, clinics and drugs fall under other groups here, so the match is approximate."
+
+[[target]]
+id = "physician_clinical_per_capita_2019"
+metric = "derived:service_per_capita_usd_physician_clinical"
+year = 2019
+value = 2382
+low = 2100
+high = 2700
+tolerance = 0.15
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Physician and Clinical Services $781.7B over 328.2 million residents"
+note = "The sim group adds the outpatient lines of the sim (primary care, specialist, imaging, lab, oncology drugs and radiation, mental health, rehabilitation); NHE places some of these under other professional services and hospital outpatient care."
+
+[[target]]
+id = "prescription_drugs_per_capita_2019"
+metric = "derived:service_per_capita_usd_prescription_drugs"
+year = 2019
+value = 1017
+low = 900
+high = 1130
+tolerance = 0.15
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Retail Prescription Drugs, about $333.8B over 328.2 million residents"
+note = "UNVERIFIED: the dollar value is the retail prescription drug line read in an earlier session; check it against Table 02 before relying on this target."
+
+[[target]]
+id = "dental_per_capita_2019"
+metric = "derived:service_per_capita_usd_dental"
+year = 2019
+value = 440
+low = 400
+high = 480
+tolerance = 0.1
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Dental Services $144.5B over 328.2 million residents"
+note = ""
+
+[[target]]
+id = "home_health_per_capita_2019"
+metric = "derived:service_per_capita_usd_home_health"
+year = 2019
+value = 347
+low = 300
+high = 390
+tolerance = 0.15
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Home Health Care $113.9B over 328.2 million residents"
+note = "Durable medical equipment ($60.0B) is folded into home health in the sim and is not in this target."
+
+[[target]]
+id = "nursing_care_per_capita_2019"
+metric = "derived:service_per_capita_usd_nursing_care"
+year = 2019
+value = 526
+low = 450
+high = 590
+tolerance = 0.15
+source = "CMS Office of the Actuary, National Health Expenditure Accounts historical tables (nhe-tables.zip, CY1960-2024 release of Dec 2025), Table 02, 2019, Nursing Care Facilities and Continuing Care Retirement Communities $172.6B over 328.2 million residents"
+note = "The sim group is skilled nursing plus long-term care. Hospice is inside neither NHE category and is not a target."

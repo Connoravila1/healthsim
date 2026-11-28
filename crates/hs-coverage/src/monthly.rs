@@ -622,6 +622,7 @@ impl Coverage {
         self.pending_employer_cost = Money::ZERO;
         ctx.sink.add_money(keys::ADMIN_INSURER, self.gov.admin_month + self.private_admin_month);
         self.private_admin_month = Money::ZERO;
+        ctx.sink.add("coverage.ssi_outlays", self.gov.ssi_month.dollars());
         ctx.sink.add_money(keys::GOVERNMENT_SPEND, self.gov.claims_month + self.gov.admin_month + self.gov.subsidy_month + self.gov.deposit_month);
         ctx.sink.set_gauge(keys::PRODUCTS, self.products.iter().filter(|p| p.active && p.segment != Segment::Public).count() as f64);
         self.refresh_counts(people, now);

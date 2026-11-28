@@ -49,7 +49,7 @@
 //!   reach adulthood at 18 (education drawn then, tilted by the head's education).
 //! * Medical debt is untouched here (the delivery and coverage crates own it).
 
-use crate::config::PopParams;
+use crate::config::{PopParams, dis_band};
 use crate::employers::{BAND_MIN, fill_employer, refresh_scaled};
 use crate::finance::refresh_all_marginal_rates;
 use crate::occupation;
@@ -62,7 +62,7 @@ use hs_core::employer::{Employer, Industry, Sector, WorkforceStats};
 use hs_core::ids::{EmployerId, PersonId, RegionId};
 use hs_core::metrics::LifeEventKind;
 use hs_core::params::ParamSet;
-use hs_core::people::{EmploymentStatus, People, Sex};
+use hs_core::people::{EmploymentStatus, People, PersonFlags, Sex};
 use hs_core::rng::{StreamKind, hash_combine, sample};
 use hs_core::units::{Money, Month};
 
@@ -135,6 +135,10 @@ pub struct MonthStats {
     pub health_exits: u32,
     /// Returns to the labour force after a health exit.
     pub health_returns: u32,
+    /// People entering the work-limiting disability state (from unmodelled causes or by a health exit from work).
+    pub disability_onsets: u32,
+    /// People leaving the work-limiting disability state under 65 (recovery).
+    pub disability_exits: u32,
     /// Young people entering adulthood.
     pub new_adults: u32,
     /// Partnerships formed.
@@ -157,7 +161,7 @@ pub struct MonthStats {
     pub unemployment_rate: f64,
 }
 
-const DRAWS: usize = 20;
+const DRAWS: usize = 22;
 const SALT_PERSON: u32 = 1;
 const SALT_FIRM: u32 = 2;
 const SALT_BIRTHS: u32 = 3;
@@ -180,6 +184,9 @@ pub struct LifeCourse {
     unemp_months: Vec<u16>,
     health_exit: Vec<u32>,
     transient_income: Vec<Money>,
+    /// How a person entered the disability state: 0 not in it, 1 unmodelled cause (stays until the exit hazard
+    /// fires), 2 health-driven exit from work (follows the health crate's work capacity).
+    dis_origin: Vec<u8>,
     // ---- per-employer side columns
     target: Vec<f32>,
     active: Vec<bool>,
@@ -231,6 +238,18 @@ impl LifeCourse {
                 usual_hours.push(cfg.labor.ft_hours.0 as u8);
             }
         }
+        // People who start in the disability state out of the labour force draw their disability income as transient
+        // income, so leaving the state takes it away again.
+        let transient_income: Vec<Money> = (0..n)
+            .map(|i| {
+                let limited = p.flags[i].contains(hs_core::people::PersonFlags::WORK_LIMITED);
+                if limited && p.employment[i] == EmploymentStatus::NotInLaborForce && p.age_years(PersonId(i as u32), Month::ZERO) >= 25 {
+                    p.income[i].non_negative()
+                } else {
+                    Money::ZERO
+                }
+            })
+            .collect();
         let avg_quit: f64 = cfg.labor.industries.iter().map(|i| i.emp_share * i.quit_rate).sum::<f64>().max(1e-9);
         let ind_quit_rel = cfg.labor.industries.iter().map(|i| i.quit_rate / avg_quit).collect();
         let ne = synth.employers.len();
@@ -251,7 +270,8 @@ impl LifeCourse {
             usual_hours,
             unemp_months: vec![0; n],
             health_exit: vec![0; n],
-            transient_income: vec![Money::ZERO; n],
+            transient_income,
+            dis_origin: (0..n).map(|i| p.flags[i].contains(PersonFlags::WORK_LIMITED) as u8).collect(),
             target,
             active,
             generation: vec![0; ne],
@@ -344,6 +364,7 @@ impl LifeCourse {
             self.unemp_months.resize(n, 0);
             self.health_exit.resize(n, 0);
             self.transient_income.resize(n, Money::ZERO);
+            self.dis_origin.resize(n, 0);
         }
     }
 
@@ -488,6 +509,8 @@ impl LifeCourse {
         ctx.sink.add("life.hires", s.hires as f64);
         ctx.sink.add("life.retirements", s.retirements as f64);
         ctx.sink.add("life.health_exits", s.health_exits as f64);
+        ctx.sink.add("life.disability_onsets", s.disability_onsets as f64);
+        ctx.sink.add("life.disability_exits", s.disability_exits as f64);
         ctx.sink.add("life.partnerships", s.partnerships as f64);
         ctx.sink.add("life.divorces", s.divorces as f64);
         ctx.sink.add("life.firm_deaths", s.firm_deaths as f64);
@@ -710,6 +733,59 @@ impl LifeCourse {
             }
             let mut new_wage = old_wage;
 
+            // ---- work-limiting disability state: unmodelled onset, recovery, and the end of the state at 65
+            let dp = &cfg.life.disability;
+            let mut force_exit = false;
+            if age >= 65 {
+                if people.flags[i].contains(PersonFlags::WORK_LIMITED) {
+                    // Disability benefits convert to retirement benefits; Medicare comes by age from here on.
+                    people.flags[i].remove(PersonFlags::WORK_LIMITED);
+                    self.dis_origin[i] = 0;
+                    if people.employment[i] == EmploymentStatus::NotInLaborForce {
+                        other = (other - self.transient_income[i]).non_negative();
+                        self.transient_income[i] = Money::ZERO;
+                        self.health_exit[i] = 0;
+                        people.employment[i] = EmploymentStatus::Retired;
+                        other += self.retirement_income(age, self.education[i], [u[16], u[17], u[18], u[19]]);
+                    }
+                }
+            } else if !people.flags[i].contains(PersonFlags::WORK_LIMITED) {
+                if u[20] < annual_hazard(dp.onset[dis_band(age)]) {
+                    people.flags[i].insert(PersonFlags::WORK_LIMITED);
+                    self.dis_origin[i] = 1;
+                    self.stats.disability_onsets += 1;
+                    ctx.sink.life_event(pid, now, LifeEventKind::Other, "disability begins", None);
+                    match people.employment[i] {
+                        EmploymentStatus::Employed { .. } => force_exit = true,
+                        EmploymentStatus::Unemployed | EmploymentStatus::NotInLaborForce => {
+                            if age >= 18 {
+                                people.employment[i] = EmploymentStatus::NotInLaborForce;
+                                if self.health_exit[i] == 0 {
+                                    self.health_exit[i] = now.0 + 1;
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            } else if self.dis_origin[i] == 1 && u[21] < annual_hazard(dp.exit[dis_band(age)]) && (work_capacity(pid) as f64) >= l.capacity.2 {
+                people.flags[i].remove(PersonFlags::WORK_LIMITED);
+                self.dis_origin[i] = 0;
+                self.stats.disability_exits += 1;
+                ctx.sink.life_event(pid, now, LifeEventKind::Other, "disability ends", None);
+                if self.health_exit[i] == 0 {
+                    // Started in the state, or was never counted as a health exit: the disability income stops.
+                    other = (other - self.transient_income[i]).non_negative();
+                    self.transient_income[i] = Money::ZERO;
+                    if people.employment[i] == EmploymentStatus::NotInLaborForce && age >= 18 && age < 62 {
+                        people.employment[i] = EmploymentStatus::Unemployed;
+                        self.unemp_months[i] = 0;
+                    }
+                }
+            }
+            // Capacity of a person whose limitation has a cause the health crate does not model.
+            let cap_limit = if self.dis_origin[i] == 1 && people.flags[i].contains(PersonFlags::WORK_LIMITED) { dp.work_cap } else { 1.0 };
+
             match people.employment[i] {
                 EmploymentStatus::Child => {
                     if age_m == 18 * 12 {
@@ -724,7 +800,9 @@ impl LifeCourse {
                             self.education[i] = weighted_u(u[14], &w) as u8;
                         }
                         let stu = (cfg.labor.student_share[0] / (1.0 - lfpr).max(1e-9)).min(1.0);
-                        people.employment[i] = if u[0] < lfpr {
+                        people.employment[i] = if people.flags[i].contains(PersonFlags::WORK_LIMITED) {
+                            EmploymentStatus::NotInLaborForce
+                        } else if u[0] < lfpr {
                             self.unemp_months[i] = 0;
                             EmploymentStatus::Unemployed
                         } else if u[1] < stu {
@@ -741,7 +819,7 @@ impl LifeCourse {
                 EmploymentStatus::Student => {
                     let k = if age < 22 { 0 } else if age < 25 { 1 } else { 2 };
                     if u[0] < l.student_exit[k] {
-                        people.employment[i] = if u[1] < lfpr.max(0.05) {
+                        people.employment[i] = if u[1] < lfpr.max(0.05) && !people.flags[i].contains(PersonFlags::WORK_LIMITED) {
                             self.unemp_months[i] = 0;
                             self.stats.labor_entries += 1;
                             EmploymentStatus::Unemployed
@@ -769,14 +847,14 @@ impl LifeCourse {
                     self.full_wage[i] = full;
                     let usual = self.usual_hours[i].max(1);
                     // Health.
-                    let cap = work_capacity(pid) as f64;
+                    let cap = (work_capacity(pid) as f64).min(cap_limit);
                     let (cut, exit_c, ret_c) = (l.capacity.0, l.capacity.1, l.capacity.2);
                     let mut hours = usual;
                     if cap < cut {
                         hours = ((usual as f64 * cap / cut).round() as u8).max(10).min(usual);
                     }
                     let mut left: Option<ChangeKind> = None;
-                    if cap < exit_c && u[15] < l.capacity_monthly.0 * (1.0 - cap / exit_c).clamp(0.0, 1.0).max(0.2) {
+                    if force_exit || (cap < exit_c && u[15] < l.capacity_monthly.0 * (1.0 - cap / exit_c).clamp(0.0, 1.0).max(0.2)) {
                         left = Some(ChangeKind::HealthExit);
                     }
                     let _ = ret_c;
@@ -871,6 +949,13 @@ impl LifeCourse {
                                     people.employment[i] = EmploymentStatus::NotInLaborForce;
                                     self.health_exit[i] = now.0 + 1;
                                     self.stats.health_exits += 1;
+                                    // Leaving work because of health puts the person in the disability state; it follows the
+                                    // health crate's capacity unless an unmodelled limitation is already there.
+                                    if (18..65).contains(&age) && !people.flags[i].contains(PersonFlags::WORK_LIMITED) {
+                                        people.flags[i].insert(PersonFlags::WORK_LIMITED);
+                                        self.dis_origin[i] = 2;
+                                        self.stats.disability_onsets += 1;
+                                    }
                                 }
                                 ChangeKind::LeftLaborForce => {
                                     people.employment[i] = EmploymentStatus::NotInLaborForce;
@@ -946,8 +1031,13 @@ impl LifeCourse {
                             self.transient_income[i] = Money::from_dollars(b);
                             other += self.transient_income[i];
                         }
-                        let cap = work_capacity(pid) as f64;
+                        let cap = (work_capacity(pid) as f64).min(cap_limit);
                         if cap >= l.capacity.2 && u[1] < l.capacity_monthly.1 {
+                            if self.dis_origin[i] == 2 {
+                                people.flags[i].remove(PersonFlags::WORK_LIMITED);
+                                self.dis_origin[i] = 0;
+                                self.stats.disability_exits += 1;
+                            }
                             self.health_exit[i] = 0;
                             self.unemp_months[i] = 0;
                             other = (other - self.transient_income[i]).non_negative();
@@ -955,10 +1045,10 @@ impl LifeCourse {
                             people.employment[i] = EmploymentStatus::Unemployed;
                             self.stats.health_returns += 1;
                         }
-                    } else if age >= 62 && u[9] < annual_hazard(l.retire_annual_for(age)) {
+                    } else if age >= 62 && !people.flags[i].contains(PersonFlags::WORK_LIMITED) && u[9] < annual_hazard(l.retire_annual_for(age)) {
                         people.employment[i] = EmploymentStatus::Retired;
                         other += self.retirement_income(age, self.education[i], [u[16], u[17], u[18], u[19]]);
-                    } else if (16..62).contains(&age) {
+                    } else if (16..62).contains(&age) && !people.flags[i].contains(PersonFlags::WORK_LIMITED) {
                         let out = if age < 25 { l.emp_to_nilf[0] } else if age < 55 { l.emp_to_nilf[1] } else { l.emp_to_nilf[2] };
                         let out = out * if sex == Sex::Female { l.emp_to_nilf_female } else { 1.0 };
                         // Balance: inflow = outflow x lfpr / (1 - lfpr) keeps participation near the synthesised rates.

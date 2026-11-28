@@ -187,7 +187,7 @@ fn standing_holder(d: &Delivery, need: &CareNeed) -> Option<hs_core::ids::Enterp
 
 /// Lines where a patient holds a place continuously once admitted.
 pub(crate) fn is_standing_service(s: ServiceLine) -> bool {
-    matches!(s, ServiceLine::Dialysis | ServiceLine::LongTermCare | ServiceLine::OncologyChemo | ServiceLine::OncologyRadiation)
+    matches!(s, ServiceLine::Dialysis | ServiceLine::LongTermCare | ServiceLine::Hospice | ServiceLine::OncologyChemo | ServiceLine::OncologyRadiation)
 }
 
 /// The straightforward construction (every candidate built in full, then ranked and cut): the reference the

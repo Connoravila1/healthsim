@@ -115,6 +115,38 @@ pub struct Policy {
     pub consumer: ConsumerProtection,
     /// What catches people the market does not.
     pub safety_net: SafetyNet,
+    /// Which benefits the public programs cover beyond the core medical ones (dental, custodial care).
+    pub benefits: BenefitRules,
+}
+
+/// Public coverage of the benefits the programs differ on. Skilled nursing, home health and hospice follow the
+/// programs' own rules (Medicare Part A and B, Medicaid) and need no switch here.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct BenefitRules {
+    /// Medicare pays for dental care (traditional Medicare does not).
+    pub medicare_dental: bool,
+    /// Medicaid covers adult dental care (preventive and basic tiers); children's dental is always covered.
+    pub medicaid_adult_dental: bool,
+    /// The universal public plan (single payer, universal basic or catastrophic cover) covers dental care.
+    pub universal_dental: bool,
+    /// The universal public plan covers long-term custodial care.
+    pub universal_long_term_care: bool,
+}
+
+impl Default for BenefitRules {
+    /// The US as it is: Medicare has no dental benefit, most state Medicaid programs cover some adult dental care,
+    /// and the proposals for universal coverage are not in force.
+    fn default() -> Self {
+        BenefitRules { medicare_dental: false, medicaid_adult_dental: true, universal_dental: false, universal_long_term_care: false }
+    }
+}
+
+impl BenefitRules {
+    /// A universal plan that covers everything, including dental and long-term care (the usual single-payer proposal).
+    pub fn comprehensive() -> BenefitRules {
+        BenefitRules { medicare_dental: true, medicaid_adult_dental: true, universal_dental: true, universal_long_term_care: true }
+    }
 }
 
 
@@ -604,6 +636,7 @@ impl Policy {
             },
             consumer: ConsumerProtection { fraud_enforcement: 0.5, advisor_fees: AdvisorFeeRules::Disclosed },
             safety_net: SafetyNet::CharityOnly,
+            benefits: BenefitRules { medicaid_adult_dental: false, ..BenefitRules::default() },
         }
     }
 
@@ -615,6 +648,7 @@ impl Policy {
         p.prices.all_payer_rate_setting = RateSetting::MedicareMultiple { multiple: 1.0 };
         p.prices.single_price_all_payers = true;
         p.safety_net = SafetyNet::None;
+        p.benefits = BenefitRules::comprehensive();
         p.employer.mandate = None;
         p.employer.cobra = None;
         p
@@ -1015,5 +1049,19 @@ emtala = false
             Err(Error::Invalid(v)) => assert_eq!(v.len(), 3, "{v:?}"),
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn benefit_defaults_state_the_current_us_and_the_comprehensive_proposals() {
+        let us = Policy::default().benefits;
+        assert!(!us.medicare_dental && us.medicaid_adult_dental && !us.universal_dental && !us.universal_long_term_care);
+        assert_eq!(Policy::single_payer().benefits, BenefitRules::comprehensive());
+        assert!(!Policy::free_market().benefits.medicaid_adult_dental, "no public programs, no Medicaid dental");
+        // A scenario file that leaves the table out gets the defaults; an unknown key is an error.
+        let none: Policy = toml::from_str("").unwrap();
+        assert_eq!(none.benefits, us);
+        let set: Policy = toml::from_str("[benefits]\nmedicare_dental = true\n").unwrap();
+        assert!(set.benefits.medicare_dental && set.benefits.medicaid_adult_dental);
+        assert!(toml::from_str::<Policy>("[benefits]\nvision = true\n").is_err());
     }
 }

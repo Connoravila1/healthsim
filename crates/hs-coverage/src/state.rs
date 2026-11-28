@@ -93,6 +93,12 @@ pub struct PersonCols {
     pub disability_since: Vec<Option<Month>>,
     /// Month dialysis was first seen.
     pub esrd_since: Vec<Option<Month>>,
+    /// In the disability state since before the run began (the waiting periods are already served).
+    pub disability_long: Vec<bool>,
+    /// Receives SSI this month.
+    pub ssi: Vec<bool>,
+    /// Dental benefit paid so far in a plan year by a private dental benefit: `(year, dollars)`.
+    pub dental_paid: Vec<(u16, f32)>,
     /// No new credit before this month.
     pub credit_barred_until: Vec<Month>,
     /// Months the oldest medical debt has been outstanding.
@@ -145,7 +151,7 @@ impl PersonCols {
         }
         grow!(
             prev_employer, source, prem, csr, accum, status_acct, class_seen, joined_class, advisor, disability_since,
-            esrd_since, debt_age, uninsured_months, cf_year, cash_pending, time_pending, trigger_policy,
+            esrd_since, disability_long, ssi, dental_paid, debt_age, uninsured_months, cf_year, cash_pending, time_pending, trigger_policy,
             trigger_paid, claims_py, claims_py_year, in_debt_list, short_term_months, backstop_acct, indem_episode, addons, cons_used,
             ltc_last, ltc_liab, ltc_month, senior_decided
         );
@@ -373,6 +379,8 @@ pub struct Gov {
     pub deposit_month: Money,
     /// Fines collected this month (cents).
     pub fines_month: Money,
+    /// SSI cash paid this month (cents); a cash transfer, not health spending.
+    pub ssi_month: Money,
     /// Cumulative borrowing (cents).
     pub debt: Money,
     /// Spending this year (cents).

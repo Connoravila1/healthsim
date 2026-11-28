@@ -218,6 +218,13 @@ pub struct Stats {
 }
 
 impl Coverage {
+    /// Does the person receive SSI this month?
+    pub fn receives_ssi(&self, person: PersonId) -> bool {
+        self.pc.ssi.get(person.idx()).copied().unwrap_or(false)
+    }
+}
+
+impl Coverage {
     /// A coverage market with parameters resolved from `params` (re-resolved from `ctx.params` at start).
     pub fn new(params: &hs_core::params::ParamSet) -> Coverage {
         let p = CovParams::from_params(params);

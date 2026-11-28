@@ -29,16 +29,20 @@ macro_rules! per_service_keys {
             concat!($prefix, ".pharmacy_brand"),
             concat!($prefix, ".pharmacy_specialty"),
             concat!($prefix, ".telehealth"),
+            concat!($prefix, ".skilled_nursing"),
+            concat!($prefix, ".home_health"),
+            concat!($prefix, ".hospice"),
+            concat!($prefix, ".dental"),
         ]
     };
 }
 
 /// Gauge per service line: capacity-weighted mean expected wait in days.
-pub const WAIT_DAYS: [&str; 22] = per_service_keys!("gauge.delivery.wait_days");
+pub const WAIT_DAYS: [&str; 26] = per_service_keys!("gauge.delivery.wait_days");
 /// Gauge per service line: capacity-weighted trailing utilisation.
-pub const UTILIZATION: [&str; 22] = per_service_keys!("gauge.delivery.utilization");
+pub const UTILIZATION: [&str; 26] = per_service_keys!("gauge.delivery.utilization");
 /// Gauge per service line: mean Herfindahl-Hirschman index (0..10000) of local markets, shares by owner (system or provider).
-pub const HHI: [&str; 22] = per_service_keys!("gauge.delivery.hhi");
+pub const HHI: [&str; 26] = per_service_keys!("gauge.delivery.hhi");
 
 /// Counter: providers that entered.
 pub const ENTRIES: &str = "delivery.entries";
@@ -104,7 +108,7 @@ pub const WORKFORCE_WAGE: [&str; 5] = [
 pub const AI_SHARE: &str = "gauge.delivery.ai_share";
 
 /// Counter per service line: needs refused for lack of capacity.
-pub const REFUSED_BY_LINE: [&str; 22] = per_service_keys!("delivery.refused_no_capacity");
+pub const REFUSED_BY_LINE: [&str; 26] = per_service_keys!("delivery.refused_no_capacity");
 /// Counter: emergent needs diverted to another nearby provider because the first was overloaded.
 pub const DIVERSIONS: &str = "delivery.emergency_diversions";
 

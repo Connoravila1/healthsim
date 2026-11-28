@@ -88,6 +88,12 @@ advisor_fees = "disclosed"
 [policy.initial.safety_net]
 kind = "charity_only"
 
+[policy.initial.benefits]
+medicare_dental = false
+medicaid_adult_dental = true
+universal_dental = false
+universal_long_term_care = false
+
 [[policy.changes]]
 month = 96
 label = "switch to single payer"
@@ -119,6 +125,12 @@ multiple = 1.0
 
 [policy.changes.patch.safety_net]
 kind = "none"
+
+[policy.changes.patch.benefits]
+medicare_dental = true
+medicaid_adult_dental = true
+universal_dental = true
+universal_long_term_care = true
 
 [policy.changes.patch.tax]
 employer_exclusion = false

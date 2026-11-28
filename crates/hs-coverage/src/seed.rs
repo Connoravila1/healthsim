@@ -73,6 +73,13 @@ impl Coverage {
         self.register_enterprises(ents, now);
         self.ensure_ma_plans(ents, now);
         self.grow_tables(people);
+        // People who start in the disability state have served the SSDI and Medicare waiting periods.
+        for id in people.alive_ids() {
+            if people.flags[id.idx()].contains(hs_core::people::PersonFlags::WORK_LIMITED) && people.age_years(id, now) >= 18 {
+                self.pc.disability_long[id.idx()] = true;
+                self.pc.disability_since[id.idx()] = Some(now);
+            }
+        }
         self.checked_births = people.len();
         for id in people.alive_ids() {
             self.pc.prev_employer[id.idx()] = people.employer(id);

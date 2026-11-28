@@ -7,6 +7,8 @@ use crate::cancer::CancerParams;
 use crate::chronic::{ChronParams, SPECS};
 use crate::common::*;
 use crate::costs::CostParams;
+use crate::disability::DisabilityCare;
+use crate::postacute::PostAcute;
 use crate::curves::Loader;
 use crate::cvd::CvdParams;
 use crate::infect::InfectParams;
@@ -127,6 +129,10 @@ pub struct Params {
     pub aging: AgingParams,
     /// Undifferentiated care (emergency visits, work-ups, surgery, admissions).
     pub general_care: GeneralCare,
+    /// The work-limiting disability state's burden.
+    pub disability: DisabilityCare,
+    /// Post-acute care, hospice and dental care.
+    pub post_acute: PostAcute,
     /// Preventive care.
     pub prev: PrevParams,
     /// Cost proxies for risk scores.
@@ -158,6 +164,8 @@ impl Params {
             repro: ReproParams::load(ld),
             aging: AgingParams::load(ld),
             general_care: GeneralCare::load(ld),
+            disability: DisabilityCare::load(ld),
+            post_acute: PostAcute::load(ld),
             prev: PrevParams::load(ld),
             costs: CostParams::load(ld),
         }

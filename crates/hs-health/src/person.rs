@@ -40,7 +40,6 @@ impl Params {
 
     /// Combined disability weight (multiplicative combination of all sources).
     pub fn disability(&self, who: &Who, ph: &PersonHealth) -> f32 {
-        let _ = who;
         let mut keep = 1.0f32;
         for cp in &self.chron {
             let s = &ph.c[cp.spec().cond.idx()];
@@ -59,7 +58,9 @@ impl Params {
         if ph.acute_left > 0 {
             keep *= 1.0 - 0.3 * ph.acute_loss;
         }
-        (1.0 - keep).clamp(0.0, 1.0)
+        // The disability state is a floor on the burden, not an addition to the conditions that explain it.
+        let floor = 1.0 - self.disability_floor(who, 1.0);
+        ((1.0 - keep).max(floor)).clamp(0.0, 1.0)
     }
 
     /// Smoking and weight dynamics, and the decay of the prevention score.
@@ -147,6 +148,8 @@ impl Params {
         self.step_repro(&mut a);
         self.step_aging(&mut a);
         self.step_general(&mut a);
+        self.step_disability(&mut a);
+        self.step_post_acute(&mut a, total);
         self.step_prevention(&mut a);
         // Post-acute rehabilitation.
         if a.ph.rehab_due > 0 {

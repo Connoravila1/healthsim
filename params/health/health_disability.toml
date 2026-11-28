@@ -1,0 +1,147 @@
+# hs-health parameters: the work-limiting disability state's burden. See crates/hs-health/src/disability.rs.
+
+[[param]]
+key = "health.disability.disability_weight"
+value = 0.25
+low = 0.1
+high = 0.45
+unit = "disability weight floor of a person in the work-limiting disability state"
+source = "GBD 2019 disability weights for moderate to severe musculoskeletal, neurological and intellectual conditions range about 0.07 to 0.5; chosen to sit between moderate and severe"
+evidence = "assumption"
+note = "Combined with the modelled conditions' weight as a floor (the larger of the two), so it does not add to a condition that already explains the limitation."
+
+[[param]]
+key = "health.disability.overlap_per_serious_condition"
+value = 0.25
+low = 0.0
+high = 0.6
+unit = "reduction of recurring disability care per serious modelled condition (care is divided by 1 + this x conditions)"
+source = "none; guess to avoid double counting care that a modelled condition already raises"
+evidence = "assumption"
+
+[[param]]
+key = "health.disability.primary_care_visits_per_year"
+value = 5.0
+low = 2.0
+high = 9.0
+unit = "visits per person-year"
+source = "MEPS 2019, office-based visits of adults with activity or work limitations (about 9 physician-office visits against 4 for adults without), split by service line, rounded; verify before publication"
+evidence = "estimated"
+note = "Primary care plus specialist plus follow-up lab and imaging are meant to add to about 15 to 18 outpatient contacts a year with the care of the modelled conditions."
+
+[[param]]
+key = "health.disability.specialist_visits_per_year"
+value = 4.0
+low = 1.5
+high = 8.0
+unit = "visits per person-year"
+source = "MEPS 2019, office-based visits of adults with limitations, rounded; verify"
+evidence = "estimated"
+
+[[param]]
+key = "health.disability.lab_tests_per_year"
+value = 5.0
+low = 2.0
+high = 10.0
+unit = "tests per person-year"
+source = "none; guess from the follow-up of chronic conditions"
+evidence = "assumption"
+
+[[param]]
+key = "health.disability.imaging_per_year"
+value = 1.0
+low = 0.3
+high = 2.5
+unit = "studies per person-year"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.disability.rehab_courses_per_year"
+value = 1.0
+low = 0.2
+high = 3.0
+unit = "courses per person-year"
+source = "none; guess (physical and occupational therapy for musculoskeletal and neurological limitation)"
+evidence = "assumption"
+
+[[param]]
+key = "health.disability.rehab_units_per_course"
+value = 6.0
+low = 2.0
+high = 16.0
+unit = "units per course"
+source = "none; guess matching the units of back-pain rehabilitation in aging.rs"
+evidence = "assumption"
+
+[[param]]
+key = "health.disability.mental_health_visits_per_year"
+value = 3.0
+low = 0.5
+high = 8.0
+unit = "visits per person-year"
+source = "NSDUH and MEPS: about a third of adults with disability have a mental health condition; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.disability.generic_fill_monthly"
+value = 0.65
+low = 0.3
+high = 0.95
+unit = "probability of a generic fill in a month"
+source = "MEPS 2019 prescribed medicines per person with limitations (about 30 fills a year across all types); the generic share is about 80 percent of fills; scaled by the model's single-fill need"
+evidence = "estimated"
+
+[[param]]
+key = "health.disability.brand_fill_monthly"
+value = 0.2
+low = 0.05
+high = 0.5
+unit = "probability of a brand fill in a month"
+source = "MEPS 2019, brand share of fills about 10 percent; chosen so brand spending per disabled person matches Medicare Part D per-enrollee spending under 65 (about $4,000 a year); verify"
+evidence = "assumption"
+
+[[param]]
+key = "health.disability.specialty_fill_monthly"
+value = 0.03
+low = 0.005
+high = 0.08
+unit = "probability of a specialty-drug fill in a month"
+source = "Part D specialty tier use among beneficiaries under 65 (about 3 percent of enrollees, but 25 percent of drug spending); rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.disability.emergency_multiplier"
+value = 2.5
+low = 1.5
+high = 4.0
+unit = "multiple of the general emergency-visit rate"
+source = "NHAMCS 2019 and MEPS: adults with activity limitations make about 2 to 3 times as many emergency visits per capita; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.disability.admission_multiplier"
+value = 2.5
+low = 1.5
+high = 4.0
+unit = "multiple of the general medical admission rate"
+source = "HCUP and MEPS: inpatient stays per 1000 of adults with limitations about 2.5 times those without; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "health.disability.surgery_multiplier"
+value = 1.5
+low = 1.0
+high = 2.5
+unit = "multiple of the general inpatient and outpatient surgery rates"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "health.disability.workup_multiplier"
+value = 2.0
+low = 1.0
+high = 3.5
+unit = "multiple of the general symptom work-up rate"
+source = "none; guess"
+evidence = "assumption"

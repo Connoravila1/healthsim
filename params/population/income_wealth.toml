@@ -1071,3 +1071,21 @@ source = "Life-cycle consumption; SCF and HRS show retirees' median liquid balan
 evidence = "assumption"
 note = "Without it retirees would only accumulate, and median savings would outgrow wages over decades."
 
+
+[[param]]
+key = "population.income.disability_child_prevalence"
+value = 0.014
+low = 0.008
+high = 0.02
+unit = "share of children under 18 in the disability state at the start"
+source = "SSA Annual Statistical Supplement 2019 (about 1.0 million children under 18 receiving SSI) over about 73 million children"
+evidence = "measured"
+
+[[param]]
+key = "population.income.disability_ssi_only_nilf"
+value = 0.045
+low = 0.02
+high = 0.08
+unit = "probability that a non-participant aged 18-64 without SSDI is in the disability state at the start (SSI only or SSDI-ineligible)"
+source = "SSA Annual Statistical Supplement 2019: about 3 million adult SSI recipients who do not also receive SSDI, over about 40 million non-participants aged 18-64 (approximate)"
+evidence = "estimated"

@@ -62,6 +62,11 @@ Needed from the runner; everything below is computed from `YearMetrics` and `Gro
 
 | name | definition |
 |---|---|
+| `disability_prevalence_18_64` | Share of people aged 18-64 in the work-limiting disability state at year end (`dis.prevalence_18_64`). |
+| `medicare_under65_share` | People under 65 holding Medicare at year end over the whole population (`cov.medicare_under65`). |
+| `ssi_recipients_share` | People receiving SSI in the last month of the year, all ages, over the population (`ssi.recipients_share`). |
+| `medicaid_disabled_share`, `medicaid_disabled_spend_per_enrollee_usd` | People in the disability state who hold Medicaid at year end over the population; Medicaid's payments for their care of the year per such person. The sim has no waiver, residential or personal care beyond the home health and long-term care lines, so the spending is far below the MACPAC figure. |
+| `service_per_capita_usd_<group>` | Billed spending of delivered care on the service lines of an NHE category (`hospital`, `physician_clinical`, `prescription_drugs`, `dental`, `home_health`, `nursing_care`) per person, all payers. |
 | `nhe_per_capita_usd` | `(spending_total + admin_costs.total() + government public-health spending) / population` in dollars. If public health is not modelled, state so; targets mark it informational. |
 | `nhe_total_usd_bn`, `nhe_share_of_gdp`, `nhe_growth_rate` | Informational aggregates; the sim has no GDP in its output. |
 | `nhe_share_{private_insurance, medicare, medicaid, out_of_pocket, other}` | Share of NHE (includes investment, public health, administration). Informational. |

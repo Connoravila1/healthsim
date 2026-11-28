@@ -2419,3 +2419,435 @@ high = 1.0
 unit = "supply density per capita in the most rural region relative to the most urban"
 source = "HRSA Area Health Resource File and AAMC workforce data (rural to urban per-capita density of the relevant clinicians and facilities); rounded"
 evidence = "estimated"
+
+[[param]]
+key = "delivery.service.skilled_nursing.demand_per_1000_month"
+value = 45.0
+low = 15.0
+high = 48.0
+unit = "resource units per 1000 people per month"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.supply_per_1000_month"
+value = 60.0
+low = 20.0
+high = 64.0
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.rural_supply_ratio"
+value = 0.9
+low = 0.45
+high = 1.44
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.nonlabor_cost"
+value = 45
+low = 22.5
+high = 72.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.support_labor_cost"
+value = 75
+low = 37.5
+high = 120.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.capital_cost_month"
+value = 60
+low = 30.0
+high = 96.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.fte_phys"
+value = 0.1
+low = 0.05
+high = 0.16
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.fte_nurse"
+value = 22.0
+low = 11.0
+high = 35.2
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.base_wait_days"
+value = 3.0
+low = 1.5
+high = 4.8
+unit = "days of scheduling lead time at low load"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.medicare_to_cost"
+value = 0.85
+low = 0.425
+high = 1.36
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.skilled_nursing.claim_complexity"
+value = 1.0
+low = 0.5
+high = 1.6
+unit = "multiplier on provider billing overhead"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.demand_per_1000_month"
+value = 200
+low = 100.0
+high = 320.0
+unit = "resource units per 1000 people per month"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.supply_per_1000_month"
+value = 260
+low = 130.0
+high = 416.0
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.rural_supply_ratio"
+value = 0.7
+low = 0.35
+high = 1.12
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.nonlabor_cost"
+value = 15
+low = 7.5
+high = 24.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.support_labor_cost"
+value = 40
+low = 20.0
+high = 64.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.capital_cost_month"
+value = 5
+low = 2.5
+high = 8.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.fte_phys"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.fte_nurse"
+value = 8.0
+low = 4.0
+high = 12.8
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.base_wait_days"
+value = 3.0
+low = 1.5
+high = 4.8
+unit = "days of scheduling lead time at low load"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.medicare_to_cost"
+value = 0.8
+low = 0.4
+high = 1.28
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.home_health.claim_complexity"
+value = 1.0
+low = 0.5
+high = 1.6
+unit = "multiplier on provider billing overhead"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.demand_per_1000_month"
+value = 25
+low = 12.5
+high = 40.0
+unit = "resource units per 1000 people per month"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.supply_per_1000_month"
+value = 35
+low = 17.5
+high = 56.0
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.rural_supply_ratio"
+value = 0.8
+low = 0.4
+high = 1.28
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.nonlabor_cost"
+value = 40
+low = 20.0
+high = 64.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.support_labor_cost"
+value = 55
+low = 27.5
+high = 88.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.capital_cost_month"
+value = 10
+low = 5.0
+high = 16.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.fte_phys"
+value = 0.1
+low = 0.05
+high = 0.16
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.fte_nurse"
+value = 12.0
+low = 6.0
+high = 19.2
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.base_wait_days"
+value = 1.0
+low = 0.5
+high = 1.6
+unit = "days of scheduling lead time at low load"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.medicare_to_cost"
+value = 0.9
+low = 0.45
+high = 1.44
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.hospice.claim_complexity"
+value = 0.9
+low = 0.45
+high = 1.44
+unit = "multiplier on provider billing overhead"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.demand_per_1000_month"
+value = 180
+low = 90.0
+high = 288.0
+unit = "resource units per 1000 people per month"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.supply_per_1000_month"
+value = 230
+low = 115.0
+high = 368.0
+unit = "units of capacity per 1000 people per month at national average supply density"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.rural_supply_ratio"
+value = 0.7
+low = 0.35
+high = 1.12
+unit = "supply density per capita in the most rural region relative to the most urban"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.nonlabor_cost"
+value = 40
+low = 20.0
+high = 64.0
+unit = "USD per unit, marginal, non-labour (supplies, drugs, implants)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.support_labor_cost"
+value = 70
+low = 35.0
+high = 112.0
+unit = "USD per unit, non-clinician staff and overhead labour (indexed to wages)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.capital_cost_month"
+value = 20
+low = 10.0
+high = 32.0
+unit = "USD per unit of monthly capacity per month (depreciation, maintenance, occupancy)"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.fte_phys"
+value = 0.5
+low = 0.25
+high = 0.8
+unit = "physician FTE per 1000 units of monthly capacity"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.fte_nurse"
+value = 3.0
+low = 1.5
+high = 4.8
+unit = "nurse/allied/technician FTE per 1000 units of monthly capacity"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.np_substitutable"
+value = 0.0
+low = 0.0
+high = 0.1
+unit = "fraction of physician FTE a nurse practitioner or PA could provide under full independence"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.base_wait_days"
+value = 7.0
+low = 3.5
+high = 11.2
+unit = "days of scheduling lead time at low load"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.medicare_to_cost"
+value = 0.7
+low = 0.35
+high = 1.12
+unit = "ratio of the Medicare-type fee to average unit cost"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"
+
+[[param]]
+key = "delivery.service.dental.claim_complexity"
+value = 0.8
+low = 0.4
+high = 1.28
+unit = "multiplier on provider billing overhead"
+source = "none; set for the new line from CMS and ADA aggregates (NHE 2019 home health $113B, hospice about $23B, dental $143B, SNF about $60B) and unit costs of a care-day, a visit or a dental visit, rounded; verify before publication"
+evidence = "assumption"

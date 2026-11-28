@@ -504,7 +504,7 @@ fn initial_hazard_report() {
         let age_m = people.age_months(id, ctx.month).0;
         let age = age_m / 12;
         let b = bands.iter().rposition(|&a| a <= age).unwrap();
-        let who = hs_health::common::Who { id, idx: i, age_m, age, female: people.sex[i] == hs_core::people::Sex::Female, care_seeking: 0.5, literacy: 0.5 };
+        let who = hs_health::common::Who { id, idx: i, age_m, age, female: people.sex[i] == hs_core::people::Sex::Female, care_seeking: 0.5, literacy: 0.5, limited: false };
         let ph = hs.person_state(id).unwrap();
         let hz = hs.params().hazards(&who, ph);
         py[b] += 1.0;

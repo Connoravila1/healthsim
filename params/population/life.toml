@@ -844,3 +844,152 @@ unit = "log sd"
 source = "none; guess"
 evidence = "assumption"
 note = "Dispersion of the wage on re-employment around the displaced wage."
+
+[[param]]
+key = "population.disability.onset_annual.u18"
+value = 0.00096
+low = 0.00048
+high = 0.00264
+unit = "annual probability of entering the work-limiting disability state, causes not modelled by hs-health"
+source = "Fitted so that the steady-state share in the state matches SSA Annual Statistical Supplement 2019 (about 8.2 million disabled workers, 8.1 million SSI recipients of whom about 1 million are children) and ACS 2019 table B18120/S1811 (disability and employment); incidence by age follows SSA disabled-worker awards per insured worker, which rise from about 2 per 1000 at age 30 to about 10 per 1000 at 60-64"
+evidence = "estimated"
+note = "Disability onset from conditions the health crate models (heart failure, serious mental illness, kidney failure, dementia and so on) enters through health-driven work exits (capacity below capacity_exit), so this hazard is only the unmodelled remainder (musculoskeletal, neurological, intellectual and developmental, injury sequelae). Verify against the SSA tables before publication."
+
+[[param]]
+key = "population.disability.onset_annual.18_24"
+value = 0.00096
+low = 0.00048
+high = 0.00264
+unit = "annual probability of entering the work-limiting disability state, causes not modelled by hs-health"
+source = "Fitted so that the steady-state share in the state matches SSA Annual Statistical Supplement 2019 (about 8.2 million disabled workers, 8.1 million SSI recipients of whom about 1 million are children) and ACS 2019 table B18120/S1811 (disability and employment); incidence by age follows SSA disabled-worker awards per insured worker, which rise from about 2 per 1000 at age 30 to about 10 per 1000 at 60-64"
+evidence = "estimated"
+note = "Disability onset from conditions the health crate models (heart failure, serious mental illness, kidney failure, dementia and so on) enters through health-driven work exits (capacity below capacity_exit), so this hazard is only the unmodelled remainder (musculoskeletal, neurological, intellectual and developmental, injury sequelae). Verify against the SSA tables before publication."
+
+[[param]]
+key = "population.disability.onset_annual.25_34"
+value = 0.00128
+low = 0.00064
+high = 0.00352
+unit = "annual probability of entering the work-limiting disability state, causes not modelled by hs-health"
+source = "Fitted so that the steady-state share in the state matches SSA Annual Statistical Supplement 2019 (about 8.2 million disabled workers, 8.1 million SSI recipients of whom about 1 million are children) and ACS 2019 table B18120/S1811 (disability and employment); incidence by age follows SSA disabled-worker awards per insured worker, which rise from about 2 per 1000 at age 30 to about 10 per 1000 at 60-64"
+evidence = "estimated"
+note = "Disability onset from conditions the health crate models (heart failure, serious mental illness, kidney failure, dementia and so on) enters through health-driven work exits (capacity below capacity_exit), so this hazard is only the unmodelled remainder (musculoskeletal, neurological, intellectual and developmental, injury sequelae). Verify against the SSA tables before publication."
+
+[[param]]
+key = "population.disability.onset_annual.35_44"
+value = 0.0024
+low = 0.0012
+high = 0.0066
+unit = "annual probability of entering the work-limiting disability state, causes not modelled by hs-health"
+source = "Fitted so that the steady-state share in the state matches SSA Annual Statistical Supplement 2019 (about 8.2 million disabled workers, 8.1 million SSI recipients of whom about 1 million are children) and ACS 2019 table B18120/S1811 (disability and employment); incidence by age follows SSA disabled-worker awards per insured worker, which rise from about 2 per 1000 at age 30 to about 10 per 1000 at 60-64"
+evidence = "estimated"
+note = "Disability onset from conditions the health crate models (heart failure, serious mental illness, kidney failure, dementia and so on) enters through health-driven work exits (capacity below capacity_exit), so this hazard is only the unmodelled remainder (musculoskeletal, neurological, intellectual and developmental, injury sequelae). Verify against the SSA tables before publication."
+
+[[param]]
+key = "population.disability.onset_annual.45_54"
+value = 0.0048
+low = 0.0024
+high = 0.0132
+unit = "annual probability of entering the work-limiting disability state, causes not modelled by hs-health"
+source = "Fitted so that the steady-state share in the state matches SSA Annual Statistical Supplement 2019 (about 8.2 million disabled workers, 8.1 million SSI recipients of whom about 1 million are children) and ACS 2019 table B18120/S1811 (disability and employment); incidence by age follows SSA disabled-worker awards per insured worker, which rise from about 2 per 1000 at age 30 to about 10 per 1000 at 60-64"
+evidence = "estimated"
+note = "Disability onset from conditions the health crate models (heart failure, serious mental illness, kidney failure, dementia and so on) enters through health-driven work exits (capacity below capacity_exit), so this hazard is only the unmodelled remainder (musculoskeletal, neurological, intellectual and developmental, injury sequelae). Verify against the SSA tables before publication."
+
+[[param]]
+key = "population.disability.onset_annual.55_61"
+value = 0.0088
+low = 0.0044
+high = 0.0242
+unit = "annual probability of entering the work-limiting disability state, causes not modelled by hs-health"
+source = "Fitted so that the steady-state share in the state matches SSA Annual Statistical Supplement 2019 (about 8.2 million disabled workers, 8.1 million SSI recipients of whom about 1 million are children) and ACS 2019 table B18120/S1811 (disability and employment); incidence by age follows SSA disabled-worker awards per insured worker, which rise from about 2 per 1000 at age 30 to about 10 per 1000 at 60-64"
+evidence = "estimated"
+note = "Disability onset from conditions the health crate models (heart failure, serious mental illness, kidney failure, dementia and so on) enters through health-driven work exits (capacity below capacity_exit), so this hazard is only the unmodelled remainder (musculoskeletal, neurological, intellectual and developmental, injury sequelae). Verify against the SSA tables before publication."
+
+[[param]]
+key = "population.disability.onset_annual.62_64"
+value = 0.0096
+low = 0.0048
+high = 0.0264
+unit = "annual probability of entering the work-limiting disability state, causes not modelled by hs-health"
+source = "Fitted so that the steady-state share in the state matches SSA Annual Statistical Supplement 2019 (about 8.2 million disabled workers, 8.1 million SSI recipients of whom about 1 million are children) and ACS 2019 table B18120/S1811 (disability and employment); incidence by age follows SSA disabled-worker awards per insured worker, which rise from about 2 per 1000 at age 30 to about 10 per 1000 at 60-64"
+evidence = "estimated"
+note = "Disability onset from conditions the health crate models (heart failure, serious mental illness, kidney failure, dementia and so on) enters through health-driven work exits (capacity below capacity_exit), so this hazard is only the unmodelled remainder (musculoskeletal, neurological, intellectual and developmental, injury sequelae). Verify against the SSA tables before publication."
+
+[[param]]
+key = "population.disability.exit_annual.u18"
+value = 0.01
+low = 0.003
+high = 0.025
+unit = "annual probability of leaving the work-limiting disability state while under 65"
+source = "SSA Annual Statistical Supplement 2019, disabled-worker terminations: about 0.8 million a year of 8.2 million, of which deaths about 0.15 million and conversion to retirement at full retirement age about 0.5 million, leaving medical recovery and cessation of 1 to 2 percent a year; higher at young ages"
+evidence = "estimated"
+note = "Recovery also requires the health crate's work capacity to have returned above capacity_return, so people with a modelled serious condition do not leave the state while ill. Deaths are produced by the health crate."
+
+[[param]]
+key = "population.disability.exit_annual.18_24"
+value = 0.04
+low = 0.012
+high = 0.1
+unit = "annual probability of leaving the work-limiting disability state while under 65"
+source = "SSA Annual Statistical Supplement 2019, disabled-worker terminations: about 0.8 million a year of 8.2 million, of which deaths about 0.15 million and conversion to retirement at full retirement age about 0.5 million, leaving medical recovery and cessation of 1 to 2 percent a year; higher at young ages"
+evidence = "estimated"
+note = "Recovery also requires the health crate's work capacity to have returned above capacity_return, so people with a modelled serious condition do not leave the state while ill. Deaths are produced by the health crate."
+
+[[param]]
+key = "population.disability.exit_annual.25_34"
+value = 0.035
+low = 0.0105
+high = 0.0875
+unit = "annual probability of leaving the work-limiting disability state while under 65"
+source = "SSA Annual Statistical Supplement 2019, disabled-worker terminations: about 0.8 million a year of 8.2 million, of which deaths about 0.15 million and conversion to retirement at full retirement age about 0.5 million, leaving medical recovery and cessation of 1 to 2 percent a year; higher at young ages"
+evidence = "estimated"
+note = "Recovery also requires the health crate's work capacity to have returned above capacity_return, so people with a modelled serious condition do not leave the state while ill. Deaths are produced by the health crate."
+
+[[param]]
+key = "population.disability.exit_annual.35_44"
+value = 0.03
+low = 0.009
+high = 0.075
+unit = "annual probability of leaving the work-limiting disability state while under 65"
+source = "SSA Annual Statistical Supplement 2019, disabled-worker terminations: about 0.8 million a year of 8.2 million, of which deaths about 0.15 million and conversion to retirement at full retirement age about 0.5 million, leaving medical recovery and cessation of 1 to 2 percent a year; higher at young ages"
+evidence = "estimated"
+note = "Recovery also requires the health crate's work capacity to have returned above capacity_return, so people with a modelled serious condition do not leave the state while ill. Deaths are produced by the health crate."
+
+[[param]]
+key = "population.disability.exit_annual.45_54"
+value = 0.025
+low = 0.0075
+high = 0.0625
+unit = "annual probability of leaving the work-limiting disability state while under 65"
+source = "SSA Annual Statistical Supplement 2019, disabled-worker terminations: about 0.8 million a year of 8.2 million, of which deaths about 0.15 million and conversion to retirement at full retirement age about 0.5 million, leaving medical recovery and cessation of 1 to 2 percent a year; higher at young ages"
+evidence = "estimated"
+note = "Recovery also requires the health crate's work capacity to have returned above capacity_return, so people with a modelled serious condition do not leave the state while ill. Deaths are produced by the health crate."
+
+[[param]]
+key = "population.disability.exit_annual.55_61"
+value = 0.02
+low = 0.006
+high = 0.05
+unit = "annual probability of leaving the work-limiting disability state while under 65"
+source = "SSA Annual Statistical Supplement 2019, disabled-worker terminations: about 0.8 million a year of 8.2 million, of which deaths about 0.15 million and conversion to retirement at full retirement age about 0.5 million, leaving medical recovery and cessation of 1 to 2 percent a year; higher at young ages"
+evidence = "estimated"
+note = "Recovery also requires the health crate's work capacity to have returned above capacity_return, so people with a modelled serious condition do not leave the state while ill. Deaths are produced by the health crate."
+
+[[param]]
+key = "population.disability.exit_annual.62_64"
+value = 0.015
+low = 0.0045
+high = 0.0375
+unit = "annual probability of leaving the work-limiting disability state while under 65"
+source = "SSA Annual Statistical Supplement 2019, disabled-worker terminations: about 0.8 million a year of 8.2 million, of which deaths about 0.15 million and conversion to retirement at full retirement age about 0.5 million, leaving medical recovery and cessation of 1 to 2 percent a year; higher at young ages"
+evidence = "estimated"
+note = "Recovery also requires the health crate's work capacity to have returned above capacity_return, so people with a modelled serious condition do not leave the state while ill. Deaths are produced by the health crate."
+
+[[param]]
+key = "population.disability.work_capacity"
+value = 0.3
+low = 0.1
+high = 0.34
+unit = "work capacity (0..1) of a person in the work-limiting disability state"
+source = "none; guess chosen to be below population.life.capacity_exit (0.35) so that the state means leaving work, in line with the SSA definition of inability to do substantial gainful activity"
+evidence = "assumption"

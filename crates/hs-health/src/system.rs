@@ -129,6 +129,7 @@ pub(crate) fn who_of(people: &People, i: usize, now: Month) -> Who {
         female: people.sex[i] == Sex::Female,
         care_seeking: people.care_seeking[i],
         literacy: people.health_literacy[i],
+        limited: people.flags[i].contains(PersonFlags::WORK_LIMITED),
     }
 }
 
@@ -522,6 +523,9 @@ impl HealthModel for HealthSystem {
                     }
                     if need.urgency == Urgency::Maintenance {
                         ph.prevention = 1.0 - (1.0 - ph.prevention) * (1.0 - prm.risk.rf.gain_maint);
+                    }
+                    if matches!(need.service, hs_core::care::ServiceLine::InpatientMedical | hs_core::care::ServiceLine::InpatientSurgical) {
+                        prm.schedule_post_acute(&mut ph, &clk, pid, age, need.base_units, (k - i) as u32);
                     }
                 } else {
                     ph.n_forgone = ph.n_forgone.saturating_add(1);

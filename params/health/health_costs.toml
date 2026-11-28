@@ -159,3 +159,13 @@ source = "none; guess"
 evidence = "assumption"
 note = "Spending multiplier (1 + m x frailty) on routine care."
 
+
+[[param]]
+key = "health.costs.disability_state_usd"
+value = 6000
+low = 2000
+high = 12000
+unit = "USD per year at national average prices"
+source = "MEPS 2019: mean spending of non-elderly adults with activity limitations is about $12,000 against $4,000 without; the part beyond modelled conditions is set at about half the difference (rounded; verify)"
+evidence = "estimated"
+note = "Ranking proxy only (risk scores and premiums); the care itself comes from health.disability.*."

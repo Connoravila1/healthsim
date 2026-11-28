@@ -208,6 +208,14 @@ pub struct PersonHealth {
     pub rehab_due: u8,
     /// Units of that rehabilitation.
     pub rehab_units: u8,
+    /// Months until a post-acute need (skilled nursing or home health) is raised (0 = none due).
+    pub pa_due: u8,
+    /// Which: 1 skilled nursing days, 2 home health visits.
+    pub pa_kind: u8,
+    /// Days or visits of that care.
+    pub pa_units: u8,
+    /// Enrolled in hospice.
+    pub hospice: bool,
     /// Well-child visits received (childhood series progress).
     pub wc_visits: u8,
     /// Personal frailty trait: persistent deviation from the mean frailty for the age.
@@ -272,6 +280,10 @@ impl Default for PersonHealth {
             stagger: 0,
             rehab_due: 0,
             rehab_units: 0,
+            pa_due: 0,
+            pa_kind: 0,
+            pa_units: 0,
+            hospice: false,
             wc_visits: 0,
             frail_dev: 0.0,
             dis: 0.0,

@@ -111,11 +111,11 @@ impl Params {
         let (age, female) = (a.who.age, a.who.female);
         let mut d = Draws::new(a.clk, a.who.id, salt::GENERAL);
         let seek = 0.6 + 0.8 * a.who.care_seeking;
-        if d.u(0) < prob(g.ed.at(age, female)) as f64 {
+        if d.u(0) < prob(g.ed.at(age, female) * self.disability_mult(a.who, 0)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
             a.e.need(a.who, now, ep, code::GENERAL_ED, S::Emergency, U::Emergent, 1.0, false, 0, cons(g.ed_forgone_mortality(age), 0.001, 0.0, 1.2));
         }
-        if d.u(1) < prob(g.admission.at(age, female)) as f64 {
+        if d.u(1) < prob(g.admission.at(age, female) * self.disability_mult(a.who, 1)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
             a.e.need(a.who, now, ep, code::GENERAL_ADMISSION, S::InpatientMedical, U::Urgent, g.admission_days, false, 0, cons(g.admission_forgone_mortality(age), 0.01, 0.0, 2.0));
         }
@@ -132,18 +132,18 @@ impl Params {
         if a.suspended {
             return;
         }
-        if d.u(2) < prob(g.inpatient_surgery.at(age, female) * seek) as f64 {
+        if d.u(2) < prob(g.inpatient_surgery.at(age, female) * seek * self.disability_mult(a.who, 2)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
             let c = cons(g.surgery_forgone_mortality(age), 0.01, 0.2, 1.5);
             a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::SpecialistVisit, U::Scheduled, 1.0, true, 2, c);
             a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::InpatientSurgical, U::Scheduled, g.surgery_days, true, 2, c);
         }
-        if d.u(3) < prob(g.outpatient_surgery.at(age, female) * seek) as f64 {
+        if d.u(3) < prob(g.outpatient_surgery.at(age, female) * seek * self.disability_mult(a.who, 2)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
             let c = cons(g.surgery_forgone_mortality(age) * 0.1, 0.01, 0.2, 1.3);
             a.e.need(a.who, now, ep, code::GENERAL_SURGERY, S::OutpatientSurgery, U::Scheduled, 1.0, true, 3, c);
         }
-        if d.u(4) < prob(g.workup.at(age, female) * seek) as f64 {
+        if d.u(4) < prob(g.workup.at(age, female) * seek * self.disability_mult(a.who, 3)) as f64 {
             let ep = a.ph.new_episode(a.who.id);
             let c = cons(g.workup_forgone_mortality, 0.0, 0.1, 1.1);
             let svc = if d.u(5) < g.workup_specialist as f64 { S::SpecialistVisit } else { S::PrimaryCare };

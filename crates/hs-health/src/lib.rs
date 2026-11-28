@@ -95,6 +95,8 @@ pub mod common;
 pub mod costs;
 pub mod curves;
 pub mod cvd;
+pub mod disability;
+pub mod postacute;
 pub mod draws;
 pub mod general;
 pub mod infect;

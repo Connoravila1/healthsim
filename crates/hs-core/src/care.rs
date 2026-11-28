@@ -109,6 +109,14 @@ service_lines! {
     PharmacySpecialty => "pharmacy: specialty",
     /// Telehealth visit (physician, NP, or AI-assisted).
     Telehealth => "telehealth",
+    /// Skilled nursing facility stay after a hospital admission (care-days); post-acute care, distinct from custodial long-term care.
+    SkilledNursing => "skilled nursing",
+    /// Home health and home- and community-based care (visits and hours), with the equipment that goes with it.
+    HomeHealth => "home health",
+    /// Hospice care in the last months of life (care-days).
+    Hospice => "hospice",
+    /// Dental care: preventive, basic and major (see [`ConditionCode::DENTAL_PREVENTIVE`]).
+    Dental => "dental",
 }
 
 impl ServiceLine {
@@ -124,6 +132,12 @@ impl ServiceLine {
             self,
             ServiceLine::InpatientMedical | ServiceLine::InpatientSurgical | ServiceLine::Maternity | ServiceLine::Neonatal
         )
+    }
+    /// `true` for the post-acute and end-of-life lines that follow a hospital stay or serious illness
+    /// (skilled nursing, home health and hospice); long-term custodial care is not one of them.
+    #[inline]
+    pub const fn is_post_acute(self) -> bool {
+        matches!(self, ServiceLine::SkilledNursing | ServiceLine::HomeHealth | ServiceLine::Hospice)
     }
     /// `true` for the three pharmacy lines.
     #[inline]
@@ -178,6 +192,23 @@ pub struct ConditionCode(pub u16);
 impl ConditionCode {
     /// No specific condition.
     pub const NONE: ConditionCode = ConditionCode(0);
+    /// Dental care of the preventive tier (exam, cleaning, x-rays). The dental codes are reserved here because the
+    /// coverage crate prices benefit tiers by them.
+    pub const DENTAL_PREVENTIVE: ConditionCode = ConditionCode(140);
+    /// Dental care of the basic tier (fillings, extractions, root canals).
+    pub const DENTAL_BASIC: ConditionCode = ConditionCode(141);
+    /// Dental care of the major tier (crowns, bridges, dentures, implants).
+    pub const DENTAL_MAJOR: ConditionCode = ConditionCode(142);
+    /// Tier of a dental code: 1 preventive, 2 basic, 3 major, 0 if the code is not a dental code.
+    #[inline]
+    pub const fn dental_tier(self) -> u8 {
+        match self.0 {
+            140 => 1,
+            141 => 2,
+            142 => 3,
+            _ => 0,
+        }
+    }
 }
 
 /// Identifier of a care episode: one illness event, treatment course or
@@ -541,6 +572,10 @@ mod tests {
             assert_eq!(s.index(), i);
         }
         assert!(ServiceLine::Neonatal.is_inpatient());
+        assert!(ServiceLine::Hospice.is_post_acute() && !ServiceLine::LongTermCare.is_post_acute());
+        assert_eq!(ServiceLine::SkilledNursing.slug(), "skilled_nursing");
+        assert_eq!(ConditionCode::DENTAL_MAJOR.dental_tier(), 3);
+        assert_eq!(ConditionCode::NONE.dental_tier(), 0);
         assert!(ServiceLine::PharmacyBrand.is_pharmacy());
         assert!(!ServiceLine::Lab.is_inpatient());
         let json = serde_json::to_string(&ServiceLine::OncologyChemo).unwrap();

@@ -546,3 +546,38 @@ fn arrivals_added_after_the_start_work_like_anyone_else() {
     assert!(hired >= seekers / 3, "arrivals find jobs in openings: {hired} of {seekers}");
     check_invariants(&w);
 }
+
+#[test]
+fn the_disability_state_has_onset_and_exit_by_age_and_ends_at_retirement_age() {
+    use hs_core::people::PersonFlags;
+    let mut w = world("disability", 60_000, 12, regime_state(Regime::Expansion));
+    let limited = |p: &People, lo: u32, hi: u32, now: Month| {
+        let (mut n, mut k) = (0usize, 0usize);
+        for i in 0..p.len() {
+            if !p.alive[i] {
+                continue;
+            }
+            let age = p.age_years(PersonId(i as u32), now);
+            if (lo..=hi).contains(&age) {
+                n += 1;
+                k += p.flags[i].contains(PersonFlags::WORK_LIMITED) as usize;
+            }
+        }
+        k as f64 / n.max(1) as f64
+    };
+    let (child, working) = (limited(&w.people, 0, 17, w.ctx.month), limited(&w.people, 18, 64, w.ctx.month));
+    eprintln!("start: children {child:.4}, adults {working:.4}");
+    assert!((0.008..0.025).contains(&child), "child prevalence {child}");
+    assert!((0.03..0.1).contains(&working), "adult prevalence {working}");
+    assert_eq!(limited(&w.people, 65, 110, w.ctx.month), 0.0, "nobody is in the state past 65 at the start");
+    run(&mut w, 60, &full);
+    let now = w.ctx.month;
+    let (child5, working5) = (limited(&w.people, 0, 17, now), limited(&w.people, 18, 64, now));
+    eprintln!("after five years: children {child5:.4}, adults {working5:.4}");
+    assert!((0.008..0.025).contains(&child5), "child prevalence stays {child5}");
+    assert!((0.03..0.1).contains(&working5), "the state stays in balance as people enter and leave it: {working5}");
+    // The state ends at 65 (people take the pension); a few people who were moved between states in the month
+    // they turned 65 keep the flag a little longer.
+    assert!(limited(&w.people, 65, 110, now) < 0.003, "the state ends at retirement age: {}", limited(&w.people, 65, 110, now));
+    check_invariants(&w);
+}

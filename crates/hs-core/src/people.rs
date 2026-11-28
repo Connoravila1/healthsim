@@ -111,6 +111,10 @@ impl PersonFlags {
     pub const EVER_INSURED: PersonFlags = PersonFlags(4);
     /// Was already alive at simulation start (as opposed to born during the run).
     pub const IN_BASELINE_POPULATION: PersonFlags = PersonFlags(8);
+    /// In the work-limiting disability state (SSA-level disability for adults, SSI-qualifying disability for
+    /// children), set and cleared monthly by the population crate. Health reads it for chronic burden and care use,
+    /// coverage for Medicare, SSI and Medicaid disability eligibility.
+    pub const WORK_LIMITED: PersonFlags = PersonFlags(16);
 
     /// No flags.
     pub const NONE: PersonFlags = PersonFlags(0);
@@ -124,6 +128,11 @@ impl PersonFlags {
     #[inline]
     pub fn insert(&mut self, other: PersonFlags) {
         self.0 |= other.0;
+    }
+    /// Clear the bits of `other`.
+    #[inline]
+    pub fn remove(&mut self, other: PersonFlags) {
+        self.0 &= !other.0;
     }
     /// Union of two flag sets.
     #[inline]

@@ -724,7 +724,7 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a35"
-value = 722.22222222
+value = 902.7777778
 low = 505.55555556
 high = 938.88888889
 unit = "per 1000 per year"
@@ -734,9 +734,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a45"
-value = 777.77777778
+value = 1244.444444
 low = 544.44444444
-high = 1011.11111111
+high = 1742.222222
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -744,9 +744,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a55"
-value = 833.33333333
+value = 1333.333333
 low = 583.33333333
-high = 1083.33333333
+high = 1866.666667
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -754,9 +754,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a65"
-value = 888.88888889
+value = 1422.222222
 low = 622.22222222
-high = 1155.55555556
+high = 1991.111111
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -764,9 +764,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a75"
-value = 888.88888889
+value = 1422.222222
 low = 622.22222222
-high = 1155.55555556
+high = 1991.111111
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -774,9 +774,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a85"
-value = 777.77777778
+value = 1244.444444
 low = 544.44444444
-high = 1011.11111111
+high = 1742.222222
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -784,9 +784,9 @@ note = "Visits for symptoms not tied to a modelled condition. Values are given f
 
 [[param]]
 key = "health.general_care.symptom_workups_per1000.a95"
-value = 666.66666667
+value = 1066.666667
 low = 466.66666667
-high = 866.66666667
+high = 1493.333333
 unit = "per 1000 per year"
 source = "MEPS/NAMCS symptom-based visits, rounded"
 evidence = "assumption"
@@ -854,9 +854,9 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a55"
-value = 23.15789474
+value = 30.10526316
 low = 16.21052632
-high = 30.10526316
+high = 42.14736843
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -864,9 +864,9 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a65"
-value = 33.68421053
+value = 43.78947369
 low = 23.57894737
-high = 43.78947368
+high = 61.30526316
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -874,7 +874,7 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a75"
-value = 42.10526316
+value = 54.73684211
 low = 29.47368421
 high = 54.73684211
 unit = "per 1000 per year"
@@ -884,9 +884,9 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a85"
-value = 37.89473684
+value = 49.26315789
 low = 26.52631579
-high = 49.26315789
+high = 68.96842105
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -894,9 +894,9 @@ note = "Inpatient surgery not tied to a modelled condition. Values are given for
 
 [[param]]
 key = "health.general_care.inpatient_surgeries_per1000.a95"
-value = 31.57894737
+value = 41.05263158
 low = 22.10526316
-high = 41.05263158
+high = 57.47368421
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -964,9 +964,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a55"
-value = 33.68421053
+value = 47.15789474
 low = 23.57894737
-high = 43.78947368
+high = 66.02105264
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -974,9 +974,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a65"
-value = 37.89473684
+value = 53.05263158
 low = 26.52631579
-high = 49.26315789
+high = 74.27368421
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -984,9 +984,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a75"
-value = 37.89473684
+value = 53.05263158
 low = 26.52631579
-high = 49.26315789
+high = 74.27368421
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -994,9 +994,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a85"
-value = 31.57894737
+value = 44.21052632
 low = 22.10526316
-high = 41.05263158
+high = 61.89473685
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -1004,9 +1004,9 @@ note = "Ambulatory surgery not tied to a modelled condition. Values are given fo
 
 [[param]]
 key = "health.general_care.outpatient_surgeries_per1000.a95"
-value = 21.05263158
+value = 29.47368421
 low = 14.73684211
-high = 27.36842105
+high = 41.2631579
 unit = "per 1000 per year"
 source = "HCUP SASD 2019 ambulatory surgery volumes, rounded"
 evidence = "estimated"
@@ -1054,7 +1054,7 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 
 [[param]]
 key = "health.general_care.medical_admissions_per1000.a35"
-value = 8.42105263
+value = 10.10526316
 low = 5.89473684
 high = 10.94736842
 unit = "per 1000 per year"
@@ -1064,9 +1064,9 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 
 [[param]]
 key = "health.general_care.medical_admissions_per1000.a45"
-value = 12.63157895
+value = 18.94736843
 low = 8.84210526
-high = 16.42105263
+high = 26.52631579
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1074,9 +1074,9 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 
 [[param]]
 key = "health.general_care.medical_admissions_per1000.a55"
-value = 18.94736842
+value = 28.42105263
 low = 13.26315789
-high = 24.63157895
+high = 39.78947368
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1084,9 +1084,9 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 
 [[param]]
 key = "health.general_care.medical_admissions_per1000.a65"
-value = 31.57894737
+value = 47.36842105
 low = 22.10526316
-high = 41.05263158
+high = 66.31578948
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1094,9 +1094,9 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 
 [[param]]
 key = "health.general_care.medical_admissions_per1000.a75"
-value = 47.36842105
+value = 71.05263158
 low = 33.15789474
-high = 61.57894737
+high = 99.4736842
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1104,9 +1104,9 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 
 [[param]]
 key = "health.general_care.medical_admissions_per1000.a85"
-value = 73.68421053
+value = 110.5263158
 low = 51.57894737
-high = 95.78947368
+high = 154.7368421
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1114,9 +1114,9 @@ note = "Medical admissions not generated by a modelled condition. Values are giv
 
 [[param]]
 key = "health.general_care.medical_admissions_per1000.a95"
-value = 84.21052632
+value = 126.3157895
 low = 58.94736842
-high = 109.47368421
+high = 176.8421053
 unit = "per 1000 per year"
 source = "NHAMCS 2019 emergency, HCUP 2019 admissions and procedures; rates are what is left after the modelled conditions"
 evidence = "estimated"
@@ -1271,7 +1271,7 @@ note = "Male hazard as a multiple of the female curve."
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a0"
-value = 0.00111111
+value = 0.0009444435
 low = 0.00077778
 high = 0.00144444
 unit = "fraction of people"
@@ -1281,7 +1281,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a15"
-value = 0.00222222
+value = 0.001888887
 low = 0.00155556
 high = 0.00288889
 unit = "fraction of people"
@@ -1291,7 +1291,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a25"
-value = 0.00444444
+value = 0.003777774
 low = 0.00311111
 high = 0.00577778
 unit = "fraction of people"
@@ -1301,7 +1301,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a35"
-value = 0.00666667
+value = 0.0056666695
 low = 0.00466667
 high = 0.00866667
 unit = "fraction of people"
@@ -1311,7 +1311,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a45"
-value = 0.00888889
+value = 0.0075555565
 low = 0.00622222
 high = 0.01155556
 unit = "fraction of people"
@@ -1321,7 +1321,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a55"
-value = 0.01111111
+value = 0.0094444435
 low = 0.00777778
 high = 0.01444444
 unit = "fraction of people"
@@ -1331,7 +1331,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a65"
-value = 0.01333333
+value = 0.0113333305
 low = 0.00933333
 high = 0.01733333
 unit = "fraction of people"
@@ -1341,7 +1341,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a75"
-value = 0.01333333
+value = 0.0113333305
 low = 0.00933333
 high = 0.01733333
 unit = "fraction of people"
@@ -1351,7 +1351,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a85"
-value = 0.00888889
+value = 0.0075555565
 low = 0.00622222
 high = 0.01155556
 unit = "fraction of people"
@@ -1361,7 +1361,7 @@ note = "Share on a specialty drug for a condition not modelled (autoimmune, mult
 
 [[param]]
 key = "health.general_care.specialty_drug_users.a95"
-value = 0.00555556
+value = 0.004722226
 low = 0.00388889
 high = 0.00722222
 unit = "fraction of people"

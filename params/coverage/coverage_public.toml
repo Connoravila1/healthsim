@@ -749,3 +749,311 @@ unit = "share of spending"
 source = "CMS National Health Expenditure 2023 category shares, redistributed to this crate's service lines"
 evidence = "assumption"
 note = "Weights of the regional price index; normalized in code."
+
+[[param]]
+key = "coverage.ssdi.entitlement_lag_months"
+value = 5
+low = 5
+high = 5
+unit = "months"
+source = "Social Security Act section 223(a)(1): five full calendar months of waiting before disability insurance benefits"
+evidence = "measured"
+note = "Months from the onset of the disability state to SSDI entitlement; Medicare follows disability_wait_months after that (29 months in all)."
+
+[[param]]
+key = "coverage.ssi.federal_benefit_monthly"
+value = 771
+low = 771
+high = 771
+unit = "USD per month, 2019 level (indexed with consumer prices)"
+source = "SSA, 2019 SSI federal benefit rate for an individual ($771)"
+evidence = "measured"
+
+[[param]]
+key = "coverage.ssi.asset_limit"
+value = 2000
+low = 2000
+high = 2000
+unit = "USD (not indexed)"
+source = "20 CFR 416.1205: resource limit for an individual ($2,000)"
+evidence = "measured"
+
+[[param]]
+key = "coverage.ssi.general_exclusion_monthly"
+value = 20
+low = 20
+high = 20
+unit = "USD per month of unearned income"
+source = "20 CFR 416.1112: general income exclusion"
+evidence = "measured"
+
+[[param]]
+key = "coverage.ssi.earned_exclusion_monthly"
+value = 85
+low = 85
+high = 85
+unit = "USD per month of earned income"
+source = "20 CFR 416.1112, 416.1124: $65 earned-income exclusion plus the $20 general exclusion"
+evidence = "measured"
+
+[[param]]
+key = "coverage.ssi.earned_countable_share"
+value = 0.5
+low = 0.5
+high = 0.5
+unit = "share of earned income above the exclusion"
+source = "20 CFR 416.1112: one half of earned income above the exclusions is counted"
+evidence = "measured"
+
+[[param]]
+key = "coverage.ssi.takeup_disabled"
+value = 0.9
+low = 0.55
+high = 0.95
+unit = "share of eligible disabled people (under 65) who receive SSI"
+source = "Government Accountability Office and Urban Institute estimates of SSI participation among eligible disabled adults, about 60 to 75 percent; verify before publication"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.ssi.takeup_aged"
+value = 0.3
+low = 0.2
+high = 0.7
+unit = "share of eligible aged people who receive SSI"
+source = "SSA Office of Research estimates of SSI participation among the eligible aged, about 40 to 60 percent; verify before publication"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.ssi.child_fpl"
+value = 1.5
+low = 1.0
+high = 2.5
+unit = "x FPL of the child's household"
+source = "SSA parental deeming reduces a child's SSI to zero at household income of roughly twice the federal benefit rate per parent plus allowances, about 150 to 250 percent of the poverty level for a small family; simplified to one cut-off"
+evidence = "assumption"
+
+[[param]]
+key = "coverage.medicaid.disabled_asset_limit"
+value = 10000
+low = 2000
+high = 20000
+unit = "USD of the person's assets"
+source = "SSI resource limit of $2,000 in the states that follow SSI; some states and the working-disabled buy-in programs allow far more (up to $20,000 or no limit)"
+evidence = "estimated"
+note = "Asset limit for the disability pathways of Medicaid (people under 65 in the work-limiting disability state). Raised to reproduce about 10 million disabled enrollees."
+
+[[param]]
+key = "coverage.medicaid.disabled_child_fpl"
+value = 3.0
+low = 1.5
+high = 4.0
+unit = "x FPL of the child's household"
+source = "Katie Beckett (TEFRA) and institutional-deeming options let states cover disabled children up to 300 percent of the SSI benefit rate regardless of parental income, which is about 3 times the poverty level"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.sched_medicare.skilled_nursing"
+value = 450
+unit = "USD per resource unit"
+source = "Set for the new post-acute and dental lines from CMS fee schedules (SNF PPS per diem, home health PDGM per 30 days, hospice routine home care per diem, ADA fee survey); a share of spending in the same way as the other lines"
+evidence = "assumption"
+low = 315.0
+high = 630.0
+
+[[param]]
+key = "coverage.sched_medicare.home_health"
+value = 140
+unit = "USD per resource unit"
+source = "Set for the new post-acute and dental lines from CMS fee schedules (SNF PPS per diem, home health PDGM per 30 days, hospice routine home care per diem, ADA fee survey); a share of spending in the same way as the other lines"
+evidence = "assumption"
+low = 98.0
+high = 196.0
+
+[[param]]
+key = "coverage.sched_medicare.hospice"
+value = 190
+unit = "USD per resource unit"
+source = "Set for the new post-acute and dental lines from CMS fee schedules (SNF PPS per diem, home health PDGM per 30 days, hospice routine home care per diem, ADA fee survey); a share of spending in the same way as the other lines"
+evidence = "assumption"
+low = 133.0
+high = 266.0
+
+[[param]]
+key = "coverage.sched_medicare.dental"
+value = 120
+unit = "USD per resource unit"
+source = "Set for the new post-acute and dental lines from CMS fee schedules (SNF PPS per diem, home health PDGM per 30 days, hospice routine home care per diem, ADA fee survey); a share of spending in the same way as the other lines"
+evidence = "assumption"
+low = 84.0
+high = 168.0
+
+[[param]]
+key = "coverage.sched_share.skilled_nursing"
+value = 0.02
+unit = "share of spending"
+source = "Set for the new post-acute and dental lines from CMS fee schedules (SNF PPS per diem, home health PDGM per 30 days, hospice routine home care per diem, ADA fee survey); a share of spending in the same way as the other lines"
+evidence = "assumption"
+low = 0.013999999999999999
+high = 0.027999999999999997
+
+[[param]]
+key = "coverage.sched_share.home_health"
+value = 0.03
+unit = "share of spending"
+source = "Set for the new post-acute and dental lines from CMS fee schedules (SNF PPS per diem, home health PDGM per 30 days, hospice routine home care per diem, ADA fee survey); a share of spending in the same way as the other lines"
+evidence = "assumption"
+low = 0.020999999999999998
+high = 0.041999999999999996
+
+[[param]]
+key = "coverage.sched_share.hospice"
+value = 0.01
+unit = "share of spending"
+source = "Set for the new post-acute and dental lines from CMS fee schedules (SNF PPS per diem, home health PDGM per 30 days, hospice routine home care per diem, ADA fee survey); a share of spending in the same way as the other lines"
+evidence = "assumption"
+low = 0.006999999999999999
+high = 0.013999999999999999
+
+[[param]]
+key = "coverage.sched_share.dental"
+value = 0.02
+unit = "share of spending"
+source = "Set for the new post-acute and dental lines from CMS fee schedules (SNF PPS per diem, home health PDGM per 30 days, hospice routine home care per diem, ADA fee survey); a share of spending in the same way as the other lines"
+evidence = "assumption"
+low = 0.013999999999999999
+high = 0.027999999999999997
+
+[[param]]
+key = "coverage.dental.rider_esi"
+value = 0.85
+low = 0.6
+high = 0.95
+unit = "share of employer plans (people) that include a dental benefit"
+source = "NADP Dental Benefits Report 2020: about 90 percent of people with employer coverage also have dental benefits; verify before publication"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.dental.rider_individual"
+value = 0.45
+low = 0.2
+high = 0.7
+unit = "share of individual-market plan holders with a dental benefit"
+source = "NADP Dental Benefits Report 2020: stand-alone dental purchases in the individual market; Marketplace children get dental as an essential benefit; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.dental.rider_ma"
+value = 0.92
+low = 0.8
+high = 1.0
+unit = "share of Medicare Advantage enrollees whose plan includes dental benefits"
+source = "KFF Medicare Advantage 2020 Spotlight: about 90 percent of MA plans offer some dental coverage; verify before publication"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.dental.rider_retiree"
+value = 0.3
+low = 0.1
+high = 0.6
+unit = "share of retiree-supplement holders with dental benefits"
+source = "none; guess"
+evidence = "assumption"
+
+[[param]]
+key = "coverage.dental.standalone"
+value = 0.08
+low = 0.03
+high = 0.15
+unit = "share of adults without a dental plan who buy stand-alone dental insurance (claims are paid outside the model insurers)"
+source = "NADP Dental Benefits Report 2020: about 77 percent of Americans have dental benefits, about 6 in 10 through employers; the remainder buy privately; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "coverage.dental.standalone_children"
+value = 0.1
+low = 0.03
+high = 0.2
+unit = "share of children without public or employer dental coverage who have stand-alone coverage"
+source = "NADP Dental Benefits Report 2020; rounded"
+evidence = "assumption"
+
+[[param]]
+key = "coverage.dental.coins_basic"
+value = 0.2
+low = 0.1
+high = 0.5
+unit = "private dental plan coinsurance on basic care (fillings, extractions)"
+source = "Typical 100/80/50 dental plan design; NADP 2020"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.dental.coins_major"
+value = 0.5
+low = 0.3
+high = 0.7
+unit = "private dental plan coinsurance on major care (crowns, dentures)"
+source = "Typical 100/80/50 dental plan design; NADP 2020"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.dental.annual_max"
+value = 1500
+low = 1000
+high = 2500
+unit = "annual benefit maximum of a private dental plan, USD"
+source = "NADP Dental Benefits Report 2020: typical annual maximum about 1,000 to 2,000 dollars, unchanged for decades"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.dental.network_discount"
+value = 0.2
+low = 0.1
+high = 0.35
+unit = "share of the dental bill written off by in-network dentists for plan holders"
+source = "NADA/ADA fee surveys: network fee schedules about 20 to 30 percent under usual fees; rounded"
+evidence = "estimated"
+
+[[param]]
+key = "coverage.dental.public_coins_major"
+value = 0.5
+low = 0.0
+high = 1.0
+unit = "share of major dental care that Medicare (when it covers dental) pays"
+source = "Proposals to add a Medicare dental benefit (KFF 2019) typically pay half of major care; assumption"
+evidence = "assumption"
+
+[[param]]
+key = "coverage.snf.free_days"
+value = 20
+low = 10
+high = 30
+unit = "days of a skilled nursing stay with no cost sharing in Medicare Part A"
+source = "CMS Medicare & You 2019: days 1 to 20 are free"
+evidence = "measured"
+
+[[param]]
+key = "coverage.snf.covered_days"
+value = 100
+low = 100
+high = 100
+unit = "last day of a skilled nursing stay covered by Medicare Part A"
+source = "CMS Medicare & You 2019: up to 100 days per benefit period"
+evidence = "measured"
+
+[[param]]
+key = "coverage.snf.copay_day"
+value = 170
+low = 100
+high = 250
+unit = "Medicare Part A copayment per skilled nursing day, days 21 to 100, USD"
+source = "CMS 2019 Part A: 170.50 dollars a day"
+evidence = "measured"
+
+[[param]]
+key = "coverage.snf.min_hospital_days"
+value = 3
+low = 0
+high = 5
+unit = "inpatient days that qualify a stay for Medicare skilled nursing coverage"
+source = "CMS Medicare & You 2019: three-day qualifying inpatient stay"
+evidence = "measured"

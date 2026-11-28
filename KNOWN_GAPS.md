@@ -25,6 +25,29 @@ results wrong, the rest are deliberate simplifications.
   providers that later close and are replaced by new ones at lower rates. Not resolved; the index is a reported
   series and does not feed spending.
 
+## Disabled people, post-acute care, hospice and dental care (added to close the public-spending gap)
+
+* **Spending is still below NHE.** Spending per person is about $8,000 (30,000 people, 2019 calibration) against
+  $9,676 of personal health care. The gap is public money: Medicare pays about 20% of spending against 23%,
+  Medicaid about 4% against 17%, and people 65 and over cost about $13,000 a year against about $22,000. Outpatient
+  physician and clinical services are about $1,100 a person against $2,382 in the NHE, while retail drugs run
+  about $1,550 against about $1,020. The needs generated for older people do not carry the volume of procedures,
+  tests and outpatient hospital care that Medicare pays for, and drugs are priced above the NHE basis.
+* **Medicaid long-term services and supports are mostly missing.** Medicaid pays for care in the model but not for
+  waiver home- and community-based services, residential and personal care, which are about half of Medicaid
+  spending on people with disabilities. Medicaid pays about $2,200 a year per enrollee in the disability state
+  against about $20,000 in the MACPAC data.
+* **The disability state is a stand-in for SSA-level disability.** It starts from exogenous onset and exit
+  hazards and from health-driven exits from work; its prevalence (about 6% of ages 18-64 with the health onsets)
+  runs a little above the SSA-based 5.7%, while SSI recipients (1.9%) run below the 2.5% of the population.
+* **Dental stand-alone plans pay but do not charge premiums**, and their claims are not booked to an insurer. Rider
+  shares by plan type are set from NADP survey shares, not fitted. Dental annual maximums apply to private plans
+  only. Medicare Advantage dental uses the same design as private plans.
+* **Hospice does not displace other care** of a dying person, and eligibility is a threshold on the monthly death
+  hazard, not a physician's prognosis. Home health is not limited to the homebound, and durable medical equipment
+  is folded into home health visits.
+* **A few people keep the disability flag past 65** (about 0.1% of those aged 65 and over).
+
 ## Long-run behaviour (checked by `crates/hs-sim/tests/long_run.rs`)
 
 * **Mortality is too high.** Deaths run about 1.2% of the population in year 0 (the US had 0.87% in 2019) and

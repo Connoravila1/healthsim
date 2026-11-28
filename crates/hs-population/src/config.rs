@@ -288,6 +288,9 @@ pub struct MoneyParams {
     pub pension: (f64, f64, f64),
     /// SSDI probability among non-participants 25-64, median.
     pub ssdi: (f64, f64),
+    /// Initial disability state outside the SSDI draw: children, and non-participants aged 18-64 who get SSI
+    /// but not SSDI.
+    pub dis_init: (f64, f64),
     /// UI probability, median, log sd.
     pub ui: (f64, f64, f64),
     /// Student earnings probability, median.
@@ -502,6 +505,37 @@ pub struct LifeParams {
     pub capacity_monthly: (f64, f64),
     /// Disability: wait months, replacement, cap.
     pub ssdi: (f64, f64, f64),
+    /// Work-limiting disability state (see `population.disability.*`).
+    pub disability: DisabilityParams,
+}
+
+/// Number of age bands of the disability hazards (under 18, 18-24, 25-34, 35-44, 45-54, 55-61, 62-64).
+pub const DIS_BANDS: usize = 7;
+
+/// Band of the disability hazards for an age in years (callers pass ages under 65).
+#[inline]
+pub fn dis_band(age: u32) -> usize {
+    match age {
+        0..=17 => 0,
+        18..=24 => 1,
+        25..=34 => 2,
+        35..=44 => 3,
+        45..=54 => 4,
+        55..=61 => 5,
+        _ => 6,
+    }
+}
+
+/// The work-limiting disability state: onset and exit hazards by age and the capacity it leaves.
+#[derive(Clone, Debug)]
+pub struct DisabilityParams {
+    /// Annual onset probability by band, for causes the health crate does not model (health-driven exits from
+    /// work enter the state on top of this).
+    pub onset: [f64; DIS_BANDS],
+    /// Annual probability of leaving the state (medical recovery, loss of the award) by band.
+    pub exit: [f64; DIS_BANDS],
+    /// Work capacity of a person in the state (`0..=1`), applied on top of the health crate's own capacity.
+    pub work_cap: f64,
 }
 
 /// All resolved parameters of the crate.
@@ -544,6 +578,7 @@ const AGE_LABELS: [&str; AGE_BANDS] =
 const LABOR_LABELS: [&str; LABOR_BANDS] = ["16", "20", "25", "35", "45", "55", "65", "75"];
 const WEALTH_LABELS: [&str; WEALTH_BANDS] = ["18", "25", "35", "45", "55", "65", "75"];
 const EDU_LABELS: [&str; EDU_LEVELS] = ["lt_hs", "hs", "some_college", "ba", "grad"];
+const DIS_LABELS: [&str; DIS_BANDS] = ["u18", "18_24", "25_34", "35_44", "45_54", "55_61", "62_64"];
 const BAND_LABELS: [&str; SizeBand::COUNT] = ["micro", "small", "mid", "large", "jumbo"];
 const REGIME_LABELS: [&str; REGIMES] = ["expansion", "recession", "crisis", "recovery"];
 
@@ -700,6 +735,7 @@ impl PopParams {
             ss_edu_elasticity: m("income.ss_edu_elasticity"),
             pension: (m("income.pension_prob_65plus"), m("income.pension_median"), m("income.pension_sigma_ln")),
             ssdi: (m("income.ssdi_prob_nilf_25_64"), m("income.ssdi_median")),
+            dis_init: (m("income.disability_child_prevalence"), m("income.disability_ssi_only_nilf")),
             ui: (m("income.ui_prob"), m("income.ui_median"), m("income.ui_sigma_ln")),
             student: (m("income.student_prob"), m("income.student_median")),
             transfer: (m("income.transfer_per_child"), m("income.transfer_phaseout"), m("income.transfer_max_children")),
@@ -850,6 +886,11 @@ impl PopParams {
             capacity: (q("capacity_hours_cut"), q("capacity_exit"), q("capacity_return")),
             capacity_monthly: (q("capacity_exit_monthly"), q("capacity_return_monthly")),
             ssdi: (q("ssdi_wait_months"), q("ssdi_replacement"), q("ssdi_cap_annual")),
+            disability: DisabilityParams {
+                onset: arr(p, "population.disability.onset_annual", DIS_LABELS),
+                exit: arr(p, "population.disability.exit_annual", DIS_LABELS),
+                work_cap: g("population.disability.work_capacity"),
+            },
         };
         let mut firm = firm;
         firm.band_correction = fit_band_correction(&firm, &labor.industries);
