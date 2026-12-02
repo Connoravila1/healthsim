@@ -1,0 +1,167 @@
+name: site
+
+# Recompute the precomputed results when the model changes (one machine per scenario), keep them in the
+# `results-latest` release, then build the page and the app and deploy them to Cloudflare.
+#
+# Deploying needs two repository secrets: CLOUDFLARE_API_TOKEN (a token with "Edit Cloudflare Workers"
+# permission) and CLOUDFLARE_ACCOUNT_ID. Without them the built site is uploaded as an artifact instead.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "params/**"
+      - "scenarios/**"
+      - "data/**"
+      - "web/**"
+      - "calibration/**"
+      - "Cargo.lock"
+      - "wrangler.jsonc"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+    inputs:
+      recompute:
+        description: Recompute the precomputed results before deploying
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+env:
+  PEOPLE: 20000
+  RUNS: 2
+  YEARS: 20
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      recompute: ${{ steps.p.outputs.recompute }}
+      scenarios: ${{ steps.p.outputs.scenarios }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          INPUT: ${{ inputs.recompute }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          model='^(crates/hs-(core|health|population|delivery|coverage|market|market-api|sim|cli)/|params/|scenarios/[^/]+\.toml$|data/|Cargo\.lock$)'
+          if [ "$EVENT" = workflow_dispatch ]; then r="$INPUT"
+          elif ! gh release view results-latest >/dev/null 2>&1; then r=true
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --name-only "$BEFORE" HEAD | grep -qE "$model"; then r=true
+          else r=false; fi
+          echo "recompute=$r" >> "$GITHUB_OUTPUT"
+          echo "scenarios=$(python3 -I -c 'import glob,json,re; print(json.dumps(sorted(re.search(r"^name\s*=\s*\"([^\"]+)\"", open(f).read(), re.M).group(1) for f in glob.glob("scenarios/*.toml"))))')" >> "$GITHUB_OUTPUT"
+          echo "Recompute results: $r" >> "$GITHUB_STEP_SUMMARY"
+
+  cli:
+    needs: plan
+    if: needs.plan.outputs.recompute == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/rust
+        with:
+          key: release
+      - run: cargo build --release -p hs-cli
+      - uses: actions/upload-artifact@v4
+        with:
+          name: healthsim-cli
+          path: target/release/healthsim-cli
+          retention-days: 3
+
+  bundle:
+    needs: [plan, cli]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: true
+      matrix:
+        scenario: ${{ fromJSON(needs.plan.outputs.scenarios) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: healthsim-cli
+          path: bin
+      - run: |
+          chmod +x bin/healthsim-cli
+          bin/healthsim-cli bundle scenarios --only "${{ matrix.scenario }}" \
+            --people "$PEOPLE" --runs "$RUNS" --years "$YEARS" --out "part/${{ matrix.scenario }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.scenario }}
+          path: part
+          retention-days: 3
+
+  publish:
+    needs: bundle
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - run: |
+          python3 -I web/merge_results.py parts/* --out results
+          tar czf results.tar.gz -C results .
+          gh release view results-latest >/dev/null 2>&1 || gh release create results-latest --prerelease --target "$GITHUB_SHA" \
+            --title "Latest precomputed results" --notes "Written by the site workflow. Not a software release."
+          gh release upload results-latest results.tar.gz --clobber
+          echo "Published results from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: [plan, publish]
+    if: always() && needs.plan.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch results and the policy sweep
+        run: |
+          gh release download results-latest -p results.tar.gz -D /tmp/rel
+          mkdir -p crates/hs-app/assets/results
+          tar xzf /tmp/rel/results.tar.gz -C crates/hs-app/assets/results
+          gh release download results-latest -p sweep.json -D web/data --clobber || echo "no sweep yet"
+      - uses: ./.github/actions/rust
+        with:
+          key: web
+          targets: wasm32-unknown-unknown
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/trunk
+          key: trunk-0.21.14-${{ runner.os }}
+      - run: command -v trunk || cargo install trunk --locked --version 0.21.14
+      - run: cd crates/hs-app && trunk build --release
+      - run: web/build.sh
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "No CLOUDFLARE_API_TOKEN secret: the site is attached as an artifact instead of deployed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx --yes wrangler@4.143.0 deploy
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/web
+          retention-days: 7

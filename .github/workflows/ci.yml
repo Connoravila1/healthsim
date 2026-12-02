@@ -1,0 +1,26 @@
+name: ci
+
+# Tests on every push and pull request, so the laptop never has to run the whole suite.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/rust
+        with:
+          key: test
+      # The desktop app needs windowing libraries; it is checked for the web target in the site workflow instead.
+      - run: cargo test --workspace --exclude hs-app --lib --tests
+      - run: python3 -I -m py_compile web/build_data.py web/merge_results.py web/build_sweep.py

@@ -1,0 +1,29 @@
+name: Rust toolchain and cache
+description: Install the stable toolchain (and optional extra targets) and cache the cargo registry and target directory.
+inputs:
+  key:
+    description: Cache key prefix, one per kind of build so they do not evict each other.
+    required: true
+  targets:
+    description: Extra rustup targets, space separated.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        rustup toolchain install stable --profile minimal
+        rustup default stable
+        for t in ${{ inputs.targets }}; do rustup target add "$t"; done
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          ~/.cargo/git/db
+          target
+        key: ${{ inputs.key }}-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain*') }}-${{ github.sha }}
+        restore-keys: |
+          ${{ inputs.key }}-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain*') }}-
+          ${{ inputs.key }}-${{ runner.os }}-

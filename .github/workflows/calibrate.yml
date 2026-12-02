@@ -1,0 +1,116 @@
+name: calibrate
+
+# The real-world checks, on demand and on any branch: the 2019 calibration targets and the ACA backtest
+# (fitted window 2012-2013, predicted window 2014-2019; see calibration/aca/README.md). Reports are attached to
+# the run; with `commit` they are also committed to the branch, and on main the site is then redeployed.
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Which checks
+        type: choice
+        options: [all, "2019", aca]
+        default: all
+      people:
+        description: People per run
+        default: "30000"
+      commit:
+        description: Commit the reports to the branch
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/rust
+        with:
+          key: release
+      - run: cargo build --release -p hs-cli
+      - uses: actions/upload-artifact@v4
+        with:
+          name: healthsim-cli
+          path: target/release/healthsim-cli
+          retention-days: 3
+
+  check:
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: "2019"
+            group: "2019"
+            scenario: scenarios/history/us_2019_2023.toml
+            targets: calibration/targets_2019.toml
+            runs: 2
+            report: calibration/report-latest.md
+          - id: aca-fit
+            group: aca
+            scenario: scenarios/history/us_2012_2019_aca.toml
+            targets: calibration/aca/targets_2012_2013.toml
+            runs: 2
+            report: calibration/aca/report-2012-2013.md
+          - id: aca-test
+            group: aca
+            scenario: scenarios/history/us_2012_2019_aca.toml
+            targets: calibration/aca/targets_2014_2019.toml
+            runs: 3
+            report: calibration/aca/report-2014-2019.md
+    steps:
+      - uses: actions/checkout@v4
+        if: inputs.checks == 'all' || inputs.checks == matrix.group
+      - uses: actions/download-artifact@v4
+        if: inputs.checks == 'all' || inputs.checks == matrix.group
+        with:
+          name: healthsim-cli
+          path: bin
+      - if: inputs.checks == 'all' || inputs.checks == matrix.group
+        env:
+          PEOPLE: ${{ inputs.people }}
+        run: |
+          chmod +x bin/healthsim-cli
+          bin/healthsim-cli calibrate "${{ matrix.scenario }}" --targets "${{ matrix.targets }}" \
+            --people "$PEOPLE" --runs "${{ matrix.runs }}" --report "${{ matrix.report }}" | tee out.txt
+          { echo "### ${{ matrix.id }}"; echo; head -1 out.txt; echo; echo '```'; grep FAIL out.txt | head -40; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: inputs.checks == 'all' || inputs.checks == matrix.group
+        with:
+          name: report-${{ matrix.id }}
+          path: ${{ matrix.report }}
+
+  commit:
+    needs: check
+    if: inputs.commit
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: report-*
+          path: reports
+      - run: |
+          for d in reports/*; do
+            case "$d" in
+              *report-2019) cp "$d/report-latest.md" calibration/report-latest.md ;;
+              *report-aca-fit) cp "$d/report-2012-2013.md" calibration/aca/report-2012-2013.md ;;
+              *report-aca-test) cp "$d/report-2014-2019.md" calibration/aca/report-2014-2019.md ;;
+            esac
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add calibration
+          git diff --cached --quiet && exit 0
+          git commit -m "Calibration reports from workflow run $GITHUB_RUN_ID"
+          git push
+          if [ "$GITHUB_REF_NAME" = main ]; then gh workflow run site.yml --ref main -f recompute=false; fi
