@@ -7,6 +7,8 @@ import tomllib
 from pathlib import Path
 
 METRICS = {
+    "derived:community_hospitals": "Community hospitals (facilities)",
+    "derived:community_hospital_system_share": "Hospitals in a system",
     "uninsured_rate": "Uninsured",
     "derived:coverage_share_employer": "Employer coverage",
     "derived:coverage_share_direct_purchase": "Direct purchase",
@@ -20,7 +22,7 @@ METRICS = {
     "derived:service_per_capita_usd_dental": "Dental spending per person",
     "derived:service_per_capita_usd_home_health": "Home health spending per person",
 }
-CASES = ("unchanged", "policy", "supplied")
+CASES = ("unchanged", "policy", "outlook", "supplied")
 
 
 def score(directory, panel):
@@ -35,7 +37,7 @@ def score(directory, panel):
         origins.add(origin)
         cases = dict(run["cases"])
         if set(cases) != set(CASES):
-            raise ValueError(f"annual scoring requires all three cases in {path}")
+            raise ValueError(f"annual scoring requires all four cases in {path}")
         for case in CASES:
             rows = cases[case]
             if {r["metric"] for r in rows} != set(series) or len(rows) != len(series):
@@ -48,7 +50,8 @@ def score(directory, panel):
                     raise ValueError(f"forecast observations differ from scoring panel for {key} in {origin}")
                 r = dict(origin=origin, year=year, case=case, metric=key, unit=row["unit"],
                          effective_people=run["people"], seeds=run["runs"], observed=observed,
-                         carry_forward=opening, trend=row["historical_trend"], drift_weight=row["drift_weight"])
+                         anchor_year=row["anchor_year"], anchor_value=row["anchor_value"],
+                         carry_forward=row["carry_forward"], trend=row["historical_trend"], drift_weight=row["drift_weight"])
                 for label in ("prediction", "raw", "anchored_structural", "scenario_effect"):
                     stat = row[label]
                     if stat and stat["n"] != run["runs"]:
@@ -66,12 +69,12 @@ def report(details, origins):
     lines = ["# One-year US health forecasts", "",
              f"Forecast origins {', '.join(map(str, origins))}. Each forecast was produced before the scorer joined the following year's observations. Values come from revised historical series.",
              "", "## Mean absolute error across matched years", "",
-             "Every column in a row uses the same origin and target years. Coverage errors are percentage points, spending errors are nominal dollars per person, and mortality errors are deaths per 100,000. The raw and anchored simulation columns use the supplied policy, economy and shocks.", "",
-             "| Outcome | Years | Carry prior year | Historical trend | Raw simulation | Simulation change from observed level | Unchanged | Specified policy | Specified policy and economy |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+             "Every column in a row uses the same origin and target years. Share errors are percentage points, spending errors are nominal dollars per person, and mortality errors are deaths per 100,000. The raw and anchored simulation columns use the supplied policy, economy and shocks.", "",
+             "| Outcome | Years | Carry prior year | Historical trend | Raw simulation | Simulation change from observed level | Unchanged | Specified policy | Policy and unemployment | All supplied inputs |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for key in dict.fromkeys(r["metric"] for r in details):
         cases = {c: {r["year"]: r for r in details if r["metric"] == key and r["case"] == c} for c in CASES}
-        years = [y for y,r in cases["supplied"].items() if
+        years = [y for y,r in cases["supplied"].items() if r["anchor_year"] == r["origin"] and
                  all(r[k] is not None for k in ("observed","carry_forward","trend","raw","anchored_structural")) and
                  all(cases[c][y]["prediction"] is not None for c in CASES)]
         scale = 100 if next(iter(cases["supplied"].values()))["unit"] == "fraction" else 1
@@ -81,17 +84,17 @@ def report(details, origins):
         lines.append(f'| {METRICS.get(key,key)} | {len(years)} | '+" | ".join(vals)+" |")
     lines += ["", "## National health spending and mortality by target year", "",
               "Columns show the observed level followed by the forecast under each input assumption. A year without a major new law still allows existing people, insurers and providers to evolve.", "",
-              "| Year | Health spending observed | Unchanged | Policy | Policy and economy | Mortality observed | Unchanged | Policy | Policy and economy |",
-              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+              "| Year | Health spending observed | Unchanged | Policy | Policy and unemployment | All inputs | Mortality observed | Unchanged | Policy | Policy and unemployment | All inputs |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for o in origins:
         vals = []
         for key in ("derived:nhe_per_capita_usd","derived:age_adjusted_death_rate_per_100k"):
             rows={r["case"]:r for r in details if r["origin"]==o and r["metric"]==key}
-            if not rows: vals.extend(["—"]*4); continue
+            if not rows: vals.extend(["—"]*(len(CASES)+1)); continue
             vs=[rows["supplied"]["observed"]]+[rows[c]["prediction"] for c in CASES]
             vals.extend(f"{v:,.1f}" if v is not None else "—" for v in vs)
         lines.append(f"| {o+1} | "+" | ".join(vals)+" |")
-    lines+=["","The detailed file includes forecasts with a missing origin measurement. Those rows use the raw simulation and are excluded from the matched comparison. Census omitted standard 2020 ACS coverage estimates. Seed ranges describe simulation variability. Historical macro inputs, parameter vintages and the timing of data publication limit prospective interpretation. [Methods and sources](README.md) · [All annual predictions](predictions.csv)"]
+    lines+=["","The detailed file includes forecasts with a missing origin measurement. Those rows advance the latest observed level by the simulated change since that observation, or use the raw simulation if no observation exists in the measured window. They are excluded from the matched comparison. Census omitted standard 2020 ACS coverage estimates. Seed ranges describe simulation variability. Historical macro inputs, parameter vintages and the timing of data publication limit prospective interpretation. [Methods and sources](README.md) · [All annual predictions](predictions.csv)"]
     return "\n".join(lines)+"\n"
 
 

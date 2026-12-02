@@ -14,7 +14,7 @@ use std::path::PathBuf;
 const HELP: &str = "healthsim-cli: run the health-system simulation from the command line.
 
 USAGE
-  healthsim-cli forecast <scenario.toml> --origin YEAR [--information unchanged|policy|supplied|all] [--observations FILE] [--out FILE]
+  healthsim-cli forecast <scenario.toml> --origin YEAR [--information unchanged|policy|outlook|supplied|all] [--outlook FILE] [--observations FILE] [--out FILE]
                                                      forecast the following calendar year (forecast --help)
   healthsim-cli run <scenario.toml> [options]         run a scenario and print a summary
   healthsim-cli compare <a.toml> <b.toml> [options]   run both with the same seeds and print paired differences (A minus B)

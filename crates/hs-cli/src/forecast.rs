@@ -1,6 +1,6 @@
 //! One year ahead from a dated scenario and optional observations, under explicit information assumptions.
 use crate::{Opts, calibrate, load_scenario, params, policy_through, write_json};
-use hs_core::macroecon::{MacroMode, MacroModel, PathMacro};
+use hs_core::macroecon::{MacroMode, MacroModel, MacroState, PathMacro};
 use hs_core::metrics::{RunResult, Summary};
 use hs_core::params::ParamSet;
 use hs_core::scenario::Scenario;
@@ -10,22 +10,25 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-const HELP: &str = "forecast SCENARIO --origin YEAR [--information unchanged|policy|supplied|all]
+const HELP: &str = "forecast SCENARIO --origin YEAR [--information unchanged|policy|outlook|supplied|all]
+  --outlook FILE        selected future monthly rates, other rates held at December levels
   --observations FILE   annual metric series, units and observed levels (default calibration/annual/us.toml)
   --out FILE            JSON output (otherwise stdout)
   --people N --runs N --seed N --set KEY=VALUE --params DIR
 
 Forecasts the year after the origin. Unchanged holds policy and December economic rates fixed and omits new shocks.
 Policy applies the supplied next-year policy schedule with the same economic assumptions. Supplied also uses the
-specified macro path and shocks. All returns the three cases. The forecast uses observations through the origin.
-Future years need a dated scenario and inputs for the desired horizon. A missing origin observation yields a raw
-simulation forecast. Intervals describe variation between simulation seeds. See calibration/annual/README.md.";
+specified macro path and shocks. All returns every available case. The forecast uses observations through the origin.
+Outlook uses specified policy and partial economic assumptions without a new shock. When an observation is missing,
+the last observed level advances by the simulated movement to the origin. Without an anchor the raw simulation is used. Intervals describe variation between simulation seeds. See calibration/annual/README.md.";
 
 #[derive(Debug, Copy, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum Unit {
     Fraction,
     Dollars,
+    Count,
+    #[serde(rename = "per_100k")]
     Per100k,
 }
 
@@ -41,7 +44,7 @@ impl Unit {
     fn advance(self, from: f64, change: f64) -> f64 {
         match self {
             Self::Dollars => from * change.exp(),
-            Self::Per100k => (from + change).max(0.0),
+            Self::Per100k | Self::Count => (from + change).max(0.0),
             Self::Fraction => (from + change).clamp(0.0, 1.0),
         }
     }
@@ -90,6 +93,7 @@ impl Series {
 enum Case {
     Unchanged,
     Policy,
+    Outlook,
     Supplied,
 }
 
@@ -121,7 +125,59 @@ fn scenario_to(original: &Scenario, origin: i32, case: Case) -> Result<Scenario,
     Ok(s)
 }
 
-fn simulate(s: &Scenario, base: &ParamSet, case: Case) -> Result<Vec<RunResult>, String> {
+/// Partial economic assumptions by calendar month. Fields persist until explicitly updated.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Outlook {
+    months: BTreeMap<String, toml::Table>,
+}
+
+impl Outlook {
+    fn updates(&self, year: i32, opening: MacroState) -> Result<Vec<MacroState>, String> {
+        let mut table = toml::Table::try_from(opening).map_err(|e| e.to_string())?;
+        if self.months.is_empty() {
+            return Err("outlook contains no months".into());
+        }
+        for date in self.months.keys() {
+            if !(1..=12).any(|m| format!("{year:04}-{m:02}") == *date) {
+                return Err(format!(
+                    "outlook month {date} is outside forecast year {year} or malformed"
+                ));
+            }
+        }
+        let mut states = Vec::new();
+        for m in 1..=12 {
+            if let Some(patch) = self.months.get(&format!("{year:04}-{m:02}")) {
+                for (field, v) in patch {
+                    if !table.contains_key(field) {
+                        return Err(format!("unknown outlook field {field}"));
+                    }
+                    table.insert(field.clone(), v.clone());
+                }
+            }
+            let state: MacroState = toml::Value::Table(table.clone())
+                .try_into()
+                .map_err(|e: toml::de::Error| e.to_string())?;
+            if !(0.0..=1.0).contains(&state.unemployment_rate)
+                || table
+                    .values()
+                    .filter_map(|v| v.as_float())
+                    .any(|v| !v.is_finite())
+            {
+                return Err(format!("invalid rate in outlook month {m}"));
+            }
+            states.push(state);
+        }
+        Ok(states)
+    }
+}
+
+fn simulate(
+    s: &Scenario,
+    base: &ParamSet,
+    case: Case,
+    outlook: Option<&Outlook>,
+) -> Result<Vec<RunResult>, String> {
     let horizon = s.total_months();
     let origin_end = Month(horizon - 13);
     if let MacroMode::Historical { path, start } = &s.macro_spec.mode {
@@ -146,9 +202,20 @@ fn simulate(s: &Scenario, base: &ParamSet, case: Case) -> Result<Vec<RunResult>,
             let economic_path: Arc<dyn MacroModel> = if case == Case::Supplied {
                 path
             } else {
-                let states = (0..horizon)
-                    .map(|m| *path.state_at(Month(m).min(origin_end)))
+                let mut states: Vec<_> = (0..=origin_end.0)
+                    .map(|m| *path.state_at(Month(m)))
                     .collect();
+                let opening = states[origin_end.0 as usize];
+                if case == Case::Outlook {
+                    let year = s.start_year.unwrap() + s.years as i32 - 1;
+                    states.extend(
+                        outlook
+                            .ok_or("outlook case needs --outlook FILE")?
+                            .updates(year, opening)?,
+                    );
+                } else {
+                    states.resize(horizon as usize, opening);
+                }
                 Arc::new(PathMacro::new(states, Month::ZERO).map_err(|e| e.to_string())?)
             };
             let opts = SimOptions {
@@ -205,6 +272,8 @@ struct Prediction {
     metric: String,
     unit: Unit,
     origin_observed: Option<f64>,
+    anchor_year: Option<i32>,
+    anchor_value: Option<f64>,
     drift_weight: f64,
     carry_forward: Option<f64>,
     historical_trend: Option<f64>,
@@ -231,7 +300,10 @@ fn predict(
 ) -> Prediction {
     let i = (origin - start) as usize;
     let observed = s.observed(origin);
-    let trend = s.trend(origin);
+    let last = (start..=origin)
+        .rev()
+        .find_map(|year| s.observed(year).map(|v| (year, v)));
+    let trend = s.trend(last.map_or(origin, |(year, _)| year));
     let weight = drift_weight(s, control, start, origin);
     let (mut raw, mut anchored, mut forecasts, mut effects) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
@@ -240,7 +312,7 @@ fn predict(
             continue;
         };
         raw.push(next);
-        let Some(prior) = observed else {
+        let Some((anchor_year, anchor)) = last else {
             forecasts.push(next);
             continue;
         };
@@ -251,6 +323,13 @@ fn predict(
         else {
             continue;
         };
+        let Some(at_anchor) = metric(b, s, (anchor_year - start) as usize, start) else {
+            continue;
+        };
+        let Some(to_origin) = s.unit.change(at_anchor, open) else {
+            continue;
+        };
+        let prior = s.unit.advance(anchor, to_origin);
         anchored.push(s.unit.advance(prior, step));
         let baseline = trend + weight * (base_step - trend);
         let f = s.unit.advance(prior, baseline + (step - base_step));
@@ -262,9 +341,11 @@ fn predict(
         metric: s.metric.clone(),
         unit: s.unit,
         origin_observed: observed,
+        anchor_year: last.map(|(y, _)| y),
+        anchor_value: last.map(|(_, v)| v),
         drift_weight: weight,
-        carry_forward: observed,
-        historical_trend: observed.map(|v| s.unit.advance(v, trend)),
+        carry_forward: last.map(|(_, v)| v),
+        historical_trend: last.map(|(y, v)| s.unit.advance(v, trend * f64::from(origin + 1 - y))),
         raw: summarize(raw, n),
         anchored_structural: summarize(anchored, n),
         prediction: summarize(forecasts, n),
@@ -292,14 +373,37 @@ pub(super) fn command(o: &Opts) -> Result<(), String> {
     let origin = o
         .num::<i32>("--origin")?
         .ok_or("forecast needs --origin YEAR")?;
-    let cases: &[Case] = match o.get("--information").unwrap_or("unchanged") {
+    let outlook: Option<Outlook> = o
+        .get("--outlook")
+        .map(|p| {
+            let text = std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?;
+            toml::from_str(&text).map_err(|e| e.to_string())
+        })
+        .transpose()?;
+    let default = if outlook.is_some() {
+        "outlook"
+    } else {
+        "unchanged"
+    };
+    let cases: &[Case] = match o.get("--information").unwrap_or(default) {
         "unchanged" => &[Case::Unchanged],
         "policy" => &[Case::Policy],
+        "outlook" if outlook.is_some() => &[Case::Outlook],
+        "outlook" => return Err("outlook case needs --outlook FILE".into()),
+        "all" if outlook.is_some() => {
+            &[Case::Unchanged, Case::Policy, Case::Outlook, Case::Supplied]
+        }
         "supplied" => &[Case::Supplied],
         "all" => &[Case::Unchanged, Case::Policy, Case::Supplied],
         _ => return Err("unknown --information setting".into()),
     };
+    if outlook.is_some() && !cases.contains(&Case::Outlook) {
+        return Err("use --information outlook or all with --outlook".into());
+    }
     let held = scenario_to(&scenario, origin, Case::Unchanged)?;
+    if let Some(o) = &outlook {
+        o.updates(origin + 1, MacroState::default())?;
+    }
     let start = held.start_year.unwrap();
     let path = o
         .get("--observations")
@@ -328,7 +432,7 @@ pub(super) fn command(o: &Opts) -> Result<(), String> {
         }
     }
     let base = params(o)?;
-    let reference = simulate(&held, &base, Case::Unchanged)?;
+    let reference = simulate(&held, &base, Case::Unchanged, None)?;
     let mut output = Output {
         scenario: scenario.name.clone(),
         origin,
@@ -343,7 +447,12 @@ pub(super) fn command(o: &Opts) -> Result<(), String> {
         let runs = if case == Case::Unchanged {
             &reference
         } else {
-            conditioned = simulate(&scenario_to(&scenario, origin, case)?, &base, case)?;
+            conditioned = simulate(
+                &scenario_to(&scenario, origin, case)?,
+                &base,
+                case,
+                outlook.as_ref(),
+            )?;
             &conditioned
         };
         let prefix = (origin - start + 1) as usize;
@@ -401,6 +510,86 @@ mod tests {
             assert!(fork.param_events().unwrap().iter().all(|(m, _)| m.0 < 48));
         }
         assert!(scenario_to(&s, 2018, Case::Policy).is_err());
+    }
+
+    #[test]
+    fn national_panel_parses_and_mortality_units_round_trip() {
+        let p: Panel = toml::from_str(include_str!("../../../calibration/annual/us.toml")).unwrap();
+        assert_eq!(p.series.len(), 14);
+        let m = p.series.iter().find(|s| s.unit == Unit::Per100k).unwrap();
+        assert_eq!(serde_json::to_value(m.unit).unwrap(), "per_100k");
+    }
+
+    #[test]
+    fn partial_outlook_only_changes_specified_fields_from_effective_month() {
+        let o: Outlook = toml::from_str("[months.'2021-05']\nunemployment_rate=0.1").unwrap();
+        let opening = MacroState::default();
+        let states = o.updates(2021, opening).unwrap();
+        assert_eq!(states.len(), 12);
+        assert!(states[..4].iter().all(|state| *state == opening));
+        let later = MacroState {
+            unemployment_rate: 0.1,
+            ..opening
+        };
+        assert!(states[4..].iter().all(|state| *state == later));
+        assert!(o.updates(2020, opening).is_err());
+        for field in [
+            "unknown=0.5",
+            "unemployment_rate=1.05",
+            "gdp_growth=nan",
+            "regime='typo'",
+        ] {
+            let invalid: Outlook = toml::from_str(&format!("[months.'2021-01']\n{field}")).unwrap();
+            assert!(invalid.updates(2021, opening).is_err());
+        }
+    }
+
+    #[test]
+    fn missing_observation_advances_an_earlier_anchor_without_using_target_year() {
+        let run = |rates: [f64; 3]| RunResult {
+            scenario_name: "test".into(),
+            run_index: 0,
+            seed: 0,
+            years: rates
+                .into_iter()
+                .enumerate()
+                .map(|(i, v)| {
+                    let mut y = hs_core::metrics::YearMetrics::new(i as u32);
+                    y.uninsured_rate = v;
+                    y.population = 1000;
+                    y
+                })
+                .collect(),
+            groups: vec![],
+            life_histories: vec![],
+            market_history: Default::default(),
+            calibration: None,
+        };
+        let s = Series {
+            metric: "uninsured_rate".into(),
+            unit: Unit::Fraction,
+            source: "test".into(),
+            values: [("2019".into(), 0.10), ("2021".into(), 0.98)]
+                .into_iter()
+                .collect(),
+        };
+        let result = predict(
+            &s,
+            &[run([0.20, 0.22, 0.24])],
+            &[run([0.20, 0.22, 0.21])],
+            2019,
+            2020,
+        );
+        assert_eq!(result.anchor_year, Some(2019));
+        assert_eq!(result.origin_observed, None);
+        for (summary, want) in [
+            (result.raw, 0.21),
+            (result.anchored_structural, 0.11),
+            (result.prediction, 0.09),
+            (result.scenario_effect, -0.03),
+        ] {
+            assert!((summary.unwrap().mean - want).abs() < 1e-9);
+        }
     }
 
     #[test]

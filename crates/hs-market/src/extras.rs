@@ -549,6 +549,12 @@ impl YearAcc {
         use hs_delivery::types::ProviderType::{AcademicHospital, CommunityHospital, CriticalAccessHospital};
         let hosp: f64 = [CommunityHospital, AcademicHospital, CriticalAccessHospital].iter().map(|t| market.delivery.represented(*t)).sum();
         put("hospitals.community_scaled", hosp);
+        if hosp > 0.0 {
+            let members: f64 = market.delivery.providers_iter()
+                .filter(|p| p.ptype.is_hospital() && p.system.is_some())
+                .map(|p| p.represents as f64).sum();
+            put("hospitals.system_share", members * market.delivery.national_scale() / hosp);
+        }
 
         *self = YearAcc::default();
         x

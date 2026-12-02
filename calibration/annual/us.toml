@@ -257,3 +257,47 @@ source = "CMS NHE table 14, service spending in billions over table 1 population
 "2022" = 412.41
 "2023" = 454.71
 "2024" = 496.63
+
+[[series]]
+metric = "derived:community_hospitals"
+unit = "count"
+source = "AHA Annual Survey. TrendWatch 2020 appendix table 2.1, and Fast Facts FY2019 through FY2024. Survey year. System membership is the count in a system divided by community hospitals."
+[series.values]
+"2009" = 5362
+"2010" = 5371
+"2011" = 5376
+"2012" = 5367
+"2013" = 5359
+"2014" = 5308
+"2015" = 5280
+"2016" = 5267
+"2017" = 5262
+"2018" = 5198
+"2019" = 5141
+"2020" = 5139
+"2021" = 5157
+"2022" = 5129
+"2023" = 5112
+"2024" = 5121
+
+[[series]]
+metric = "derived:community_hospital_system_share"
+unit = "fraction"
+source = "AHA Annual Survey. TrendWatch 2020 appendix table 2.1, and Fast Facts FY2019 through FY2024. Survey year. System membership is the count in a system divided by community hospitals."
+[series.values]
+"2009" = 0.56639314
+"2010" = 0.58033886
+"2011" = 0.59263393
+"2012" = 0.60722936
+"2013" = 0.61989177
+"2014" = 0.6360211
+"2015" = 0.64734848
+"2016" = 0.65824948
+"2017" = 0.66400608
+"2018" = 0.67160446
+"2019" = 0.67165921
+"2020" = 0.67775832
+"2021" = 0.68140392
+"2022" = 0.68434393
+"2023" = 0.68955399
+"2024" = 0.69654364

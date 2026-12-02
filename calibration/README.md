@@ -8,6 +8,7 @@ capita from $11,582 to $11,487; both are recorded).
 
 | file | what it is for |
 |---|---|
+| [Annual US forecasts](annual/README.md) | Rolling one-year predictions from an origin and a specified policy and economic outlook. |
 | `targets_2019.toml` | The calibration set. Fit parameters so a baseline run's first measured year (2019) lands inside each target's band. |
 | `targets_2020_2023.toml` | The validation set. Never use to fit. Run the frozen model through `scenarios/history/us_2019_2023.toml` and score years 1 to 4. |
 | `policy_defaults_check.md` | Audit of the policy constants in code and params against IRS, CMS and HHS values for 2019 and for 2026. |

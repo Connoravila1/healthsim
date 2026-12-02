@@ -116,7 +116,8 @@ jobs:
           chmod +x bin/healthsim-cli
           scenario=scenarios/history/us_2012_2019_aca.toml
           if [ "$ORIGIN" -ge 2019 ]; then scenario=scenarios/history/us_2019_2023.toml; fi
-          bin/healthsim-cli forecast "$scenario" --origin "$ORIGIN" --information all --people "$PEOPLE" --runs 3 --out "annual-$ORIGIN.json"
+          python3 calibration/annual/labor_outlook.py "$ORIGIN" > labor-outlook.toml
+          bin/healthsim-cli forecast "$scenario" --origin "$ORIGIN" --information all --outlook labor-outlook.toml --people "$PEOPLE" --runs 3 --out "annual-$ORIGIN.json"
       - uses: actions/upload-artifact@v4
         with:
           name: annual-${{ matrix.origin }}
