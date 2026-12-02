@@ -23,7 +23,7 @@ use crate::people::{EsiStatus, People, PersonFlags, Sex};
 use crate::sink::{YearSnapshot, keys};
 use crate::units::{Money, Month};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 // ---------------------------------------------------------------------------
@@ -1009,16 +1009,39 @@ impl RunResult {
         Ok(serde_json::from_reader(std::io::BufReader::new(f))?)
     }
 
-    /// Every yearly metric as `name -> per-year values`.
+    /// Complete yearly series with index zero at the first measured year.
     pub fn series(&self) -> BTreeMap<String, Vec<f64>> {
+        self.aligned_series(&death_count_keys(std::iter::once(self)), self.years.len())
+    }
+
+    fn aligned_series(&self, death_keys: &BTreeSet<&str>, years: usize) -> BTreeMap<String, Vec<f64>> {
         let mut out: BTreeMap<String, Vec<f64>> = BTreeMap::new();
-        for y in &self.years {
+        for y in self.years.iter().take(years) {
             for (k, v) in y.scalars() {
                 out.entry(k).or_default().push(v);
             }
+            // health_extras writes births every year it tracks causes, and only
+            // writes positive cause counts. An absent count then means zero.
+            if y.extras.contains_key("health.births") {
+                for &k in death_keys {
+                    if !y.extras.contains_key(k) {
+                        out.entry(format!("extra.{k}")).or_default().push(0.0);
+                    }
+                }
+            }
         }
+        // Other missing observations are unknown. A Vec<f64> indexed by year
+        // cannot represent a gap by moving the next observation to its left.
+        out.retain(|_, v| v.len() == years);
         out
     }
+}
+
+fn death_count_keys<'a>(runs: impl Iterator<Item = &'a RunResult>) -> BTreeSet<&'a str> {
+    runs.flat_map(|r| &r.years).flat_map(|y| y.extras.keys())
+        .map(String::as_str)
+        .filter(|k| k.starts_with("cause.") || k.starts_with("cause_attrib.") || k.starts_with("cause_band."))
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -1096,7 +1119,9 @@ impl Aggregate {
         if runs.iter().any(|r| r.scenario_name != first.scenario_name) {
             return Err(Error::NotComparable("runs from different scenarios".into()));
         }
-        let series: Vec<BTreeMap<String, Vec<f64>>> = runs.iter().map(RunResult::series).collect();
+        let years = runs.iter().map(|r| r.years.len()).min().unwrap_or(0);
+        let keys = death_count_keys(runs.iter());
+        let series: Vec<_> = runs.iter().map(|r| r.aligned_series(&keys, years)).collect();
         let metrics = summarize_by_year(series.iter().map(|s| s.iter().map(|(k, v)| (k.as_str(), v.as_slice()))));
         Ok(Aggregate { scenario_name: first.scenario_name.clone(), runs: runs.len(), metrics })
     }
@@ -1113,13 +1138,16 @@ where
     J: Iterator<Item = (&'a str, &'a [f64])>,
 {
     let mut collected: BTreeMap<&str, Vec<&[f64]>> = BTreeMap::new();
+    let mut n_runs = 0;
     for run in per_run {
+        n_runs += 1;
         for (k, v) in run {
             collected.entry(k).or_default().push(v);
         }
     }
     collected
         .into_iter()
+        .filter(|(_, runs)| runs.len() == n_runs)
         .map(|(k, runs)| {
             let years = runs.iter().map(|r| r.len()).min().unwrap_or(0);
             let per_year = (0..years)
@@ -1163,15 +1191,17 @@ pub fn paired_difference(a: &[RunResult], b: &[RunResult]) -> Result<PairedDiffe
     let b_name = b.first().map(|r| r.scenario_name.clone()).unwrap_or_default();
     let b_by_index: BTreeMap<u32, &RunResult> = b.iter().map(|r| (r.run_index, r)).collect();
     let mut diffs: Vec<BTreeMap<String, Vec<f64>>> = Vec::new();
-    for ra in a {
-        let Some(rb) = b_by_index.get(&ra.run_index) else { continue };
+    let pairs: Vec<_> = a.iter().filter_map(|ra| Some((ra, *b_by_index.get(&ra.run_index)?))).collect();
+    let years = pairs.iter().map(|(ra, rb)| ra.years.len().min(rb.years.len())).min().unwrap_or(0);
+    let keys = death_count_keys(pairs.iter().flat_map(|&(ra, rb)| [ra, rb]));
+    for (ra, rb) in pairs {
         if ra.seed != rb.seed {
             return Err(Error::NotComparable(format!(
                 "run {} has seed {} in A but {} in B; paired comparison needs the same seed",
                 ra.run_index, ra.seed, rb.seed
             )));
         }
-        let (sa, sb) = (ra.series(), rb.series());
+        let (sa, sb) = (ra.aligned_series(&keys, years), rb.aligned_series(&keys, years));
         let mut d: BTreeMap<String, Vec<f64>> = BTreeMap::new();
         for (k, va) in &sa {
             if let Some(vb) = sb.get(k) {
@@ -1274,6 +1304,27 @@ mod tests {
         let c: Vec<RunResult> = (0..4).map(|i| run("C", i, 99 + i as u64, &[0])).collect();
         assert!(paired_difference(&a, &c).is_err());
         assert!(paired_difference(&a, &[]).is_err());
+    }
+
+    #[test]
+    fn rare_deaths_keep_their_year_across_runs_and_policies() {
+        let mut late = run("s", 0, 7, &[0, 0, 0]);
+        for y in &mut late.years { y.extras.insert("health.births".into(), 0.0); }
+        let zero = late.clone();
+        let mut other_seed = zero.clone();
+        other_seed.run_index = 1;
+        other_seed.seed = 8;
+        late.years[2].extras.insert("cause.asthma".into(), 2.0);
+        late.years[1].extras.insert("optional_rate".into(), 0.6);
+        let a = [late, other_seed.clone()];
+        let b = [zero, other_seed];
+        let agg = Aggregate::from_runs(&a).unwrap();
+        assert_eq!(agg.metrics["extra.cause.asthma"][2].mean, 1.0);
+        assert!(!agg.metrics.contains_key("extra.optional_rate"));
+        let d = paired_difference(&a, &b).unwrap();
+        let series = &d.metrics["extra.cause.asthma"];
+        assert_eq!(series.iter().map(|s| s.diff.mean).collect::<Vec<_>>(), [0.0, 0.0, 1.0]);
+        assert_eq!(series[2].share_a_greater, 0.5);
     }
 
     #[test]

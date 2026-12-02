@@ -1,0 +1,6 @@
+# Fitted jointly to the 2012 and 2013 targets in the historical scenario.
+# Bounds come from params/coverage. Each quantity affects a pre-reform choice.
+coverage.medicaid.takeup_child
+coverage.medicaid.takeup_adult
+coverage.choice.nonpayment_anticipation
+coverage.rating.initial_selection_load

@@ -134,11 +134,15 @@ fn load_scenario(path: &str, o: &Opts) -> Result<Scenario, String> {
     if let Some(v) = o.num::<u32>("--people")? {
         s.population_size = v;
     }
-    if let Some(v) = o.num::<u32>("--years")? {
-        s.years = v;
-    }
     if let Some(v) = o.num::<u32>("--warmup")? {
         s.warmup_years = v;
+    }
+    if let Some(years) = o.num::<u32>("--years")? {
+        if years > 0 && years < s.years && let Some(start) = s.start_year {
+            let last = start.checked_add(years as i32 - 1).ok_or("calendar year overflow")?;
+            s = frozen_history(&s, last)?;
+        }
+        s.years = years;
     }
     if let Some(v) = o.num::<u64>("--seed")? {
         s.seed = v;
@@ -336,11 +340,8 @@ fn cmd_calibrate(o: &Opts) -> Result<(), String> {
     let text = calibrate::report(&s.name, runs.len(), s.population_size, &outcomes, &date);
     let out = o.get("--report").map(String::from).unwrap_or_else(|| format!("calibration/report-{}.md", &date[..8]));
     std::fs::write(&out, &text).map_err(|e| format!("{out}: {e}"))?;
-    let computed = outcomes.iter().filter(|x| x.sim.is_some()).count();
-    let passed = outcomes.iter().filter(|x| x.pass == Some(true)).count();
-    let nm = outcomes.iter().filter(|x| x.not_modelled).count();
-    println!("{passed} of {computed} computed targets pass; {} not computed; {nm} not modelled. Report: {out}", outcomes.len() - computed - nm);
-    for x in outcomes.iter().filter(|x| x.pass == Some(false)) {
+    println!("{} Report: {out}", calibrate::headline(&outcomes));
+    for x in outcomes.iter().filter(|x| !x.target.informational() && x.pass == Some(false)) {
         println!("  FAIL {:44} target {:>12.4} simulated {:>12.4}", x.target.id, x.target.value, x.sim.unwrap_or(f64::NAN));
     }
     if o.flag("--timings") {
@@ -365,6 +366,10 @@ fn cmd_fit(o: &Opts) -> Result<(), String> {
     let mut targets = Vec::new();
     for f in &files {
         targets.extend(calibrate::load_targets(f)?);
+    }
+    targets.retain(|t| !t.informational());
+    if targets.is_empty() {
+        return Err("fit needs at least one scored target".into());
     }
     let params_dir = o.get("--params").map(PathBuf::from).unwrap_or_else(hs_sim::default_params_dir);
     let base = params(o)?;
@@ -626,6 +631,17 @@ fn main() {
 #[cfg(test)]
 mod history_tests {
     use super::*;
+
+    #[test]
+    fn pre_reform_fit_stops_before_implementation() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/history/us_2012_2019_aca.toml");
+        let opts = parse(&["--years".to_string(), "2".to_string()]).unwrap();
+        let s = load_scenario(path.to_str().unwrap(), &opts).unwrap();
+        assert_eq!(s.total_months(), 48);
+        assert_eq!(s.state_medicaid_through, Some(2013));
+        assert!(s.param_events().unwrap().iter().all(|(m, _)| m.0 < 48));
+        assert!(s.policy.changes().iter().all(|c| c.month.0 < 48));
+    }
 
     #[test]
     fn frozen_control_shares_pre_reform_institutions_and_random_streams() {

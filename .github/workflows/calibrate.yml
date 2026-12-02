@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", aca]
+        options: [all, "2019", aca, fit-aca]
         default: all
       people:
         description: People per run
@@ -86,6 +86,34 @@ jobs:
         with:
           name: report-${{ matrix.id }}
           path: ${{ matrix.report }}
+
+  fit-aca:
+    if: inputs.checks == 'fit-aca'
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: healthsim-cli
+          path: bin
+      - env:
+          CONFIRM_PEOPLE: ${{ inputs.people }}
+        run: |
+          chmod +x bin/healthsim-cli
+          bin/healthsim-cli fit scenarios/history/us_2012_2019_aca.toml --years 2 \
+            --targets calibration/aca/targets_2012_2013.toml --free calibration/aca/free-parameters.txt \
+            --budget 20 --waves 2 --people 10000 --runs 1 --confirm-top 4 --confirm-runs 2 \
+            --confirm-people "$CONFIRM_PEOPLE" --out pre-reform-fit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pre-reform-fit
+          path: |
+            pre-reform-fit/summary.md
+            pre-reform-fit/state.json
+            pre-reform-fit/evals.jsonl
+            pre-reform-fit/best/fit_overlay.toml
 
   aca-paired:
     if: inputs.checks == 'all' || inputs.checks == 'aca'

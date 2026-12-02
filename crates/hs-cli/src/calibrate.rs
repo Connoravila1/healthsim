@@ -24,6 +24,14 @@ pub struct Target {
     pub abs_tolerance: Option<f64>,
     #[serde(default)]
     pub source: String,
+    #[serde(default)]
+    pub note: String,
+}
+
+impl Target {
+    pub fn informational(&self) -> bool {
+        self.note.trim_start().starts_with("UNVERIFIED")
+    }
 }
 
 #[derive(Deserialize)]
@@ -316,6 +324,9 @@ pub fn evaluate(targets: &[Target], runs: &[RunResult], start_year: Option<i32>)
             }
             let y2019 = (2019 - sy >= 0).then_some((2019 - sy) as usize);
             let vals: Vec<f64> = runs.iter().filter_map(|r| value_of(r, &t.metric, y as usize, y2019)).collect();
+            if !vals.is_empty() && vals.len() != runs.len() {
+                return skip("metric missing from some runs");
+            }
             let Some(spread) = Summary::from_samples(&vals) else {
                 return skip(if t.metric.starts_with("derived:") { "derived metric not computable from the model's output" } else { "unknown metric" });
             };
@@ -336,12 +347,22 @@ fn fmt(x: f64) -> String {
     if x.abs() >= 1000.0 { format!("{x:.0}") } else if x.abs() >= 10.0 { format!("{x:.1}") } else { format!("{x:.4}") }
 }
 
+/// Use the same headline for the CLI and its saved report. Informational
+/// targets remain visible in the table with their simulated values.
+pub fn headline(outcomes: &[Outcome]) -> String {
+    let scored = outcomes.iter().filter(|o| !o.target.informational());
+    let passed = scored.clone().filter(|o| o.pass == Some(true)).count();
+    let computed = scored.clone().filter(|o| o.sim.is_some()).count();
+    let not_modelled = scored.clone().filter(|o| o.not_modelled).count();
+    let missing = scored.clone().count() - computed - not_modelled;
+    let informational = outcomes.len() - scored.count();
+    format!("{passed} of {computed} scored targets pass. {missing} not computed, {not_modelled} not modelled, {informational} informational.")
+}
+
 /// The markdown report.
 pub fn report(scenario: &str, runs: usize, people: u32, outcomes: &[Outcome], date: &str) -> String {
-    let computed = outcomes.iter().filter(|o| o.sim.is_some()).count();
     let modelled_not = outcomes.iter().filter(|o| o.not_modelled).count();
-    let passed = outcomes.iter().filter(|o| o.pass == Some(true)).count();
-    let mut s = format!("# Calibration report {date}\n\nScenario `{scenario}`, {runs} runs of {people} people. {passed} of {computed} computed targets pass; {} not computed; {modelled_not} not modelled.\n\nA target passes when the mean over runs is within its `tolerance` (relative) or `abs_tolerance`, or inside `[low, high]`.\n\n", outcomes.len() - computed - modelled_not);
+    let mut s = format!("# Calibration report {date}\n\nScenario `{scenario}`, {runs} runs of {people} people. {}\n\nA target passes when the mean over runs is within its `tolerance` (relative) or `abs_tolerance`, or inside `[low, high]`.\n\n", headline(outcomes));
     s.push_str("| id | metric | year | target | band | simulated (mean) | p5 to p95 | result |\n|---|---|---|---|---|---|---|---|\n");
     for o in outcomes {
         let t = &o.target;
@@ -354,6 +375,7 @@ pub fn report(scenario: &str, runs: usize, people: u32, outcomes: &[Outcome], da
             _ if o.not_modelled => ("not modelled".into(), String::new(), format!("not modelled ({})", o.reason)),
             _ => ("not computed".into(), String::new(), format!("not computed ({})", o.reason)),
         };
+        let res = if t.informational() { format!("informational ({res})") } else { res };
         s.push_str(&format!("| {} | {} | {} | {} | {} | {} | {} | {} |\n", t.id, t.metric, t.year, fmt(t.value), band, sim, spread, res));
     }
     s.push_str("\nSources:\n\n");
@@ -384,7 +406,7 @@ mod tests {
     use super::*;
 
     fn target(metric: &str, value: f64, tol: Option<f64>, abs: Option<f64>, band: Option<(f64, f64)>) -> Target {
-        Target { id: "t".into(), metric: metric.into(), year: 2019, value, low: band.map(|b| b.0), high: band.map(|b| b.1), tolerance: tol, abs_tolerance: abs, source: String::new(), }
+        Target { id: "t".into(), metric: metric.into(), year: 2019, value, low: band.map(|b| b.0), high: band.map(|b| b.1), tolerance: tol, abs_tolerance: abs, source: String::new(), note: String::new() }
     }
 
     fn run(unins: f64, spend_dollars: i64) -> RunResult {
@@ -412,6 +434,21 @@ mod tests {
         assert_eq!(o[2].pass, Some(true), "inside [low, high]");
         assert_eq!(o[3].pass, Some(true), "$9,000 is 900,000 cents, 7% under the target, inside the 8% band");
         assert!(o[4].sim.is_none());
+    }
+
+    #[test]
+    fn exclude_unverified_targets_and_partial_seed_results_from_headline() {
+        let mut first = run(0.1, 9000);
+        first.years[0].extras.insert("cov.direct".into(), 0.1);
+        let targets = [
+            target("uninsured_rate", 0.1, Some(0.1), None, None),
+            Target { note: "UNVERIFIED: proxy".into(), ..target("uninsured_rate", 0.1, Some(0.1), None, None) },
+            target("derived:coverage_share_direct_purchase", 0.1, Some(0.1), None, None),
+        ];
+        let outcomes = evaluate(&targets, &[first, run(0.1, 9000)], Some(2019));
+        assert_eq!(headline(&outcomes), "1 of 1 scored targets pass. 1 not computed, 0 not modelled, 1 informational.");
+        assert!(report("s", 2, 1000, &outcomes, "d").contains("informational (pass)"));
+        assert_eq!(outcomes[2].reason, "metric missing from some runs");
     }
 
     #[test]

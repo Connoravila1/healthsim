@@ -695,7 +695,7 @@ mod tests {
     use super::*;
 
     fn tgt(id: &str, value: f64, tol: f64) -> Target {
-        Target { id: id.into(), metric: "m".into(), year: 2019, value, low: None, high: None, tolerance: Some(tol), abs_tolerance: None, source: String::new() }
+        Target { id: id.into(), metric: "m".into(), year: 2019, value, low: None, high: None, tolerance: Some(tol), abs_tolerance: None, source: String::new(), note: String::new() }
     }
 
     fn free2() -> Vec<Free> {
