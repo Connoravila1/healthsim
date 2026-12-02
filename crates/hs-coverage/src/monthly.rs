@@ -23,11 +23,15 @@ impl Coverage {
     pub(crate) fn sync_policy(&mut self, ctx: &Ctx) {
         if let Some(h) = &mut self.history { h.current = ctx.month; }
         if self.pol != *ctx.policy() {
-            if self.pol.benefits.medicaid_continuous_enrollment && !ctx.policy().benefits.medicaid_continuous_enrollment {
+            let continuous = ctx.policy().benefits.medicaid_continuous_enrollment;
+            if self.pol.benefits.medicaid_continuous_enrollment && !continuous {
                 self.medicaid_unwind_start = Some(ctx.month);
             }
+            // A renewal rule changes incumbent Medicaid reviews. Its effective date
+            // does not reopen employer and individual plans for the entire country.
+            self.pol.benefits.medicaid_continuous_enrollment = continuous;
+            self.policy_dirty |= self.pol != *ctx.policy();
             self.pol = ctx.policy().clone();
-            self.policy_dirty = true;
         }
     }
 
@@ -194,9 +198,17 @@ impl Coverage {
             // 6. special enrollment; under an individual mandate the window never closes (anyone without a plan is
             // enrolled in the first one on sale, which is how automatic enrollment enforces the mandate)
             let mandated = matches!(self.pol.coverage, hs_core::policy::PublicCoverage::MandateSubsidy) && self.p.public_mandate_auto_enroll >= 0.5;
-            if (self.pc.sep_until[i] > now || mandated) && !matches!(self.pc.source[i], Source::Dependent(_)) && people.age_years(id, now) >= 18 {
+            let adult = people.age_years(id, now) >= 18;
+            let child_window = !adult && self.aca_on() && self.pc.sep_until[i] > now;
+            if (self.pc.sep_until[i] > now || mandated) && (adult || child_window)
+                && !matches!(self.pc.source[i], Source::Dependent(_)) {
+                // Children can join a parent's plan following a qualifying loss or
+                // have a guardian choose a child-only policy, as at annual enrollment.
+                if child_window {
+                    self.cover_children_of_insured_adults(people, &[id], now);
+                }
                 let uncovered = self.pc.prem[i].product.is_none() && !people.active_holdings(id, now).any(|h| self.products[h.product.idx()].segment == Segment::Public);
-                if uncovered || matches!(self.pc.source[i], Source::Cobra(_)) && false {
+                if uncovered && !matches!(self.pc.source[i], Source::Dependent(_)) {
                     self.choose_for(ctx, people, ents, id, Occasion::Special);
                     if self.pc.prem[i].product.is_some() {
                         self.pc.sep_until[i] = Month::ZERO;

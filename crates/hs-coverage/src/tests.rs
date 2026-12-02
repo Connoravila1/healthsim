@@ -1863,11 +1863,22 @@ fn continuous_medicaid_protects_incumbents_and_staggers_reviews() {
     assert_eq!(count(&w), 40);
     assert!(w.cov.unit_of(&w.people, ids[0], w.ctx.month).medicaid_eligible[0]);
     w.ctx.advance();
-    w.cov.pol.benefits.medicaid_continuous_enrollment = false;
-    w.cov.medicaid_unwind_start = Some(w.ctx.month);
+    let mut revised = w.ctx.policy().clone();
+    revised.benefits.medicaid_continuous_enrollment = false;
+    w.ctx.policies = Arc::new(PolicyTimeline::constant(revised));
+    w.cov.sync_policy(&w.ctx);
+    assert!(!w.cov.policy_dirty, "a retention-only change does not open every private plan");
+    assert_eq!(w.cov.medicaid_unwind_start, Some(w.ctx.month));
     for m in 0..12 {
         for &id in &ids { w.cov.program_step(&w.ctx, &mut w.people, id, false); }
-        if m == 5 { assert!((1..40).contains(&count(&w))); }
+        if m == 5 {
+            assert!((1..40).contains(&count(&w)));
+            for id in &ids[..40] {
+                let retained = w.people.active_holdings(*id, w.ctx.month).any(|h| h.product == mdp);
+                assert_eq!(w.cov.pc.sep_until[id.idx()] == Month::ZERO, retained);
+            }
+            assert!(ids[40..].iter().all(|id| w.cov.pc.sep_until[id.idx()] == Month::ZERO));
+        }
         if m == 11 { assert_eq!(count(&w), 0); }
         w.ctx.advance();
     }

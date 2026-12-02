@@ -480,6 +480,11 @@ impl Coverage {
         } else if self.renewable(people, person, mdp, now) {
             self.revoke(people, person, mdp, now);
         }
+        // Involuntary loss of Medicaid or CHIP opens an individual enrollment window.
+        // People keeping full coverage do not need to shop. A window never guarantees enrollment.
+        if enrolled && self.aca_on() && !people.active_holdings(person, now).any(|h| h.product == mdp) {
+            self.pc.sep_until[i] = self.pc.sep_until[i].max(now + 2);
+        }
         // Direct-care programs.
         let odp = self.program_product(PublicProgram::OtherDirect);
         if self.has_direct_care(ctx, people, person, now) {

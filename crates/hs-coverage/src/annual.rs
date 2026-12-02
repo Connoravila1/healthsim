@@ -281,7 +281,7 @@ impl Coverage {
     /// Parents who hold a private policy put their uninsured children on it: leaving children bare while covering
     /// oneself is rare, and the family-head rule leaves children out when the policyholder is another adult. The
     /// child's premium is added to the policy's flows at the usual employer share.
-    fn cover_children_of_insured_adults(&mut self, people: &mut People, ids: &[PersonId], now: hs_core::units::Month) {
+    pub(crate) fn cover_children_of_insured_adults(&mut self, people: &mut People, ids: &[PersonId], now: hs_core::units::Month) {
         for &id in ids {
             if people.age_years(id, now) >= 19 || people.is_insured(id, now) {
                 continue;
