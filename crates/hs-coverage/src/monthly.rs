@@ -109,6 +109,10 @@ impl Coverage {
         self.wealth_peak = self.wealth_peak.max(self.wealth);
         self.update_squeeze(ctx);
         if self.register_enterprises(ents, now) > 0 {
+            if self.aca_on() {
+                self.file_exchange_tiers(ctx, ents);
+                self.compute_benchmark();
+            }
             self.price_menus(people, now);
         }
         self.arrange_new_firms(ctx, people, ents);
@@ -804,6 +808,7 @@ impl Coverage {
     pub(crate) fn policy_reopen(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises) {
         if self.last_open != Some(ctx.month) {
             self.retire_illegal(ctx, people);
+            self.file_exchange_tiers(ctx, ents);
             self.compute_benchmark();
             self.open_enrollment(ctx, people, ents);
         }

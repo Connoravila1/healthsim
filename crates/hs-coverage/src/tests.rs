@@ -1789,3 +1789,35 @@ fn a_bundled_death_benefit_is_a_different_product_design() {
     renamed.warranty_days = 90;
     assert!(!alternate.same_terms(&renamed));
 }
+
+#[test]
+fn exchange_participants_file_silver_and_gold_only_where_they_sell() {
+    let mut people = individual_market_people(30);
+    people.region[1] = RegionId(1);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), params_with(&[]), people, Enterprises::default(), 41);
+    let issuer = w.cov.products.iter().find(|p| p.segment == Segment::Individual && p.kind == ProductKind::MajorMedical).unwrap().risk_bearer().unwrap();
+    for p in &mut w.cov.products { p.on_exchange = false; }
+    let original = w.cov.live_products(issuer).find(|p| p.segment == Segment::Individual && p.kind == ProductKind::MajorMedical).unwrap().id;
+    let p = &mut w.cov.products[original.idx()];
+    p.on_exchange = true;
+    p.sold_in = vec![true, false];
+    p.av = 0.60;
+    let before = w.cov.products.len();
+    w.cov.file_exchange_tiers(&mut w.ctx, &w.ents);
+    assert_eq!(w.cov.products.len(), before);
+    w.cov.pol = Policy::current_us();
+    w.cov.file_exchange_tiers(&mut w.ctx, &w.ents);
+    assert_eq!(w.cov.products.len(), before + 2);
+    for av in [0.70, 0.80] {
+        let plan = w.cov.live_products(issuer).find(|p| w.cov.is_exchange_tier(p, av)).unwrap();
+        assert!((plan.av - av).abs() < 0.001);
+        assert_eq!(plan.sold_in, [true, false]);
+        assert!(plan.manual > 0.0);
+        assert_eq!(plan.members, 0);
+    }
+    w.cov.file_exchange_tiers(&mut w.ctx, &w.ents);
+    assert_eq!(w.cov.products.len(), before + 2);
+    w.cov.compute_benchmark();
+    assert!(w.cov.benchmark[0] > 0.0);
+    assert_eq!(w.cov.benchmark[1], 0.0);
+}

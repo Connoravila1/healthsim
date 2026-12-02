@@ -85,6 +85,7 @@ impl Coverage {
         for id in people.alive_ids() {
             self.pc.prev_employer[id.idx()] = people.employer(id);
         }
+        self.file_exchange_tiers(ctx, ents);
         self.compute_benchmark();
         // Employers.
         if !self.seed_employers.is_empty() {

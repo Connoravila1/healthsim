@@ -34,6 +34,7 @@ impl Coverage {
         self.close_books(ctx, ents);
         self.reprice_all(ctx, ents);
         self.expand_into_unserved(ents);
+        self.file_exchange_tiers(ctx, ents);
         self.compute_benchmark();
         let first = !self.started_employers;
         self.started_employers = true;
@@ -41,7 +42,8 @@ impl Coverage {
         self.search_all(ctx, people, ents);
         self.donations(ctx, people, ents);
         self.ma_annual(people, ents, ctx.month);
-        // Insurers entered and left the market in the search; the credit is set by the silver plans on sale now.
+        // New exchange sellers also need their qualifying menu before enrollment.
+        self.file_exchange_tiers(ctx, ents);
         self.compute_benchmark();
         self.open_enrollment(ctx, people, ents);
         self.stat_year = crate::Stats::default();
@@ -116,8 +118,71 @@ impl Coverage {
         }
     }
 
+    /// 45 CFR 156.200(c). An issuer offering individual exchange coverage files a
+    /// silver and a gold option. Provider regions approximate exchange service areas.
+    /// A region with no participating issuer receives no plan or imputed benchmark.
+    pub(crate) fn file_exchange_tiers(&mut self, ctx: &mut Ctx, ents: &Enterprises) {
+        if !self.aca_on() { return; }
+        let issuers: Vec<_> = self.bearers.keys().copied().filter(|b| ents.get(*b).is_active()).collect();
+        for b in issuers {
+            let areas: Vec<_> = (0..self.n_regions).filter(|&r| {
+                self.live_products(b).any(|p| p.on_exchange && p.segment == Segment::Individual && p.sold_in_region(r))
+            }).collect();
+            for (name, av) in [("Silver", self.p.aca_silver_av), ("Gold", 0.80)] {
+                let missing: Vec<_> = areas.iter().copied().filter(|&r| {
+                    !self.live_products(b).any(|p| self.is_exchange_tier(p, av) && p.sold_in_region(r))
+                }).collect();
+                if missing.is_empty() { continue; }
+                let existing = self.live_products(b).find(|p| self.is_exchange_tier(p, av)).map(|p| p.id);
+                if let Some(id) = existing {
+                    for r in missing { self.products[id.idx()].sold_in[r] = true; }
+                    continue;
+                }
+                let spec = self.metal_filing(&format!("{} {name}", ents.get(b).model.name), av);
+                if crate::product::spec_allowed(&self.pol, &spec, &self.p).is_err() { continue; }
+                let cost = self.launch_cost(&spec);
+                self.credit_ent(b, -cost);
+                self.ledger.external_out += cost;
+                let id = self.add_product(spec.clone(), crate::product::Owner::Bearer(b), Segment::Individual, ctx.month);
+                let p = &mut self.products[id.idx()];
+                p.sold_in.fill(false);
+                for r in missing { p.sold_in[r] = true; }
+                self.bearers.get_mut(&b).unwrap().products.push(id);
+                self.stat_year.launched += 1;
+                ctx.sink.market_event(hs_core::metrics::MarketEvent::product_launched(ctx.month, hs_core::ids::FirmId(b.0), id, spec));
+            }
+        }
+    }
+
+    /// Adjust a comprehensive contract's cost sharing on the same standard-risk
+    /// spending grid used for other designs. Its premium is set by normal pricing.
+    fn metal_filing(&self, name: &str, target: f64) -> hs_core::contract::ProductSpec {
+        use crate::actuarial::{Terms, actuarial_value};
+        let mut spec = hs_core::contract::ProductSpec::standard_major_medical(name);
+        let base = spec.cost_sharing.clone();
+        let terms = Terms::from_spec(&base, 1.0);
+        let mut low = 0.0;
+        let mut high = 1.0;
+        let av = |scale| actuarial_value(&self.grid, self.p.cost_mean_annual_dollars, self.p.cost_sigma_lognormal, &terms.scaled(scale));
+        while av(high) > target { high *= 2.0; }
+        for _ in 0..24 {
+            let mid = (low + high) * 0.5;
+            if av(mid) > target { low = mid; } else { high = mid; }
+        }
+        spec.cost_sharing.deductible = base.deductible.mul_f64(high);
+        spec.cost_sharing.coinsurance = (base.coinsurance as f64 * high).min(1.0) as f32;
+        spec.cost_sharing.oop_max = base.oop_max.mul_f64(high);
+        spec.cost_sharing.copay_primary = base.copay_primary.mul_f64(high);
+        spec
+    }
+
+    pub(crate) fn is_exchange_tier(&self, p: &crate::product::Product, av: f64) -> bool {
+        p.segment == Segment::Individual && p.on_exchange && exchange_medical(p.kind) && (p.av - av).abs() <= 0.02 + 1e-8
+    }
+
     /// Is the product an exchange silver plan (the tier that sets the premium tax credit)?
     pub(crate) fn is_exchange_silver(&self, p: &crate::product::Product) -> bool {
+        if self.aca_on() { return self.is_exchange_tier(p, self.p.aca_silver_av); }
         p.segment == Segment::Individual && p.on_exchange && exchange_medical(p.kind) && (p.av - self.p.aca_silver_av).abs() <= 0.06
     }
 
