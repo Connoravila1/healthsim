@@ -2,6 +2,7 @@
 
 mod calibrate;
 mod fit;
+mod forecast;
 
 use hs_core::metrics::{Aggregate, PairedDifference, RunResult, paired_difference};
 use hs_core::scenario::Scenario;
@@ -13,6 +14,8 @@ use std::path::PathBuf;
 const HELP: &str = "healthsim-cli: run the health-system simulation from the command line.
 
 USAGE
+  healthsim-cli forecast <scenario.toml> --origin YEAR [--information unchanged|policy|supplied|all] [--observations FILE] [--out FILE]
+                                                     forecast the following calendar year (forecast --help)
   healthsim-cli run <scenario.toml> [options]         run a scenario and print a summary
   healthsim-cli compare <a.toml> <b.toml> [options]   run both with the same seeds and print paired differences (A minus B)
   healthsim-cli compare <history.toml> --freeze-after YEAR   compare rollout with end-of-year policy and dated parameters held fixed
@@ -141,6 +144,7 @@ fn load_scenario(path: &str, o: &Opts) -> Result<Scenario, String> {
         if years > 0 && years < s.years && let Some(start) = s.start_year {
             let last = start.checked_add(years as i32 - 1).ok_or("calendar year overflow")?;
             s = frozen_history(&s, last)?;
+            s.macro_spec.shocks.retain(|sh| sh.month.0 < (s.warmup_years + years) * 12);
         }
         s.years = years;
     }
@@ -263,7 +267,12 @@ fn frozen_history(original: &Scenario, year: i32) -> Result<Scenario, String> {
     if year < first || i64::from(year) >= i64::from(first) + i64::from(original.total_months() / 12) - 1 {
         return Err("--freeze-after needs a year inside the simulation with a later year to compare".into());
     }
-    let boundary = ((year - first + 1) as u32) * 12;
+    policy_through(original, year)
+}
+
+fn policy_through(original: &Scenario, year: i32) -> Result<Scenario, String> {
+    let first = original.month0_year().ok_or("policy cutoff requires a dated scenario")?;
+    let boundary = u32::try_from((i64::from(year) - i64::from(first) + 1) * 12).map_err(|_| "invalid policy cutoff")?;
     let mut frozen = original.clone();
     let changes = original.policy.changes().iter().take_while(|c| c.month.0 < boundary).cloned().collect();
     frozen.policy = hs_core::policy::PolicyTimeline::new(original.policy.initial().clone(), changes).map_err(|e| e.to_string())?;
@@ -614,6 +623,7 @@ fn main() {
             "run" => cmd_run(&o),
             "compare" => cmd_compare(&o),
             "calibrate" => cmd_calibrate(&o),
+            "forecast" => forecast::command(&o),
             "fit" => cmd_fit(&o),
             "replay" => cmd_replay(&o),
             "search" => cmd_search(&o),

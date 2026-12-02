@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual]
         default: all
       people:
         description: People per run
@@ -93,6 +93,54 @@ jobs:
           name: report-${{ matrix.id }}
           path: ${{ matrix.report }}
 
+  annual:
+    if: inputs.checks == 'annual'
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        origin: [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: healthsim-cli
+          path: bin
+      - env:
+          ORIGIN: ${{ matrix.origin }}
+          PEOPLE: ${{ inputs.people }}
+        run: |
+          chmod +x bin/healthsim-cli
+          scenario=scenarios/history/us_2012_2019_aca.toml
+          if [ "$ORIGIN" -ge 2019 ]; then scenario=scenarios/history/us_2019_2023.toml; fi
+          bin/healthsim-cli forecast "$scenario" --origin "$ORIGIN" --information all --people "$PEOPLE" --runs 3 --out "annual-$ORIGIN.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annual-${{ matrix.origin }}
+          path: annual-*.json
+
+  annual-score:
+    if: inputs.checks == 'annual'
+    needs: annual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: annual-*
+          path: forecasts
+          merge-multiple: true
+      - run: python3 calibration/annual/score.py forecasts --out annual-report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annual-report
+          path: |
+            annual-report.md
+            predictions.csv
+
   fit-aca:
     if: inputs.checks == 'fit-aca'
     needs: cli
@@ -146,7 +194,7 @@ jobs:
 
   commit:
     needs: check
-    if: inputs.commit && inputs.checks != 'fit-aca'
+    if: inputs.commit && inputs.checks != 'fit-aca' && inputs.checks != 'annual'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

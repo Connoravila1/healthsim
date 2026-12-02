@@ -49,6 +49,7 @@ pub fn load_targets(path: &str) -> Result<Vec<Target>, String> {
 /// The `derived:` metrics the runner computes, with their definitions (shown by `calibrate --help`).
 pub const DERIVED: &[(&str, &str)] = &[
     ("nhe_per_capita_usd", "(spending_total + admin_costs.total) / population, dollars; public health spending is not modelled"),
+    ("phc_out_of_pocket_per_capita_usd / phc_medicare_per_capita_usd / phc_medicaid_per_capita_usd", "care paid by the indicated payer per living resident, annual dollars"),
     ("phc_share_out_of_pocket", "spending_by_payer.out_of_pocket / spending_total"),
     ("phc_share_private_insurance", "spending_by_payer.private_insurance / spending_total"),
     ("phc_share_public_total", "spending_by_payer.public / spending_total"),
@@ -154,6 +155,9 @@ pub fn value_of(r: &RunResult, metric: &str, y: usize, y2019: Option<usize>) -> 
     };
     match name {
         "nhe_per_capita_usd" => Some(nhe(ym) / pop),
+        "phc_out_of_pocket_per_capita_usd" => Some(ym.spending_by_payer.out_of_pocket.dollars() / pop),
+        "phc_medicare_per_capita_usd" => Some(ym.extras.get("pay.medicare")? / pop),
+        "phc_medicaid_per_capita_usd" => Some(ym.extras.get("pay.medicaid")? / pop),
         "phc_share_out_of_pocket" => Some(share(ym.spending_by_payer.out_of_pocket)),
         "phc_share_private_insurance" => Some(share(ym.spending_by_payer.private_insurance)),
         "phc_share_public_total" => Some(share(ym.spending_by_payer.public)),

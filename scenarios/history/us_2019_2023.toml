@@ -19,6 +19,7 @@
 name = "us_2019_2023"
 description = "Historical US system, 2019-2023: real macro path, COVID-19 pandemic shock in March 2020, dated policy changes (employer mandate indexing, hospital price transparency 2021, No Surprises Act 2022). Calibrate on 2019, validate on 2020-2023."
 start_year = 2019
+state_medicaid_through = 2024
 
 seed = 20261127
 population_size = 100000
@@ -176,14 +177,7 @@ label = "2021-04: ARPA enhanced premium tax credits"
 [policy.changes.param_overrides]
 "coverage.aca.enhanced_subsidies" = 1.0
 
-# Medicaid expansion adds states (ID, UT, NE 2020; OK, MO 2021; SD, NC 2023): the share of regions that expanded.
-[[param_schedule]]
-key = "coverage.medicaid.expansion_share"
-[param_schedule.values]
-"2019" = 0.67
-"2020" = 0.71
-"2021" = 0.75
-"2023" = 0.80
+# Dated state eligibility and expansion use data/states/policy_events.csv.
 
 # Poverty guidelines and the original (pre-ARPA) applicable-percentage table for 2019, from
 # calibration/policy_defaults_check.md (HHS/ASPE guidelines; Rev. Proc. 2018-34). The guideline is set once for 2019
