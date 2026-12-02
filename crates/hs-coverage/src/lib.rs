@@ -142,6 +142,8 @@ pub struct Coverage {
     pub(crate) pc: PersonCols,
     pub(crate) debtors: Vec<hs_core::ids::PersonId>,
     pub(crate) checked_births: usize,
+    /// Income already used for private premiums by household during this billing month.
+    pub(crate) income_used_for_premiums: Vec<Money>,
     pub(crate) backstop_funded: Vec<bool>,
     // regions
     pub(crate) expansion: Vec<bool>,
@@ -261,6 +263,7 @@ impl Coverage {
             pc: PersonCols::default(),
             debtors: Vec::new(),
             checked_births: 0,
+            income_used_for_premiums: Vec::new(),
             backstop_funded: Vec::new(),
             expansion: Vec::new(),
             history: None,

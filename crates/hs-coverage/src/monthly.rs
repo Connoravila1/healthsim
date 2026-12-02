@@ -59,14 +59,13 @@ impl Coverage {
     pub(crate) fn pay_premium(&mut self, people: &mut People, person: PersonId, amount: Money, now: Month) -> bool {
         let hh = people.household[person.idx()];
         let budget = people.household_income(hh).non_negative().mul_f64(self.p.fin_premium_income_share / 12.0);
-        let rest = (amount - budget).non_negative();
-        if rest == Money::ZERO {
-            // Restricted accounts still pay first, since that money is earmarked for it.
-            let a = self.pc.status_acct[person.idx()].non_negative().min(amount);
-            self.pc.status_acct[person.idx()] -= a;
-            return true;
+        let available = (budget - self.income_used_for_premiums[hh.idx()]).non_negative();
+        let from_income = (amount - self.pc.status_acct[person.idx()].non_negative()).non_negative().min(available);
+        if !self.pay_from_household(people, person, amount - from_income, now) {
+            return false;
         }
-        self.pay_from_household(people, person, rest, now)
+        self.income_used_for_premiums[hh.idx()] += from_income;
+        true
     }
 
     pub(crate) fn debtor_note_pub(&mut self, person: PersonId) {
@@ -79,6 +78,7 @@ impl Coverage {
     pub(crate) fn grow_tables(&mut self, people: &People) {
         let n = people.len();
         self.pc.ensure(n);
+        self.income_used_for_premiums.resize(people.households.len(), Money::ZERO);
         if self.backstop_funded.len() < n {
             self.backstop_funded.resize(n, false);
         }
@@ -90,6 +90,7 @@ impl Coverage {
         let now = ctx.month;
         self.sync_policy(ctx);
         self.grow_tables(people);
+        self.income_used_for_premiums.fill(Money::ZERO);
         for p in &mut self.products {
             p.opening_claims = p.exp.claims;
             p.risk_pool_lives = 0;
@@ -238,11 +239,6 @@ impl Coverage {
     /// coverage (`begin_month` has already run, so without this the delivery stay is billed to an uninsured infant).
     pub fn cover_newborns(&mut self, people: &mut People, now: Month) {
         self.grow_tables(people);
-        for p in &mut self.products {
-            p.opening_claims = p.exp.claims;
-            p.risk_pool_lives = 0;
-            p.risk_pool_score = 0.0;
-        }
         self.init_newborns(people, now);
     }
 
@@ -443,7 +439,7 @@ impl Coverage {
                 self.revoke(people, id, pid, now);
                 continue;
             }
-            if !self.pay_from_household(people, id, monthly, now) {
+            if !self.pay_premium(people, id, monthly, now) {
                 self.revoke(people, id, pid, now);
                 continue;
             }

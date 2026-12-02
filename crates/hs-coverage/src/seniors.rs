@@ -341,8 +341,10 @@ impl Coverage {
         match pick {
             Pick::Traditional => {}
             Pick::Medigap(pid) | Pick::Retiree(pid) => {
-                if !self.pc.addons[i].iter().any(|(p, _)| *p == pid) {
-                    self.grant(people, id, pid, HolderRole::Primary, now, through);
+                self.grant(people, id, pid, HolderRole::Primary, now, through);
+                if let Some((_, annual)) = self.pc.addons[i].iter_mut().find(|(p, _)| *p == pid) {
+                    *annual = money(premium);
+                } else {
                     self.pc.addons[i].push((pid, money(premium)));
                     self.pc.class_seen[i] = people.risk_class[i];
                 }
@@ -382,7 +384,7 @@ impl Coverage {
 
     /// The plan the person holds now among the senior options.
     fn current_senior(&self, people: &People, id: PersonId, now: Month) -> Option<Pick> {
-        for h in people.active_holdings(id, now) {
+        for h in people.coverage[id.idx()].iter().filter(|h| h.start <= now && h.paid_through >= now && h.paid_through > h.start && self.products[h.product.idx()].active) {
             let p = &self.products[h.product.idx()];
             match p.kind {
                 ProductKind::Wraparound => return Some(Pick::Medigap(p.id)),
@@ -396,8 +398,8 @@ impl Coverage {
 
     /// End the senior supplements, Advantage and drug plans the person holds (except the one kept).
     fn drop_senior_plans(&mut self, people: &mut People, id: PersonId, now: Month, keep: Option<Pick>) {
-        let held: Vec<ProductId> = people
-            .active_holdings(id, now)
+        let held: Vec<ProductId> = people.coverage[id.idx()].iter()
+            .filter(|h| h.start <= now && h.paid_through >= now && h.paid_through > h.start)
             .map(|h| h.product)
             .filter(|p| matches!(self.products[p.idx()].kind, ProductKind::Wraparound | ProductKind::RetireeSupplement | ProductKind::MedicareAdvantage))
             .collect();

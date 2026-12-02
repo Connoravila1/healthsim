@@ -1689,6 +1689,9 @@ fn risk_pool_settles_real_member_risk_and_balances_to_the_cent() {
         p.opening_claims = 6000.0;
         p.exp.claims = 7000.0;
     }
+    // The integrated runner checks newborns after premium collection and before
+    // claims are settled. This must preserve the month's accumulated exposures.
+    w.cov.cover_newborns(&mut w.people, w.ctx.month);
     w.cov.risk_equalize();
     let transfers: Vec<_> = plans.iter().map(|(_, b)| w.cov.bearers[b].risk_transfer_ytd).collect();
     assert_eq!(transfers[0], money(500.0 * 0.5 * w.cov.p.public_risk_equalization_strength));
@@ -1728,4 +1731,22 @@ fn an_incumbent_can_renew_at_the_monthly_billing_boundary() {
     assert_eq!(offers[k].product, Some(pid));
     w.ctx.advance();
     assert_eq!(w.cov.current_index(&w.people, &unit, &offers, w.ctx.month), None);
+}
+
+#[test]
+fn household_policies_share_one_monthly_income_budget() {
+    let mut people = People::new();
+    let id = adult(&mut people, 42, 60_000, None, 1.0, 3, 10_000);
+    let hh = people.household[id.idx()];
+    let mut other = NewPerson::new(-40 * 12, Sex::Female, RegionId(0));
+    other.household = Some(hh);
+    let spouse = people.add_person(other);
+    let mut w = world(Policy::default(), params_with(&[]), people, Enterprises::default(), 19);
+    let budget = w.people.household_income(hh).mul_f64(w.cov.p.fin_premium_income_share / 12.0);
+    let now = w.ctx.month;
+    w.people.assets[spouse.idx()] = money(20.0);
+    assert!(w.cov.pay_premium(&mut w.people, id, budget, now));
+    assert!(w.cov.pay_premium(&mut w.people, spouse, money(20.0), now));
+    assert_eq!(w.cov.income_used_for_premiums[hh.idx()], budget);
+    assert_eq!(w.people.assets[spouse.idx()], Money::ZERO);
 }
