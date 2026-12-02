@@ -4,11 +4,13 @@ Question: does a model calibrated on the world before the ACA's coverage provisi
 year by year as it was actually implemented (including the later rollbacks)? A model that passes has some claim on the policy counterfactuals it is used for;
 a model that fails shows where its structure is missing something.
 
+The [December 2026 replay and matched control](RESULT-2026-12-02.md) compare the current model with the previous version and a constant-coverage forecast.
+
 Files:
 
 - `scenarios/history/us_2012_2019_aca.toml`: the scenario (month 0 = January 2010, two warm-up years, measured 2012 to 2019, historical macro path
   `data/macro/us_2010_2024.csv`, pre-ACA initial policy, dated changes).
-- `calibration/aca/targets_2012_2013.toml`: calibration targets (51 targets).
+- `calibration/aca/targets_2012_2013.toml`: calibration targets (55 targets).
 - `calibration/aca/targets_2014_2019.toml`: out-of-sample targets (193 targets).
 - `calibration/aca/timeline.md`: dated, sourced timeline of every ACA provision and change, with what the model can and cannot express.
 
@@ -27,7 +29,7 @@ Files:
    tolerance (relative) or abs_tolerance (absolute). Report the fraction of targets inside the range, the fraction inside tolerance, and the signed error by
    family. Families: uninsured by age and income band; coverage by source; marketplace enrollment and benchmark premium; Medicaid; ESI offer, take-up and
    premiums; NHE per capita, growth and payer shares; mortality. Treat the targets whose note starts "UNVERIFIED" as informational and exclude them from the headline
-   score (13 in total, listed below).
+   score (17 in total, listed below).
 5. **Expansion-state difference in differences.** Compare residents of states that expanded in January 2014 with residents of states that had not expanded by December 2019.
    Assign households once using 2010 Census state weights. Exclude intervening adopters from both groups. Compute for each year the uninsured rate of each group
    and the DiD relative to 2013, and compare with the `did_*` targets in `targets_2014_2019.toml` (ACS state-table DiD from this work, and the Miller, Johnson
@@ -86,7 +88,7 @@ applicable-percentage table is scheduled from the IRS revenue procedures.
 
 ## Target counts
 
-- `targets_2012_2013.toml`: 51 targets, of which 2 are UNVERIFIED (age-adjusted death rate, recalled from NCHS reports; wide bands).
+- `targets_2012_2013.toml`: 55 targets, of which 6 are UNVERIFIED (two age-adjusted death rates and four employment-to-population ratios).
 - `targets_2014_2019.toml`: 193 targets, of which 11 are UNVERIFIED (age-adjusted death rate 2014 to 2018; KFF employer survey 2014 and 2015 offer rates and premiums, where the
   report files could not be retrieved).
 - Everything else is read from a primary source in this work: Census P60 reports (2012 to 2019) and Health Insurance Historical Tables (ACS HIC-4/5/6),
