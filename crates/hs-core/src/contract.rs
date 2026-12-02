@@ -210,6 +210,21 @@ fn list_or_all<T: std::fmt::Display>(items: &[T], all: &str) -> String {
 }
 
 impl ProductSpec {
+    /// Compare the economic terms of two designs, including every bundled benefit.
+    /// Rebranding a plan does not create a new contract.
+    pub fn same_terms(&self, other: &Self) -> bool {
+        self.scope == other.scope
+            && self.payment == other.payment
+            && self.trigger == other.trigger
+            && self.cost_sharing == other.cost_sharing
+            && self.duration == other.duration
+            && self.pricing == other.pricing
+            && self.portability == other.portability
+            && self.warranty_days == other.warranty_days
+            && self.bundled.len() == other.bundled.len()
+            && self.bundled.iter().zip(&other.bundled).all(|(a, b)| a.same_terms(b))
+    }
+
     /// A conventional comprehensive major-medical plan, a useful starting
     /// point for firms and for tests.
     pub fn standard_major_medical(name: &str) -> ProductSpec {

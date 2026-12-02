@@ -1750,3 +1750,42 @@ fn household_policies_share_one_monthly_income_budget() {
     assert_eq!(w.cov.income_used_for_premiums[hh.idx()], budget);
     assert_eq!(w.people.assets[spouse.idx()], Money::ZERO);
 }
+
+#[test]
+fn insurer_demand_samples_workers_and_uses_the_households_exchange_credit() {
+    let mut people = People::new();
+    for k in 0..80 {
+        adult(&mut people, 42, 32_000, (k >= 40).then_some(EmployerId(0)), 1.0, 3, 4000);
+    }
+    let mut w = world(Policy::default(), params_with(&[]), people, Enterprises::default(), 5);
+    w.cov.benchmark.fill(10_000.0);
+    let sample = w.cov.search_sample(&w.ctx, &w.people);
+    assert!(sample.iter().any(|s| s.unit.employer.is_some()));
+    assert!(sample.iter().any(|s| s.unit.employer.is_none()));
+    let buyers = w.people.alive_ids().filter(|id| !w.cov.holds_public_primary(&w.people, *id, w.ctx.month)).count();
+    assert!((sample.iter().map(|s| s.weight).sum::<f64>() - buyers as f64).abs() < 1e-8);
+    let s = sample.iter().find(|s| s.available_credit > 0.0).expect("an eligible buyer");
+    let offers = w.cov.options_for(&w.ctx, &w.people, &s.unit, Occasion::Open);
+    assert!(offers.iter().any(|o| o.subsidy > 0.0));
+    for o in offers.iter().filter(|o| o.source == Source::Individual) {
+        let p = &w.cov.products[o.product.unwrap().idx()];
+        assert_eq!(o.subsidy, w.cov.exchange_credit(p, o.gross, s.available_credit));
+    }
+}
+
+#[test]
+fn a_bundled_death_benefit_is_a_different_product_design() {
+    let base = ProductSpec::standard_major_medical("medical");
+    let mut alternate = base.clone();
+    alternate.name = "rebranded".into();
+    assert!(base.same_terms(&alternate));
+    let mut rider = base.clone();
+    rider.trigger = Trigger::Death;
+    alternate.bundled.push(rider);
+    assert!(!base.same_terms(&alternate));
+    let mut renamed = alternate.clone();
+    renamed.bundled[0].name = "renamed benefit".into();
+    assert!(alternate.same_terms(&renamed));
+    renamed.warranty_days = 90;
+    assert!(!alternate.same_terms(&renamed));
+}

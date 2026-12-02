@@ -28,11 +28,14 @@ use hs_market_api::Enterprises;
 use smallvec::SmallVec;
 
 /// A household sampled for fitness evaluation.
-struct Sampled {
-    unit: Unit,
+pub(super) struct Sampled {
+    pub(super) unit: Unit,
+    pub(super) available_credit: f64,
+    cheapest_premium: f64,
+    incumbent_carriers: usize,
     /// Certainty-equivalent cost of the best alternative on the market today (dollars).
     reference: f64,
-    weight: f64,
+    pub(super) weight: f64,
 }
 
 impl Coverage {
@@ -46,7 +49,7 @@ impl Coverage {
         for b in ids.iter() {
             self.retire_losers(ctx, people, ents, *b);
         }
-        let sample = self.search_sample(ctx, people, ents);
+        let sample = self.search_sample(ctx, people);
         if sample.is_empty() {
             return;
         }
@@ -110,28 +113,36 @@ impl Coverage {
     }
 
     /// A deterministic sample of decision units with their reference cost.
-    fn search_sample(&self, ctx: &Ctx, people: &People, ents: &Enterprises) -> Vec<Sampled> {
-        let _ = ents;
+    pub(super) fn search_sample(&self, ctx: &Ctx, people: &People) -> Vec<Sampled> {
         let now = ctx.month;
-        let adults: Vec<_> = people.alive_ids().filter(|id| people.age_years(*id, now) >= 18 && people.age_years(*id, now) < 65 && !people.employment[id.idx()].is_employed()).collect();
-        let all_adults = people.alive_ids().filter(|id| people.age_years(*id, now) >= 18 && people.age_years(*id, now) < 65).count();
-        let pool = if adults.len() >= 30 { adults } else { people.alive_ids().filter(|id| people.age_years(*id, now) >= 18 && people.age_years(*id, now) < 65).collect() };
+        // Workers, including those with employer offers, can buy individual coverage.
+        // A dependent already represented by a policyholder is not another buyer.
+        let pool: Vec<_> = people.alive_ids().filter(|id| {
+            (18..65).contains(&people.age_years(*id, now))
+                && !matches!(self.pc.source[id.idx()], crate::state::Source::Dependent(head) if people.is_alive(head) && self.pc.prem[head.idx()].product.is_some())
+                && !self.holds_public_primary(people, *id, now)
+        }).collect();
         if pool.is_empty() {
             return Vec::new();
         }
         let n = (self.p.search_sample_people as usize).clamp(1, pool.len());
         let step = pool.len() as f64 / n as f64;
-        let weight = all_adults as f64 / n as f64;
+        let weight = step;
         let mut out = Vec::with_capacity(n);
         for k in 0..n {
             let id = pool[((k as f64 + 0.5) * step) as usize % pool.len()];
             let unit = self.unit_of(people, id, now);
-            let opts = self.options_for(ctx, people, &unit, Occasion::Open);
+            let (opts, available_credit) = self.options_and_credit(ctx, people, &unit, Occasion::Open);
+            let cheapest_premium = opts.iter().filter(|o| o.product.is_some()).map(|o| self.after_tax_premium(o, &unit)).fold(f64::INFINITY, f64::min);
+            let incumbent_carriers = opts.iter().filter_map(|o| {
+                let p = &self.products[o.product?.idx()];
+                (p.segment == Segment::Individual).then(|| p.risk_bearer()).flatten()
+            }).collect::<std::collections::BTreeSet<_>>().len();
             let mut costs: Vec<f64> = opts.iter().filter(|o| o.product.is_some()).map(|o| o.cost).collect();
             costs.sort_by(|a, b| a.total_cmp(b));
-            let unins = opts.iter().find(|o| o.product.is_none()).map_or(0.0, |o| o.cost);
+            let unins = opts.iter().find(|o| o.product.is_none()).map_or(f64::INFINITY, |o| o.cost);
             let reference = if costs.is_empty() { unins } else { costs.iter().take(3).sum::<f64>() / costs.len().min(3) as f64 };
-            out.push(Sampled { unit, reference: reference.min(unins + 2000.0), weight });
+            out.push(Sampled { unit, available_credit, cheapest_premium, incumbent_carriers, reference: reference.min(unins + 2000.0), weight });
         }
         out
     }
@@ -222,7 +233,7 @@ impl Coverage {
     // ------------------------------------------------------------------ fitness
 
     /// Expected annual profit (dollars, scaled to the market) of selling `spec` as an individual product.
-    fn fitness(&self, spec: &ProductSpec, owner: EnterpriseId, sample: &[Sampled], share: f64, people: &People, now: Month) -> f64 {
+    fn fitness(&self, spec: &ProductSpec, owner: EnterpriseId, sample: &[&Sampled], people: &People, now: Month) -> f64 {
         if spec_allowed(&self.pol, spec, &self.p).is_err() {
             return f64::NEG_INFINITY;
         }
@@ -237,9 +248,6 @@ impl Coverage {
         let mut profit = 0.0;
         for s in sample {
             let u = &s.unit;
-            if !prod.sold_in_region(u.region) {
-                continue;
-            }
             let Some(prem) = self.unit_premiums(&prod, None, u, people, now) else { continue };
             let gross: f64 = prem.iter().sum();
             let (cost, claims) = if kind == ProductKind::HealthStatus {
@@ -252,20 +260,27 @@ impl Coverage {
                 let terms = self.unit_terms(&prod, u);
                 let rc = self.risk_cost(u, Some((&prod, terms, prod.spec.cost_sharing.copay_primary.dollars())), None, &mut scratch);
                 let exp: f64 = u.lives.iter().enumerate().map(|(k, l)| self.expected_claims_with(&prod, &u.ratings[k], people, *l, now, &mut scratch)).sum();
-                (self.p.choice_premium_weight * gross + rc, exp)
+                let household_premium = gross - self.exchange_credit(&prod, gross, s.available_credit);
+                let price_difference = (household_premium - s.cheapest_premium).max(0.0);
+                (household_premium + (self.p.choice_premium_weight - 1.0) * price_difference + rc, exp)
             };
             let diff = if kind == ProductKind::HealthStatus { -cost } else { s.reference - cost };
             let take = logistic(diff / self.p.choice_logit_scale);
             let margin = gross * (1.0 - self.loads(&prod) + self.p.rating_target_margin) - claims;
-            profit += take * margin * s.weight;
+            profit += take * margin * s.weight / (1 + s.incumbent_carriers) as f64;
         }
-        profit * share
+        profit
     }
 
     /// Search for one product for a bearer and launch it if worthwhile.
     fn search_one(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, b: EnterpriseId, sample: &[Sampled]) {
         let now = ctx.month;
         let capital = ents.get(b).capital + self.pending_capital.get(&b).copied().unwrap_or(Money::ZERO);
+        let regions = &ents.get(b).regions;
+        let local_sample: Vec<_> = sample.iter().filter(|s| regions.is_empty() || regions.iter().any(|r| r.idx() == s.unit.region)).collect();
+        if local_sample.is_empty() {
+            return;
+        }
         // Parents: the bearer's own live specs, a few from competitors, and the standard templates.
         let mut parents: Vec<ProductSpec> = self.live_products(b).filter(|p| p.segment == Segment::Individual).map(|p| p.spec.clone()).collect();
         let others: Vec<ProductSpec> = self.products.iter().filter(|p| p.active && p.segment == Segment::Individual && p.owner != Owner::Bearer(b) && pays_bills(p.kind) && p.program().is_none() && !matches!(p.owner, Owner::Pool(_))).map(|p| p.spec.clone()).collect();
@@ -277,16 +292,12 @@ impl Coverage {
         if parents.is_empty() {
             return;
         }
-        let share = 1.0 / (self.bearers.len() as f64 + 1.0);
         let n = self.p.search_candidates as usize;
         let mut pop: Vec<(ProductSpec, f64)> = Vec::new();
-        for (k, s) in parents.iter().take(n).enumerate() {
-            let f = self.fitness(s, b, sample, share, people, now);
+        for s in parents.iter().take(n) {
+            let f = self.fitness(s, b, &local_sample, people, now);
             pop.push((s.clone(), f));
-            let _ = k;
         }
-        let existing: Vec<f64> = pop.iter().map(|(_, f)| *f).collect();
-        let _ = existing;
         for g in 0..self.p.search_generations as u32 {
             let mut kids: Vec<(ProductSpec, f64)> = Vec::new();
             for k in 0..n {
@@ -298,22 +309,33 @@ impl Coverage {
                 } else {
                     self.mutate(ctx, pa, key, 10 + k as u32)
                 };
-                let f = self.fitness(&child, b, sample, share, people, now);
+                let f = self.fitness(&child, b, &local_sample, people, now);
                 kids.push((child, f));
             }
             pop.extend(kids);
             pop.sort_by(|a, b| b.1.total_cmp(&a.1));
-            pop.truncate(n.max(4));
+            if g + 1 < self.p.search_generations as u32 {
+                pop.truncate(n.max(4));
+            }
         }
-        let Some((best, fit)) = pop.into_iter().find(|(_, f)| f.is_finite()) else { return };
-        let launch_cost = self.launch_cost(&best);
-        let annual = fit * self.p.search_profit_horizon_years;
-        // Already offered (same terms)? Then nothing to launch.
-        if self.live_products(b).any(|p| p.spec.cost_sharing == best.cost_sharing && p.spec.scope == best.scope && p.spec.payment == best.payment && p.spec.trigger == best.trigger && p.spec.pricing == best.pricing) {
-            return;
+        // An existing bestseller can seed a design. Its own profit is already
+        // earned, so it cannot be counted as the return from launching a new plan.
+        let mut best = None;
+        let mut best_gain = f64::NEG_INFINITY;
+        for (spec, fit) in pop {
+            if !fit.is_finite() || self.live_products(b).any(|p| p.segment == Segment::Individual && p.spec.same_terms(&spec)) {
+                continue;
+            }
+            let cost = self.launch_cost(&spec);
+            let profit = fit * self.p.search_profit_horizon_years;
+            let gain = profit - cost.dollars();
+            if profit > self.p.search_hurdle_multiple * cost.dollars() && capital > cost.mul_f64(2.0) && gain > best_gain {
+                best = Some((spec, cost));
+                best_gain = gain;
+            }
         }
-        if annual > self.p.search_hurdle_multiple * launch_cost.dollars() && capital > launch_cost.mul_f64(2.0) {
-            self.launch(ctx, ents, b, best, launch_cost, now);
+        if let Some((spec, cost)) = best {
+            self.launch(ctx, ents, b, spec, cost, now);
         }
     }
 

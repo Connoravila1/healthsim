@@ -429,6 +429,12 @@ impl Coverage {
 
     /// All options for the unit.
     pub(crate) fn options_for(&self, ctx: &Ctx, people: &People, unit: &Unit, occasion: Occasion) -> Vec<Opt> {
+        self.options_and_credit(ctx, people, unit, occasion).0
+    }
+
+    /// The available individual-market credit before it is capped by any one
+    /// plan's price. An insurer can use the same amount when quoting a new design.
+    pub(super) fn options_and_credit(&self, ctx: &Ctx, people: &People, unit: &Unit, occasion: Occasion) -> (Vec<Opt>, f64) {
         let now = ctx.month;
         let i = unit.head.idx();
         let affinity_draw = u01(&ctx.seeds, StreamKind::Social, unit.head.raw(), now.year().0, salt::AFFINITY);
@@ -460,7 +466,7 @@ impl Coverage {
             });
         }
         if universal_blocks {
-            return out;
+            return (out, 0.0);
         }
         let mut offer_affordable = false;
         // Employer menu.
@@ -521,9 +527,11 @@ impl Coverage {
             out.push(opt);
         }
         // Individual market (marketplace and direct).
-        if people.age_years(unit.head, now) < 65 || primary_prog.is_none() {
-            self.individual_options(affinity_draw, people, unit, now, &mut out, &mut scratch, beta, w, base_terms.as_ref(), 0.0, offer_affordable, None);
-        }
+        let available_credit = if people.age_years(unit.head, now) < 65 || primary_prog.is_none() {
+            self.individual_options(affinity_draw, people, unit, now, &mut out, &mut scratch, beta, w, base_terms.as_ref(), 0.0, offer_affordable, None)
+        } else {
+            0.0
+        };
         let _ = lit;
         // Under an individual mandate everyone is enrolled in a plan (automatic enrollment is the enforcement): the
         // basic plans that carry the premium subsidy, of which a household takes one it can pay. A household whose
@@ -550,7 +558,7 @@ impl Coverage {
         }
         // Premium differences between plans are more salient than their value (Abaluck and Gruber 2011);
         // the margin between being covered and not uses weight one.
-        let tax_adj = |o: &Opt| if o.source.employer_id().is_some() && self.pol.tax.employer_exclusion { o.person * (1.0 - unit.mtr) } else { o.person };
+        let tax_adj = |o: &Opt| self.after_tax_premium(o, unit);
         let min_prem = out.iter().filter(|o| o.product.is_some()).map(&tax_adj).fold(f64::INFINITY, f64::min);
         if min_prem.is_finite() {
             let extra = self.p.choice_premium_weight - 1.0;
@@ -559,7 +567,15 @@ impl Coverage {
                 o.cost += a;
             }
         }
-        out
+        (out, available_credit)
+    }
+
+    pub(super) fn after_tax_premium(&self, o: &Opt, unit: &Unit) -> f64 {
+        if o.source.employer_id().is_some() && self.pol.tax.employer_exclusion {
+            o.person * (1.0 - unit.mtr)
+        } else {
+            o.person
+        }
     }
 
     fn single(&self, unit: &Unit) -> Unit {
@@ -637,7 +653,7 @@ impl Coverage {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn individual_options(&self, affinity_draw: f64, people: &People, unit: &Unit, now: Month, out: &mut Vec<Opt>, scratch: &mut Vec<f64>, beta: f64, w: f64, base: Option<&Terms>, allowance: f64, offer_affordable: bool, via_ichra: Option<EmployerId>) {
+    fn individual_options(&self, affinity_draw: f64, people: &People, unit: &Unit, now: Month, out: &mut Vec<Opt>, scratch: &mut Vec<f64>, beta: f64, w: f64, base: Option<&Terms>, allowance: f64, offer_affordable: bool, via_ichra: Option<EmployerId>) -> f64 {
         let mut ptc_total = if via_ichra.is_some() { 0.0 } else { self.unit_ptc(unit, offer_affordable) };
         let i = unit.head.idx();
         let class = people.risk_class[i] as f64;
@@ -664,10 +680,7 @@ impl Coverage {
             let Some(prem) = self.unit_premiums(prod, None, unit, people, now) else { continue };
             let gross: f64 = prem.iter().sum();
             let gross_net_rebate = gross * (1.0 - prod.rebate_rate);
-            let mut subsidy = 0.0;
-            if prod.on_exchange && (!self.aca_on() || crate::product::exchange_medical(prod.kind)) {
-                subsidy = ptc_total.min(gross_net_rebate);
-            }
+            let subsidy = self.exchange_credit(prod, gross_net_rebate, ptc_total);
             let allow = allowance.min((gross_net_rebate - subsidy).max(0.0));
             let person = (gross_net_rebate - subsidy - allow).max(0.0);
             let terms = self.unit_terms(prod, unit);
@@ -697,6 +710,15 @@ impl Coverage {
                 name: prod.spec.name.clone(),
                 option_source: if via_ichra.is_some() { OptionSource::Employer } else if prod.on_exchange { OptionSource::Marketplace } else { OptionSource::Direct },
             });
+        }
+        ptc_total
+    }
+
+    pub(super) fn exchange_credit(&self, prod: &Product, premium: f64, available: f64) -> f64 {
+        if prod.on_exchange && (!self.aca_on() || crate::product::exchange_medical(prod.kind)) {
+            available.min(premium)
+        } else {
+            0.0
         }
     }
 
