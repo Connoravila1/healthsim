@@ -49,6 +49,11 @@ impl Coverage {
         matches!(self.pol.coverage, PublicCoverage::CurrentUs { aca_subsidies: true, .. })
     }
 
+    /// Whether the current policy operates a subsidised individual exchange.
+    pub fn exchange_open(&self) -> bool {
+        self.aca_on() || matches!(self.pol.coverage, PublicCoverage::MandateSubsidy)
+    }
+
     /// How accessible coverage is to a person without a job, `0..=1`, for the population crate's retirement
     /// hook (job lock before 65). Universal regimes give 1 (0.9 for a catastrophic-only tier); Medicaid-eligible
     /// people get 1; otherwise it is the affordability of the regional benchmark individual premium after any
@@ -432,9 +437,14 @@ impl Coverage {
             }
         } else if self.medicaid_on() {
             // Medicare supplements do not count as other coverage: Medicaid is their wraparound.
-            let has_private = people.active_holdings(person, now).any(|h| {
-                let p = &self.products[h.product.idx()];
-                p.segment != crate::product::Segment::Public && !matches!(p.kind, crate::product::ProductKind::Wraparound | crate::product::ProductKind::RetireeSupplement)
+            // Redetermination precedes premium collection. Include last month's renewable
+            // primary plan, including when the premium belongs to the household's policyholder.
+            let holder = match self.pc.source[i] { Source::Dependent(h) => h, _ => person };
+            let has_private = people.is_alive(holder) && self.pc.prem[holder.idx()].product.is_some_and(|pid| {
+                let p = &self.products[pid.idx()];
+                p.active && crate::product::pays_bills(p.kind)
+                    && !matches!(p.kind, crate::product::ProductKind::Wraparound | crate::product::ProductKind::Sharing | crate::product::ProductKind::RetireeSupplement)
+                    && self.renewable(people, person, pid, now)
             });
             // Nursing-home route: a person with long-term-care needs who has spent down enrolls without the usual prior-coverage test.
             if self.medicaid_ltc_eligible(people, person, now) && u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::LTC_TAKEUP) < self.p.seniors_ltc_takeup {

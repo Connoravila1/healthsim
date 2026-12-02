@@ -822,11 +822,15 @@ impl Coverage {
     }
 
     /// Index of the option equal to the unit's current coverage (renewal).
-    fn current_index(&self, people: &People, unit: &Unit, opts: &[Opt], now: Month) -> Option<usize> {
-        let held = people.active_holdings(unit.head, now).filter(|h| h.holder_role == HolderRole::Primary).map(|h| h.product).find(|p| self.products[p.idx()].segment != Segment::Public);
+    pub(crate) fn current_index(&self, people: &People, unit: &Unit, opts: &[Opt], now: Month) -> Option<usize> {
+        // Enrollment runs before monthly billing. A policy paid to the start of
+        // this month can renew. Add-ons and supplements have separate billing.
+        let held = self.pc.prem[unit.head.idx()].product.filter(|p| {
+            self.products[p.idx()].active && self.renewable(people, unit.head, *p, now)
+        });
         let src = self.pc.source[unit.head.idx()];
         match held {
-            Some(h) => opts.iter().position(|o| o.product == Some(h) && std::mem::discriminant(&o.source) == std::mem::discriminant(&src)).or_else(|| opts.iter().position(|o| o.product == Some(h))),
+            Some(h) => opts.iter().position(|o| o.product == Some(h) && o.source == src),
             None => opts.iter().position(|o| o.product.is_none()).filter(|_| matches!(src, Source::None)),
         }
     }
@@ -925,12 +929,23 @@ impl Coverage {
         let old_source = self.pc.source[head.idx()];
         // End the unit's current non-public coverage (add-ons and public holdings stay).
         for &l in unit.lives.iter() {
+            if l != head {
+                if opt.product.is_none() && self.pc.source[l.idx()] != Source::Dependent(head) {
+                    continue;
+                }
+                // A new dependent stops paying for their former primary policy, even
+                // when both employers use the same product. Otherwise monthly billing
+                // silently renews both policies after the family made its choice.
+                if let Some(prior) = self.pc.prem[l.idx()].product {
+                    self.drop_unit(people, l, prior, now);
+                }
+            }
             let held: SmallVec<[ProductId; 3]> = people.active_holdings(l, now).map(|h| h.product).filter(|p| {
                 let pr = &self.products[p.idx()];
                 pr.segment != Segment::Public && pays_bills(pr.kind) && !matches!(pr.kind, ProductKind::Wraparound | ProductKind::RetireeSupplement)
             }).collect();
             for p in held {
-                if Some(p) != opt.product || l != head && false {
+                if Some(p) != opt.product {
                     self.revoke(people, l, p, now);
                 }
             }

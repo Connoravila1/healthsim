@@ -1714,3 +1714,18 @@ fn capitated_silver_quotes_use_dollars_and_obey_community_rating() {
     assert!(premium > 12.0 * 100.0);
     assert!((premium / 12.0 - w.cov.benchmark_premium_monthly(40)).abs() < 1e-9);
 }
+
+#[test]
+fn an_incumbent_can_renew_at_the_monthly_billing_boundary() {
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), params_with(&[]), individual_market_people(50), Enterprises::default(), 7);
+    let id = w.people.alive_ids().find(|p| w.cov.pc.source[p.idx()] == Source::Individual).unwrap();
+    let pid = w.cov.pc.prem[id.idx()].product.unwrap();
+    w.ctx.advance();
+    let unit = w.cov.unit_of(&w.people, id, w.ctx.month);
+    let offers = w.cov.options_for(&w.ctx, &w.people, &unit, Occasion::Open);
+    assert!(!w.people.active_holdings(id, w.ctx.month).any(|h| h.product == pid));
+    let k = w.cov.current_index(&w.people, &unit, &offers, w.ctx.month).unwrap();
+    assert_eq!(offers[k].product, Some(pid));
+    w.ctx.advance();
+    assert_eq!(w.cov.current_index(&w.people, &unit, &offers, w.ctx.month), None);
+}

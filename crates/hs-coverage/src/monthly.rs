@@ -793,8 +793,8 @@ impl Coverage {
 
     // ------------------------------------------------------------------ policy changes
 
-    /// A policy change took effect this month: retire products that became illegal, re-open enrollment.
-    pub(crate) fn policy_reopen(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises) {
+    /// Remove invalid offers before either employers or households choose.
+    pub(crate) fn retire_illegal(&mut self, ctx: &mut Ctx, people: &mut People) {
         let now = ctx.month;
         let ids: Vec<ProductId> = self.products.iter().filter(|p| p.active && p.segment != Segment::Public && matches!(p.owner, Owner::Bearer(_))).map(|p| p.id).collect();
         for pid in ids {
@@ -803,7 +803,11 @@ impl Coverage {
                 self.retire_product(ctx, people, pid, now, "product became illegal under the new policy");
             }
         }
-        if self.last_open != Some(now) {
+    }
+
+    pub(crate) fn policy_reopen(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises) {
+        if self.last_open != Some(ctx.month) {
+            self.retire_illegal(ctx, people);
             self.compute_benchmark();
             self.open_enrollment(ctx, people, ents);
         }

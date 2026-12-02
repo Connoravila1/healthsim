@@ -154,6 +154,7 @@ impl YearAcc {
         };
         let cov = &market.coverage;
         let prods = cov.products();
+        let exchange_open = cov.exchange_open();
         let n = people.alive_ids().count().max(1) as f64;
 
         // Coverage by source, uninsured by age and poverty band.
@@ -174,7 +175,7 @@ impl YearAcc {
                     Segment::Group => e = true,
                     Segment::Individual => {
                         d = true;
-                        x_ |= pr.on_exchange;
+                        x_ |= exchange_open && pr.on_exchange;
                     }
                     Segment::Public => match pr.owner {
                         Owner::Program(PublicProgram::Medicare) => m = true,
@@ -501,15 +502,15 @@ impl YearAcc {
         put("esi.hdhp_share", avg(hdhp, s[0] + s[1]));
 
         // Marketplace and prices.
-        put("mkt.benchmark_monthly", cov.benchmark_premium_monthly(40));
+        put("mkt.benchmark_monthly", if exchange_open { cov.benchmark_premium_monthly(40) } else { 0.0 });
         {
             // Individual-market supply: active products on and off the exchange, and distinct sellers.
             let ind: Vec<_> = cov.products().iter().filter(|p| p.active && p.segment == Segment::Individual).collect();
-            let mut owners: Vec<String> = ind.iter().filter(|p| p.on_exchange).map(|p| format!("{:?}", p.owner)).collect();
+            let mut owners: Vec<String> = ind.iter().filter(|p| exchange_open && p.on_exchange).map(|p| format!("{:?}", p.owner)).collect();
             owners.sort();
             owners.dedup();
             put("mkt.indiv_products", ind.len() as f64);
-            put("mkt.exchange_products", ind.iter().filter(|p| p.on_exchange).count() as f64);
+            put("mkt.exchange_products", ind.iter().filter(|p| exchange_open && p.on_exchange).count() as f64);
             put("mkt.exchange_sellers", owners.len() as f64);
         }
         put("price.private_to_medicare_hospital", hs_delivery::pricing::private_to_medicare(&market.delivery));

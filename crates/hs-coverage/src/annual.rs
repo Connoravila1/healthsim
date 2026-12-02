@@ -29,6 +29,7 @@ impl Coverage {
         self.trend = 1.0 + m.medical_price_inflation + self.p.cost_age_growth * 0.0;
         self.update_squeeze(ctx);
         self.register_enterprises(ents, ctx.month);
+        if self.policy_dirty { self.retire_illegal(ctx, people); }
         self.update_snapshot(delivery);
         self.close_books(ctx, ents);
         self.reprice_all(ctx, ents);
