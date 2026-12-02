@@ -141,8 +141,7 @@ impl Coverage {
                 let spec = self.metal_filing(&format!("{} {name}", ents.get(b).model.name), av);
                 if crate::product::spec_allowed(&self.pol, &spec, &self.p).is_err() { continue; }
                 let cost = self.launch_cost(&spec);
-                self.credit_ent(b, -cost);
-                self.ledger.external_out += cost;
+                self.pay_launch_cost(b, cost);
                 let id = self.add_product(spec.clone(), crate::product::Owner::Bearer(b), Segment::Individual, ctx.month);
                 let p = &mut self.products[id.idx()];
                 p.sold_in.fill(false);

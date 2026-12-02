@@ -488,6 +488,13 @@ impl Coverage {
         c
     }
 
+    /// Book the filing or design expense when the issuer incurs it, including at startup.
+    pub(crate) fn pay_launch_cost(&mut self, issuer: EnterpriseId, cost: Money) {
+        self.credit_ent(issuer, -cost);
+        self.ledger.external_out += cost;
+        self.bearers.get_mut(&issuer).expect("product issuer is registered").admin_ytd += cost;
+    }
+
     /// Cash benefit amount of a payout product (dollars).
     pub(crate) fn payout_amount(&self, prod: &Product) -> f64 {
         match prod.spec.payment {

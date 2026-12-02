@@ -354,8 +354,7 @@ impl Coverage {
         }
         let kind = classify(&spec, &self.p);
         let regions = ents.get(b).regions.clone();
-        self.credit_ent(b, -cost);
-        self.ledger.external_out += cost;
+        self.pay_launch_cost(b, cost);
         let pid = self.add_product(spec.clone(), Owner::Bearer(b), Segment::Individual, now);
         self.limit_regions(pid, &regions);
         if let Some(bear) = self.bearers.get_mut(&b) {

@@ -1691,12 +1691,13 @@ fn risk_pool_settles_real_member_risk_and_balances_to_the_cent() {
     }
     // The integrated runner checks newborns after premium collection and before
     // claims are settled. This must preserve the month's accumulated exposures.
+    let opening = w.cov.pending_capital.get(&plans[0].1).copied().unwrap_or(Money::ZERO);
     w.cov.cover_newborns(&mut w.people, w.ctx.month);
     w.cov.risk_equalize();
     let transfers: Vec<_> = plans.iter().map(|(_, b)| w.cov.bearers[b].risk_transfer_ytd).collect();
     assert_eq!(transfers[0], money(500.0 * 0.5 * w.cov.p.public_risk_equalization_strength));
     assert_eq!(transfers[0] + transfers[1], Money::ZERO);
-    assert_eq!(w.cov.pending_capital[&plans[0].1], transfers[0]);
+    assert_eq!(w.cov.pending_capital[&plans[0].1] - opening, transfers[0]);
 }
 
 #[test]
