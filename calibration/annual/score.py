@@ -57,9 +57,9 @@ def score(directory, panel, lag=0):
                 r = dict(origin=origin, observed_through=cutoff, year=year, case=case, metric=key, unit=row["unit"],
                          effective_people=run["people"], seeds=run["runs"], observed=observed,
                          anchor_year=row["anchor_year"], anchor_value=row["anchor_value"],
-                         carry_forward=row["carry_forward"], trend=row["historical_trend"], drift_weight=row["drift_weight"])
-                for label in ("prediction", "raw", "anchored_structural", "scenario_effect"):
-                    stat = row[label]
+                         carry_forward=row["carry_forward"], trend=row["historical_trend"], drift_weight=row["drift_weight"], response_weight=row.get("response_weight", 1.0))
+                for label in ("prediction", "raw", "anchored_structural", "scenario_effect", "unshrunk_prediction", "unshrunk_scenario_effect"):
+                    stat = row.get(label, row.get(label.removeprefix("unshrunk_")))
                     if stat and stat["n"] != run["runs"]:
                         raise ValueError(f"incomplete seed samples in {path}")
                     r[label] = stat["mean"] if stat else None
@@ -76,8 +76,8 @@ def report(details, origins, lag=0):
              f"Recorded health outcomes through {'the origin' if lag == 0 else 'the preceding calendar year'}. Forecast origins {', '.join(map(str, origins))}. Each forecast was produced before the scorer joined the following year's observations. Values come from revised historical series.",
              "", "## Mean absolute error across matched years", "",
              "Every column in a row uses the same origin and target years. Share errors are percentage points, spending errors are nominal dollars per person, and mortality errors are deaths per 100,000. The raw and anchored simulation columns use the supplied policy, economy and shocks.", "",
-             "| Outcome | Years | Carry prior year | Historical trend | Raw simulation | Simulation change from observed level | Unchanged | Specified policy | Policy and unemployment | All supplied inputs |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+             "| Outcome | Years | Last observation | Historical trend | Raw simulation | Simulation change from observed level | Unchanged | Specified policy | Policy and unemployment | All supplied inputs | All inputs, full paired response |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for key in dict.fromkeys(r["metric"] for r in details):
         cases = {c: {r["year"]: r for r in details if r["metric"] == key and r["case"] == c} for c in CASES}
         years = [y for y,r in cases["supplied"].items() if r["anchor_year"] == r["observed_through"] and
@@ -86,7 +86,7 @@ def report(details, origins, lag=0):
         scale = 100 if next(iter(cases["supplied"].values()))["unit"] == "fraction" else 1
         def mae(case, col):
             return f'{scale*statistics.mean(abs(cases[case][y][col]-cases[case][y]["observed"]) for y in years):,.2f}' if years else "—"
-        vals = [mae("supplied",c) for c in ("carry_forward","trend","raw","anchored_structural")] + [mae(c,"prediction") for c in CASES]
+        vals = [mae("supplied",c) for c in ("carry_forward","trend","raw","anchored_structural")] + [mae(c,"prediction") for c in CASES] + [mae("supplied","unshrunk_prediction")]
         lines.append(f'| {METRICS.get(key,key)} | {len(years)} | '+" | ".join(vals)+" |")
     lines += ["", "## National health spending and mortality by target year", "",
               "Columns show the observed level followed by the forecast under each input assumption. A year without a major new law still allows existing people, insurers and providers to evolve.", "",

@@ -324,6 +324,9 @@ struct Prediction {
     historical_trend: Option<f64>,
     raw: Option<Summary>,
     anchored_structural: Option<Summary>,
+    response_weight: f64,
+    unshrunk_prediction: Option<Summary>,
+    unshrunk_scenario_effect: Option<Summary>,
     prediction: Option<Summary>,
     // Difference from the unchanged path on the published forecast scale, in the metric's own units.
     scenario_effect: Option<Summary>,
@@ -334,6 +337,25 @@ fn summarize(v: Vec<f64>, n: usize) -> Option<Summary> {
         return None;
     }
     Summary::from_samples(&v)
+}
+
+// The squared paired mean estimates signal squared plus sampling variance. Subtract
+// the sample variance of that mean to estimate the signal share, constrained to [0, 1].
+fn paired_response_weight(differences: &[f64]) -> f64 {
+    if differences.len() < 2 {
+        return 1.0;
+    }
+    let n = differences.len() as f64;
+    let mean = differences.iter().sum::<f64>() / n;
+    let variance_of_mean =
+        differences.iter().map(|d| (d - mean).powi(2)).sum::<f64>() / (n * (n - 1.0));
+    if variance_of_mean == 0.0 {
+        return 1.0;
+    }
+    if mean == 0.0 {
+        return 0.0;
+    }
+    (1.0 - variance_of_mean / mean.powi(2)).clamp(0.0, 1.0)
 }
 
 fn predict(
@@ -387,6 +409,17 @@ fn predict(
         effects.push(f - s.unit.advance(prior, baseline));
     }
     let n = runs.len();
+    let unshrunk_prediction = summarize(forecasts.clone(), n);
+    let unshrunk_scenario_effect = summarize(effects.clone(), n);
+    let response_weight = if last.is_some() && effects.len() == n {
+        paired_response_weight(&effects)
+    } else {
+        1.0
+    };
+    for (forecast, effect) in forecasts.iter_mut().zip(&mut effects) {
+        *forecast -= (1.0 - response_weight) * *effect;
+        *effect *= response_weight;
+    }
     Prediction {
         metric: s.metric.clone(),
         unit: s.unit,
@@ -398,6 +431,9 @@ fn predict(
         historical_trend: last.map(|(y, v)| s.unit.advance(v, trend * f64::from(origin + 1 - y))),
         raw: summarize(raw, n),
         anchored_structural: summarize(anchored, n),
+        response_weight,
+        unshrunk_prediction,
+        unshrunk_scenario_effect,
         prediction: summarize(forecasts, n),
         scenario_effect: summarize(effects, n),
     }
@@ -692,6 +728,14 @@ mod tests {
         assert!(result.anchor_year.is_none());
         assert!((result.prediction.unwrap().mean - 0.21).abs() < 1e-9);
         assert!((result.scenario_effect.unwrap().mean + 0.03).abs() < 1e-9);
+    }
+
+    #[test]
+    fn noisy_paired_responses_get_less_weight_without_reading_health_outcomes() {
+        assert_eq!(paired_response_weight(&[2.0]), 1.0);
+        assert_eq!(paired_response_weight(&[2.0, 2.0, 2.0]), 1.0);
+        assert_eq!(paired_response_weight(&[-2.0, 0.0, 2.0]), 0.0);
+        assert!((paired_response_weight(&[1.0, 2.0, 3.0]) - 11.0 / 12.0).abs() < 1e-12);
     }
 
     #[test]
