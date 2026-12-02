@@ -338,6 +338,9 @@ fn predict(
         raw.push(next);
         let Some((anchor_year, anchor)) = last else {
             forecasts.push(next);
+            if let Some(held) = metric(b, s, i + 1, start) {
+                effects.push(next - held);
+            }
             continue;
         };
         let (Some(open), Some(held)) = (metric(b, s, i, start), metric(b, s, i + 1, start)) else {
@@ -614,6 +617,20 @@ mod tests {
         ] {
             assert!((summary.unwrap().mean - want).abs() < 1e-9);
         }
+        let unknown = Series {
+            values: BTreeMap::new(),
+            ..s
+        };
+        let result = predict(
+            &unknown,
+            &[run([0.20, 0.22, 0.24])],
+            &[run([0.20, 0.22, 0.21])],
+            2019,
+            2020,
+        );
+        assert!(result.anchor_year.is_none());
+        assert!((result.prediction.unwrap().mean - 0.21).abs() < 1e-9);
+        assert!((result.scenario_effect.unwrap().mean + 0.03).abs() < 1e-9);
     }
 
     #[test]

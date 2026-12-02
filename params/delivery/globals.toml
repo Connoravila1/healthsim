@@ -1655,7 +1655,7 @@ evidence = "estimated"
 [[param]]
 key = "delivery.scale.national_population"
 value = 335000000.0
-low = 300000000.0
+low = 295516599
 high = 360000000.0
 unit = "people in the country the modelled regions stand for"
 source = "US Census Bureau resident population estimate, 2023 (about 335 million)"

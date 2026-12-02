@@ -1,0 +1,121 @@
+# US financial crisis and recovery. Month 0 is January 2006, the measured origin begins in 2007.
+# Policy changes are the represented statutes only. See calibration/annual/README.md.
+name = "us_2007_2012_recession"
+description = "Pre-marketplace insurance, the financial crisis and early ACA implementation"
+start_year = 2007
+warmup_years = 1
+years = 6
+state_medicaid_through = 2012
+seed = 20261127
+population_size = 20000
+runs = 3
+regions = 20
+life_history_sample = 0
+
+[policy.initial.coverage]
+kind = "current_us"
+medicare = true
+medicaid = true
+aca_subsidies = false
+
+[policy.initial.emergency]
+emtala = true
+
+[policy.initial.safety_net]
+kind = "charity_only"
+
+[policy.initial.benefits]
+medicare_dental = false
+medicaid_adult_dental = true
+universal_dental = false
+universal_long_term_care = false
+
+[policy.initial.insurance]
+community_rating = "risk_rated"
+guaranteed_issue = false
+essential_benefits = false
+mlr_min = 0.0
+health_status_insurance_legal = false
+catastrophic_plan_restricted = false
+short_term_restricted = false
+rescission_banned = false
+
+[policy.initial.employer]
+erisa_preemption = true
+ichra_allowed = false
+nondiscrimination = true
+[policy.initial.employer.mandate]
+kind = "none"
+
+[policy.initial.prices]
+posted_prices = false
+surprise_billing_protection = false
+
+[macro_spec.mode]
+kind = "historical"
+path = "data/macro/us_2006_2012.csv"
+start = 0
+
+[[policy.changes]]
+month = 56
+label = "September 2010 federal rescission ban"
+[policy.changes.patch.insurance]
+rescission_banned = true
+
+[[policy.changes]]
+month = 60
+label = "January 2011 medical loss ratio minimum"
+[policy.changes.patch.insurance]
+mlr_min = 0.80
+
+[param_overrides]
+# Nominal FT wage levels at the start of warm-up. BLS Q4 2005 / Q4 2023
+# median weekly earnings by education applied to the model's 2023 base levels.
+"population.wage.median_ft.lt_hs" = 21121
+"population.wage.median_ft.hs" = 31260
+"population.wage.median_ft.some_college" = 35675
+"population.wage.median_ft.ba" = 54394
+"population.wage.median_ft.grad" = 67832
+# 2006 HHS contiguous-US poverty guidelines and AHA FY2005 system membership.
+"coverage.fpl.single_dollars" = 9800
+"coverage.fpl.per_additional_dollars" = 3400
+"delivery.merger.hospital_system_share" = 0.52754001
+"delivery.scale.national_population" = 295516599
+
+# July 2005 Census population, five-year age groups and male fraction within each.
+"population.age.share.00" = 6.73986
+"population.sex.male_share.00" = 0.510890
+"population.age.share.05" = 6.56108
+"population.sex.male_share.05" = 0.511379
+"population.age.share.10" = 7.17813
+"population.sex.male_share.10" = 0.512158
+"population.age.share.15" = 7.27073
+"population.sex.male_share.15" = 0.514350
+"population.age.share.20" = 7.09265
+"population.sex.male_share.20" = 0.512270
+"population.age.share.25" = 6.61036
+"population.sex.male_share.25" = 0.502806
+"population.age.share.30" = 6.67439
+"population.sex.male_share.30" = 0.501359
+"population.age.share.35" = 7.03807
+"population.sex.male_share.35" = 0.499409
+"population.age.share.40" = 7.68379
+"population.sex.male_share.40" = 0.495584
+"population.age.share.45" = 7.58576
+"population.sex.male_share.45" = 0.493376
+"population.age.share.50" = 6.79445
+"population.sex.male_share.50" = 0.489139
+"population.age.share.55" = 5.92292
+"population.sex.male_share.55" = 0.485360
+"population.age.share.60" = 4.44587
+"population.sex.male_share.60" = 0.477820
+"population.age.share.65" = 3.47819
+"population.sex.male_share.65" = 0.467876
+"population.age.share.70" = 2.91120
+"population.sex.male_share.70" = 0.450304
+"population.age.share.75" = 2.52561
+"population.sex.male_share.75" = 0.423971
+"population.age.share.80" = 1.89877
+"population.sex.male_share.80" = 0.384341
+"population.age.share.85" = 1.58817
+"population.sex.male_share.85" = 0.307639

@@ -493,19 +493,20 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
     };
     let mut sys_index: Vec<Option<SystemId>> = vec![None; drafts.len()];
     let n_h = hospitals.len();
-    // AHA measures all affiliated hospitals, including those in the dominant system.
-    // Systematic sampling gives each hospital the same inclusion probability and bounds
-    // rounding error to one agent in a region, even in a small simulated market.
-    let share = d.p.merger.hospital_system_share;
-    let mut phase = sample::uniform(&mut rng);
-    hospitals.retain(|_| {
-        phase += share;
-        let affiliated = phase >= 1.0;
-        if affiliated { phase -= 1.0; }
-        affiliated
-    });
+    // Bound regional rounding error to one hospital. Dominance controls the
+    // largest system's size within the affiliated total, preserving the tendency
+    // of dominant systems to own the largest hospitals in the local market.
+    let n_affiliated = stoch_round(d.p.merger.hospital_system_share * n_h as f64, sample::uniform(&mut rng));
     let n_dom = (dom * d.p.merger.max_dominant_share * n_h as f64).round() as usize;
-    let (largest, remaining) = hospitals.split_at(n_dom.min(hospitals.len()));
+    let (largest, candidates) = hospitals.split_at(n_dom.min(n_affiliated));
+    let mut remaining = Vec::new();
+    let mut needed = n_affiliated - largest.len();
+    for (index, &hospital) in candidates.iter().enumerate() {
+        if sample::uniform(&mut rng) < needed as f64 / (candidates.len() - index) as f64 {
+            remaining.push(hospital);
+            needed -= 1;
+        }
+    }
     let mut dominant = None;
     if !largest.is_empty() {
         let system = new_system(d, rid);

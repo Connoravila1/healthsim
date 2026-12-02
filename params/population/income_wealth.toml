@@ -162,7 +162,7 @@ evidence = "assumption"
 [[param]]
 key = "population.wage.median_ft.lt_hs"
 value = 37000
-low = 28000.0
+low = 21121
 high = 42000.0
 unit = "USD per year, full-time year-round, at age 35"
 source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
@@ -172,7 +172,7 @@ note = "Rounded. Figures are rounded and were entered without live access to the
 [[param]]
 key = "population.wage.median_ft.hs"
 value = 49000
-low = 36800.0
+low = 31260
 high = 55200.0
 unit = "USD per year, full-time year-round, at age 35"
 source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
@@ -182,7 +182,7 @@ note = "Rounded. Figures are rounded and were entered without live access to the
 [[param]]
 key = "population.wage.median_ft.some_college"
 value = 56000
-low = 41600.0
+low = 35675
 high = 62400.0
 unit = "USD per year, full-time year-round, at age 35"
 source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
@@ -192,7 +192,7 @@ note = "Rounded. Figures are rounded and were entered without live access to the
 [[param]]
 key = "population.wage.median_ft.ba"
 value = 85000
-low = 64000.0
+low = 54394
 high = 96000.0
 unit = "USD per year, full-time year-round, at age 35"
 source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"
@@ -202,7 +202,7 @@ note = "Rounded. Figures are rounded and were entered without live access to the
 [[param]]
 key = "population.wage.median_ft.grad"
 value = 106000
-low = 80000.0
+low = 67832
 high = 120000.0
 unit = "USD per year, full-time year-round, at age 35"
 source = "Census CPS ASEC 2023, median earnings of full-time year-round workers 25+ by educational attainment"

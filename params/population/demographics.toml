@@ -84,7 +84,7 @@ note = "Normalised in code. Used as the synthesis target for elderly-alone ages,
 key = "population.age.share.40"
 value = 6.069
 low = 5.3407
-high = 7.5687
+high = 7.68379
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
 source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
 evidence = "measured"
@@ -123,7 +123,7 @@ note = "Normalised in code. Used as the synthesis target for elderly-alone ages,
 [[param]]
 key = "population.age.share.60"
 value = 6.267
-low = 4.8333
+low = 4.44587
 high = 7.0190
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
 source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."
@@ -133,7 +133,7 @@ note = "Normalised in code. Used as the synthesis target for elderly-alone ages,
 [[param]]
 key = "population.age.share.65"
 value = 5.318
-low = 3.5621
+low = 3.47819
 high = 5.9562
 unit = "percent of population by 5-year age band (labels = first age; 85 = 85+)"
 source = "US Census Bureau, Vintage 2019 national population estimates by single year of age and sex (data/population/us_2019_age_sex.csv), summed to 5-year bands."

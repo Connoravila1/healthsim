@@ -100,9 +100,9 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 8
       matrix:
-        origin: [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+        origin: [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -115,6 +115,7 @@ jobs:
         run: |
           chmod +x bin/healthsim-cli
           scenario=scenarios/history/us_2012_2019_aca.toml
+          if [ "$ORIGIN" -lt 2012 ]; then scenario=scenarios/history/us_2007_2012_recession.toml; fi
           if [ "$ORIGIN" -ge 2019 ]; then scenario=scenarios/history/us_2019_2023.toml; fi
           python3 calibration/annual/labor_outlook.py "$ORIGIN" > labor-outlook.toml
           bin/healthsim-cli forecast "$scenario" --origin "$ORIGIN" --information all --outlook labor-outlook.toml --people "$PEOPLE" --runs 3 --out "annual-$ORIGIN.json"

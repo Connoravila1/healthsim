@@ -5,6 +5,7 @@ metric = "uninsured_rate"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
+"2008" = 0.146
 "2009" = 0.151
 "2010" = 0.155
 "2011" = 0.151
@@ -26,6 +27,7 @@ metric = "derived:coverage_share_employer"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
+"2008" = 0.587
 "2009" = 0.566
 "2010" = 0.549
 "2011" = 0.547
@@ -47,6 +49,7 @@ metric = "derived:coverage_share_direct_purchase"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
+"2008" = 0.142
 "2009" = 0.131
 "2010" = 0.127
 "2011" = 0.122
@@ -68,6 +71,7 @@ metric = "derived:coverage_share_medicaid"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
+"2008" = 0.151
 "2009" = 0.162
 "2010" = 0.17
 "2011" = 0.176
@@ -89,6 +93,7 @@ metric = "derived:coverage_share_medicare"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
+"2008" = 0.143
 "2009" = 0.144
 "2010" = 0.147
 "2011" = 0.15
@@ -110,6 +115,10 @@ metric = "derived:nhe_per_capita_usd"
 unit = "dollars"
 source = "CMS NHE table 1, row 31, national health spending per resident."
 [series.values]
+"2005" = 6871
+"2006" = 7266
+"2007" = 7662
+"2008" = 7907
 "2009" = 8132
 "2010" = 8377
 "2011" = 8590
@@ -132,6 +141,10 @@ metric = "derived:phc_out_of_pocket_per_capita_usd"
 unit = "dollars"
 source = "CMS NHE table 6, personal health care by payer in billions, divided by table 1 population in millions and multiplied by 1000."
 [series.values]
+"2005" = 898.61
+"2006" = 934.52
+"2007" = 978.38
+"2008" = 991.77
 "2009" = 973.24
 "2010" = 981.88
 "2011" = 1002.25
@@ -154,6 +167,10 @@ metric = "derived:phc_medicare_per_capita_usd"
 unit = "dollars"
 source = "CMS NHE table 6, personal health care by payer in billions, divided by table 1 population in millions and multiplied by 1000."
 [series.values]
+"2005" = 1106.48
+"2006" = 1283.75
+"2007" = 1359.16
+"2008" = 1455.38
 "2009" = 1534.27
 "2010" = 1581.88
 "2011" = 1642.49
@@ -176,6 +193,10 @@ metric = "derived:phc_medicaid_per_capita_usd"
 unit = "dollars"
 source = "CMS NHE table 6, personal health care by payer in billions, divided by table 1 population in millions and multiplied by 1000."
 [series.values]
+"2005" = 975.25
+"2006" = 951.31
+"2007" = 1001.33
+"2008" = 1046.76
 "2009" = 1130.22
 "2010" = 1183.82
 "2011" = 1199.29
@@ -198,6 +219,11 @@ metric = "derived:age_adjusted_death_rate_per_100k"
 unit = "per_100k"
 source = "NCHS final mortality, all causes, all races, both sexes, 2000 US standard population. NVSR 75(8) table 1 and Data Brief 548."
 [series.values]
+"2005" = 815
+"2006" = 791.8
+"2007" = 775.3
+"2008" = 774.9
+"2009" = 749.6
 "2010" = 747.0
 "2011" = 741.3
 "2012" = 732.8
@@ -219,6 +245,10 @@ metric = "derived:service_per_capita_usd_dental"
 unit = "dollars"
 source = "CMS NHE table 12, service spending in billions over table 1 population."
 [series.values]
+"2005" = 295.69
+"2006" = 308.26
+"2007" = 324.91
+"2008" = 338.49
 "2009" = 337.47
 "2010" = 342.72
 "2011" = 346.6
@@ -241,6 +271,10 @@ metric = "derived:service_per_capita_usd_home_health"
 unit = "dollars"
 source = "CMS NHE table 14, service spending in billions over table 1 population."
 [series.values]
+"2005" = 167.18
+"2006" = 174.95
+"2007" = 191.22
+"2008" = 204.81
 "2009" = 218.67
 "2010" = 228.16
 "2011" = 239.41
@@ -263,6 +297,10 @@ metric = "derived:community_hospitals"
 unit = "count"
 source = "AHA Annual Survey. TrendWatch 2020 appendix table 2.1, and Fast Facts FY2019 through FY2024. Survey year. System membership is the count in a system divided by community hospitals."
 [series.values]
+"2005" = 5374
+"2006" = 5336
+"2007" = 5322
+"2008" = 5396
 "2009" = 5362
 "2010" = 5371
 "2011" = 5376
@@ -285,6 +323,10 @@ metric = "derived:community_hospital_system_share"
 unit = "fraction"
 source = "AHA Annual Survey. TrendWatch 2020 appendix table 2.1, and Fast Facts FY2019 through FY2024. Survey year. System membership is the count in a system divided by community hospitals."
 [series.values]
+"2005" = 0.52754001
+"2006" = 0.54385307
+"2007" = 0.54829012
+"2008" = 0.55670867
 "2009" = 0.56639314
 "2010" = 0.58033886
 "2011" = 0.59263393

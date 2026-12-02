@@ -240,6 +240,13 @@ key = "coverage.aca.mandate_penalty"
 # credits use the guideline of the year before the coverage year). UNVERIFIED: the 2010 guideline is from memory of the
 # HHS notice; the model's indexed path was not compared to the later guidelines.
 [param_overrides]
+# Nominal FT wage levels at the start of warm-up. BLS Q4 2009 / Q4 2023
+# median weekly earnings by education applied to the model's 2023 base levels.
+"population.wage.median_ft.lt_hs" = 23300
+"population.wage.median_ft.hs" = 34092
+"population.wage.median_ft.some_college" = 38904
+"population.wage.median_ft.ba" = 59257
+"population.wage.median_ft.grad" = 73897
 # Prior survey year, AHA TrendWatch 2020 appendix table 2.1. Initialization only.
 # FY2009: 3037 of 5362 community hospitals belong to a system.
 "delivery.merger.hospital_system_share" = 0.56639314

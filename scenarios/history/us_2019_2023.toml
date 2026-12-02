@@ -184,6 +184,13 @@ label = "2021-04: ARPA enhanced premium tax credits"
 # and then moves with the simulated price level (coverage scales it by cpi_level), which tracks the published
 # 2020 to 2023 guidelines within a point or two (12,760, 12,880, 13,590, 14,580 against the indexed path).
 [param_overrides]
+# Nominal FT wage levels at the start of warm-up. BLS Q4 2016 / Q4 2023
+# median weekly earnings by education applied to the model's 2023 base levels.
+"population.wage.median_ft.lt_hs" = 26933
+"population.wage.median_ft.hs" = 37298
+"population.wage.median_ft.some_college" = 41815
+"population.wage.median_ft.ba" = 67133
+"population.wage.median_ft.grad" = 83719
 # Prior survey year, AHA TrendWatch 2020 appendix table 2.1. Initialization only.
 # FY2016: 3467 of 5267 community hospitals belong to a system.
 "delivery.merger.hospital_system_share" = 0.65824948
