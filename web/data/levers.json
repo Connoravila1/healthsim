@@ -1,0 +1,494 @@
+{
+ "_note": "Plain-language levers for the custom mode, in the order of hs_sim::search::standard_space (checked by name against sweep.json). `lean` places each level between 0 (left to the market) and 1 (run or set by government); `weight` is the lever's share in both the market-government bar and the country distance. Every lean, weight and country vector is a judgment, not a measurement: see each country's `note`.",
+ "levers": [
+  {
+   "name": "coverage",
+   "title": "Who is covered, and by whom",
+   "weight": 4,
+   "levels": [
+    {
+     "label": "Today's mix",
+     "explain": "Employer plans, Medicare for older people, Medicaid for poorer people, and an individual market with subsidies.",
+     "lean": 0.45
+    },
+    {
+     "label": "Single payer",
+     "explain": "One public insurer covers everyone and pays every provider at Medicare rates. No private insurance for covered care.",
+     "lean": 1.0
+    },
+    {
+     "label": "Universal basic plan",
+     "explain": "Everyone gets a public basic package and may buy private insurance on top.",
+     "lean": 0.8
+    },
+    {
+     "label": "Catastrophic cover, $5,000 deductible",
+     "explain": "Government pays for everyone's costs above $5,000 a year; below that, people pay or insure privately.",
+     "lean": 0.6
+    },
+    {
+     "label": "Catastrophic cover scaled to income",
+     "explain": "Government pays above a deductible of 10% of household income (at least $1,000), so poorer people are covered sooner.",
+     "lean": 0.65
+    },
+    {
+     "label": "Mandate with subsidies",
+     "explain": "Everyone must buy private insurance; government subsidises premiums above a share of income.",
+     "lean": 0.6
+    },
+    {
+     "label": "No public programs",
+     "explain": "No Medicare, Medicaid or subsidies. People buy insurance privately or pay as they go.",
+     "lean": 0.0
+    }
+   ],
+   "similar": [
+    [
+     0,
+     5,
+     0.3
+    ],
+    [
+     1,
+     2,
+     0.5
+    ],
+    [
+     2,
+     5,
+     0.4
+    ],
+    [
+     3,
+     4,
+     0.75
+    ],
+    [
+     2,
+     3,
+     0.3
+    ],
+    [
+     2,
+     4,
+     0.3
+    ]
+   ]
+  },
+  {
+   "name": "employer_exclusion",
+   "title": "Tax break for employer insurance",
+   "weight": 1,
+   "levels": [
+    {
+     "label": "Kept",
+     "explain": "Employer premiums are paid before income and payroll tax, which favours insurance through a job.",
+     "lean": 0.6
+    },
+    {
+     "label": "Removed",
+     "explain": "Employer premiums are taxed like wages, so insurance through work loses its tax advantage.",
+     "lean": 0.4
+    }
+   ]
+  },
+  {
+   "name": "rating",
+   "title": "How insurers may set premiums",
+   "weight": 1.5,
+   "levels": [
+    {
+     "label": "By age only",
+     "explain": "Premiums may vary by age (up to three to one) but not by health.",
+     "lean": 0.6
+    },
+    {
+     "label": "By health",
+     "explain": "Insurers price each person by their expected costs, so sick people pay much more.",
+     "lean": 0.1
+    },
+    {
+     "label": "Same price for all",
+     "explain": "Everyone in a plan pays the same premium regardless of age or health.",
+     "lean": 0.9
+    }
+   ]
+  },
+  {
+   "name": "guaranteed_issue",
+   "title": "Can insurers turn people away?",
+   "weight": 1,
+   "levels": [
+    {
+     "label": "No, everyone can buy",
+     "explain": "Insurers must sell to anyone who applies, whatever their health.",
+     "lean": 0.7
+    },
+    {
+     "label": "Yes, they may decline",
+     "explain": "Insurers may refuse applicants who are likely to be expensive.",
+     "lean": 0.1
+    }
+   ]
+  },
+  {
+   "name": "all_payer_rates",
+   "title": "Who sets the prices of care",
+   "weight": 1.5,
+   "levels": [
+    {
+     "label": "Negotiated",
+     "explain": "Each insurer bargains with each hospital and doctor, so prices differ by payer.",
+     "lean": 0.3
+    },
+    {
+     "label": "Set at 150% of Medicare",
+     "explain": "Government sets one fee schedule for every payer at one and a half times Medicare's rates.",
+     "lean": 0.7
+    },
+    {
+     "label": "Set at Medicare rates",
+     "explain": "Government sets one fee schedule for every payer at Medicare's rates.",
+     "lean": 0.9
+    }
+   ]
+  },
+  {
+   "name": "price_rules",
+   "title": "One price per service?",
+   "weight": 1,
+   "levels": [
+    {
+     "label": "Prices vary by payer",
+     "explain": "Providers post list prices but charge each payer differently.",
+     "lean": 0.4
+    },
+    {
+     "label": "One price for all payers",
+     "explain": "A provider must charge every payer the same price for the same service.",
+     "lean": 0.7
+    }
+   ]
+  },
+  {
+   "name": "certificate_of_need",
+   "title": "Permission to build hospitals",
+   "weight": 0.5,
+   "levels": [
+    {
+     "label": "Needed, as in many states",
+     "explain": "New hospitals and big equipment need a state certificate of need.",
+     "lean": 0.7
+    },
+    {
+     "label": "Not needed",
+     "explain": "Anyone may open a facility without a certificate of need.",
+     "lean": 0.2
+    }
+   ]
+  },
+  {
+   "name": "np_scope",
+   "title": "What nurse practitioners may do",
+   "weight": 0.5,
+   "levels": [
+    {
+     "label": "As today",
+     "explain": "Nurse practitioners work under the varied state limits of today, often supervised by a doctor.",
+     "lean": 0.6
+    },
+    {
+     "label": "Full practice",
+     "explain": "Nurse practitioners may diagnose, treat and prescribe on their own.",
+     "lean": 0.3
+    }
+   ]
+  },
+  {
+   "name": "emtala",
+   "title": "Must emergency rooms treat everyone?",
+   "weight": 1,
+   "levels": [
+    {
+     "label": "Yes",
+     "explain": "Hospitals must examine and stabilise anyone in an emergency, whether or not they can pay (EMTALA).",
+     "lean": 0.7
+    },
+    {
+     "label": "No",
+     "explain": "Hospitals may turn away people who cannot pay, even in an emergency.",
+     "lean": 0.0
+    }
+   ]
+  },
+  {
+   "name": "safety_net",
+   "title": "Safety net for people left out",
+   "weight": 1,
+   "levels": [
+    {
+     "label": "Charity",
+     "explain": "People without coverage rely on hospital charity care and help from others.",
+     "lean": 0.1
+    },
+    {
+     "label": "A Medicaid-like program",
+     "explain": "A public program covers poor people whatever else the system does.",
+     "lean": 0.8
+    }
+   ]
+  },
+  {
+   "name": "hsa",
+   "title": "Health savings accounts",
+   "weight": 0.75,
+   "levels": [
+    {
+     "label": "As today",
+     "explain": "Tax-free health savings accounts only with high-deductible plans, up to a yearly limit.",
+     "lean": 0.5
+    },
+    {
+     "label": "Open to everyone, no limit",
+     "explain": "Anyone may save any amount tax-free for health costs, with any plan or none.",
+     "lean": 0.2
+    }
+   ]
+  },
+  {
+   "name": "employer_mandate",
+   "title": "Must large employers offer insurance?",
+   "weight": 1,
+   "levels": [
+    {
+     "label": "Yes",
+     "explain": "Employers with 50 or more workers pay a penalty if they do not offer affordable coverage.",
+     "lean": 0.7
+    },
+    {
+     "label": "No",
+     "explain": "Employers choose whether to offer insurance.",
+     "lean": 0.3
+    }
+   ]
+  }
+ ],
+ "countries": [
+  {
+   "name": "United States",
+   "levels": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "note": "The model's reference: US rules as of 2019."
+  },
+  {
+   "name": "United States before the ACA",
+   "levels": [
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "note": "2012 rules: insurers could price by health and decline applicants; no employer mandate."
+  },
+  {
+   "name": "Canada",
+   "levels": [
+    1,
+    1,
+    2,
+    0,
+    2,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "note": "Provincial single payers paying private doctors and non-profit hospitals by fee schedule and budget."
+  },
+  {
+   "name": "United Kingdom",
+   "levels": [
+    1,
+    1,
+    2,
+    0,
+    2,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "note": "The NHS also owns most hospitals and employs most staff, which the model cannot express, so it looks the same as Canada here."
+  },
+  {
+   "name": "Taiwan",
+   "levels": [
+    1,
+    1,
+    2,
+    0,
+    2,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "note": "One national insurer with a uniform fee schedule; employers pay part of the payroll premium."
+  },
+  {
+   "name": "Switzerland",
+   "levels": [
+    5,
+    1,
+    2,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1
+   ],
+   "note": "Mandatory private insurance from non-profit insurers, community-rated premiums, income-based subsidies and national tariffs."
+  },
+  {
+   "name": "Netherlands",
+   "levels": [
+    5,
+    1,
+    2,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "note": "Mandatory private insurance, community-rated, with risk equalisation and prices negotiated between insurers and providers."
+  },
+  {
+   "name": "Germany",
+   "levels": [
+    5,
+    0,
+    2,
+    0,
+    2,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "note": "Competing sickness funds with income-based contributions shared with employers, and a uniform doctors' fee schedule."
+  },
+  {
+   "name": "Japan",
+   "levels": [
+    5,
+    0,
+    2,
+    0,
+    2,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "note": "Employer and community insurance mandatory for all, with one national fee schedule for every service."
+  },
+  {
+   "name": "France",
+   "levels": [
+    2,
+    1,
+    2,
+    0,
+    2,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "note": "Universal statutory insurance with a national fee schedule; most people add complementary private cover, which employers must offer."
+  },
+  {
+   "name": "Australia",
+   "levels": [
+    2,
+    1,
+    2,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1
+   ],
+   "note": "Universal public Medicare plus community-rated private top-ups; doctors may bill above the schedule fee."
+  },
+  {
+   "name": "Singapore",
+   "levels": [
+    4,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "note": "Compulsory health savings (Medisave), catastrophic public insurance (MediShield Life) with income-based help, and a means-tested fund of last resort."
+  }
+ ]
+}

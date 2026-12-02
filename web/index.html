@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>healthsim</title>
+<meta name="description" content="An agent-based simulation of the US health-care economy: the same synthetic people under different health systems.">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Apply a saved theme before first paint.
+  try { const t = localStorage.getItem("hs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
+</script>
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <a class="mark" href="#top">healthsim</a>
+    <span class="bar-pair" id="bar-pair" aria-live="polite"></span>
+    <nav class="bar-nav" aria-label="Sections">
+      <a href="#outcomes">Outcomes</a>
+      <a href="#time">Over time</a>
+      <a href="#who">Who</a>
+      <a href="#money">Money</a>
+      <a href="#accuracy">Accuracy</a>
+    </nav>
+    <a class="bar-link" href="build.html">Build your own</a>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">◐</button>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="lead">
+    <p class="kicker">An agent-based simulation of a national health-care economy</p>
+    <h1 class="ask">
+      What would change for the same people under
+      <span class="pick"><select id="pick" aria-label="Health system or event to compare with the current US"></select></span>?
+    </h1>
+    <p class="lead-desc" id="desc"></p>
+    <p class="caveat" id="caveat"></p>
+
+    <div class="controls">
+      <span class="controls-label" id="when-label">Measured</span>
+      <div class="seg" role="radiogroup" aria-labelledby="when-label">
+        <button type="button" role="radio" data-when="final" aria-checked="true">in the final year</button>
+        <button type="button" role="radio" data-when="mean" aria-checked="false">averaged over all years</button>
+      </div>
+    </div>
+
+    <div class="short" id="short"></div>
+  </section>
+
+  <section class="sec" id="outcomes" aria-labelledby="h-outcomes">
+    <h2 id="h-outcomes">Outcomes</h2>
+    <p class="sec-note">Each row compares the two systems on the same simulated people. The bar is the change from the
+      current US; the thin line through it spans the paired runs. <span class="pill noise">Grey</span> changes are smaller
+      than the run-to-run noise.</p>
+    <div class="table-wrap">
+      <table class="outcomes" id="outcome-table">
+        <thead><tr>
+          <th scope="col">Outcome</th>
+          <th scope="col" class="num" id="th-ref">Current US</th>
+          <th scope="col" class="num" id="th-alt"></th>
+          <th scope="col" class="num">Change</th>
+          <th scope="col" class="bar-col"><span class="vh">Change, as a bar</span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" id="time" aria-labelledby="h-time">
+    <h2 id="h-time">Over time</h2>
+    <p class="sec-note">Twenty simulated years, after a warm-up. Mean of the paired runs.</p>
+    <div class="legend" id="time-legend"></div>
+    <div class="multiples" id="multiples"></div>
+  </section>
+
+  <section class="sec" id="who" aria-labelledby="h-who">
+    <h2 id="h-who">Who it affects</h2>
+    <p class="sec-note">Outcomes over the whole run, for people grouped by where they started.</p>
+    <div class="tabs" role="tablist" aria-label="Group people by">
+      <button type="button" role="tab" data-dim="income" aria-selected="true">By income</button>
+      <button type="button" role="tab" data-dim="age" aria-selected="false">By age</button>
+      <button type="button" role="tab" data-dim="risk" aria-selected="false">By health risk</button>
+    </div>
+    <div class="legend" id="who-legend"></div>
+    <div class="dumbbells" id="dumbbells"></div>
+  </section>
+
+  <section class="sec" id="money" aria-labelledby="h-money">
+    <h2 id="h-money">Who pays</h2>
+    <p class="sec-note">Every dollar of care, split by who paid it. Government pays with taxes, employers pay premiums out of what would otherwise be wages, so in the end households carry all of it. <span id="paid-note"></span></p>
+    <div class="legend" id="pay-legend"></div>
+    <div class="stacks" id="stacks"></div>
+    <div class="facts" id="money-facts"></div>
+  </section>
+
+  <section class="sec trust" id="accuracy" aria-labelledby="h-accuracy">
+    <h2 id="h-accuracy">How far to trust this</h2>
+    <p class="trust-lede">Not a forecast yet. The model runs end to end, but it does not yet reproduce enough of the
+      real US to predict one.</p>
+    <div class="facts" id="trust-facts"></div>
+    <h3>The ACA test</h3>
+    <p class="sec-note" id="aca-note"></p>
+    <div class="legend" id="aca-legend"></div>
+    <div class="aca" id="aca"></div>
+  </section>
+
+  <section class="sec about" aria-labelledby="h-about">
+    <h2 id="h-about">How it works</h2>
+    <div class="about-cols">
+      <p>People, employers, insurers and providers each follow their own rules. Prices, waits, insurance products,
+        and which clinics open or close all emerge from those choices rather than being set by hand.</p>
+      <p>Every system runs on the same synthetic population, with the same illnesses, job losses and recessions, drawn
+        from the same random seeds. So the differences between two runs come from the system and nothing else.</p>
+      <p>Counts “at US scale” multiply a simulated rate by 331 million people. Every number in the model has a source,
+        an evidence grade and a plausible range; the assumptions are listed in the advanced app.</p>
+    </div>
+    <p class="advanced"><a href="build.html">Build your own system from its parts</a></p>
+    <p class="advanced"><a href="app/">Edit every setting and run it yourself in the advanced app</a></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p id="provenance"></p>
+</footer>
+
+<div class="tip" id="tip" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

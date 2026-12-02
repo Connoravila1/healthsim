@@ -1,6 +1,6 @@
 [build]
 target = "index.html"
-dist = "../../dist/web"
+dist = "../../dist/web/app"
 public_url = "./"
 release = true
 

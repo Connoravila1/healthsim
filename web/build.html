@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your own health system · healthsim</title>
+<meta name="description" content="Set each part of a health system yourself and see what it would do for the same simulated people.">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { const t = localStorage.getItem("hs-theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
+</script>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="./">healthsim</a>
+    <span class="bar-pair"></span>
+    <nav class="bar-nav" aria-label="Pages">
+      <a href="./">Compare systems</a>
+      <a href="build.html" aria-current="page">Build your own</a>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">◐</button>
+  </div>
+</header>
+
+<main>
+  <section class="lead lead-build">
+    <h1 class="ask">Build your own health system</h1>
+    <p class="lead-desc">Choose how each part works. The outcomes come from simulating your choices on the same people,
+      illnesses and recessions as every other system on this site.</p>
+    <div class="presets" id="presets" aria-label="Start from a country"></div>
+  </section>
+
+  <div class="builder">
+    <form class="levers" id="levers" aria-label="Levers"></form>
+
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="spectrum-wrap">
+        <div class="spectrum-ends"><span>Left to the market</span><span>Run by government</span></div>
+        <div class="spectrum" id="spectrum"></div>
+        <p class="closest" id="closest"></p>
+      </div>
+      <div class="effects" id="effects"></div>
+      <p class="fine" id="effects-note"></p>
+    </aside>
+  </div>
+</main>
+
+<div class="mini" id="mini" aria-hidden="true"></div>
+
+<footer class="foot">
+  <p>The market and government bar and the country matches are judgments about each lever, written down in
+    <code>web/data/levers.json</code>; the model cannot tell government-run hospitals (the UK) from government-paid private
+    ones (Canada). <a href="./#accuracy">How far to trust the outcomes</a>.</p>
+</footer>
+
+<div class="tip" id="tip" role="status" hidden></div>
+<script type="module" src="build.js"></script>
+</body>
+</html>

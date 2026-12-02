@@ -2,7 +2,27 @@
 
 [healthsim.avilalabs.org](https://healthsim.avilalabs.org/) runs the simulation in your tab. Nothing is uploaded.
 
-## What it does
+## Layout
+
+| Path on the site | Source | What |
+|---|---|---|
+| `/` | `web/` (`index.html`, `style.css`, `app.js`) | The public page: pick a system, see what changes for the same people, and how far to trust it. Plain HTML, no dependencies. |
+| `/data/summary.json` | `web/build_data.py` | The precomputed results condensed to about 100 KiB, plus the accuracy figures from `calibration/report-latest.md` and `calibration/aca/`. |
+| `/app/` | `crates/hs-app` (Trunk) | The full egui app: edit and run your own scenarios, every page and metric. |
+
+Assemble and preview everything:
+
+```sh
+(cd crates/hs-app && trunk build --release)      # only when the app changed; writes dist/web/app
+web/build.sh                                      # condenses the results and copies the page into dist/web
+python3 -m http.server 8080 --directory dist/web --bind 127.0.0.1
+npx wrangler deploy                               # publishes dist/web (wrangler.jsonc)
+```
+
+The page marks results computed before the financing fix of 28 November 2026 as needing to be recomputed (the
+`FINANCING_FIX` constant in `web/app.js`); regenerating the bundle (below) and re-running `web/build.sh` clears it.
+
+## What the app does
 
 - Opens with precomputed results (fetched from `results/` beside the page): every scenario in `scenarios/` at 20,000 people, 2 runs and 20 years, run on the same
   seeds as `baseline_us` so the comparison is paired. Compare, Left behind, Money and the other result pages work at once.
@@ -23,8 +43,8 @@ The app says, quietly, in its header that the model is not yet calibrated. The t
 Install the `wasm32-unknown-unknown` target and [Trunk](https://github.com/trunk-rs/trunk). From the repository root:
 
 ```sh
-cd crates/hs-app && trunk build --release     # writes dist/web (index.html, the wasm and its JS)
-python3 -m http.server 8080 --directory dist/web --bind 127.0.0.1
+cd crates/hs-app && trunk build --release     # writes dist/web/app (index.html, the wasm and its JS)
+python3 -m http.server 8080 --directory dist/web --bind 127.0.0.1   # the app is at /app/
 ```
 
 Serve the files over HTTP; opening `index.html` directly does not load WebAssembly. `trunk build --release=false` is the
@@ -52,7 +72,7 @@ Run a test of the sequential fallback with
 ## Regenerate the precomputed results
 
 `healthsim-cli bundle` runs every scenario in `scenarios/` and writes `crates/hs-app/assets/results/`: an `index.json` and
-one compact JSON file per scenario. Trunk copies the directory to `dist/web/results/`, and the page fetches the index and
+one compact JSON file per scenario. Trunk copies the directory to `dist/web/app/results/`, and the page fetches the index and
 then each file at startup (reference first), so it opens at once and no file nears Cloudflare's 25 MiB per-asset limit.
 Run it with a release build; at the full size it takes a while (11 scenarios x 2 runs x 20,000 people x 25 simulated years):
 
@@ -65,7 +85,7 @@ Those sizes are the defaults. `--life-histories N` sets how many life histories 
 market events dominate the size). Every scenario takes `baseline_us`'s seed, so run `i` of each sees the same people,
 illnesses and macro path, and any two can be compared as pairs. Market events keep their description but not the full
 business model or product design, which no page reads. Expect roughly 2.5 MB per run: about 55 MB of JSON in all, which
-Cloudflare serves compressed. Scenarios in `scenarios/history/` are not included. Rebuild the web bundle afterwards.
+Cloudflare serves compressed. Scenarios in `scenarios/history/` are not included. Rebuild the web bundle and re-run `web/build.sh` afterwards.
 
 The files in the repository are an empty index so a fresh checkout builds. A quick test with a debug build and tiny sizes
 (`--years 4` is the least that reaches the dated policy changes of the transition scenario):
@@ -74,7 +94,7 @@ The files in the repository are an empty index so a fresh checkout builds. A qui
 cargo run -p hs-cli -- bundle scenarios --people 1500 --runs 1 --years 4 --out /tmp/results-test
 ```
 
-Copy that directory to `dist/web/results` to see it in the page without touching `assets/`.
+Copy that directory to `dist/web/app/results` to see it in the app without touching `assets/`.
 
 The Explore page opens a policy search if `crates/hs-app/assets/bundled_search.json` is not empty (it ships empty); make it
 with `healthsim-cli search --out crates/hs-app/assets/bundled_search.json` (see `--help`) and rebuild.
