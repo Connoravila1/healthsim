@@ -320,7 +320,7 @@ pub fn random_vectors(space: &[Dim], count: usize, seed: u64, existing: &[Vector
 }
 
 /// Worker threads for tasks that each hold a clone of a warmed world: as many as memory fits.
-fn threads_for(population: u32) -> usize {
+pub(crate) fn threads_for(population: u32) -> usize {
     max_concurrent_runs(population, memory_budget(), hs_core::par::cores())
 }
 

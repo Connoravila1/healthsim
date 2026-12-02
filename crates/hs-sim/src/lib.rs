@@ -21,6 +21,7 @@ pub mod macro_path;
 pub mod montecarlo;
 pub mod noteworthy;
 pub mod search;
+pub mod sweep;
 pub mod world;
 
 pub use montecarlo::{ProgressFn, max_concurrent_runs, prepare_options, run_scenario};

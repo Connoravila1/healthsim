@@ -20,6 +20,7 @@ USAGE
   healthsim-cli replay <results.json> [scenario.toml] show a saved run; with a scenario, re-run and check it is identical
   healthsim-cli search [scenario.toml] [options]      search policy space and write candidates and noteworthy findings
   healthsim-cli bundle [scenarios-dir] [options]      run every scenario in the directory (default scenarios/) with shared seeds
+  healthsim-cli sweep [scenario.toml] [options]       run a fixed sample of policy-lever combinations for the web page
                                                       and write the precomputed results the web app opens with
 
 COMMON OPTIONS
@@ -448,6 +449,67 @@ fn cmd_search(o: &Opts) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_sweep(o: &Opts) -> Result<(), String> {
+    use hs_sim::sweep;
+    let path = o.pos.first().map_or("scenarios/baseline_us.toml", String::as_str);
+    let mut s = load_scenario(path, o)?;
+    if o.get("--people").is_none() {
+        s.population_size = 5_000;
+    }
+    if o.get("--years").is_none() {
+        s.years = 5;
+    }
+    if o.get("--warmup").is_none() {
+        s.warmup_years = s.warmup_years.min(3);
+    }
+    if o.get("--runs").is_none() {
+        s.runs = 2;
+    }
+    let count = o.num::<usize>("--count")?.unwrap_or(2_000);
+    let (i, n) = match o.get("--shard") {
+        None => (0, 1),
+        Some(v) => {
+            let (a, b) = v.split_once('/').ok_or_else(|| format!("--shard {v}: expected i/n, for example 3/16"))?;
+            let (a, b) = (a.parse::<u32>().map_err(|e| e.to_string())?, b.parse::<u32>().map_err(|e| e.to_string())?);
+            if b == 0 || a >= b {
+                return Err(format!("--shard {v}: need 0 <= i < n"));
+            }
+            (a, b)
+        }
+    };
+    let space = hs_sim::search::standard_space();
+    let all = sweep::sample(&space, count, s.seed);
+    let mine = sweep::shard_of(&all, i, n);
+    let quiet = o.flag("--quiet");
+    if !quiet {
+        eprintln!("sweep shard {i}/{n}: {} of {} combinations, {} runs of {} people, {} years each", mine.len(), all.len(), s.runs, s.population_size, s.years);
+    }
+    let opts = SimOptions { timings: false, ..Default::default() };
+    let warm = hs_sim::search::warm_worlds(&s, &params(o)?, s.runs, &opts).map_err(|e| e.to_string())?;
+    let total = mine.len() * warm.len();
+    let started = std::time::Instant::now();
+    let progress = |k: usize| {
+        if !quiet && (k % 20 == 0 || k == total) {
+            eprintln!("  {k}/{total} ({:.0}s)", started.elapsed().as_secs_f64());
+        }
+    };
+    let points = sweep::run_points(&space, &mine, &warm, s.years, s.population_size, &progress).map_err(|e| e.to_string())?;
+    let shard = sweep::SweepShard {
+        created: hs_sim::timestamp(),
+        people: s.population_size,
+        years: s.years,
+        runs: s.runs,
+        shard: (i, n),
+        sample: all.len(),
+        dims: sweep::dims_of(&space),
+        points,
+    };
+    let out = o.get("--out").map(String::from).unwrap_or_else(|| format!("search/sweep-{i}-of-{n}.json"));
+    write_json(&out, &shard)?;
+    println!("wrote {out}: {} combinations", shard.points.len());
+    Ok(())
+}
+
 fn cmd_bundle(o: &Opts) -> Result<(), String> {
     let dir = o.pos.first().map_or("scenarios", String::as_str);
     let mut opts = hs_sim::bundle::BundleOptions::default();
@@ -464,7 +526,20 @@ fn cmd_bundle(o: &Opts) -> Result<(), String> {
         opts.life_history_sample = v;
     }
     let out = o.get("--out").unwrap_or("crates/hs-app/assets/results");
-    let scenarios = hs_sim::bundle::standard_scenarios(dir).map_err(|e| e.to_string())?;
+    let mut scenarios = hs_sim::bundle::standard_scenarios(dir).map_err(|e| e.to_string())?;
+    // `--only a,b` runs part of the bundle (one machine per scenario); every part keeps the reference's seed so
+    // the parts still pair, and web/merge_results.py joins their index files.
+    if let Some(only) = o.get("--only") {
+        let seed = scenarios[0].seed;
+        let keep: Vec<&str> = only.split(',').map(str::trim).collect();
+        scenarios.retain(|s| keep.contains(&s.name.as_str()));
+        if scenarios.is_empty() {
+            return Err(format!("--only {only}: no such scenario in {dir}"));
+        }
+        for s in &mut scenarios {
+            s.seed = seed;
+        }
+    }
     let quiet = o.flag("--quiet");
     if !quiet {
         eprintln!("bundling {} scenarios from {dir}: {} runs of {} people, {} years each, seed shared with {}", scenarios.len(), opts.runs, opts.people, opts.years, scenarios[0].name);
@@ -508,6 +583,7 @@ fn main() {
             "replay" => cmd_replay(&o),
             "search" => cmd_search(&o),
             "bundle" => cmd_bundle(&o),
+            "sweep" => cmd_sweep(&o),
             other => Err(format!("unknown command `{other}`; try --help")),
         }),
     };
