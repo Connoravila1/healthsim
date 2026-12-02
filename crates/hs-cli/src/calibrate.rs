@@ -56,7 +56,7 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("insurer_admin_share_of_nhe", "admin_costs.insurer_admin / (spending_total + admin_costs.total)"),
     ("medical_bankruptcies_per_100k", "medical_bankruptcies / population * 100000"),
     ("crude_death_rate_per_100k", "deaths_total / population * 100000"),
-    ("deaths_ratio_to_2019", "deaths per person in the year / deaths per person in 2019 (same run)"),
+    ("deaths_ratio_to_2019", "total deaths in the year / total deaths in 2019 (same run)"),
     ("uninsured_rate_change_vs_2019", "uninsured_rate(year) - uninsured_rate(2019), same run"),
     ("uninsured_rate_age_0_18", "year-end share of people aged 0-18 with no covering holding"),
     ("uninsured_rate_age_65_plus", "year-end share of people aged 65 and over with no covering holding"),
@@ -162,7 +162,7 @@ pub fn value_of(r: &RunResult, metric: &str, y: usize, y2019: Option<usize>) -> 
         "crude_death_rate_per_100k" => Some(ym.deaths_total as f64 / pop * 1e5),
         "deaths_ratio_to_2019" => {
             let b = r.years.get(y2019?)?;
-            Some((ym.deaths_total as f64 / pop) / (b.deaths_total as f64 / b.population.max(1) as f64).max(1e-12))
+            (b.deaths_total > 0).then(|| ym.deaths_total as f64 / b.deaths_total as f64)
         }
         "uninsured_rate_change_vs_2019" => Some(ym.uninsured_rate - r.years.get(y2019?)?.uninsured_rate),
         // Year-end shares of the people in the band that year. The age groups follow the people who were in the band
@@ -449,6 +449,19 @@ mod tests {
         assert_eq!(headline(&outcomes), "1 of 1 scored targets pass. 1 not computed, 0 not modelled, 1 informational.");
         assert!(report("s", 2, 1000, &outcomes, "d").contains("informational (pass)"));
         assert_eq!(outcomes[2].reason, "metric missing from some runs");
+    }
+
+    #[test]
+    fn deaths_index_includes_population_growth_as_in_the_observed_count() {
+        let mut r = run(0.1, 9000);
+        r.years[0].deaths_total = 10;
+        let mut next = r.years[0].clone();
+        next.population *= 2;
+        next.deaths_total = 20;
+        r.years.push(next);
+        assert_eq!(value_of(&r, "derived:deaths_ratio_to_2019", 1, Some(0)), Some(2.0));
+        r.years[0].deaths_total = 0;
+        assert_eq!(value_of(&r, "derived:deaths_ratio_to_2019", 1, Some(0)), None);
     }
 
     #[test]
