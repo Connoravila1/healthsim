@@ -884,6 +884,30 @@ fn diagnosis_indemnity_pays_once_on_a_listed_condition() {
 // ------------------------------------------------------------------------------------- coverage levels
 
 #[test]
+fn income_based_mandate_changes_the_uninsured_option_only_with_an_affordable_offer() {
+    let mut people = People::new();
+    let person = adult(&mut people, 40, 110_400, None, 1.0, 4, 10_000);
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 7);
+    w.annual();
+    w.people.coverage[person.idx()].clear();
+    let unit = w.cov.unit_of(&w.people, person, w.ctx.month);
+    let get = |cov: &Coverage| cov.options_for(&w.ctx, &w.people, &unit, Occasion::Open);
+    let before = get(&w.cov);
+    assert!(before.iter().any(|o| o.product.is_some_and(|p| w.cov.products[p.idx()].on_exchange)));
+    w.cov.pol.tax.shared_responsibility = hs_core::policy::SharedResponsibility {
+        income_rate: 0.025, single_filing_threshold: 10_400, head_filing_threshold: 13_400,
+        monthly_bronze_cap: 272, affordability_share: 1.0,
+    };
+    let after = get(&w.cov);
+    assert!((after[0].cost - before[0].cost - 2500.0).abs() < 1e-6);
+    for (a, b) in after.iter().zip(&before) {
+        if a.product.is_some_and(|p| w.cov.products[p.idx()].on_exchange) { assert_eq!(a.cost, b.cost); }
+    }
+    w.cov.pol.tax.shared_responsibility.affordability_share = 0.000001;
+    assert_eq!(get(&w.cov)[0].cost, before[0].cost);
+}
+
+#[test]
 fn a_mandate_with_automatic_enrollment_leaves_almost_no_one_uninsured() {
     let mut pol = individual_market_policy(RatingRule::ModifiedCommunity);
     pol.coverage = PublicCoverage::MandateSubsidy;

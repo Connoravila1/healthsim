@@ -220,6 +220,8 @@ impl Deductible {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct TaxPolicy {
+    /// Income-based individual shared responsibility payment. Zero rates leave the legacy flat-only scenario in force.
+    pub shared_responsibility: SharedResponsibility,
     /// Employer-paid premiums are excluded from employee taxable income.
     pub employer_exclusion: bool,
     /// Health savings account rules.
@@ -233,11 +235,39 @@ pub struct TaxPolicy {
 impl Default for TaxPolicy {
     fn default() -> Self {
         TaxPolicy {
+            shared_responsibility: Default::default(),
             employer_exclusion: true,
             hsa: HsaRules::default(),
             flat_credit: Money::ZERO,
             flat_credit_refundable: false,
         }
+    }
+}
+
+/// Annual dollars and shares from the IRS individual shared responsibility worksheet.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SharedResponsibility {
+    /// Rate of household income above the filing threshold.
+    pub income_rate: f64,
+    /// Single filer under 65. The joint threshold in the historical period was twice this amount.
+    pub single_filing_threshold: u32,
+    /// Unmarried filer with a dependent.
+    pub head_filing_threshold: u32,
+    /// National average bronze premium for one person per month.
+    pub monthly_bronze_cap: u32,
+    /// Required premium contribution above which coverage is unaffordable.
+    pub affordability_share: f64,
+}
+
+impl SharedResponsibility {
+    /// Annualized liability for members subject to the payment after coverage and affordability exemptions.
+    pub fn annual_amount(&self, income: f64, filing_threshold: f64, flat: f64, adults: u32, children: u32) -> f64 {
+        if adults + children == 0 || income <= filing_threshold { return 0.0; }
+        let per_person = flat * (f64::from(adults) + 0.5 * f64::from(children)).min(3.0);
+        let income_based = self.income_rate * (income - filing_threshold);
+        let cap = 12.0 * f64::from(self.monthly_bronze_cap) * f64::from((adults + children).min(5));
+        per_person.max(income_based).min(cap)
     }
 }
 
@@ -596,6 +626,7 @@ impl Policy {
         Policy {
             coverage: PublicCoverage::None,
             tax: TaxPolicy {
+                shared_responsibility: Default::default(),
                 employer_exclusion: false,
                 hsa: HsaRules { enabled: true, require_hdhp: false, limit_multiplier: 1000.0 },
                 flat_credit: Money::ZERO,
@@ -669,6 +700,11 @@ impl Policy {
                 errs.push(format!("{name} must be within 0..=1, got {v}"));
             }
         };
+        let mandate = self.tax.shared_responsibility;
+        if !(0.0..=1.0).contains(&mandate.income_rate) || !(0.0..=1.0).contains(&mandate.affordability_share)
+            || mandate.income_rate > 0.0 && (mandate.single_filing_threshold == 0 || mandate.head_filing_threshold == 0 || mandate.monthly_bronze_cap == 0 || mandate.affordability_share == 0.0) {
+            errs.push("tax.shared_responsibility needs valid rates and positive thresholds and cap when active".into());
+        }
         unit("insurance.mlr_min", self.insurance.mlr_min, &mut errs);
         unit("supply.certificate_of_need", self.supply.certificate_of_need, &mut errs);
         unit("consumer.fraud_enforcement", self.consumer.fraud_enforcement, &mut errs);
@@ -894,6 +930,17 @@ impl PolicyTimeline {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shared_responsibility_worksheet_respects_exemptions_and_caps() {
+        let rule = SharedResponsibility { income_rate: 0.025, single_filing_threshold: 10_400, head_filing_threshold: 13_400, monthly_bronze_cap: 272, affordability_share: 0.0816 };
+        assert_eq!(rule.annual_amount(10_000.0, 10_400.0, 695.0, 1, 0), 0.0);
+        assert_eq!(rule.annual_amount(110_400.0, 10_400.0, 695.0, 1, 0), 2500.0);
+        assert_eq!(rule.annual_amount(24_000.0, 20_800.0, 695.0, 1, 1), 1042.5);
+        assert_eq!(rule.annual_amount(24_000.0, 20_800.0, 695.0, 2, 6), 2085.0);
+        assert_eq!(rule.annual_amount(1_000_000.0, 20_800.0, 695.0, 2, 6), 16_320.0);
+        assert_eq!(rule.annual_amount(1_000_000.0, 10_400.0, 695.0, 0, 0), 0.0);
+    }
 
     #[test]
     fn default_is_current_us_and_valid() {

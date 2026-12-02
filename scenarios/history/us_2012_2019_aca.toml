@@ -130,6 +130,12 @@ mlr_min = 0.80
 [[policy.changes]]
 month = 48
 label = "2014-01: guaranteed issue, 3:1 age rating, essential benefits, marketplaces with premium tax credits and CSRs, individual mandate penalty, Medicaid expansion"
+[policy.changes.patch.tax.shared_responsibility]
+income_rate = 0.01
+single_filing_threshold = 10150
+head_filing_threshold = 13050
+monthly_bronze_cap = 204
+affordability_share = 0.08
 [policy.changes.patch.coverage]
 kind = "current_us"
 medicare = true
@@ -150,6 +156,12 @@ catastrophic_plan_restricted = true
 [[policy.changes]]
 month = 60
 label = "2015: employer shared-responsibility payment for 100+ FTE employers, $2,080, affordability 9.56%"
+[policy.changes.patch.tax.shared_responsibility]
+income_rate = 0.02
+single_filing_threshold = 10300
+head_filing_threshold = 13250
+monthly_bronze_cap = 207
+affordability_share = 0.0805
 [policy.changes.patch.employer.mandate]
 kind = "some"
 fte_threshold = 100
@@ -160,6 +172,12 @@ affordability_pct = 0.0956
 [[policy.changes]]
 month = 72
 label = "2016: employer payment extends to 50+ FTE employers, $2,160, affordability 9.66%"
+[policy.changes.patch.tax.shared_responsibility]
+income_rate = 0.025
+single_filing_threshold = 10350
+head_filing_threshold = 13350
+monthly_bronze_cap = 223
+affordability_share = 0.0813
 [policy.changes.patch.employer.mandate]
 kind = "some"
 fte_threshold = 50
@@ -173,6 +191,12 @@ affordability_pct = 0.0966
 [[policy.changes]]
 month = 84
 label = "2017-01: short-term plans limited to 3 months (2016 rule); employer payment $2,260, affordability 9.69%"
+[policy.changes.patch.tax.shared_responsibility]
+income_rate = 0.025
+single_filing_threshold = 10400
+head_filing_threshold = 13400
+monthly_bronze_cap = 272
+affordability_share = 0.0816
 [policy.changes.patch.insurance]
 short_term_restricted = true
 [policy.changes.patch.employer.mandate]
@@ -187,6 +211,12 @@ affordability_pct = 0.0969
 [[policy.changes]]
 month = 96
 label = "2018: employer payment $2,320, affordability 9.56%"
+[policy.changes.patch.tax.shared_responsibility]
+income_rate = 0.025
+single_filing_threshold = 12000
+head_filing_threshold = 18000
+monthly_bronze_cap = 283
+affordability_share = 0.0805
 [policy.changes.patch.employer.mandate]
 kind = "some"
 fte_threshold = 50
@@ -205,6 +235,8 @@ short_term_restricted = false
 [[policy.changes]]
 month = 108
 label = "2019: employer payment $2,500, affordability 9.86%; individual mandate penalty $0 (Tax Cuts and Jobs Act; see param_schedule)"
+[policy.changes.patch.tax.shared_responsibility]
+income_rate = 0.0
 [policy.changes.patch.employer.mandate]
 kind = "some"
 fte_threshold = 50
@@ -217,10 +249,8 @@ affordability_pct = 0.0986
 # month 0 applies from month 0).
 # ---------------------------------------------------------------------------------------------------------
 
-# Individual mandate penalty, dollars per adult per year (the flat-dollar alternative of section 5000A; the
-# percent-of-income alternative, which exceeds the flat amount above about $27,000 to $37,000 of income, is not modelled):
-#   2014: $95 or 1% of income; 2015: $325 or 2%; 2016-2018: $695 or 2.5%; 2019: $0 (TCJA, effective for months after
-#   31 December 2018). The model multiplies by min(2, adults). Before 2014 there was no penalty (the default is 0).
+# Flat adult amount in the shared responsibility worksheet. The tax policy patches
+# above give each year's income rate, filing thresholds, bronze cap and affordability test.
 [[param_schedule]]
 key = "coverage.aca.mandate_penalty"
 [param_schedule.values]

@@ -29,6 +29,13 @@ runs = 50
 regions = 20
 life_history_sample = 200
 
+[policy.initial.tax.shared_responsibility]
+income_rate = 0.025
+single_filing_threshold = 10400
+head_filing_threshold = 13400
+monthly_bronze_cap = 272
+affordability_share = 0.0816
+
 [policy.initial.coverage]
 kind = "current_us"
 medicare = true
@@ -96,6 +103,22 @@ ifr_by_age_ref = "health.pandemic.ifr"
 duration_months = 36
 elective_suspension_months = 2
 capacity_surge = 0.1
+
+[[policy.changes]]
+month = 12
+label = "2018 individual shared responsibility worksheet"
+[policy.changes.patch.tax.shared_responsibility]
+income_rate = 0.025
+single_filing_threshold = 12000
+head_filing_threshold = 18000
+monthly_bronze_cap = 283
+affordability_share = 0.0805
+
+[[policy.changes]]
+month = 24
+label = "2019 federal individual shared responsibility payment reduced to zero"
+[policy.changes.patch.tax.shared_responsibility]
+income_rate = 0.0
 
 # 2020-01 (month 36): employer mandate indexed: $2,570; affordability 9.78% (Rev. Proc. 2019-29).
 [[policy.changes]]
@@ -229,3 +252,9 @@ key = "coverage.aca.pct_orig_6"
 key = "coverage.medicaid.child_continuous_share"
 [param_schedule.values]
 "2024" = 1.0
+
+[[param_schedule]]
+key = "coverage.aca.mandate_penalty"
+[param_schedule.values]
+"2017" = 695
+"2019" = 0

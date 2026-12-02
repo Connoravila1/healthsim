@@ -472,12 +472,12 @@ impl Coverage {
             return (out, 0.0);
         }
         let mut offer_affordable = false;
+        let mut cheapest_single = f64::INFINITY;
         // Employer menu.
         if occasion != Occasion::Special || self.pc.source[i] == Source::None || matches!(self.pc.source[i], Source::Employer(_)) {
             if let Some(rec) = self.employer_offer(people, unit) {
                 let menu: SmallVec<[EmployerPlan; 4]> = rec.e.plan_menu.clone();
                 let family = unit.lives.len() > 1;
-                let mut cheapest_single = f64::INFINITY;
                 for plan in menu.iter() {
                     let prod = &self.products[plan.product.idx()];
                     if !prod.active {
@@ -535,6 +535,17 @@ impl Coverage {
         } else {
             0.0
         };
+        let rule = self.pol.tax.shared_responsibility;
+        if rule.income_rate > 0.0 && matches!(self.pol.coverage, PublicCoverage::CurrentUs { .. }) {
+            let penalty = self.income_based_mandate(people, unit, now, &out, cheapest_single) * self.p.choice_mandate_response;
+            for option in &mut out {
+                // A short-term medical plan does not satisfy the mandate. Members of qualifying
+                // health care sharing ministries are exempt. Employer plans supply qualifying coverage.
+                if option.product.is_none() || option.product.is_some_and(|pid| self.products[pid.idx()].kind == ProductKind::ShortTerm) {
+                    option.cost += penalty;
+                }
+            }
+        }
         let _ = lit;
         // Under an individual mandate everyone is enrolled in a plan (automatic enrollment is the enforcement): the
         // basic plans that carry the premium subsidy, of which a household takes one it can pay. A household whose
@@ -612,9 +623,50 @@ impl Coverage {
                 let bench = self.unit_benchmark(unit);
                 self.p.public_mandate_penalty_share_premium * bench
             }
-            PublicCoverage::CurrentUs { .. } => self.p.aca_mandate_penalty * unit.lives.len().min(2) as f64,
+            PublicCoverage::CurrentUs { .. } if self.pol.tax.shared_responsibility.income_rate == 0.0 => self.p.aca_mandate_penalty * unit.lives.len().min(2) as f64,
             _ => 0.0,
         }
+    }
+
+    /// Liability if this insurance unit declines qualifying private coverage for a full year.
+    /// The simulation infers filing status from the household and uses its simulated premium offers.
+    fn income_based_mandate(&self, people: &People, unit: &Unit, now: Month, menu: &[Opt], single: f64) -> f64 {
+        let rule = self.pol.tax.shared_responsibility;
+        let mut family = f64::INFINITY;
+        let mut bronze = f64::INFINITY;
+        let mut other_metal = f64::INFINITY;
+        for o in menu {
+            let Some(pid) = o.product else { continue };
+            let p = &self.products[pid.idx()];
+            if matches!(o.source, Source::Employer(_)) {
+                family = family.min(o.person);
+            } else if p.on_exchange && crate::product::exchange_medical(p.kind) {
+                other_metal = other_metal.min(o.person);
+                if p.av < 0.65 { bronze = bronze.min(o.person); }
+            }
+        }
+        if !family.is_finite() {
+            family = if bronze.is_finite() { bronze } else { other_metal };
+        }
+        let head_age = people.age_years(unit.head, now);
+        let mut joint = false;
+        let mut dependent = false;
+        for m in people.living_members(people.household[unit.head.idx()]).filter(|m| *m != unit.head) {
+            let age = people.age_years(m, now);
+            joint |= head_age >= 18 && age >= 18 && head_age.abs_diff(age) <= 15;
+            dependent |= age < 18;
+        }
+        let threshold = if joint { 2.0 * f64::from(rule.single_filing_threshold) }
+            else if dependent { f64::from(rule.head_filing_threshold) } else { f64::from(rule.single_filing_threshold) };
+        let mut adults = 0;
+        let mut children = 0;
+        for (&id, rating) in unit.lives.iter().zip(&unit.ratings) {
+            let required = if id == unit.head && single.is_finite() { single } else { family };
+            if required > rule.affordability_share * unit.income { continue; }
+            if people.active_holdings(id, now).any(|h| self.products[h.product.idx()].segment == Segment::Public) { continue; }
+            if rating.age < 18 { children += 1; } else { adults += 1; }
+        }
+        rule.annual_amount(unit.income, threshold, self.p.aca_mandate_penalty, adults, children)
     }
 
     /// A program the person holds as primary coverage (Medicare or a universal tier), with its terms and spending multiplier.
