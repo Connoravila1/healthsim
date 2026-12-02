@@ -240,6 +240,13 @@ key = "coverage.aca.mandate_penalty"
 # credits use the guideline of the year before the coverage year). UNVERIFIED: the 2010 guideline is from memory of the
 # HHS notice; the model's indexed path was not compared to the later guidelines.
 [param_overrides]
+# Frozen pre-reform fit, evaluation 21 of GitHub Actions run 46814634048.
+# Selected using 2012–2013 only, within the bounds in params/coverage.
+"coverage.choice.nonpayment_anticipation" = 0.2020793544136456
+"coverage.medicaid.takeup_adult" = 0.8599618417185262
+"coverage.medicaid.takeup_child" = 0.8993338490425244
+"coverage.rating.initial_selection_load" = 1.2184654120521878
+
 # Population at month 0 (January 2010): Census Vintage 2019 estimates for July 2010 by single year of age and sex
 # (data/population/us_2010_age_sex.csv, from data/population/raw/nc-est2019-syasexn.xlsx). Without it the run would start
 # from the 2019 age structure, seven years too old.
