@@ -2,6 +2,8 @@
 
 The forecast starts from a calendar year, advances people, payers and providers through the following year, and reports which changes depend on the specified policy and economic conditions. Each information case uses the same population, random seeds and simulated history through the origin. Each seed advances to December once. Forecast cases fork that same state after verifying that their previous policy, parameters, shocks and economic inputs agree.
 
+[Measured accuracy, 2008–2024](validation.md) · [Annual forecast errors](annual-report.md) · [Forecast errors with a one-year reporting delay](annual-report-lagged.md)
+
 From the repository root, this forecasts 2019 using only 2018 policy and December economic conditions.
 
 ```sh

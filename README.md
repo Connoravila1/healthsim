@@ -23,7 +23,7 @@ Try it in the browser at [healthsim.avilalabs.org](https://healthsim.avilalabs.o
 | `crates/hs-llm`, `py/llm_agent` | Optional LLM agents in place of rule-based actors |
 | `params/` | Every numeric assumption, with source, evidence grade and range |
 | `scenarios/` | Ready-made systems and shocks |
-| `calibration/` | Real-world targets for 2019 and 2020–2023 |
+| [Calibration and forecasts](calibration/annual/README.md) | Rolling US forecasts for 2008–2024 and multi-year policy replays |
 
 ## Run
 

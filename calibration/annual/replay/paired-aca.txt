@@ -1,0 +1,115 @@
+us_2012_2019_aca (3 runs)                     2012        2013        2014        2015        2016        2017        2018        2019
+spending per person ($)                       7923        8233        8447        8577        8526        8628        8863        8953
+uninsured share                             0.1810      0.1882      0.1431      0.1153      0.1134      0.1106      0.0977      0.1104
+underinsured share                          0.0563      0.0523      0.0321      0.0344      0.0221      0.0265      0.0236      0.0270
+deaths from forgone care                        53          53          58          66          65          72          65          73
+forgone needs                               152516      166440      145825      144920      148018      150245      147284      152930
+medical bankruptcies                           120         112          92          74          65          55          62          55
+admin share of cost                         0.1228      0.1180      0.1214      0.1226      0.1235      0.1219      0.1212      0.1201
+providers                                      755         710         688         706         705         701         703         699
+risk-bearing firms                          6.3333      6.0000      5.0000      4.6667      3.6667      3.3333      3.3333      3.3333
+unemployment rate                           0.0807      0.0736      0.0616      0.0528      0.0487      0.0436      0.0389      0.0367
+
+us_2012_2019_aca (policy through 2013) (3 runs)        2012        2013        2014        2015        2016        2017        2018        2019
+spending per person ($)                       7923        8233        8401        8615        8544        8666        8847        8893
+uninsured share                             0.1810      0.1882      0.1982      0.2047      0.2086      0.2108      0.2095      0.2036
+underinsured share                          0.0563      0.0523      0.0396      0.0223      0.0175      0.0082      0.0000      0.0000
+deaths from forgone care                        53          53          63          77          83          93          75          83
+forgone needs                               152516      166440      173654      181600      184925      186346      183364      181904
+medical bankruptcies                           120         112         111         106         101          88          84          79
+admin share of cost                         0.1228      0.1180      0.1144      0.1106      0.1094      0.1078      0.1064      0.1048
+providers                                      755         710         686         698         693         687         676         658
+risk-bearing firms                          6.3333      6.0000      5.3333      5.3333      5.3333      5.0000      5.0000      5.0000
+unemployment rate                           0.0807      0.0736      0.0616      0.0528      0.0487      0.0436      0.0389      0.0367
+
+us_2012_2019_aca minus us_2012_2019_aca (policy through 2013) (3 paired runs, same seeds). Mean difference, with 5th to 95th percentile of the per-run differences:
+spending per person ($)
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014       46.1200  [28.7330, 63.3740]  A greater in 100% of pairs
+        2015      -37.7367  [-100.5760, 42.2270]  A greater in 33% of pairs
+        2016      -17.8967  [-118.6250, 99.0670]  A greater in 33% of pairs
+        2017      -38.8367  [-200.7120, 83.9670]  A greater in 67% of pairs
+        2018       16.9867  [-31.6570, 46.4270]  A greater in 67% of pairs
+        2019       60.3400  [-100.6060, 177.9980]  A greater in 67% of pairs
+uninsured share
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014       -0.0551  [-0.0601, -0.0475]  A greater in 0% of pairs
+        2015       -0.0894  [-0.0992, -0.0829]  A greater in 0% of pairs
+        2016       -0.0952  [-0.1110, -0.0825]  A greater in 0% of pairs
+        2017       -0.1002  [-0.1145, -0.0886]  A greater in 0% of pairs
+        2018       -0.1118  [-0.1197, -0.1012]  A greater in 0% of pairs
+        2019       -0.0932  [-0.1045, -0.0754]  A greater in 0% of pairs
+underinsured share
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014       -0.0075  [-0.0192, 0.0104]  A greater in 33% of pairs
+        2015        0.0121  [-0.0041, 0.0295]  A greater in 67% of pairs
+        2016        0.0046  [-0.0143, 0.0292]  A greater in 33% of pairs
+        2017        0.0184  [-0.0190, 0.0686]  A greater in 33% of pairs
+        2018        0.0236  [0.0010, 0.0555]  A greater in 67% of pairs
+        2019        0.0270  [0.0003, 0.0706]  A greater in 67% of pairs
+deaths from forgone care
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014       -4.2868  [-7.0633, -1.8771]  A greater in 0% of pairs
+        2015      -10.9369  [-16.9600, -6.4645]  A greater in 0% of pairs
+        2016      -18.3240  [-23.2534, -14.3700]  A greater in 0% of pairs
+        2017      -21.2833  [-25.6339, -18.3914]  A greater in 0% of pairs
+        2018      -10.2262  [-13.5274, -7.8309]  A greater in 0% of pairs
+        2019       -9.7668  [-14.5117, -2.5562]  A greater in 0% of pairs
+forgone needs
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014   -27829.0000  [-30397.1000, -25346.3000]  A greater in 0% of pairs
+        2015   -36680.0000  [-37321.1000, -36099.8000]  A greater in 0% of pairs
+        2016   -36906.3333  [-41120.0000, -33069.5000]  A greater in 0% of pairs
+        2017   -36101.0000  [-42139.4000, -30501.5000]  A greater in 0% of pairs
+        2018   -36079.6667  [-38128.8000, -32717.1000]  A greater in 0% of pairs
+        2019   -28974.6667  [-32705.8000, -26066.5000]  A greater in 0% of pairs
+medical bankruptcies
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014      -19.0000  [-23.0000, -12.2000]  A greater in 0% of pairs
+        2015      -32.3333  [-34.9000, -28.6000]  A greater in 0% of pairs
+        2016      -35.3333  [-41.5000, -28.0000]  A greater in 0% of pairs
+        2017      -33.3333  [-43.8000, -16.8000]  A greater in 0% of pairs
+        2018      -22.0000  [-30.3000, -12.3000]  A greater in 0% of pairs
+        2019      -24.0000  [-35.9000, -17.0000]  A greater in 0% of pairs
+admin share of cost
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014        0.0070  [0.0062, 0.0076]  A greater in 100% of pairs
+        2015        0.0120  [0.0116, 0.0126]  A greater in 100% of pairs
+        2016        0.0142  [0.0113, 0.0170]  A greater in 100% of pairs
+        2017        0.0140  [0.0123, 0.0158]  A greater in 100% of pairs
+        2018        0.0148  [0.0127, 0.0171]  A greater in 100% of pairs
+        2019        0.0153  [0.0106, 0.0194]  A greater in 100% of pairs
+providers
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014        1.6667  [-3.4000, 6.5000]  A greater in 67% of pairs
+        2015        8.0000  [2.6000, 13.4000]  A greater in 100% of pairs
+        2016       12.0000  [5.9000, 16.7000]  A greater in 100% of pairs
+        2017       13.6667  [2.3000, 24.8000]  A greater in 100% of pairs
+        2018       27.0000  [19.0000, 34.3000]  A greater in 100% of pairs
+        2019       40.6667  [31.1000, 56.3000]  A greater in 100% of pairs
+risk-bearing firms
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014       -0.3333  [-0.9000, 0.0000]  A greater in 0% of pairs
+        2015       -0.6667  [-1.0000, -0.1000]  A greater in 0% of pairs
+        2016       -1.6667  [-2.0000, -1.1000]  A greater in 0% of pairs
+        2017       -1.6667  [-2.0000, -1.1000]  A greater in 0% of pairs
+        2018       -1.6667  [-2.0000, -1.1000]  A greater in 0% of pairs
+        2019       -1.6667  [-2.0000, -1.1000]  A greater in 0% of pairs
+unemployment rate
+        2012        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2013        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2014        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2015        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2016        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2017        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2018        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
+        2019        0.0000  [0.0000, 0.0000]  A greater in 0% of pairs
