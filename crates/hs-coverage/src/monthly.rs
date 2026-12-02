@@ -89,6 +89,11 @@ impl Coverage {
         let now = ctx.month;
         self.sync_policy(ctx);
         self.grow_tables(people);
+        for p in &mut self.products {
+            p.opening_claims = p.exp.claims;
+            p.risk_pool_lives = 0;
+            p.risk_pool_score = 0.0;
+        }
         self.gov = crate::state::Gov { debt: self.gov.debt, spend_ytd: self.gov.spend_ytd, taxes_ytd: self.gov.taxes_ytd, ..Default::default() };
         self.gov.deposit_month += std::mem::take(&mut self.guarantee_pending);
         self.pending_employer_cost = Money::ZERO;
@@ -232,6 +237,11 @@ impl Coverage {
     /// coverage (`begin_month` has already run, so without this the delivery stay is billed to an uninsured infant).
     pub fn cover_newborns(&mut self, people: &mut People, now: Month) {
         self.grow_tables(people);
+        for p in &mut self.products {
+            p.opening_claims = p.exp.claims;
+            p.risk_pool_lives = 0;
+            p.risk_pool_score = 0.0;
+        }
         self.init_newborns(people, now);
     }
 
@@ -399,16 +409,20 @@ impl Coverage {
         let h = people.household[i];
         let members: smallvec::SmallVec<[PersonId; 6]> = people.living_members(h).collect();
         let mut risk = 0.0;
+        let mut lives = 0;
         for m in members {
             if m == head {
                 self.grant(people, m, pid, HolderRole::Primary, now, now + 1);
+                lives += 1;
                 risk += people.risk_score[m.idx()] as f64;
             } else if matches!(self.pc.source[m.idx()], Source::Dependent(x) if x == head) {
                 self.grant(people, m, pid, HolderRole::Dependent, now, now + 1);
+                lives += 1;
                 risk += people.risk_score[m.idx()] as f64;
             }
         }
-        self.products[pid.idx()].risk_member_months += risk;
+        self.products[pid.idx()].risk_pool_lives += lives;
+        self.products[pid.idx()].risk_pool_score += risk;
         pf.person
     }
 
@@ -618,6 +632,7 @@ impl Coverage {
         }
         self.capitation_month(ctx, people, now);
         self.ma_month(people, now);
+        self.risk_equalize();
         // Taxes fund what programs spent beyond their premiums.
         self.collect_taxes(ctx, people);
         // Apply pending capital changes.

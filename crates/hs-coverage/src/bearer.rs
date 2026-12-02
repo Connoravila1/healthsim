@@ -46,6 +46,11 @@ impl Coverage {
                 };
                 claims * level * self.p.rating_initial_selection_load / self.target_loss_ratio(prod, false).max(0.5)
             }
+            ProductKind::Capitated => {
+                let PaymentMode::Capitation { per_member_month } = prod.spec.payment else { unreachable!() };
+                per_member_month.dollars() * 12.0 * self.price_level * self.p.rating_initial_selection_load
+                    / self.target_loss_ratio(prod, false).max(0.5)
+            }
             ProductKind::Wraparound => self.p.rating_initial_selection_load,
             ProductKind::Sharing => match prod.owner {
                 Owner::Pool(b) => self.pools.get(&b).map_or(0.0, |p| p.rules.monthly_contribution.dollars() * 12.0),
@@ -158,7 +163,7 @@ impl Coverage {
         let y10 = ctx.macro_state().yield_10y;
         let n = self.products.len();
         // The industry's experience is the complement of an insurer's own: small books borrow it (credibility theory).
-        let (mp, mc) = self.products.iter().filter(|p| p.active && matches!(p.owner, Owner::Bearer(_)) && p.segment != Segment::Public && pays_bills(p.kind)).fold((0.0, 0.0), |a, p| (a.0 + p.exp.premium, a.1 + p.exp.claims));
+        let (mp, mc) = self.products.iter().filter(|p| p.active && matches!(p.owner, Owner::Bearer(_)) && p.segment != Segment::Public && pays_bills(p.kind)).fold((0.0, 0.0), |a, p| (a.0 + p.exp.premium + p.exp.risk_transfer, a.1 + p.exp.claims));
         let mut anchor: Vec<(usize, f64)> = Vec::new();
         let market_obs = if mp > 0.0 { mc / mp } else { f64::NAN };
         for i in 0..n {
@@ -171,7 +176,7 @@ impl Coverage {
             }
             let mm = self.products[i].exp.member_months;
             let target = self.target_loss_ratio(&self.products[i], seg == Segment::Group);
-            let (prem, claims) = (self.products[i].exp.premium, self.products[i].exp.claims);
+            let (prem, claims) = (self.products[i].exp.premium + self.products[i].exp.risk_transfer, self.products[i].exp.claims);
             let years = mm / 12.0;
             let z = (years / self.p.rating_credibility_full_member_years).sqrt().clamp(0.0, 1.0);
             let invest = y10.max(0.0) * self.p.rating_float_months_claims / 12.0 * target;
@@ -210,14 +215,13 @@ impl Coverage {
             } else {
                 p.exp.small_years = 0;
             }
-            p.risk_member_months = 0.0;
         }
         // Pull each manual rate toward the actuarial price at today's price level, so one noisy or still-ramping year
         // of experience does not run the rate away from expected cost.
         let w = self.p.rating_model_anchor_weight.clamp(0.0, 1.0);
         for (i, experience_manual) in anchor {
             let kind = self.products[i].kind;
-            if matches!(kind, ProductKind::MajorMedical | ProductKind::Catastrophic | ProductKind::Hdhp | ProductKind::ReferencePriced | ProductKind::ShortTerm) {
+            if matches!(kind, ProductKind::MajorMedical | ProductKind::Catastrophic | ProductKind::Hdhp | ProductKind::ReferencePriced | ProductKind::ShortTerm | ProductKind::Capitated) {
                 let model = self.initial_manual(&self.products[i]);
                 self.products[i].manual = ((1.0 - w) * experience_manual + w * model).max(0.0);
             }
@@ -249,39 +253,42 @@ impl Coverage {
         }
     }
 
-    /// Risk equalization transfers among bearers in the individual market, sized by `strength`.
-    pub(crate) fn risk_equalize(&mut self, ctx: &mut Ctx) {
+    /// Clear the individual risk pools after this month's claims and before solvency checks.
+    /// This approximates annual state-level settlement with monthly national pools. The
+    /// strength parameter controls how much of the risk difference insurers retain.
+    pub(crate) fn risk_equalize(&mut self) {
         let strength = match self.pol.coverage {
             PublicCoverage::MandateSubsidy => self.p.public_risk_equalization_strength,
             PublicCoverage::CurrentUs { aca_subsidies: true, .. } => 0.5 * self.p.public_risk_equalization_strength,
-            _ => 0.0,
+            _ => return,
         };
-        if strength <= 0.0 {
-            return;
-        }
-        let mut per: std::collections::BTreeMap<EnterpriseId, (f64, f64, f64)> = std::collections::BTreeMap::new();
-        for p in self.products.iter().filter(|p| p.segment == Segment::Individual && pays_bills(p.kind)) {
-            if let Owner::Bearer(b) = p.owner {
-                let e = per.entry(b).or_insert((0.0, 0.0, 0.0));
-                e.0 += p.exp.member_months;
-                e.1 += p.risk_member_months;
-                e.2 += p.exp.claims;
+        for catastrophic in [false, true] {
+            let pool: Vec<_> = self.products.iter().filter_map(|p| {
+                let Owner::Bearer(b) = p.owner else { return None };
+                let major = matches!(p.kind, ProductKind::MajorMedical | ProductKind::Capitated |
+                    ProductKind::ReferencePriced | ProductKind::Hdhp | ProductKind::Catastrophic);
+                (major && p.segment == Segment::Individual && p.risk_pool_lives > 0
+                    && (p.kind == ProductKind::Catastrophic) == catastrophic)
+                    .then_some((p.id, b, p.risk_pool_lives as f64, p.risk_pool_score, p.exp.claims - p.opening_claims))
+            }).collect();
+            let (lives, risk, claims) = pool.iter().fold((0.0, 0.0, 0.0), |(m, r, c), p| (m + p.2, r + p.3, c + p.4));
+            if risk <= 0.0 || claims <= 0.0 || pool.len() < 2 {
+                continue;
+            }
+            // Difference between each plan's risk share and enrollment share. Round the
+            // cumulative allocation so that the last plan closes the pool exactly to the cent.
+            let mut cumulative = 0.0;
+            let mut booked = Money::ZERO;
+            for (i, &(pid, b, m, r, _)) in pool.iter().enumerate() {
+                cumulative += strength * claims * (r / risk - m / lives);
+                let next = if i + 1 == pool.len() { Money::ZERO } else { money(cumulative) };
+                let transfer = next - booked;
+                booked = next;
+                self.credit_ent(b, transfer);
+                self.products[pid.idx()].exp.risk_transfer += transfer.dollars();
+                self.bearers.get_mut(&b).expect("registered risk bearer").risk_transfer_ytd += transfer;
             }
         }
-        let (mm, rmm, cl) = per.values().fold((0.0, 0.0, 0.0), |a, v| (a.0 + v.0, a.1 + v.1, a.2 + v.2));
-        if mm < 12.0 || rmm <= 0.0 {
-            return;
-        }
-        let mean_risk = rmm / mm;
-        let claims_pm = cl / mm;
-        let mut moved = 0.0;
-        for (b, (m, r, _)) in per {
-            let transfer = strength * claims_pm * (r - mean_risk * m);
-            let amount = money(transfer);
-            self.credit_ent(b, amount);
-            moved += transfer.abs();
-        }
-        let _ = (ctx, moved);
     }
 
     // ------------------------------------------------------------------ monthly financial flows

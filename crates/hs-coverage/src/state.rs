@@ -216,6 +216,8 @@ pub struct Bearer {
     pub products: SmallVec<[ProductId; 8]>,
     /// Premium received this year (cents).
     pub premium_ytd: Money,
+    /// Net risk adjustment received this year (signed cents).
+    pub risk_transfer_ytd: Money,
     /// Claims paid this year (cents).
     pub claims_ytd: Money,
     /// Administrative cost this year (cents).
@@ -253,6 +255,7 @@ impl Bearer {
             id,
             products: SmallVec::new(),
             premium_ytd: Money::ZERO,
+            risk_transfer_ytd: Money::ZERO,
             claims_ytd: Money::ZERO,
             admin_ytd: Money::ZERO,
             invest_ytd: Money::ZERO,

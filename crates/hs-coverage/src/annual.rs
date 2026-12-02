@@ -1,14 +1,14 @@
 //! The annual step: indices, repricing, employer decisions, product search, donations and open enrollment.
 //!
 //! Order within the annual month (delivery has already run its own annual step): refresh the delivery snapshot and
-//! price indices; close the year's books; reprice products from experience; equalize risk; compute the
+//! price indices; close the year's books; reprice products from experience; compute the
 //! premium benchmark; employer decisions; product search; donations to charity pools; public program
 //! re-determination and open enrollment for everyone.
 
 use crate::Coverage;
 use hs_core::policy::PublicCoverage;
 use crate::choice::Occasion;
-use crate::product::{Segment, pays_bills};
+use crate::product::{Segment, exchange_medical};
 use crate::state::Source;
 use hs_core::care::ServiceLine;
 use hs_core::ctx::Ctx;
@@ -33,7 +33,6 @@ impl Coverage {
         self.close_books(ctx, ents);
         self.reprice_all(ctx, ents);
         self.expand_into_unserved(ents);
-        self.risk_equalize(ctx);
         self.compute_benchmark();
         let first = !self.started_employers;
         self.started_employers = true;
@@ -84,8 +83,9 @@ impl Coverage {
         let _ = (ctx, ents);
         for b in self.bearers.values_mut() {
             b.last_premium = b.premium_ytd;
-            b.last_profit = b.premium_ytd + b.invest_ytd + b.reins_recovered_ytd - b.claims_ytd - b.admin_ytd - b.reins_paid_ytd;
+            b.last_profit = b.premium_ytd + b.risk_transfer_ytd + b.invest_ytd + b.reins_recovered_ytd - b.claims_ytd - b.admin_ytd - b.reins_paid_ytd;
             b.premium_ytd = Money::ZERO;
+            b.risk_transfer_ytd = Money::ZERO;
             b.claims_ytd = Money::ZERO;
             b.caught = 0;
             b.claims_n = 0;
@@ -117,7 +117,7 @@ impl Coverage {
 
     /// Is the product an exchange silver plan (the tier that sets the premium tax credit)?
     pub(crate) fn is_exchange_silver(&self, p: &crate::product::Product) -> bool {
-        p.segment == Segment::Individual && p.on_exchange && pays_bills(p.kind) && p.kind != crate::product::ProductKind::Sharing && (p.av - self.p.aca_silver_av).abs() <= 0.06
+        p.segment == Segment::Individual && p.on_exchange && exchange_medical(p.kind) && (p.av - self.p.aca_silver_av).abs() <= 0.06
     }
 
     /// Second-lowest-cost silver premium by region (the benchmark for tax credits), at the average age relativity.

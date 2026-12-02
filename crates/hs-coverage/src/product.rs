@@ -84,6 +84,8 @@ pub struct Experience {
     pub premium: f64,
     /// Claims paid this year (dollars; insurer share).
     pub claims: f64,
+    /// Net receipts from the insured risk pool, in dollars.
+    pub risk_transfer: f64,
     /// Administrative cost this year (dollars).
     pub admin: f64,
     /// Member-months this year.
@@ -105,7 +107,9 @@ pub struct Experience {
 impl Experience {
     /// Close the year: ytd becomes last year.
     pub fn roll(&mut self) {
-        self.last_premium = self.premium;
+        // Risk transfers adjust the revenue available to cover this book's claims.
+        self.last_premium = self.premium + self.risk_transfer;
+        self.risk_transfer = 0.0;
         self.last_claims = self.claims;
         self.last_admin = self.admin;
         self.last_member_months = self.member_months;
@@ -167,8 +171,12 @@ pub struct Product {
     pub on_exchange: bool,
     /// Share of gross premium rebated this year under the minimum-loss-ratio rule.
     pub rebate_rate: f64,
-    /// Member-months of the current year, weighted by each life's risk score (for risk equalization).
-    pub risk_member_months: f64,
+    /// Renewed lives and their total risk score this month, for insurer risk adjustment.
+    pub risk_pool_lives: u32,
+    /// Sum of risk scores for those renewed lives.
+    pub risk_pool_score: f64,
+    /// Claims before this month's care, used to price the risk transfer.
+    pub opening_claims: f64,
 }
 
 /// Derive the product kind from the building blocks.
@@ -207,6 +215,11 @@ pub fn classify(spec: &ProductSpec, p: &CovParams) -> ProductKind {
         return ProductKind::Hdhp;
     }
     ProductKind::MajorMedical
+}
+
+/// Primary individual medical coverage eligible for ordinary exchange tax credits.
+pub fn exchange_medical(kind: ProductKind) -> bool {
+    matches!(kind, ProductKind::MajorMedical | ProductKind::Hdhp | ProductKind::Capitated | ProductKind::ReferencePriced)
 }
 
 /// Is the product a medical-bill payer (as opposed to cash, status or death products)?
@@ -394,9 +407,11 @@ impl Product {
             members: 0,
             counterparty: None,
             // Supplements (Medigap-type wraparound) and sharing ministries are bought outside the exchange.
-            on_exchange: segment == Segment::Individual && !matches!(kind, ProductKind::Wraparound | ProductKind::Sharing),
+            on_exchange: segment == Segment::Individual && (exchange_medical(kind) || kind == ProductKind::Catastrophic),
             rebate_rate: 0.0,
-            risk_member_months: 0.0,
+            risk_pool_lives: 0,
+            risk_pool_score: 0.0,
+            opening_claims: 0.0,
         }
     }
 

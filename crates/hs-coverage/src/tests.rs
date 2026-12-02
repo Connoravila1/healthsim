@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::choice::Occasion;
-use crate::product::{ProductKind, pays_bills};
+use crate::product::{ProductKind, Segment, pays_bills};
 use crate::util::money;
 use hs_core::care::{CareNeed, ConditionCode, Consequence, EpisodeId, Urgency};
 use hs_core::contract::{CostSharing, Duration, Network, PaymentMode, Portability, Pricing, ProductSpec, Scope, Trigger};
@@ -717,7 +717,7 @@ fn bearer_capital_balances_its_flows() {
     }
     for (b, cap0) in before {
         let bear = &w.cov.bearers()[&b];
-        let expected = bear.premium_ytd + bear.invest_ytd + bear.reins_recovered_ytd - bear.claims_ytd - bear.admin_ytd - bear.reins_paid_ytd;
+        let expected = bear.premium_ytd + bear.risk_transfer_ytd + bear.invest_ytd + bear.reins_recovered_ytd - bear.claims_ytd - bear.admin_ytd - bear.reins_paid_ytd;
         let delta = w.ents.get(b).capital - cap0;
         let diff = (delta - expected).0.abs();
         // Capitation and risk transfers run through the same books; allow rounding of a cent per month per flow.
@@ -1673,4 +1673,44 @@ fn mandate_subsidy_covers_almost_everyone_including_the_poor_and_old() {
     assert!(unins / n < 0.05, "uninsured share {}", unins / n);
     assert!(w.cov.ledger().premiums_from_government > Money::ZERO, "the subsidies are paid");
     assert!(w.ctx.sink.counter("coverage.lapses_nonpayment") < 0.05 * n, "people can pay the premium they are placed in");
+}
+
+#[test]
+fn risk_pool_settles_real_member_risk_and_balances_to_the_cent() {
+    let mut w = world(Policy::default(), params_with(&[]), individual_market_people(10), Enterprises::default(), 17);
+    let plans: Vec<_> = w.cov.bearers.keys().filter_map(|&b| {
+        w.cov.live_products(b).find(|p| p.segment == Segment::Individual && p.kind == ProductKind::MajorMedical).map(|p| (p.id, b))
+    }).take(2).collect();
+    assert_eq!(plans.len(), 2);
+    for (k, &(pid, _)) in plans.iter().enumerate() {
+        let p = &mut w.cov.products[pid.idx()];
+        p.risk_pool_lives = 5;
+        p.risk_pool_score = if k == 0 { 15.0 } else { 5.0 };
+        p.opening_claims = 6000.0;
+        p.exp.claims = 7000.0;
+    }
+    w.cov.risk_equalize();
+    let transfers: Vec<_> = plans.iter().map(|(_, b)| w.cov.bearers[b].risk_transfer_ytd).collect();
+    assert_eq!(transfers[0], money(500.0 * 0.5 * w.cov.p.public_risk_equalization_strength));
+    assert_eq!(transfers[0] + transfers[1], Money::ZERO);
+    assert_eq!(w.cov.pending_capital[&plans[0].1], transfers[0]);
+}
+
+#[test]
+fn capitated_silver_quotes_use_dollars_and_obey_community_rating() {
+    let mut w = world(Policy::default(), params_with(&[]), individual_market_people(3), Enterprises::default(), 12);
+    let pid = w.cov.products.iter().find(|p| p.segment == Segment::Individual && p.kind == ProductKind::Capitated).unwrap().id;
+    for p in &mut w.cov.products { p.on_exchange = p.id == pid; }
+    w.cov.products[pid.idx()].av = w.cov.p.aca_silver_av;
+    w.cov.compute_benchmark();
+    let plan = &w.cov.products[pid.idx()];
+    let person = PersonId(0);
+    let mut rating = w.cov.rating_of(&w.people, person, Month(0));
+    rating.age = 40;
+    let quote = |r: &crate::pricing::Rating| w.cov.premium_unchecked(plan, r, &w.people, person, Month(0));
+    let premium = quote(&rating);
+    rating.cost *= 4.0;
+    assert_eq!(premium, quote(&rating));
+    assert!(premium > 12.0 * 100.0);
+    assert!((premium / 12.0 - w.cov.benchmark_premium_monthly(40)).abs() < 1e-9);
 }

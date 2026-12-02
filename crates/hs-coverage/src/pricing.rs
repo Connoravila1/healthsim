@@ -232,6 +232,16 @@ impl Coverage {
         if prod.segment == Segment::Public {
             return self.public_premium(prod);
         }
+        if prod.kind == ProductKind::Capitated {
+            // The insurer pays the provider a risk-adjusted capitation. Under community
+            // rating the member's premium can vary only by the permitted rating factors.
+            let factor = match self.pricing_of(prod) {
+                Pricing::RiskRated => self.capitation_adjustment(r.cost),
+                Pricing::FrontLoaded { years } => self.capitation_adjustment(r.cost) * self.front_load_growth(years),
+                _ => self.rate_factor(prod, r),
+            };
+            return prod.manual * factor * self.region_factor(r.region);
+        }
         if pays_bills(prod.kind) && !matches!(prod.kind, ProductKind::Lmo | ProductKind::Capitated | ProductKind::Sharing | ProductKind::Wraparound | ProductKind::RetireeSupplement | ProductKind::MedicareAdvantage) {
             return prod.manual * self.rate_factor(prod, r) * self.region_factor(r.region);
         }
@@ -245,7 +255,7 @@ impl Coverage {
             Pricing::FrontLoaded { years } => self.front_load_growth(years),
             _ => 1.0,
         };
-        prod.manual.max(0.01) * exp * level / lr * if prod.kind == ProductKind::Capitated || prod.kind == ProductKind::Lmo { self.region_factor(r.region) } else { 1.0 }
+        prod.manual.max(0.01) * exp * level / lr * if prod.kind == ProductKind::Lmo { self.region_factor(r.region) } else { 1.0 }
     }
 
     /// Monthly premium of a public program per enrollee (Medicare Part B), dollars per year.

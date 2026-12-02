@@ -656,8 +656,7 @@ impl Coverage {
                 ptc_total = ptc_total.max(floor - self.p.public_mandate_premium_cap_share * unit.income);
             }
         }
-        let mut ptc_left = ptc_total;
-        // Order for the subsidy: cheapest products first absorb it, capped at their premium.
+        // These are mutually exclusive offers. Each gets the same available credit.
         for prod in self.products.iter().filter(|p| p.active && p.segment == Segment::Individual && p.sold_in_region(unit.region)) {
             if !self.individual_sellable(prod, unit, base, class, affinity) {
                 continue;
@@ -666,8 +665,8 @@ impl Coverage {
             let gross: f64 = prem.iter().sum();
             let gross_net_rebate = gross * (1.0 - prod.rebate_rate);
             let mut subsidy = 0.0;
-            if prod.on_exchange && ptc_left > 0.0 && prod.kind != ProductKind::Sharing {
-                subsidy = ptc_left.min(gross_net_rebate);
+            if prod.on_exchange && (!self.aca_on() || crate::product::exchange_medical(prod.kind)) {
+                subsidy = ptc_total.min(gross_net_rebate);
             }
             let allow = allowance.min((gross_net_rebate - subsidy).max(0.0));
             let person = (gross_net_rebate - subsidy - allow).max(0.0);
@@ -698,10 +697,6 @@ impl Coverage {
                 name: prod.spec.name.clone(),
                 option_source: if via_ichra.is_some() { OptionSource::Employer } else if prod.on_exchange { OptionSource::Marketplace } else { OptionSource::Direct },
             });
-            if subsidy > 0.0 {
-                // Only the benchmark-linked credit is spent once per unit across alternatives; it is a ceiling, not a pool.
-                ptc_left = ptc_total;
-            }
         }
     }
 
