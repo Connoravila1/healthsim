@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", aca, fit-aca]
+        options: [all, "2019", "2020-2023", aca, fit-aca]
         default: all
       people:
         description: People per run
@@ -53,6 +53,12 @@ jobs:
             targets: calibration/targets_2019.toml
             runs: 2
             report: calibration/report-latest.md
+          - id: "2020-2023"
+            group: "2020-2023"
+            scenario: scenarios/history/us_2019_2023.toml
+            targets: calibration/targets_2020_2023.toml
+            runs: 2
+            report: calibration/report-2020-2023.md
           - id: aca-fit
             group: aca
             scenario: scenarios/history/us_2012_2019_aca.toml
@@ -154,6 +160,7 @@ jobs:
           for d in reports/*; do
             case "$d" in
               *report-2019) cp "$d/report-latest.md" calibration/report-latest.md ;;
+              *report-2020-2023) cp "$d/report-2020-2023.md" calibration/report-2020-2023.md ;;
               *report-aca-fit) cp "$d/report-2012-2013.md" calibration/aca/report-2012-2013.md ;;
               *report-aca-test) cp "$d/report-2014-2019.md" calibration/aca/report-2014-2019.md ;;
             esac
