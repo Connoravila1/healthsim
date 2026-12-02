@@ -727,3 +727,17 @@ fn chargemaster_ratchet_applies_once_per_annual_round() {
     let grown = cm(&w) / after_plain - 1.0;
     assert!(grown > 0.0 && grown <= infl * 1.01 + 1e-6, "one annual step raises chargemasters by at most the inflation rate: {grown} vs {infl}");
 }
+
+#[test]
+fn affiliation_total_and_regional_dominance_are_distinct_at_initialization() {
+    let region = |dominance| RegionSupply { region: RegionId(0), urbanicity: 0.85, hospital_dominance: dominance };
+    let counts = |dominance| {
+        let w = world_with(Policy::current_us(), 1, 4000, vec![region(dominance)], 7);
+        let totals = w.d.providers_iter().filter(|p| p.ptype.is_hospital())
+            .fold((0usize, 0usize), |(n, m), p| (n + 1, m + usize::from(p.system.is_some())));
+        assert!(totals.0 > 0);
+        assert!((totals.1 as f64 - totals.0 as f64 * w.d.p.merger.hospital_system_share).abs() < 1.0);
+        totals
+    };
+    assert_eq!(counts(0.0), counts(1.0));
+}

@@ -70,12 +70,9 @@ impl Series {
         self.values.get(&year.to_string()).copied()
     }
 
-    // Persist an observed rate. For nominal dollars use the median of up to three completed
-    // annual growth rates. Never bridge a missing year as though it were a one-year change.
+    // Median of up to three completed annual changes, in log units for spending.
+    // Never bridge a missing calendar year as though it were a one-year change.
     fn trend(&self, origin: i32) -> f64 {
-        if self.unit != Unit::Dollars {
-            return 0.0;
-        }
         let mut changes: Vec<_> = (origin - 2..=origin)
             .filter_map(|y| self.unit.change(self.observed(y - 1)?, self.observed(y)?))
             .collect();
@@ -85,6 +82,27 @@ impl Series {
         } else {
             (changes[(changes.len() - 1) / 2] + changes[changes.len() / 2]) / 2.0
         }
+    }
+    // For shares, counts and death rates, extrapolate a trend only insofar as earlier
+    // one-year extrapolations anticipated observed changes. A persistent demographic
+    // trend can earn weight, while a short-lived spike can lose it.
+    fn continuation(&self, origin: i32) -> f64 {
+        let trend = self.trend(origin);
+        if self.unit == Unit::Dollars {
+            return trend;
+        }
+        let mut past = Vec::new();
+        for year in origin - 4..=origin {
+            if let (Some(a), Some(b)) = (self.observed(year - 1), self.observed(year)) {
+                if let Some(change) = self.unit.change(a, b) {
+                    let lag = self.trend(year - 1);
+                    if lag.abs() > f64::EPSILON {
+                        past.push((lag, change));
+                    }
+                }
+            }
+        }
+        trend * slope(&past)
     }
 }
 
@@ -234,10 +252,20 @@ fn metric(run: &RunResult, s: &Series, index: usize, start: i32) -> Option<f64> 
         .filter(|v| v.is_finite())
 }
 
+// A short history or constant predictor supplies no evidence for a trend adjustment.
+fn slope(changes: &[(f64, f64)]) -> f64 {
+    let squares: f64 = changes.iter().map(|(x, _)| x * x).sum();
+    if changes.len() < 3 || squares <= f64::EPSILON {
+        return 0.0;
+    }
+    let cross: f64 = changes.iter().map(|(x, y)| x * y).sum();
+    (cross / squares).clamp(0.0, 1.0)
+}
+
 // Learn how much of the simulation's ordinary year-to-year movement transfers to the
 // observations. Fit only completed transitions. Policy/economic contrasts stay in full.
 fn drift_weight(s: &Series, history: &[RunResult], start: i32, origin: i32) -> f64 {
-    let (mut cross, mut squares, mut n) = (0.0, 0.0, 0);
+    let mut residuals = Vec::new();
     for year in (start + 1).max(origin - 4)..=origin {
         let i = (year - start) as usize;
         let (Some(a), Some(b)) = (s.observed(year - 1), s.observed(year)) else {
@@ -254,17 +282,11 @@ fn drift_weight(s: &Series, history: &[RunResult], start: i32, origin: i32) -> f
             })
             .collect();
         let Some(changes) = changes else { continue };
-        let trend = s.trend(year - 1);
+        let trend = s.continuation(year - 1);
         let x = changes.iter().sum::<f64>() / changes.len() as f64 - trend;
-        cross += x * (actual - trend);
-        squares += x * x;
-        n += 1;
+        residuals.push((x, actual - trend));
     }
-    if n < 3 || squares <= f64::EPSILON {
-        0.0
-    } else {
-        (cross / squares).clamp(0.0, 1.0)
-    }
+    slope(&residuals)
 }
 
 #[derive(Serialize)]
@@ -303,7 +325,9 @@ fn predict(
     let last = (start..=origin)
         .rev()
         .find_map(|year| s.observed(year).map(|v| (year, v)));
-    let trend = s.trend(last.map_or(origin, |(year, _)| year));
+    let anchor_year = last.map_or(origin, |(year, _)| year);
+    let trend = s.trend(anchor_year);
+    let ordinary = s.continuation(anchor_year);
     let weight = drift_weight(s, control, start, origin);
     let (mut raw, mut anchored, mut forecasts, mut effects) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
@@ -331,7 +355,7 @@ fn predict(
         };
         let prior = s.unit.advance(anchor, to_origin);
         anchored.push(s.unit.advance(prior, step));
-        let baseline = trend + weight * (base_step - trend);
+        let baseline = ordinary + weight * (base_step - ordinary);
         let f = s.unit.advance(prior, baseline + (step - base_step));
         forecasts.push(f);
         effects.push(f - s.unit.advance(prior, baseline));
@@ -590,6 +614,22 @@ mod tests {
         ] {
             assert!((summary.unwrap().mean - want).abs() < 1e-9);
         }
+    }
+
+    #[test]
+    fn stable_share_growth_earns_weight_using_only_previous_transitions() {
+        let mut s = Series {
+            metric: "share".into(),
+            unit: Unit::Fraction,
+            source: "test".into(),
+            values: (2000..=2008)
+                .map(|y| (y.to_string(), 0.20 + (y - 2000) as f64 * 0.005))
+                .collect(),
+        };
+        assert!(s.continuation(2002).abs() < 1e-9);
+        assert!((s.continuation(2007) - 0.005).abs() < 1e-9);
+        s.values.insert("2008".into(), 0.99);
+        assert!((s.continuation(2007) - 0.005).abs() < 1e-9);
     }
 
     #[test]

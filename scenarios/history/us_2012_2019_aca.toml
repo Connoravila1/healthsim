@@ -240,6 +240,9 @@ key = "coverage.aca.mandate_penalty"
 # credits use the guideline of the year before the coverage year). UNVERIFIED: the 2010 guideline is from memory of the
 # HHS notice; the model's indexed path was not compared to the later guidelines.
 [param_overrides]
+# Prior survey year, AHA TrendWatch 2020 appendix table 2.1. Initialization only.
+# FY2009: 3037 of 5362 community hospitals belong to a system.
+"delivery.merger.hospital_system_share" = 0.56639314
 # Frozen pre-reform fit, evaluation 21 of GitHub Actions run 46814634048.
 # Selected using 2012–2013 only, within the bounds in params/coverage.
 "coverage.choice.nonpayment_anticipation" = 0.2020793544136456

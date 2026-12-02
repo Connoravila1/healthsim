@@ -184,6 +184,9 @@ label = "2021-04: ARPA enhanced premium tax credits"
 # and then moves with the simulated price level (coverage scales it by cpi_level), which tracks the published
 # 2020 to 2023 guidelines within a point or two (12,760, 12,880, 13,590, 14,580 against the indexed path).
 [param_overrides]
+# Prior survey year, AHA TrendWatch 2020 appendix table 2.1. Initialization only.
+# FY2016: 3467 of 5267 community hospitals belong to a system.
+"delivery.merger.hospital_system_share" = 0.65824948
 "coverage.fpl.single_dollars" = 12490
 "coverage.fpl.per_additional_dollars" = 4420
 "coverage.aca.pct_orig_0" = 0.0208

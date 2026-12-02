@@ -15,9 +15,9 @@
 //! samples do not manufacture shortages.
 //!
 //! # Hospital systems
-//! A region with dominance `d` places `d x max_dominant_share` of its hospitals (the largest)
-//! in one dominant system, which also takes a share of the group practices and surgery centers;
-//! other hospitals join small systems with probability `hospital_system_share`. A system
+//! The initial affiliation rate sets how many hospitals belong to a system. Regional dominance
+//! sets how many of the largest affiliated hospitals belong to one organization. Other affiliated
+//! hospitals form smaller systems. A system
 //! bargains for all its members in the region together (see [`crate::bargain`]).
 //!
 //! All initial draws come from `Population` streams (the initial world is the same in every scenario).
@@ -493,33 +493,33 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
     };
     let mut sys_index: Vec<Option<SystemId>> = vec![None; drafts.len()];
     let n_h = hospitals.len();
-    let mut n_dom = (dom * d.p.merger.max_dominant_share * n_h as f64).round() as usize;
-    if n_h >= 2 && dom > 0.15 {
-        n_dom = n_dom.max(2);
-    }
-    n_dom = n_dom.min(n_h);
+    // AHA measures all affiliated hospitals, including those in the dominant system.
+    // Systematic sampling gives each hospital the same inclusion probability and bounds
+    // rounding error to one agent in a region, even in a small simulated market.
+    let share = d.p.merger.hospital_system_share;
+    let mut phase = sample::uniform(&mut rng);
+    hospitals.retain(|_| {
+        phase += share;
+        let affiliated = phase >= 1.0;
+        if affiliated { phase -= 1.0; }
+        affiliated
+    });
+    let n_dom = (dom * d.p.merger.max_dominant_share * n_h as f64).round() as usize;
+    let (largest, remaining) = hospitals.split_at(n_dom.min(hospitals.len()));
     let mut dominant = None;
-    if n_dom >= 1 && (n_dom >= 2 || n_h == 1) {
-        let s = new_system(d, rid);
-        sys_local.push(s);
-        dominant = Some(s);
-        for i in &hospitals[..n_dom] {
-            sys_index[*i] = Some(s);
+    if !largest.is_empty() {
+        let system = new_system(d, rid);
+        sys_local.push(system);
+        dominant = Some(system);
+        for &hospital in largest {
+            sys_index[hospital] = Some(system);
         }
     }
-    let rest = &hospitals[n_dom..];
-    let mut group: Option<SystemId> = None;
-    let mut in_group = 0;
-    for i in rest {
-        if sample::uniform(&mut rng) < d.p.merger.hospital_system_share * (0.4 + 0.6 * dom) {
-            if group.is_none() || in_group >= 3 {
-                let s = new_system(d, rid);
-                sys_local.push(s);
-                group = Some(s);
-                in_group = 0;
-            }
-            sys_index[*i] = group;
-            in_group += 1;
+    for group in remaining.chunks(3) {
+        let system = new_system(d, rid);
+        sys_local.push(system);
+        for &hospital in group {
+            sys_index[hospital] = Some(system);
         }
     }
     for i in 0..drafts.len() {

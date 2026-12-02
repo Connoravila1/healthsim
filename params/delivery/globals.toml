@@ -1306,8 +1306,8 @@ key = "delivery.merger.hospital_system_share"
 value = 0.67
 low = 0.3
 high = 0.9
-unit = "share of hospitals that belong to a system in a fully dominated region mix (scaled by dominance)"
-source = "AHA: ~67% of community hospitals are in a system"
+unit = "probability a community hospital belongs to any health system at initialization"
+source = "AHA Fast Facts FY2019: 3,453 of 5,141 community hospitals were in a system. Historical scenarios specify an earlier starting share."
 evidence = "measured"
 
 [[param]]
