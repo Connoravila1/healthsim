@@ -15,6 +15,7 @@ const HELP: &str = "healthsim-cli: run the health-system simulation from the com
 USAGE
   healthsim-cli run <scenario.toml> [options]         run a scenario and print a summary
   healthsim-cli compare <a.toml> <b.toml> [options]   run both with the same seeds and print paired differences (A minus B)
+  healthsim-cli compare <history.toml> --freeze-after YEAR   compare rollout with end-of-year policy and dated parameters held fixed
   healthsim-cli calibrate [scenario.toml] [options]   score a scenario against calibration targets (see `calibrate --help`)
   healthsim-cli fit [scenario.toml] [options]         fit free parameters to the calibration targets by history matching (see `fit --help`)
   healthsim-cli replay <results.json> [scenario.toml] show a saved run; with a scenario, re-run and check it is identical
@@ -251,15 +252,44 @@ fn cmd_run(o: &Opts) -> Result<(), String> {
     Ok(())
 }
 
+/// Keep macro conditions and the simulation clock running while holding the dated
+/// policy inputs (including parameter schedules) at the end of the specified year.
+fn frozen_history(original: &Scenario, year: i32) -> Result<Scenario, String> {
+    let first = original.month0_year().ok_or("--freeze-after requires a dated scenario")?;
+    if year < first || i64::from(year) >= i64::from(first) + i64::from(original.total_months() / 12) - 1 {
+        return Err("--freeze-after needs a year inside the simulation with a later year to compare".into());
+    }
+    let boundary = ((year - first + 1) as u32) * 12;
+    let mut frozen = original.clone();
+    let changes = original.policy.changes().iter().take_while(|c| c.month.0 < boundary).cloned().collect();
+    frozen.policy = hs_core::policy::PolicyTimeline::new(original.policy.initial().clone(), changes).map_err(|e| e.to_string())?;
+    original.param_events().map_err(|e| e.to_string())?;
+    for schedule in &mut frozen.param_schedule {
+        schedule.values.retain(|y, _| y.parse::<i32>().is_ok_and(|y| y <= year));
+    }
+    frozen.state_medicaid_through = frozen.state_medicaid_through.map(|last| last.min(year));
+    Ok(frozen)
+}
+
 fn cmd_compare(o: &Opts) -> Result<(), String> {
-    let (pa, pb) = (o.pos.first().ok_or("compare needs two scenario files")?, o.pos.get(1).ok_or("compare needs two scenario files")?);
-    let (a, b) = (load_scenario(pa, o)?, load_scenario(pb, o)?);
+    let a = load_scenario(o.pos.first().ok_or("compare needs a scenario")?, o)?;
+    let freeze = o.num::<i32>("--freeze-after")?;
+    let b = match (freeze, o.pos.get(1)) {
+        (Some(year), None) => frozen_history(&a, year)?,
+        (None, Some(path)) => load_scenario(path, o)?,
+        _ => return Err("compare takes two scenarios, or one historical scenario with --freeze-after YEAR".into()),
+    };
     if a.seed != b.seed {
         eprintln!("warning: the scenarios have different seeds ({} and {}), so runs are not paired", a.seed, b.seed);
     }
     let p = params(o)?;
     let (ra, ta) = run_it(&a, &p, o)?;
-    let (rb, tb) = run_it(&b, &p, o)?;
+    let (mut rb, tb) = run_it(&b, &p, o)?;
+    if let Some(year) = freeze {
+        // Rename only the output. All streams, including market and choice draws,
+        // are keyed by the original scenario name while both branches run.
+        for run in &mut rb { run.scenario_name = format!("{} (policy through {year})", b.name); }
+    }
     print_summary(&ra, a.start_year)?;
     println!();
     print_summary(&rb, b.start_year)?;
@@ -590,5 +620,26 @@ fn main() {
     if let Err(e) = result {
         eprintln!("error: {e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod history_tests {
+    use super::*;
+
+    #[test]
+    fn frozen_control_shares_pre_reform_institutions_and_random_streams() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/history/us_2012_2019_aca.toml");
+        let actual = Scenario::load(path).unwrap();
+        let frozen = frozen_history(&actual, 2013).unwrap();
+        assert_eq!(actual.name, frozen.name);
+        assert_eq!(actual.seed, frozen.seed);
+        assert_eq!(actual.macro_spec, frozen.macro_spec);
+        assert_eq!(frozen.state_medicaid_through, Some(2013));
+        let last = hs_core::units::Month(47);
+        assert_eq!(frozen.policy.policy_at(last), actual.policy.policy_at(last));
+        assert_eq!(frozen.policy.policy_at(last), frozen.policy.policy_at(last + 1));
+        assert_ne!(actual.policy.policy_at(last + 1), frozen.policy.policy_at(last + 1));
+        assert_eq!(actual.param_events().unwrap().into_iter().filter(|(m, _)| *m <= last).collect::<Vec<_>>(), frozen.param_events().unwrap());
     }
 }

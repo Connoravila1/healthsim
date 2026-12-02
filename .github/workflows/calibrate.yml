@@ -14,7 +14,29 @@ on:
       people:
         description: People per run
         default: "30000"
-      commit:
+      aca-paired:
+    if: inputs.checks == 'all' || inputs.checks == 'aca'
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: healthsim-cli
+          path: bin
+      - env:
+          PEOPLE: ${{ inputs.people }}
+        run: |
+          chmod +x bin/healthsim-cli
+          bin/healthsim-cli compare scenarios/history/us_2012_2019_aca.toml --freeze-after 2013 \
+            --people "$PEOPLE" --runs 3 --out aca-paired.json > aca-paired.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aca-paired
+          path: aca-paired.*
+
+  commit:
         description: Commit the reports to the branch
         type: boolean
         default: false
