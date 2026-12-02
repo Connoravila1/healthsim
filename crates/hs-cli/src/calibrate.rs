@@ -50,8 +50,8 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("crude_death_rate_per_100k", "deaths_total / population * 100000"),
     ("deaths_ratio_to_2019", "deaths per person in the year / deaths per person in 2019 (same run)"),
     ("uninsured_rate_change_vs_2019", "uninsured_rate(year) - uninsured_rate(2019), same run"),
-    ("uninsured_rate_age_0_18", "1 - coverage_rate of the age 0-17 group, averaged over the whole measured period (not per year)"),
-    ("uninsured_rate_age_65_plus", "people-weighted 1 - coverage_rate of the age 65-74 and 75+ groups, over the whole measured period"),
+    ("uninsured_rate_age_0_18", "year-end share of people aged 0-18 with no covering holding"),
+    ("uninsured_rate_age_65_plus", "year-end share of people aged 65 and over with no covering holding"),
     ("medical_debt_collections_outstanding_usd_per_capita", "medical_debt_outstanding / population, dollars (all medical debt, not only debt in collections)"),
     ("nhe_growth_rate", "growth of (spending_total + admin_costs.total) from the previous year"),
     ("self_funded_share_of_covered_workers", "self_funded_worker_share: covered workers in self-funded plans / covered workers"),
@@ -154,8 +154,11 @@ pub fn value_of(r: &RunResult, metric: &str, y: usize, y2019: Option<usize>) -> 
             Some((ym.deaths_total as f64 / pop) / (b.deaths_total as f64 / b.population.max(1) as f64).max(1e-12))
         }
         "uninsured_rate_change_vs_2019" => Some(ym.uninsured_rate - r.years.get(y2019?)?.uninsured_rate),
-        "uninsured_rate_age_0_18" => group_unins(&[AgeBand::Child]),
-        "uninsured_rate_age_65_plus" => group_unins(&[AgeBand::YoungOld, AgeBand::Old]),
+        // Year-end shares of the people in the band that year. The age groups follow the people who were in the band
+        // when measurement began, so over a long window they age out (2012's children are 19-25 by 2019); they are
+        // only a fallback for results that predate the year-end extras.
+        "uninsured_rate_age_0_18" => ym.extras.get("unins.age_0_18").copied().or_else(|| group_unins(&[AgeBand::Child])),
+        "uninsured_rate_age_65_plus" => ym.extras.get("unins.age_65_plus").copied().or_else(|| group_unins(&[AgeBand::YoungOld, AgeBand::Old])),
         "medical_debt_collections_outstanding_usd_per_capita" => Some(ym.medical_debt_outstanding.dollars() / pop),
         "nhe_growth_rate" => {
             let p = r.years.get(y.checked_sub(1)?)?;
