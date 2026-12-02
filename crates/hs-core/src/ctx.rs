@@ -30,6 +30,8 @@ pub struct Ctx {
     pub run_id: u64,
     /// Seeds for random streams (see [`crate::rng`]).
     pub seeds: RunSeeds,
+    /// Calendar year at month zero and final policy year for historical state Medicaid rules.
+    pub state_medicaid_years: Option<(i32, i32)>,
     /// Current simulation month (month 0 = start of warm-up).
     pub month: Month,
     /// Months of warm-up before measurement starts.
@@ -83,6 +85,7 @@ impl Ctx {
             run_index,
             run_id: run_id(&scenario.name, seed),
             seeds: RunSeeds::new(seed, &scenario.name),
+            state_medicaid_years: scenario.month0_year().zip(scenario.state_medicaid_through),
             month: Month::ZERO,
             warmup_months: scenario.warmup_months().0,
             total_months: scenario.total_months(),

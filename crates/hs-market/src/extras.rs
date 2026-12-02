@@ -159,6 +159,7 @@ impl YearAcc {
         // Coverage by source, uninsured by age and poverty band.
         let (mut emp, mut mcd, mut mcr, mut dir, mut mkt, mut oth, mut multi, mut ins, mut sub) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
         let mut un_age = [(0u64, 0u64); 3];
+        let mut state_groups = [[(0u64, 0u64); 2]; 2]; // all/under-65 x comparison/early
         let mut un_fpl = [(0u64, 0u64); 6];
         for p in people.alive_ids() {
             let (mut e, mut d, mut m, mut a, mut o, mut x_) = (false, false, false, false, false, false);
@@ -197,6 +198,13 @@ impl YearAcc {
             un_age[ab].0 += 1;
             un_age[ab].1 += !insured as u64;
             let h = people.household[p.idx()];
+            if let Some(early) = cov.aca_expansion_cohort(h) {
+                for group in state_groups.iter_mut().take(if age < 65 { 2 } else { 1 }) {
+                    let cell = &mut group[early as usize];
+                    cell.0 += 1;
+                    cell.1 += u64::from(!insured);
+                }
+            }
             let size = people.living_members(h).count().max(1);
             let ratio = people.household_income(h).dollars().max(0.0) / cov.fpl(size);
             let mut bands = vec![];
@@ -237,7 +245,14 @@ impl YearAcc {
         for (k, c) in ["fpl_lt100", "fpl_lt138", "fpl_100_199", "fpl_200_299", "fpl_300_399", "fpl_ge400"].iter().zip(un_fpl) {
             put(&format!("unins.{k}"), rate(c));
         }
-        put("medicaid_expansion_jurisdictions", cov.medicaid_expansion_population_share(people) * 51.0);
+        if let Some(count) = cov.expansion_jurisdictions(now) {
+            put("medicaid_expansion_jurisdictions", count as f64);
+        }
+        for (name, [non, early]) in ["all", "under65"].into_iter().zip(state_groups) {
+            if non.0 > 0 && early.0 > 0 {
+                put(&format!("unins.non_minus_early.{name}"), rate(non) - rate(early));
+            }
+        }
         // The work-limiting disability state and what it brings: SSI, Medicare before 65, Medicaid.
         {
             let (mut kids, mut kids_lim, mut ad, mut ad_lim, mut ssi, mut u65_mcr) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);

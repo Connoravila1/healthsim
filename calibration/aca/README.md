@@ -28,11 +28,10 @@ Files:
    family. Families: uninsured by age and income band; coverage by source; marketplace enrollment and benchmark premium; Medicaid; ESI offer, take-up and
    premiums; NHE per capita, growth and payer shares; mortality. Treat the targets whose note starts "UNVERIFIED" as informational and exclude them from the headline
    score (13 in total, listed below).
-5. **Expansion-state difference in differences.** Split the simulated population by whether the household's region has `expansion_share` draw below the
-   threshold, so that expansion and non-expansion regions are defined by the stable per-household draw. Compute for each year the uninsured rate of each group
+5. **Expansion-state difference in differences.** Compare residents of states that expanded in January 2014 with residents of states that had not expanded by December 2019.
+   Assign households once using 2010 Census state weights. Exclude intervening adopters from both groups. Compute for each year the uninsured rate of each group
    and the DiD relative to 2013, and compare with the `did_*` targets in `targets_2014_2019.toml` (ACS state-table DiD from this work, and the Miller, Johnson
-   and Wherry estimates for ages 55 to 64 with low education). The sim has no states, so this checks the direction and rough size of the Medicaid expansion
-   effect on coverage and, for ages 55 to 64, on mortality; mortality differences of 0.13 percentage points need a very large population to detect.
+   and Wherry estimates for ages 55 to 64 with low education). The state groups are available for all-ages and under-65 coverage. The education-linked mortality cohort is still unavailable; mortality differences of 0.13 percentage points need a very large population to detect.
    Report both the difference in the level and in the change.
 
 Why this order matters: ex-post fitting of 2014 to 2019 would show that the model can reproduce the history, not that it can predict it. The out-of-sample
@@ -55,7 +54,6 @@ Rank is a judgment on how much each would move the headline targets (uninsured r
 
 | Rank | Provision | Years | Why it matters | Feature the model would need |
 |---|---|---|---|---|
-| 1 | Medicaid expansion by state (and state Medicaid generosity before 2014) | 2014 on | The largest coverage change (about 12 to 14 million expansion enrollees); the real variation is by state. The scenario approximates it as a population share of 20 regions. | A state level (or a list of regions with expansion dates), a federal match rate, and state-specific pre-ACA eligibility thresholds. |
 | 2 | Reinsurance, risk corridors and risk adjustment (the "three Rs") and co-op failures and insurer exits | 2014 to 2017 | Masked adverse selection and underpricing until 2017, so the 2014 to 2016 benchmark premiums ($273, $276, $299) and the 2017 to 2018 jump ($359 to $481) are partly three-R and exit effects. | Insurer-side transfers keyed to risk scores and to loss ratios; scheduled entry and exit of insurers by region. |
 | 3 | End of federal CSR payments (October 2017) and silver loading | 2018 on | Raised benchmark premiums and credits, made bronze and gold plans cheaper after credits, and increased federal spending per enrollee; explains much of the 2018 benchmark jump. | CSR funded by insurers with premium loading on silver, and credits computed on the loaded benchmark. |
 | 4 | Transitional ("keep your plan") policy | 2014 to 2017+ | Kept large numbers of people in pre-ACA risk-rated plans, so the individual market's risk pool changed more slowly than the model's switch on 2014-01-01. | A share of old-rule plans with an expiry schedule. |
@@ -72,7 +70,7 @@ Rank is a judgment on how much each would move the headline targets (uninsured r
 
 See `timeline.md` section 8 and the comments in the scenario file. In short: the pre-ACA policy is set at month 0; guaranteed issue, modified community
 rating, essential benefits, the catastrophic-plan restriction, premium tax credits and cost-sharing reductions turn on at month 48; the mandate penalty path
-($95, $325, $695, $695, $695, $0) and the Medicaid expansion share (0.53 to 0.64) are `param_schedule` entries; the employer mandate comes in at month 60
+($95, $325, $695, $695, $695, $0) uses `param_schedule`; state Medicaid rules come from `data/states/policy_events.csv`; the employer mandate comes in at month 60
 (100 or more FTEs) and month 72 (50 or more FTEs) with indexed amounts from the IRS; the short-term plan restriction is on from month 84 and off from month 105; the
 applicable-percentage table is scheduled from the IRS revenue procedures.
 
@@ -87,3 +85,9 @@ applicable-percentage table is scheduled from the IRS revenue procedures.
 
 No medical-debt or bankruptcy series by year could be verified for 2012 to 2018; `calibration/targets_2019.toml` has the 2019 anchors (themselves partly UNVERIFIED).
 Sommers and co-authors' expansion estimates were not re-read in this pass, so no Sommers targets are included.
+
+## State Medicaid assumptions
+
+The historical scenario applies each state's eligibility rules in the month they take effect. It uses the highest child Medicaid/CHIP limit and the working-parent limit as proxies for their age and family categories. Pre-2011 childless-adult limits include estimates carried backward from 2011. Survey snapshots can lag legal changes. For the expansion pathway the implementation month takes precedence. SSI, disability and long-term care retain their own eligibility routes.
+
+Households draw a state independently of income, age and provider region. A newly formed household gets a new draw. State income distributions, interstate moves and cross-border care are uncalibrated. The expansion-state comparison conditions on actual adoption dates. This makes the exercise a historical simulation conditional on policy and the observed macro path. The 2014–2019 targets have informed model development and are no longer a blind holdout.

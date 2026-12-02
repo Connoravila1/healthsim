@@ -1,0 +1,160 @@
+//! Historical Medicaid eligibility. Household residence is sampled independently of
+//! delivery markets and demographics, using 2010 Census resident weights. The policy
+//! clock changes eligibility; the household keeps its assignment as the law changes.
+
+use crate::util::{salt, u01};
+use hs_core::ids::HouseholdId;
+use hs_core::rng::{RunSeeds, StreamKind};
+use hs_core::units::Month;
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
+
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Limits {
+    pub child: f64,
+    pub parent: f64,
+    pub childless: f64,
+}
+
+struct State {
+    postal: &'static str,
+    cumulative: u32,
+    expansion: Option<i32>,
+    limits: Vec<(i32, Limits)>,
+}
+
+fn month_index(date: &str) -> i32 {
+    let year: i32 = date[..4].parse().unwrap();
+    let month: i32 = date[5..7].parse().unwrap();
+    year * 12 + month - 1
+}
+
+fn states() -> &'static [State] {
+    static STATES: OnceLock<Vec<State>> = OnceLock::new();
+    STATES.get_or_init(|| {
+        let mut cumulative = 0;
+        let mut states: Vec<_> = include_str!("../../../data/states/population_2010.csv").lines().skip(1).map(|line| {
+            let (postal, pop) = line.split_once(',').unwrap();
+            cumulative += pop.parse::<u32>().unwrap();
+            State { postal, cumulative, expansion: None, limits: vec![] }
+        }).collect();
+        let ids: BTreeMap<_, _> = states.iter().enumerate().map(|(i, s)| (s.postal, i)).collect();
+        let mut events = vec![Vec::new(); states.len()];
+        // Only the first four columns are codes, dates or numbers. The trailing
+        // free-text source notes can contain quoted commas.
+        for line in include_str!("../../../data/states/policy_events.csv").lines().skip(1) {
+            let mut fields = line.splitn(5, ',');
+            let (postal, date, rule, value) = (fields.next().unwrap(), fields.next().unwrap(), fields.next().unwrap(), fields.next().unwrap());
+            if !matches!(rule, "medicaid_expansion" | "chip_child_fpl" | "medicaid_parent_fpl" | "medicaid_childless_adult_fpl") {
+                continue;
+            }
+            let i = ids[postal];
+            let month = month_index(date);
+            if rule == "medicaid_expansion" {
+                if value == "1" { states[i].expansion = Some(month); }
+            } else {
+                events[i].push((month, rule, value.parse::<u16>().unwrap()));
+            }
+        }
+        for (state, changes) in states.iter_mut().zip(events) {
+            let mut timeline = BTreeMap::<i32, Vec<_>>::new();
+            for (mut month, rule, pct) in changes {
+                // Some January survey snapshots list the upcoming 138% expansion
+                // threshold before implementation (e.g. Michigan, April 2014).
+                if rule != "chip_child_fpl" && pct == 138 && month >= 2014 * 12
+                    && let Some(start) = state.expansion
+                {
+                    month = month.max(start);
+                }
+                timeline.entry(month).or_default().push((rule, pct));
+            }
+            let mut limits = Limits::default();
+            for (month, changes) in timeline {
+                for (rule, pct) in changes {
+                    let limit = f64::from(pct) / 100.0;
+                    match rule {
+                        "chip_child_fpl" => limits.child = limit,
+                        "medicaid_parent_fpl" => limits.parent = limit,
+                        _ => limits.childless = limit,
+                    }
+                }
+                state.limits.push((month, limits));
+            }
+        }
+        states
+    })
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct History {
+    first: i32,
+    last: i32,
+    seeds: RunSeeds,
+    pub current: Month,
+}
+
+impl History {
+    pub fn new(first: i32, last: i32, seeds: RunSeeds) -> Self { Self { first, last, seeds, current: Month::ZERO } }
+
+    fn month(self, now: Month) -> i32 {
+        (self.first * 12 + now.0 as i32).min(self.last * 12 + 11)
+    }
+
+    fn state(self, h: HouseholdId) -> &'static State {
+        let states = states();
+        let draw = u01(&self.seeds, StreamKind::Population, h.raw(), 0, salt::STATE_RESIDENCE);
+        let resident = (draw * states.last().unwrap().cumulative as f64) as u32;
+        &states[states.partition_point(|s| s.cumulative <= resident)]
+    }
+
+    pub fn limits(self, h: HouseholdId, now: Month) -> (Limits, bool) {
+        let state = self.state(h);
+        let month = self.month(now);
+        let end = state.limits.partition_point(|(date, _)| *date <= month);
+        (state.limits[end - 1].1, state.expansion.is_some_and(|d| d <= month))
+    }
+
+    pub fn count(self, now: Month) -> usize {
+        states().iter().filter(|s| s.expansion.is_some_and(|d| d <= self.month(now))).count()
+    }
+
+    // Fixed comparison groups used by the ACS targets, including in pre-reform years.
+    pub fn early_vs_non(self, h: HouseholdId) -> Option<bool> {
+        match self.state(h).expansion {
+            Some(d) if d == 2014 * 12 => Some(true),
+            Some(d) if d < 2020 * 12 => None,
+            _ => Some(false),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn household(h: History, postal: &str) -> HouseholdId {
+        (0..100_000).map(HouseholdId).find(|&id| h.state(id).postal == postal).unwrap()
+    }
+
+    #[test]
+    fn dates_and_comparison_groups_do_not_anticipate_later_expansions() {
+        let h = History::new(2010, 2019, RunSeeds::new(17, "aca"));
+        assert_eq!(states().len(), 51);
+        assert_eq!(states().last().unwrap().cumulative, 308745538);
+        assert_eq!(h.count(Month(47)), 0);
+        assert_eq!(h.count(Month(48)), 25);
+        let mi = household(h, "MI");
+        assert_eq!(h.limits(mi, Month(50)).0.childless, 0.0);
+        assert!(!h.limits(mi, Month(50)).1);
+        assert!(h.limits(mi, Month(51)).1);
+        assert_eq!(h.limits(mi, Month(51)).0.childless, 1.38);
+        assert_eq!(h.early_vs_non(mi), None);
+        assert_eq!(h.early_vs_non(household(h, "CA")), Some(true));
+        assert_eq!(h.early_vs_non(household(h, "TX")), Some(false));
+        let freeze = History::new(2010, 2013, RunSeeds::new(17, "control"));
+        assert_eq!(freeze.state(mi).postal, "MI");
+        assert_eq!(freeze.count(Month(119)), 0);
+        assert_eq!(freeze.limits(mi, Month(119)).0.parent, 0.64);
+        assert_eq!(h.limits(household(h, "WI"), Month(48)).0.childless, 1.0);
+    }
+}

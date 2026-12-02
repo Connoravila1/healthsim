@@ -85,6 +85,7 @@ pub mod salt {
     pub const MEDICAID_REENROLL: u32 = 0x112;
     pub const MEDICAID_DUAL: u32 = 0x115;
     pub const EXPANSION: u32 = 0x113;
+    pub const STATE_RESIDENCE: u32 = 0x119;
     pub const GEO: u32 = 0x114;
     pub const EMPLOYER_TASTE: u32 = 0x120;
     pub const EMPLOYER_INIT: u32 = 0x121;

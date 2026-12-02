@@ -1,11 +1,12 @@
 # data/states/
 
-State-level data for the planned state x date x rule policy layer. Data only; no code reads these files yet.
+The historical ACA scenario reads dated expansion, parent, childless adult and CHIP rules from this directory. Each household draws a state using April 2010 resident population. The other rules are reference data.
 All sources were retrieved on **2026-11-27** (the KFF pages say "as of November 2026"; the KFF eligibility series
 runs to January 2026).
 
 | file | content |
 |---|---|
+| `population_2010.csv` | State and DC resident weights for the ACA history, 308,745,538 in total. [2010 Census, Table 2](https://www2.census.gov/programs-surveys/decennial/tables/2010/2010-apportionment/apport2010-table2.pdf) |
 | `states.csv` | 50 states + DC: FIPS, postal code, name, Census region and division, 2019 population (Vintage 2019), 2025 population (Vintage 2025, the latest Census release; a 2026 estimate is not published yet), percent rural (Census 2020), plus the rural counts used |
 | `policy_events.csv` | 2,291 rows, one per dated rule change plus a 2006-01-01 starting row per state and rule |
 | `market_areas.csv` | proposed grouping of the 51 jurisdictions into 24 market areas |

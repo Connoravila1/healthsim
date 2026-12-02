@@ -112,6 +112,10 @@ pub struct Scenario {
     /// 2017 and 2018); output labels and calibration targets use it. `None` leaves years unlabelled.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub start_year: Option<i32>,
+    /// Use dated state Medicaid/CHIP rules through December of this year, then hold
+    /// them fixed. Requires a calendar start; absent means use the scenario's national parameters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state_medicaid_through: Option<i32>,
     /// Base seed. Scenarios with the same base seed share run seeds and therefore the same
     /// health events (see [`crate::rng`]).
     pub seed: u64,
@@ -146,6 +150,7 @@ impl Default for Scenario {
             name: "baseline_us".into(),
             description: "The current US system with default settings.".into(),
             start_year: None,
+            state_medicaid_through: None,
             seed: 20_261_127,
             population_size: 100_000,
             years: 10,
@@ -188,6 +193,11 @@ impl Scenario {
     /// Check ranges and the policy. Reports every problem at once.
     pub fn validate(&self) -> Result<()> {
         let mut errs = Vec::new();
+        if let Some(through) = self.state_medicaid_through
+            && (through < 2006 || through > 2026 || self.month0_year().is_none_or(|y| y < 2006))
+        {
+            errs.push("state_medicaid_through requires a dated scenario starting in 2006 or later and a policy cutoff in 2006..=2026".into());
+        }
         if self.name.trim().is_empty() {
             errs.push("name is empty".to_string());
         }

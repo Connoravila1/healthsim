@@ -195,30 +195,44 @@ impl Coverage {
         }
         // People in the disability state: SSI recipients categorically, others by the disability pathways (children
         // regardless of parental income up to the home-care option's limit, adults by income and assets).
-        if people.flags[i].contains(PersonFlags::WORK_LIMITED) && age < 65 {
+        let limited = people.flags[i].contains(PersonFlags::WORK_LIMITED);
+        if limited && age < 65 {
             if self.pc.ssi.get(i).copied().unwrap_or(false) {
                 return true;
             }
-            if age < 19 {
-                return ratio <= self.p.medicaid_disabled_child_fpl * cut;
-            }
-            return ratio <= self.p.medicaid_aged_disabled_fpl * cut && people.assets[i].dollars() <= self.p.medicaid_disabled_asset_limit;
+            let disability_path = if age < 19 {
+                ratio <= self.p.medicaid_disabled_child_fpl * cut
+            } else {
+                ratio <= self.p.medicaid_aged_disabled_fpl * cut && people.assets[i].dollars() <= self.p.medicaid_disabled_asset_limit
+            };
+            if disability_path { return true; }
         }
+        let h = people.household[i];
+        let historical = self.history.filter(|_| !self.medicaid_like_only()).map(|history| history.limits(h, now));
         if age < 19 {
-            return ratio <= self.p.medicaid_child_fpl * cut;
+            return ratio <= historical.map_or(self.p.medicaid_child_fpl * cut, |(rules, _)| rules.child);
         }
-        if age >= 65 || people.disability[i] as f64 >= self.p.medicare_disability_threshold {
-            return ratio <= self.p.medicaid_aged_disabled_fpl && people.assets[i].dollars() <= self.p.medicaid_aged_disabled_asset_limit;
+        let asset_path = age >= 65 || people.disability[i] as f64 >= self.p.medicare_disability_threshold;
+        if asset_path && ratio <= self.p.medicaid_aged_disabled_fpl && people.assets[i].dollars() <= self.p.medicaid_aged_disabled_asset_limit {
+            return true;
         }
-        let expanded = self.household_in_expansion_state(people.household[i]) || self.medicaid_like_only();
-        let limit = if expanded {
+        if age >= 65 || self.medicare_eligible(people, person, now) {
+            return false;
+        }
+        let parent = self.has_child_in_household(people, person, now);
+        let limit = if let Some((rules, expanded)) = historical {
+            let categorical = if parent { rules.parent } else { rules.childless };
+            // State survey thresholds already incorporate disregard and actual budget changes.
+            if expanded { categorical.max(self.p.medicaid_adult_fpl_expansion) } else { categorical }
+        } else if self.medicaid_like_only() || self.household_in_expansion_state(h) {
             self.p.medicaid_adult_fpl_expansion * cut
-        } else if self.has_child_in_household(people, person, now) {
+        } else if parent {
             self.p.medicaid_parent_fpl_non_expansion * cut
         } else {
             0.0
         };
-        ratio <= limit
+        // Zero in the eligibility tables means the pathway is closed.
+        limit > 0.0 && ratio <= limit
     }
 
     pub(crate) fn has_child_in_household(&self, people: &People, person: PersonId, now: Month) -> bool {

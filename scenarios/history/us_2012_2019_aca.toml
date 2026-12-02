@@ -17,8 +17,7 @@
 # data/macro/build_us_path_2010.py; rows from 2015 on are identical to data/macro/us_2015_2024.csv.
 #
 # What is NOT expressible, and what each missing feature would need, is in calibration/aca/README.md (ranked) and
-# calibration/aca/timeline.md (provision by provision). The important ones for this window: no states (20 synthetic
-# regions, so Medicaid expansion is a population share, not a state list), no reinsurance / risk corridors / co-op
+# calibration/aca/timeline.md (provision by provision). The important ones for this window: synthetic provider markets independent of household state, no reinsurance / risk corridors / co-op
 # failures / CSR defunding and silver loading, no navigator or open-enrollment-length effect on take-up, no Medicaid
 # work requirement, no section 1332 waiver, no association health plans, and dependent coverage to age 26 is hard-coded
 # on for the whole window (it took effect in September 2010, inside the warm-up).
@@ -28,6 +27,7 @@
 name = "us_2012_2019_aca"
 description = "Historical US system, 2012-2019, as an out-of-sample test of the ACA: pre-ACA law in 2012-2013 (calibration window), then the coverage provisions of 2014 (guaranteed issue, 3:1 age bands, essential benefits, premium tax credits and cost-sharing reductions, individual mandate, Medicaid expansion) and the employer mandate (2015 for 100+ FTEs, 2016 for 50+), with the penalty path, the 2017-2018 short-term plan restrictions and reversal, and the zero mandate penalty from 2019. Calibrate on 2012-2013, freeze, score 2014-2019 without retuning. See calibration/aca/README.md."
 start_year = 2012
+state_medicaid_through = 2019
 
 seed = 20261127
 population_size = 100000
@@ -126,7 +126,7 @@ mlr_min = 0.80
 # 2014-01-01 (month 48): the coverage provisions. Guaranteed issue and modified community rating (3:1 age bands, tobacco
 # 1.5:1 not modelled), essential benefits and free preventive care, catastrophic plans limited to under 30 or
 # hardship, premium tax credits and cost-sharing reductions on the marketplaces, the individual mandate penalty
-# (see the param_schedule for coverage.aca.mandate_penalty), and Medicaid expansion (see the expansion_share schedule).
+# (see the param_schedule for coverage.aca.mandate_penalty), and dated state Medicaid expansion.
 [[policy.changes]]
 month = 48
 label = "2014-01: guaranteed issue, 3:1 age rating, essential benefits, marketplaces with premium tax credits and CSRs, individual mandate penalty, Medicaid expansion"
@@ -231,22 +231,7 @@ key = "coverage.aca.mandate_penalty"
 "2018" = 695
 "2019" = 0
 
-# Medicaid expansion. The model has no states: a household is in an expansion region if a fixed draw falls below
-# coverage.medicaid.expansion_share, so a non-decreasing schedule gives nested expansion. The values are the share of
-# the US resident population (ACS state tables, HIC-4) living in expansion jurisdictions around mid-year (Jul 1):
-#   2014 53.2% (25 jurisdictions on Jan 1; Michigan Apr 1, New Hampshire Aug 15), 2015 59.6% (+PA Jan 1, IN Feb 1, AK Sep 1),
-#   2016 61.4% (+MT Jan 1, LA Jul 1), 2017 and 2018 61.3% and 61.1% (population shifts only), 2019 63.9% (+VA, ME Jan 1).
-# 20 regions give steps of about 5 percent, so values are approximate. Before 2014 the share is 0 (no ACA expansion;
-# a few states had earlier adult programs, which the model cannot express).
-[[param_schedule]]
-key = "coverage.medicaid.expansion_share"
-[param_schedule.values]
-"2014" = 0.53
-"2015" = 0.60
-"2016" = 0.61
-"2017" = 0.61
-"2018" = 0.61
-"2019" = 0.64
+# Medicaid expansion dates and family eligibility thresholds come from data/states/policy_events.csv.
 
 # Poverty guideline (HHS, 2010: $10,830 for one person, $3,740 for each additional). The coverage code multiplies the
 # guideline by the simulated price level (cpi_level, 1.0 at month 0 = January 2010), so the guideline follows the
@@ -510,7 +495,6 @@ key = "coverage.medicaid.expansion_share"
 "coverage.aca.pct_orig_4" = 0.0805
 "coverage.aca.pct_orig_5" = 0.0950
 "coverage.aca.pct_orig_6" = 0.0950
-"coverage.medicaid.expansion_share" = 0.0
 
 # Applicable-percentage table by year. Required contribution at 1.00 / 1.33 / 1.50 / 2.00 / 2.50 / 3.00 (and 4.00) x
 # guideline. Sources: Rev. Proc. 2014-37 (2015), 2014-62 (2016), 2016-24 (2017), 2017-36 (2018), 2018-34 (2019). The
@@ -582,5 +566,4 @@ key = "coverage.aca.pct_orig_6"
 # payments in October 2017 and silver loading; navigator funding cut (2018 plan year, $62.5M to $10M); the shortened
 # open-enrollment period (2018 plan year onward); Medicaid work requirements (Arkansas, June 2018, vacated March 2019);
 # section 1332 reinsurance waivers (from 2017 plan year); association health plans (June 2018 rule, vacated March
-# 2019); the 2014-2015 transitional ("grandfathered by administrative action") plan policy; the Medicaid expansion
-# by state; the percent-of-income mandate penalty. See calibration/aca/timeline.md.
+# 2019); the 2014-2015 transitional ("grandfathered by administrative action") plan policy; the percent-of-income mandate penalty. See calibration/aca/timeline.md.

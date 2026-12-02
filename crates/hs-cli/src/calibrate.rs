@@ -62,7 +62,10 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("marketplace_enrollment_share", "share holding an on-exchange individual product at year end"),
     ("medicare_enrollment_share", "same as coverage_share_medicare"),
     ("medicaid_chip_enrollment_share", "same as coverage_share_medicaid"),
-    ("medicaid_expansion_jurisdictions", "share of simulated regions with Medicaid expanded, times 51 jurisdictions"),
+    ("medicaid_expansion_jurisdictions", "count of states and DC with expansion in effect at year end, when dated rules are enabled"),
+    ("uninsured_gap_nonexp_minus_exp", "uninsured share of comparison states minus January 2014 expansion states"),
+    ("did_uninsured_rate_expansion_vs_non", "early expansion minus comparison uninsured rate change since 2013"),
+    ("did_uninsured_rate_under65_expansion_vs_non", "same difference in changes for residents under 65"),
     ("uninsured_rate_age_19_64", "year-end share of people aged 19-64 with no covering holding"),
     ("uninsured_rate_fpl_*", "year-end uninsured share by household income / poverty line (fpl_lt100, lt138, 100_199, 200_299, 300_399, ge400)"),
     ("phc_share_medicare / medicaid / other_health_programs", "public payments by the paying product's program / spending_total (dual-eligible episodes are booked to the main product)"),
@@ -208,6 +211,12 @@ fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y
         "coverage_share_medicare" | "medicare_enrollment_share" => direct("cov.medicare"),
         "coverage_share_direct_purchase" => direct("cov.direct"),
         "marketplace_enrollment_share" => direct("cov.marketplace"),
+        "uninsured_gap_nonexp_minus_exp" => e("unins.non_minus_early.all"),
+        "did_uninsured_rate_expansion_vs_non" | "did_uninsured_rate_under65_expansion_vs_non" => {
+            let base = r.years.get(y2019?.checked_sub(6)?)?;
+            let key = if name.contains("under65") { "unins.non_minus_early.under65" } else { "unins.non_minus_early.all" };
+            Some(base.extras.get(key)? - e(key)?)
+        }
         "medicaid_expansion_jurisdictions" => direct("medicaid_expansion_jurisdictions"),
         "uninsured_rate_age_19_64" => direct("unins.age_19_64"),
         "phc_share_medicare" => e("pay.medicare").map(|v| v / total),

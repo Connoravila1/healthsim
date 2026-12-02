@@ -21,6 +21,7 @@ const TAX_RETURN_AFTER_MONTHS: u32 = 36;
 impl Coverage {
     /// Pick up the policy in force this month.
     pub(crate) fn sync_policy(&mut self, ctx: &Ctx) {
+        if let Some(h) = &mut self.history { h.current = ctx.month; }
         if self.pol != *ctx.policy() {
             self.pol = ctx.policy().clone();
             self.policy_dirty = true;

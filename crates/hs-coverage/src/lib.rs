@@ -63,6 +63,7 @@ pub mod choice;
 pub mod employer;
 pub mod expected;
 pub mod finance;
+mod medicaid_history;
 pub mod monthly;
 pub mod params_gen;
 pub mod pricing;
@@ -145,6 +146,7 @@ pub struct Coverage {
     // regions
     pub(crate) expansion: Vec<bool>,
     /// Seeds used to give each household a stable state of residence for the Medicaid expansion draw.
+    history: Option<medicaid_history::History>,
     pub(crate) seeds: Option<hs_core::rng::RunSeeds>,
     /// Firms that appeared since the last month's sync, awaiting their first benefit arrangement.
     pub(crate) new_firms: Vec<usize>,
@@ -261,6 +263,7 @@ impl Coverage {
             checked_births: 0,
             backstop_funded: Vec::new(),
             expansion: Vec::new(),
+            history: None,
             seeds: None,
             new_firms: Vec::new(),
             private_admin_month: Money::ZERO,
@@ -422,10 +425,22 @@ impl Coverage {
     /// Does the household live in a state that expanded Medicaid? A stable draw per household against the
     /// expansion share, so the share is right at any number of regions (a region is not one state).
     pub(crate) fn household_in_expansion_state(&self, household: hs_core::ids::HouseholdId) -> bool {
+        if let Some(h) = self.history { return h.limits(household, h.current).1; }
         match self.seeds {
             Some(s) => crate::util::u01(&s, hs_core::rng::StreamKind::Market, household.raw(), 1, crate::util::salt::EXPANSION) < self.p.medicaid_expansion_share,
             None => false,
         }
+    }
+
+    /// ACS comparison cohort for this residence. True means January 2014 expansion,
+    /// false means no expansion by December 2019; other adoption dates are excluded.
+    pub fn aca_expansion_cohort(&self, household: hs_core::ids::HouseholdId) -> Option<bool> {
+        self.history?.early_vs_non(household)
+    }
+
+    /// Actual number of jurisdictions with expansion in force when dated state rules are running.
+    pub fn expansion_jurisdictions(&self, now: hs_core::units::Month) -> Option<usize> {
+        Some(self.history?.count(now))
     }
 
     /// The share of living people in expansion states.
