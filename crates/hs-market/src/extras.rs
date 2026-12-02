@@ -54,6 +54,7 @@ pub fn death_band(age: u32) -> usize {
 #[derive(Clone, Debug, Default)]
 pub struct YearAcc {
     spend: Vec<i64>,
+    hospital_operating_loss_share: Option<f64>,
     january_net_marketplace_premium: Option<f64>,
     february_marketplace_credit_share: Option<f64>,
     /// Public payments in cents: Medicare, Medicaid/CHIP, other public programs.
@@ -72,6 +73,13 @@ pub struct YearAcc {
 }
 
 impl YearAcc {
+    /// Measure a complete year of provider accounts before the annual round resets them.
+    pub fn observe_hospital_close(&mut self, market: &Market, now: Month, annual_month: u32) {
+        if now.0 >= 11 && (now.month_of_year() + 1) % 12 == annual_month {
+            self.hospital_operating_loss_share = market.delivery.hospital_operating_loss_share();
+        }
+    }
+
     /// Record one month's results.
     pub fn observe_care(&mut self, market: &Market, people: &People, now: Month, results: &[CareResult]) {
         let prods = market.coverage.products();
@@ -588,6 +596,9 @@ impl YearAcc {
         use hs_delivery::types::ProviderType::{AcademicHospital, CommunityHospital, CriticalAccessHospital};
         let hosp: f64 = [CommunityHospital, AcademicHospital, CriticalAccessHospital].iter().map(|t| market.delivery.represented(*t)).sum();
         put("hospitals.community_scaled", hosp);
+        if let Some(share) = self.hospital_operating_loss_share {
+            put("hospitals.operating_loss_share", share);
+        }
         if hosp > 0.0 {
             let members: f64 = market.delivery.providers_iter()
                 .filter(|p| p.ptype.is_hospital() && p.system.is_some())

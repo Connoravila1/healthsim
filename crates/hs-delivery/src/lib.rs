@@ -247,6 +247,32 @@ impl Delivery {
         self.active.iter().filter_map(|id| self.provider(*id))
     }
 
+    /// Operating support accrued on the current books, paid at the annual close.
+    pub(crate) fn accrued_subsidy(&self, p: &Provider) -> Money {
+        if p.ownership == types::Ownership::Public {
+            Money::from_dollars(self.p.finance.public_subsidy_share * (p.labor_month + p.capital_month) * 12.0)
+        } else {
+            Money::ZERO
+        }
+    }
+
+    /// Facility-weighted share of operating community hospitals with negative annual operating income.
+    /// The books at the end of the fiscal year include expenses and earned support for the year about to close.
+    pub fn hospital_operating_loss_share(&self) -> Option<f64> {
+        let mut reporting = 0.0;
+        let mut losing = 0.0;
+        for p in self.providers_iter().filter(|p| p.ptype.is_hospital()) {
+            let support = self.accrued_subsidy(p);
+            if p.books.revenue + p.books.subsidy + support > Money::ZERO {
+                reporting += f64::from(p.represents);
+                if p.books.profit() + support < Money::ZERO {
+                    losing += f64::from(p.represents);
+                }
+            }
+        }
+        (reporting > 0.0).then(|| losing / reporting)
+    }
+
     /// National facilities per facility in the modelled market: the national population over the population the regions stand for.
     pub fn national_scale(&self) -> f64 {
         self.p.scale.national_population / self.market_population().max(1.0)

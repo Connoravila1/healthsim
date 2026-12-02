@@ -741,3 +741,27 @@ fn affiliation_total_and_regional_dominance_are_distinct_at_initialization() {
     };
     assert_eq!(counts(0.0), counts(1.0));
 }
+
+#[test]
+fn hospital_operating_losses_weight_facilities_and_accrue_public_support() {
+    let mut w = world(Policy::current_us());
+    let mut hospitals = 0;
+    for p in w.d.providers.iter_mut().flatten().filter(|p| p.ptype.is_hospital()) {
+        p.books = Books::default();
+        p.ownership = types::Ownership::Nonprofit;
+        p.represents = 1.0;
+        if hospitals < 2 {
+            p.books.revenue = Money::from_whole_dollars(100);
+            p.books.labor = Money::from_whole_dollars(110);
+            if hospitals == 0 {
+                p.represents = 4.0;
+            } else {
+                p.ownership = types::Ownership::Public;
+                p.labor_month = 1000.0;
+            }
+        }
+        hospitals += 1;
+    }
+    assert!(hospitals >= 2);
+    assert_eq!(w.d.hospital_operating_loss_share(), Some(0.8));
+}

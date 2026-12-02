@@ -2096,7 +2096,7 @@ low = 0.446
 high = 0.55
 tolerance = 0.2
 source = "Miller, Johnson and Wherry, 'Medicaid and Mortality: New Evidence from Linked Survey and Administrative Data' (NBER WP 26081), Table I col. 1: Expansion x Post coefficient 0.498 (SE 0.026)"
-note = "Ages 55-64 in 2014, citizens, no SSI, less than high school or high school only; 4 years post (2014-2017) in expansion vs non-expansion states. Range is plus or minus 2 SE. Sim analogue: eligibility of low-income 55-64 year olds in expansion vs non-expansion regions."
+note = "Ages 55-64 in 2014, citizens, no SSI, with family income at or below 138% FPL or less than high school; 4 years post (2014-2017) in expansion vs non-expansion states. Range is plus or minus 2 SE. Sim analogue: eligibility of low-income 55-64 year olds in expansion vs non-expansion regions."
 
 [[target]]
 id = "did_mjw_medicaid_coverage"
@@ -2129,4 +2129,4 @@ low = -0.00232
 high = -0.00032
 abs_tolerance = 0.0012
 source = "Miller, Johnson and Wherry (NBER WP 26081), Table I col. 6: died in year, Expansion x Post -0.00132 (SE 0.00050); text reports a 9.4% reduction against the counterfactual"
-note = "Same sample (ages 55-64 in 2014, low education), 2014-2017 average annual mortality, in probability units (0.132 percentage points). Range is plus or minus 2 SE. Statistical power in the sim is low: a 0.13 point difference on a base rate near 1.5 to 2 percent needs a very large population. Sim analogue: mortality difference of the same group in expansion vs non-expansion regions."
+note = "Same low-income or low-education sample ages 55-64 in 2014, 2014-2017 average annual mortality, in probability units (0.132 percentage points). Range is plus or minus 2 SE. Statistical power in the sim is low: a 0.13 point difference on a base rate near 1.5 to 2 percent needs a very large population. Sim analogue: mortality difference of the same group in expansion vs non-expansion regions."

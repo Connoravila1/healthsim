@@ -8,6 +8,7 @@ from pathlib import Path
 
 METRICS = {
     "derived:community_hospitals": "Community hospitals (facilities)",
+    "derived:community_hospital_operating_loss_share": "Hospitals with operating losses",
     "derived:community_hospital_system_share": "Hospitals in a system",
     "uninsured_rate": "Uninsured",
     "derived:coverage_share_employer": "Employer coverage",
@@ -100,7 +101,7 @@ def report(details, origins, lag=0):
             vs=[rows["supplied"]["observed"]]+[rows[c]["prediction"] for c in CASES]
             vals.extend(f"{v:,.1f}" if v is not None else "—" for v in vs)
         lines.append(f"| {o+1} | "+" | ".join(vals)+" |")
-    lines+=["","The headline table requires a measured anchor in the last allowed observation year. The detailed file also includes forecasts missing that measurement. Those rows advance the latest observed level by the simulated change since that observation, or use the raw simulation if no observation exists in the measured window. They are excluded from the matched comparison. Census omitted standard 2020 ACS coverage estimates. Seed ranges describe simulation variability. Historical macro inputs, parameter vintages and the timing of data publication limit prospective interpretation. [Methods and sources](README.md) · [All annual predictions](predictions.csv)"]
+    lines+=["","The headline table requires a measured anchor in the last allowed observation year. The detailed file also includes forecasts missing that measurement. Those rows advance the latest observation using the estimated trend and changes in the simulation. They use the raw simulation when no earlier observation is available. They are excluded from the matched comparison. Census omitted standard 2020 ACS coverage estimates. Seed ranges describe simulation variability. Historical macro inputs, parameter vintages and the timing of data publication limit prospective interpretation. [Methods and sources](README.md) · [All annual predictions](predictions.csv)"]
     return "\n".join(lines)+"\n"
 
 

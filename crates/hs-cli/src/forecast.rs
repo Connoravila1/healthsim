@@ -22,7 +22,7 @@ Forecasts the year after the origin. Unchanged holds policy and December economi
 Policy applies the supplied next-year policy schedule with the same economic assumptions. Supplied also uses the
 specified macro path and shocks. All returns every available case. The forecast uses observations through the origin.
 Outlook uses specified policy and partial economic assumptions without a new shock. When an observation is missing,
-the last observed level advances by the simulated movement to the origin. Without an anchor the raw simulation is used. Intervals describe variation between simulation seeds. See calibration/annual/README.md.";
+the forecast advances the latest observation using past trend and historically supported simulation changes. Without an anchor the raw simulation is used. Intervals describe variation between simulation seeds. See calibration/annual/README.md.";
 
 #[derive(Debug, Copy, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -286,7 +286,7 @@ fn slope(changes: &[(f64, f64)]) -> f64 {
 }
 
 // Learn how much of the simulation's ordinary year-to-year movement transfers to the
-// observations. Fit only completed transitions. Policy/economic contrasts stay in full.
+// observations. Fit only completed transitions. Scenario contrasts are estimated separately on matched seeds.
 fn drift_weight(s: &Series, history: &[RunResult], start: i32, origin: i32) -> f64 {
     let mut residuals = Vec::new();
     for year in (start + 1).max(origin - 4)..=origin {
@@ -367,9 +367,14 @@ fn predict(
 ) -> Prediction {
     let i = (origin - start) as usize;
     let observed = s.observed(origin);
-    let last = (start..=origin)
-        .rev()
-        .find_map(|year| s.observed(year).map(|v| (year, v)));
+    let last = s
+        .values
+        .iter()
+        .filter_map(|(date, &value)| {
+            let year = date.parse::<i32>().ok()?;
+            (year <= origin).then_some((year, value))
+        })
+        .max_by_key(|(year, _)| *year);
     let anchor_year = last.map_or(origin, |(year, _)| year);
     let trend = s.trend(anchor_year);
     let ordinary = s.continuation(anchor_year);
@@ -395,14 +400,24 @@ fn predict(
         else {
             continue;
         };
-        let Some(at_anchor) = metric(b, s, (anchor_year - start) as usize, start) else {
+        // Across an observation delay, use the same evidence for ordinary drift as in the
+        // target year. Years before the first simulated observation have only trend evidence.
+        let first_simulated = anchor_year.max(start);
+        let Some(at_anchor) = metric(b, s, (first_simulated - start) as usize, start) else {
             continue;
         };
-        let Some(to_origin) = s.unit.change(at_anchor, open) else {
+        let Some(simulated_gap) = s.unit.change(at_anchor, open) else {
             continue;
         };
-        let prior = s.unit.advance(anchor, to_origin);
-        anchored.push(s.unit.advance(prior, step));
+        let before_simulation =
+            ordinary * (i64::from(first_simulated) - i64::from(anchor_year)) as f64;
+        let historical_gap = ordinary * f64::from(origin - first_simulated);
+        let unweighted = s.unit.advance(anchor, before_simulation + simulated_gap);
+        anchored.push(s.unit.advance(unweighted, step));
+        let prior = s.unit.advance(
+            anchor,
+            before_simulation + historical_gap + weight * (simulated_gap - historical_gap),
+        );
         let baseline = ordinary + weight * (base_step - ordinary);
         let f = s.unit.advance(prior, baseline + (step - base_step));
         forecasts.push(f);
@@ -428,7 +443,10 @@ fn predict(
         anchor_value: last.map(|(_, v)| v),
         drift_weight: weight,
         carry_forward: last.map(|(_, v)| v),
-        historical_trend: last.map(|(y, v)| s.unit.advance(v, trend * f64::from(origin + 1 - y))),
+        historical_trend: last.map(|(y, v)| {
+            s.unit
+                .advance(v, trend * (i64::from(origin) + 1 - i64::from(y)) as f64)
+        }),
         raw: summarize(raw, n),
         anchored_structural: summarize(anchored, n),
         response_weight,
@@ -709,11 +727,26 @@ mod tests {
         for (summary, want) in [
             (result.raw, 0.21),
             (result.anchored_structural, 0.11),
-            (result.prediction, 0.09),
+            (result.prediction, 0.07),
             (result.scenario_effect, -0.03),
         ] {
             assert!((summary.unwrap().mean - want).abs() < 1e-9);
         }
+        let prior_to_simulation = Series {
+            values: [("2018".into(), 0.13)].into_iter().collect(),
+            metric: s.metric.clone(),
+            unit: s.unit,
+            source: s.source.clone(),
+        };
+        let delayed = predict(
+            &prior_to_simulation,
+            &[run([0.20, 0.22, 0.24])],
+            &[run([0.20, 0.22, 0.21])],
+            2019,
+            2020,
+        );
+        assert_eq!(delayed.anchor_year, Some(2018));
+        assert!((delayed.prediction.unwrap().mean - 0.10).abs() < 1e-9);
         let unknown = Series {
             values: BTreeMap::new(),
             ..s

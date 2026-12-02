@@ -206,7 +206,7 @@ fn provider_books(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises) {
         let mut pv = d.providers[id.idx()].take().expect("provider");
         let months_cost = pv.labor_month + pv.capital_month;
         if pv.ownership == Ownership::Public {
-            let sub = Money::from_dollars(fin.public_subsidy_share * months_cost * 12.0);
+            let sub = d.accrued_subsidy(&pv);
             pv.receive(sub);
             pv.books.subsidy += sub;
         }

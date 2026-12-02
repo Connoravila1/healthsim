@@ -343,3 +343,28 @@ source = "AHA Annual Survey. TrendWatch 2020 appendix table 2.1, and Fast Facts 
 "2022" = 0.68434393
 "2023" = 0.68955399
 "2024" = 0.69654364
+
+[[series]]
+metric = "derived:community_hospital_operating_loss_share"
+unit = "fraction"
+source = "AHA TrendWatch Chartbook 2020, Appendix 4 Table 4.1. Community hospitals with negative operating margins."
+[series.values]
+"2000" = 0.422
+"2001" = 0.367
+"2002" = 0.334
+"2003" = 0.359
+"2004" = 0.334
+"2005" = 0.313
+"2006" = 0.310
+"2007" = 0.298
+"2008" = 0.321
+"2009" = 0.299
+"2010" = 0.278
+"2011" = 0.279
+"2012" = 0.256
+"2013" = 0.301
+"2014" = 0.296
+"2015" = 0.253
+"2016" = 0.303
+"2017" = 0.327
+"2018" = 0.326
