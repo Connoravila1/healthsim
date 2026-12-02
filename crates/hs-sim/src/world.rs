@@ -406,6 +406,7 @@ impl World {
             let deaths = w.health.take_death_log();
             w.collector.observe_people(&w.people, now, &deaths);
             w.extra.observe_care(&w.market, &w.people, now, &results);
+            w.extra.observe_marketplace(&w.market, &w.people, now);
             w.extra.observe_deaths(&w.people, now, &deaths);
             if now.month_of_year() == 11 {
                 let firms = w.market.ents.active().filter(|e| e.model.has(hs_core::enterprise::CapabilityKind::BearRisk)).count();

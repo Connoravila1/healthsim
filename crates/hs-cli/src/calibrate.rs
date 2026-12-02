@@ -69,6 +69,9 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("coverage_share_medicaid", "share holding Medicaid/CHIP at year end (any holding, overlaps with other sources)"),
     ("coverage_share_medicare", "share holding Medicare at year end (any holding, overlaps)"),
     ("coverage_share_direct_purchase", "share holding an individual-segment product (marketplace or off-exchange) at year end (overlaps)"),
+    ("marketplace_aptc_enrollment_share", "February share of covered marketplace members receiving an advance premium tax credit, including dependents on the subsidized policy"),
+    ("marketplace_avg_premium_after_aptc_monthly_usd", "January member-paid marketplace premiums per effectuated member; CMS open-enrollment targets include plan selections"),
+    ("nhe_growth_hospital_care / nhe_growth_dental", "growth in modeled total spending on hospital or dental service lines from the preceding year"),
     ("marketplace_enrollment_share", "share holding an on-exchange individual product at year end"),
     ("medicare_enrollment_share", "same as coverage_share_medicare"),
     ("medicaid_chip_enrollment_share", "same as coverage_share_medicaid"),
@@ -118,9 +121,6 @@ pub const NOT_MODELLED: &[(&str, &str)] = &[
     ("covid19_underlying_cause_deaths", "national counts require a population weight; see pandemic_share_of_deaths"),
     ("non_medical_insurance_usd_bn", "non-medical insurance products are not modelled"),
     ("government_public_health_activities_usd_bn", "public health activities are not modelled"),
-    ("nhe_growth_hospital_care", "spending is by service line, not by hospital or dental category"),
-    ("nhe_growth_dental", "spending is by service line, not by hospital or dental category"),
-    ("marketplace_avg_premium_after_aptc_monthly_usd", "subsidised premiums are not recorded per enrollee"),
 ];
 
 /// `YearMetrics` money fields are cents in targets; `scalars()` reports dollars.
@@ -230,6 +230,8 @@ fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y
         "coverage_share_medicare" | "medicare_enrollment_share" => direct("cov.medicare"),
         "coverage_share_direct_purchase" => direct("cov.direct"),
         "marketplace_enrollment_share" => direct("cov.marketplace"),
+        "marketplace_aptc_enrollment_share" => direct("mkt.february_credit_share"),
+        "marketplace_avg_premium_after_aptc_monthly_usd" => direct("mkt.january_net_premium"),
         "uninsured_gap_nonexp_minus_exp" => e("unins.non_minus_early.all"),
         "did_uninsured_rate_expansion_vs_non" | "did_uninsured_rate_under65_expansion_vs_non" => {
             let base = r.years.get(y2019?.checked_sub(6)?)?;
@@ -293,6 +295,14 @@ fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y
             let k = if name.starts_with("esi") { "cov.employer" } else { "cov.medicaid" };
             let base = r.years.get(y2019?)?;
             Some(ym.extras.get(k)? * ym.population as f64 / (base.extras.get(k)? * base.population as f64).max(1e-9))
+        }
+        "nhe_growth_hospital_care" | "nhe_growth_dental" => {
+            let metric = if name == "nhe_growth_hospital_care" { "derived:service_per_capita_usd_hospital" } else { "derived:service_per_capita_usd_dental" };
+            let prior = y.checked_sub(1)?;
+            let spending = |index: usize| Some(value_of(r, metric, index, y2019)? * r.years.get(index)?.population as f64);
+            let previous = spending(prior)?;
+            if previous <= 0.0 { return None; }
+            Some(spending(y)? / previous - 1.0)
         }
         "nhe_growth_private_insurance" | "nhe_growth_out_of_pocket" | "nhe_growth_medicare" | "nhe_growth_medicaid" => {
             let p = r.years.get(y.checked_sub(1)?)?;
@@ -428,6 +438,20 @@ mod tests {
         y.spending_per_capita = hs_core::units::Money::from_whole_dollars(spend_dollars);
         y.spending_total = hs_core::units::Money::from_whole_dollars(spend_dollars * 1000);
         RunResult { scenario_name: "s".into(), run_index: 0, seed: 1, years: vec![y], groups: vec![], life_histories: vec![], market_history: Default::default(), calibration: None }
+    }
+
+    #[test]
+    fn dental_spending_growth_uses_total_payments_with_a_changing_population() {
+        let mut result = run(0.1, 100);
+        for component in ["oop", "private", "medicare", "medicaid", "other_public", "charity", "uncompensated"] {
+            result.years[0].extras.insert(format!("dec.svc.dental.{component}"), 10.0);
+        }
+        let mut next = result.years[0].clone();
+        next.population *= 2;
+        next.extras.insert("dec.svc.dental.oop".into(), 17.0);
+        result.years.push(next);
+        assert!(value_of(&result, "derived:nhe_growth_dental", 0, None).is_none());
+        assert!((value_of(&result, "derived:nhe_growth_dental", 1, None).unwrap() - 0.1).abs() < 1e-9);
     }
 
     #[test]

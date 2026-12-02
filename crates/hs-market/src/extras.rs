@@ -54,6 +54,8 @@ pub fn death_band(age: u32) -> usize {
 #[derive(Clone, Debug, Default)]
 pub struct YearAcc {
     spend: Vec<i64>,
+    january_net_marketplace_premium: Option<f64>,
+    february_marketplace_credit_share: Option<f64>,
     /// Public payments in cents: Medicare, Medicaid/CHIP, other public programs.
     pay_public: [i64; 3],
     deaths: [u64; 11],
@@ -134,6 +136,41 @@ impl YearAcc {
             for (c, v) in pc.iter_mut().zip(comps) {
                 *c += v;
             }
+        }
+    }
+
+    /// The CMS credit targets use February effectuated enrollment. For open-enrollment
+    /// premium comparisons January insured lives approximate people selecting a plan.
+    pub fn observe_marketplace(&mut self, market: &Market, people: &People, now: Month) {
+        if now.month_of_year() > 1 || !market.coverage.exchange_open() { return; }
+        let cov = &market.coverage;
+        let mut lives = 0;
+        let mut with_credit = 0;
+        let mut net = 0.0;
+        for p in people.alive_ids() {
+            let holder = match cov.source_of(p) {
+                hs_coverage::state::Source::Dependent(head) => head,
+                _ => p,
+            };
+            if !people.is_alive(holder) { continue; }
+            let flow = cov.premium_flow(holder);
+            let Some(pid) = flow.product else { continue };
+            let prod = &cov.products()[pid.idx()];
+            if !prod.on_exchange || prod.segment != Segment::Individual
+                || !people.active_holdings(p, now).any(|h| h.product == pid) { continue; }
+            lives += 1;
+            if p == holder { net += flow.person.dollars(); }
+            if flow.subsidy.cents() > 0 && !cov.medicaid_eligibility(people, p, now).0
+                && !people.active_holdings(p, now).any(|h| matches!(cov.products()[h.product.idx()].kind,
+                    ProductKind::Public(PublicProgram::Medicare | PublicProgram::Medicaid))) {
+                with_credit += 1;
+            }
+        }
+        if lives == 0 { return; }
+        if now.month_of_year() == 0 {
+            self.january_net_marketplace_premium = Some(net / f64::from(lives));
+        } else {
+            self.february_marketplace_credit_share = Some(f64::from(with_credit) / f64::from(lives));
         }
     }
 
@@ -234,6 +271,8 @@ impl YearAcc {
         put("cov.medicaid", mcd as f64 / n);
         put("cov.medicare", mcr as f64 / n);
         put("cov.direct", dir as f64 / n);
+        if let Some(v) = self.february_marketplace_credit_share { put("mkt.february_credit_share", v); }
+        if let Some(v) = self.january_net_marketplace_premium { put("mkt.january_net_premium", v); }
         put("cov.marketplace", mkt as f64 / n);
         put("cov.other_public", oth as f64 / n);
         put("cov.marketplace_subsidised", sub as f64 / n);
