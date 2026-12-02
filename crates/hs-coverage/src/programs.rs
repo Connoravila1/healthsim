@@ -422,14 +422,23 @@ impl Coverage {
         // The disability pathways of Medicaid apply on top of other coverage (Medicaid wraps Medicare and private plans).
         let limited_u65 = people.flags[i].contains(PersonFlags::WORK_LIMITED) && people.age_years(person, now) < 65;
         let enrolled = self.renewable(people, person, mdp, now);
-        if enrolled {
+        if enrolled && self.medicaid_on() {
             let procedural = u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_CHURN) < self.p.medicaid_procedural_loss_monthly;
             // Twelve-month continuous eligibility for children (a state option taken by about half the states before
             // 2024, required from 2024): between annual renewals a child stays enrolled whatever the month's income.
-            let continuous = !annual
-                && people.age_years(person, now) < 19
+            let continuous = people.age_years(person, now) < 19
+                && people.coverage[i].iter().any(|h| h.product == mdp && h.paid_through >= now && h.start <= now
+                    && (now.0 - h.start.0) % 12 != 0)
                 && u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw() as u64, 0, salt::MEDICAID_CHURN + 1) < self.p.medicaid_child_continuous_share;
-            if (continuous || self.medicaid_eligible(people, person, now)) && !procedural {
+            // Stagger reviews of the cohort enrolled at the end of the mandate over twelve
+            // months. Later applicants qualify through the ordinary entry rules below.
+            let waiting_for_review = self.medicaid_unwind_start.is_some_and(|start| {
+                if now >= start + 12 { return false; }
+                let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw(), start.0, salt::MEDICAID_CHURN + 2)) as u32;
+                now < start + offset && people.coverage[i].iter().any(|h| h.product == mdp && h.start < start && h.paid_through >= now)
+            });
+            if self.pol.benefits.medicaid_continuous_enrollment || waiting_for_review || continuous
+                || self.medicaid_eligible(people, person, now) && !procedural {
                 self.grant(people, person, mdp, HolderRole::Primary, now, next);
                 covered = true;
             } else {

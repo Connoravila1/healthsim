@@ -190,7 +190,10 @@ impl Coverage {
             }
         }
         let ratings: SmallVec<[Rating; 6]> = lives.iter().map(|l| self.rating_of(people, *l, now)).collect();
-        let medicaid_eligible: SmallVec<[bool; 6]> = lives.iter().map(|l| self.medicaid_eligible(people, *l, now)).collect();
+        let medicaid_eligible: SmallVec<[bool; 6]> = lives.iter().map(|l| {
+            self.medicaid_eligible(people, *l, now) || people.active_holdings(*l, now)
+                .any(|h| h.product == self.program_product(hs_market_api::PublicProgram::Medicaid))
+        }).collect();
         let hh = people.household[i];
         let income = people.household_income(hh).dollars().max(0.0);
         let assets = people.household_assets(hh).dollars().max(0.0);

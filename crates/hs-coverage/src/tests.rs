@@ -1822,3 +1822,29 @@ fn exchange_participants_file_silver_and_gold_only_where_they_sell() {
     assert!(w.cov.benchmark[0] > 0.0);
     assert_eq!(w.cov.benchmark[1], 0.0);
 }
+
+#[test]
+fn continuous_medicaid_protects_incumbents_and_staggers_reviews() {
+    let mut people = People::new();
+    for _ in 0..60 { adult(&mut people, 35, 150_000, None, 1.0, 4, 25_000); }
+    let mut policy = Policy::default();
+    policy.benefits.medicaid_continuous_enrollment = true;
+    let mut w = world(policy, params_with(&[]), people, Enterprises::default(), 35);
+    let mdp = w.cov.program_product(PublicProgram::Medicaid);
+    let ids = w.people.alive_id_vec();
+    for &id in &ids[..40] { w.cov.grant(&mut w.people, id, mdp, HolderRole::Primary, Month(0), Month(1)); }
+    w.ctx.advance();
+    for &id in &ids { w.cov.program_step(&w.ctx, &mut w.people, id, true); }
+    let count = |w: &World| ids.iter().filter(|&&id| w.people.active_holdings(id, w.ctx.month).any(|h| h.product == mdp)).count();
+    assert_eq!(count(&w), 40);
+    assert!(w.cov.unit_of(&w.people, ids[0], w.ctx.month).medicaid_eligible[0]);
+    w.ctx.advance();
+    w.cov.pol.benefits.medicaid_continuous_enrollment = false;
+    w.cov.medicaid_unwind_start = Some(w.ctx.month);
+    for m in 0..12 {
+        for &id in &ids { w.cov.program_step(&w.ctx, &mut w.people, id, false); }
+        if m == 5 { assert!((1..40).contains(&count(&w))); }
+        if m == 11 { assert_eq!(count(&w), 0); }
+        w.ctx.advance();
+    }
+}

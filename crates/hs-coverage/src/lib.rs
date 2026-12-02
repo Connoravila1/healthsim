@@ -186,6 +186,8 @@ pub struct Coverage {
     pub(crate) age_norm: f64,
     pub(crate) cost_per_life_last: f64,
     pub(crate) policy_dirty: bool,
+    /// First month in which renewals resume after a continuous enrollment mandate.
+    pub(crate) medicaid_unwind_start: Option<hs_core::units::Month>,
     /// Parameters were re-read this month (a dated parameter change): reopen enrollment like a policy change.
     pub(crate) params_reloaded: bool,
     pub(crate) started_employers: bool,
@@ -301,6 +303,7 @@ impl Coverage {
             age_norm: 1.5,
             cost_per_life_last: 0.0,
             policy_dirty: false,
+            medicaid_unwind_start: None,
             params_reloaded: false,
             started_employers: false,
             structural_price: Vec::new(),

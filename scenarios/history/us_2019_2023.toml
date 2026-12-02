@@ -154,19 +154,20 @@ affordability_pct = 0.0912
 # calendar year, from January of that year). Components re-read their parameters when a change fires.
 # ---------------------------------------------------------------------------------------------------------
 
-# 2020-03 (month 38): Medicaid continuous enrollment (FFCRA) begins, so procedural disenrollment all but stops
-# (the parameter's lower bound is 0.002 a month). 2023-04 (month 75): the unwinding restores the usual rate.
+# FFCRA retention begins in March 2020 and ordinary redeterminations resume from April 2023.
+# The simulated state agencies stagger the retained cohort over twelve months.
+# https://www.medicaid.gov/federal-policy-guidance/downloads/cib010523.pdf
 [[policy.changes]]
 month = 38
 label = "2020-03: Medicaid continuous enrollment (FFCRA)"
-[policy.changes.param_overrides]
-"coverage.medicaid.procedural_loss_monthly" = 0.002
+[policy.changes.patch.benefits]
+medicaid_continuous_enrollment = true
 
 [[policy.changes]]
 month = 75
 label = "2023-04: Medicaid continuous enrollment ends, unwinding begins"
-[policy.changes.param_overrides]
-"coverage.medicaid.procedural_loss_monthly" = 0.006
+[policy.changes.patch.benefits]
+medicaid_continuous_enrollment = false
 
 # 2021-04 (month 51): ARPA enhanced premium credits (no 400% FPL cliff, 8.5% cap), extended by the IRA.
 [[policy.changes]]
@@ -218,3 +219,9 @@ key = "coverage.aca.pct_orig_6"
 
 # Not encoded: the middle of the applicable-percentage table after 2019 (changes by 0.01 to 0.05 points a year, not
 # read from the revenue procedures); the individual mandate penalty ($0 throughout, already the default).
+
+# Effective January 2024 for scenarios extended beyond 2023 (Consolidated Appropriations Act).
+[[param_schedule]]
+key = "coverage.medicaid.child_continuous_share"
+[param_schedule.values]
+"2024" = 1.0

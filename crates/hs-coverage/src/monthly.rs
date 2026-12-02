@@ -23,6 +23,9 @@ impl Coverage {
     pub(crate) fn sync_policy(&mut self, ctx: &Ctx) {
         if let Some(h) = &mut self.history { h.current = ctx.month; }
         if self.pol != *ctx.policy() {
+            if self.pol.benefits.medicaid_continuous_enrollment && !ctx.policy().benefits.medicaid_continuous_enrollment {
+                self.medicaid_unwind_start = Some(ctx.month);
+            }
             self.pol = ctx.policy().clone();
             self.policy_dirty = true;
         }
