@@ -871,6 +871,15 @@ source = "NCHS Data Brief 427 (Mortality in the United States, 2020): 3,383,729 
 note = "Raw ratio of deaths, includes population growth and ageing (about +0.5%/yr), so it overstates excess. Excess deaths proper depend on the counterfactual; a CDC/NCHS excess-death series was not retrieved. Compare with deaths_total in the sim relative to the sim's 2019."
 
 [[target]]
+id = "covid_share_of_deaths_2020"
+metric = "derived:pandemic_share_of_deaths"
+year = 2020
+value = 0.10368177
+tolerance = 0.15
+source = "NCHS final resident deaths, 350,831 attributed to COVID-19 out of 3,383,729 total. https://www.cdc.gov/nchs/products/databriefs/db427.htm"
+note = "COVID-19 is the pandemic shock in this scenario. The denominator includes all deaths in the same year. The relative tolerance follows the corresponding count target."
+
+[[target]]
 id = "covid_deaths_2020"
 metric = "derived:covid19_underlying_cause_deaths"
 year = 2020
@@ -902,6 +911,15 @@ high = 1.223
 abs_tolerance = 0.03
 source = "NCHS Data Brief 456 (2021): 3,464,231 resident deaths vs 2,854,838 in 2019 (NVSR 70(8))"
 note = "Raw ratio of deaths, includes population growth and ageing (about +0.5%/yr), so it overstates excess. Excess deaths proper depend on the counterfactual; a CDC/NCHS excess-death series was not retrieved. Compare with deaths_total in the sim relative to the sim's 2019."
+
+[[target]]
+id = "covid_share_of_deaths_2021"
+metric = "derived:pandemic_share_of_deaths"
+year = 2021
+value = 0.12034215
+tolerance = 0.15
+source = "NCHS final resident deaths, 416,893 attributed to COVID-19 out of 3,464,231 total. https://www.cdc.gov/nchs/products/databriefs/db456.htm"
+note = "COVID-19 is the pandemic shock in this scenario. The denominator includes all deaths in the same year. The relative tolerance follows the corresponding count target."
 
 [[target]]
 id = "covid_deaths_2021"
@@ -937,6 +955,15 @@ source = "NCHS Data Brief 492 (2022): 3,279,857 resident deaths vs 2,854,838 in 
 note = "Raw ratio of deaths, includes population growth and ageing (about +0.5%/yr), so it overstates excess. Excess deaths proper depend on the counterfactual; a CDC/NCHS excess-death series was not retrieved. Compare with deaths_total in the sim relative to the sim's 2019."
 
 [[target]]
+id = "covid_share_of_deaths_2022"
+metric = "derived:pandemic_share_of_deaths"
+year = 2022
+value = 0.05687809
+tolerance = 0.15
+source = "NCHS final resident deaths, 186,552 attributed to COVID-19 out of 3,279,857 total. https://www.cdc.gov/nchs/products/databriefs/db521.htm"
+note = "COVID-19 is the pandemic shock in this scenario. The denominator includes all deaths in the same year. The relative tolerance follows the corresponding count target."
+
+[[target]]
 id = "covid_deaths_2022"
 metric = "derived:covid19_underlying_cause_deaths"
 year = 2022
@@ -968,6 +995,15 @@ high = 1.093
 abs_tolerance = 0.03
 source = "NCHS Data Brief 521 (2023): 3,090,964 resident deaths vs 2,854,838 in 2019 (NVSR 70(8))"
 note = "Raw ratio of deaths, includes population growth and ageing (about +0.5%/yr), so it overstates excess. Excess deaths proper depend on the counterfactual; a CDC/NCHS excess-death series was not retrieved. Compare with deaths_total in the sim relative to the sim's 2019."
+
+[[target]]
+id = "covid_share_of_deaths_2023"
+metric = "derived:pandemic_share_of_deaths"
+year = 2023
+value = 0.01615418
+tolerance = 0.15
+source = "NCHS final resident deaths, 49,932 attributed to COVID-19 out of 3,090,964 total. https://www.cdc.gov/nchs/products/databriefs/db521.htm"
+note = "COVID-19 is the pandemic shock in this scenario. The denominator includes all deaths in the same year. The relative tolerance follows the corresponding count target."
 
 [[target]]
 id = "covid_deaths_2023"

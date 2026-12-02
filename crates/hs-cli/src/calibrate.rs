@@ -56,6 +56,7 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("insurer_admin_share_of_nhe", "admin_costs.insurer_admin / (spending_total + admin_costs.total)"),
     ("medical_bankruptcies_per_100k", "medical_bankruptcies / population * 100000"),
     ("crude_death_rate_per_100k", "deaths_total / population * 100000"),
+    ("pandemic_share_of_deaths", "deaths with the pandemic as underlying cause / total deaths in the same year"),
     ("deaths_ratio_to_2019", "total deaths in the year / total deaths in 2019 (same run)"),
     ("uninsured_rate_change_vs_2019", "uninsured_rate(year) - uninsured_rate(2019), same run"),
     ("uninsured_rate_age_0_18", "year-end share of people aged 0-18 with no covering holding"),
@@ -112,7 +113,7 @@ pub const NOT_MODELLED: &[(&str, &str)] = &[
     ("community_hospital_beds_per_1000", "capacity is in resource units, not staffed beds"),
     ("physicians_patient_care_per_10k", "no physician headcount: capacity is in resource units"),
     ("rural_hospital_closures_per_year", "exits are not tracked by rural status"),
-    ("covid19_underlying_cause_deaths", "deaths carry no underlying cause"),
+    ("covid19_underlying_cause_deaths", "national counts require a population weight; see pandemic_share_of_deaths"),
     ("non_medical_insurance_usd_bn", "non-medical insurance products are not modelled"),
     ("government_public_health_activities_usd_bn", "public health activities are not modelled"),
     ("nhe_growth_hospital_care", "spending is by service line, not by hospital or dental category"),
@@ -160,6 +161,11 @@ pub fn value_of(r: &RunResult, metric: &str, y: usize, y2019: Option<usize>) -> 
         "insurer_admin_share_of_nhe" => Some(ym.admin_costs.insurer_admin.dollars() / nhe(ym).max(1e-9)),
         "medical_bankruptcies_per_100k" => Some(ym.medical_bankruptcies as f64 / pop * 1e5),
         "crude_death_rate_per_100k" => Some(ym.deaths_total as f64 / pop * 1e5),
+        "pandemic_share_of_deaths" => {
+            let deaths = ym.extras.get("cause.pandemic").copied()
+                .or_else(|| ym.extras.contains_key("health.births").then_some(0.0))?;
+            (ym.deaths_total > 0).then(|| deaths / ym.deaths_total as f64)
+        }
         "deaths_ratio_to_2019" => {
             let b = r.years.get(y2019?)?;
             (b.deaths_total > 0).then(|| ym.deaths_total as f64 / b.deaths_total as f64)
@@ -462,6 +468,20 @@ mod tests {
         assert_eq!(value_of(&r, "derived:deaths_ratio_to_2019", 1, Some(0)), Some(2.0));
         r.years[0].deaths_total = 0;
         assert_eq!(value_of(&r, "derived:deaths_ratio_to_2019", 1, Some(0)), None);
+    }
+
+    #[test]
+    fn pandemic_share_distinguishes_zero_deaths_from_missing_cause_data() {
+        let mut r = run(0.1, 9000);
+        let metric = "derived:pandemic_share_of_deaths";
+        r.years[0].deaths_total = 20;
+        assert_eq!(value_of(&r, metric, 0, None), None);
+        r.years[0].extras.insert("health.births".into(), 0.0);
+        assert_eq!(value_of(&r, metric, 0, None), Some(0.0));
+        r.years[0].extras.insert("cause.pandemic".into(), 3.0);
+        assert_eq!(value_of(&r, metric, 0, None), Some(0.15));
+        r.years[0].deaths_total = 0;
+        assert_eq!(value_of(&r, metric, 0, None), None);
     }
 
     #[test]
