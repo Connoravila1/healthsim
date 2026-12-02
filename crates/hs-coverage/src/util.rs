@@ -80,6 +80,10 @@ pub mod salt {
     pub const CHOICE_WORKER: u32 = 0x103;
     pub const ADVISOR_USE: u32 = 0x104;
     pub const ADVISOR_PICK: u32 = 0x105;
+    /// Persistent tastes in coverage choice: one per (person, product), the covered nest, and going without.
+    pub const CHOICE_TASTE_PLAN: u32 = 0x106;
+    pub const CHOICE_TASTE_COVERED: u32 = 0x107;
+    pub const CHOICE_TASTE_WITHOUT: u32 = 0x108;
     pub const MEDICAID_TAKEUP: u32 = 0x110;
     pub const MEDICAID_CHURN: u32 = 0x111;
     pub const MEDICAID_REENROLL: u32 = 0x112;

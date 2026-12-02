@@ -11,6 +11,26 @@ evidence = "assumption"
 note = "Without guaranteed issue, individually underwritten products decline applicants at or above this risk class."
 
 [[param]]
+key = "coverage.rating.underwriting_floor"
+value = 0.85
+low = 0.6
+high = 1.0
+unit = "multiple of the age-rated premium"
+source = "none; recalled pre-2014 individual-market practice (preferred-risk discounts of roughly 10-20%), not looked up"
+evidence = "assumption"
+note = "Lowest underwriting tier where risk rating is allowed: the healthiest applicants pay this multiple of the age-rated premium. Replaces pricing at the person's own expected cost, which went down to 5% of the manual rate."
+
+[[param]]
+key = "coverage.rating.underwriting_cap"
+value = 2.0
+low = 1.5
+high = 3.0
+unit = "multiple of the age-rated premium"
+source = "none; recalled pre-2014 individual-market practice (rate-ups of roughly 25-100% before a decline), not looked up"
+evidence = "assumption"
+note = "Highest underwriting tier where risk rating is allowed. Applicants whose expected cost is more than this multiple of the average at their age are declined, as are those at or above coverage.rating.decline_class."
+
+[[param]]
 key = "coverage.cost.episode_rate"
 value = 0.12
 low = 0.05

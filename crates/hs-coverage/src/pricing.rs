@@ -137,12 +137,26 @@ impl Coverage {
             // The manual rate is at the average working-age relativity (as in group pricing and the tax-credit
             // benchmark), so the age factor is taken relative to that average.
             Pricing::AgeBanded { max_ratio } => self.age_factor(r.age).min(max_ratio as f64) / self.age_norm,
-            Pricing::RiskRated => (r.cost / self.p.cost_mean_annual_dollars).clamp(0.05, 25.0),
-            Pricing::FrontLoaded { years } => {
-                let g = self.front_load_growth(years);
-                (r.cost / self.p.cost_mean_annual_dollars).clamp(0.05, 25.0) * g
-            }
+            Pricing::RiskRated => self.underwritten_factor(r),
+            Pricing::FrontLoaded { years } => self.underwritten_factor(r) * self.front_load_growth(years),
         }
+    }
+
+    /// Medical underwriting where risk rating is allowed: the age-rated premium times a rating tier. The tier is the
+    /// person's expected cost relative to the average at their age, held between a preferred discount and a
+    /// rate-up cap (`coverage.rating.underwriting_floor` and `_cap`); people above the cap's reach are declined
+    /// (`coverage.rating.decline_class`). Underwriters see an application and a few records, not expected cost, so
+    /// tiers are coarse: pricing each person at their own expected cost charged healthy adults about 5% of the
+    /// manual rate and made the pre-2014 individual market about two and a half times too large.
+    fn underwritten_factor(&self, r: &Rating) -> f64 {
+        let age = self.age_factor(r.age) / self.age_norm;
+        age * self.risk_for_age(r).clamp(self.p.rating_underwriting_floor, self.p.rating_underwriting_cap)
+    }
+
+    /// Expected cost relative to the average person of the same age.
+    fn risk_for_age(&self, r: &Rating) -> f64 {
+        let age = self.age_factor(r.age) / self.age_norm;
+        r.cost / self.p.cost_mean_annual_dollars.max(1.0) / age.max(1e-6)
     }
 
     /// Average growth of cost over `years` of level pricing: the over-charge of a level premium relative to the first year.
@@ -264,7 +278,9 @@ impl Coverage {
         if !matches!(prod.kind, ProductKind::MajorMedical | ProductKind::Hdhp | ProductKind::Catastrophic | ProductKind::Capitated | ProductKind::ReferencePriced) {
             return false;
         }
-        r.class as f64 >= self.p.rating_decline_class
+        // Applicants too costly for the highest rating tier are declined where products are underwritten.
+        let underwritten = matches!(self.pricing_of(prod), Pricing::RiskRated | Pricing::FrontLoaded { .. });
+        r.class as f64 >= self.p.rating_decline_class || (underwritten && self.risk_for_age(r) > self.p.rating_underwriting_cap)
     }
 
 }
