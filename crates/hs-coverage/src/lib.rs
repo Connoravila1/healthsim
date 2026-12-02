@@ -234,6 +234,13 @@ pub struct Stats {
 }
 
 impl Coverage {
+    /// Change the final policy year on an existing historical state eligibility path.
+    pub fn set_state_medicaid_cutoff(&mut self, last: i32) {
+        if let Some(history) = &mut self.history {
+            history.set_last_year(last);
+        }
+    }
+
     /// Does the person receive SSI this month?
     pub fn receives_ssi(&self, person: PersonId) -> bool {
         self.pc.ssi.get(person.idx()).copied().unwrap_or(false)

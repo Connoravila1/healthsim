@@ -96,6 +96,10 @@ pub(crate) struct History {
 impl History {
     pub fn new(first: i32, last: i32, seeds: RunSeeds) -> Self { Self { first, last, seeds, current: Month::ZERO } }
 
+    pub(crate) fn set_last_year(&mut self, last: i32) {
+        self.last = last;
+    }
+
     fn month(self, now: Month) -> i32 {
         (self.first * 12 + now.0 as i32).min(self.last * 12 + 11)
     }

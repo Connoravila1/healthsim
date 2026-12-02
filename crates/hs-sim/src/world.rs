@@ -280,6 +280,55 @@ impl World {
         self.clone()
     }
 
+    /// Fork a dated scenario at the current month. Require identical starting conditions,
+    /// realized macro states, policy events and state eligibility history up to this boundary.
+    pub fn fork_forecast(&self, s: &Scenario, path: Arc<dyn hs_core::macroecon::MacroModel>) -> Result<World> {
+        let now = self.month();
+        let old = &self.scenario;
+        let same_inputs = Scenario {
+            policy: old.policy.clone(),
+            macro_spec: old.macro_spec.clone(),
+            param_schedule: old.param_schedule.clone(),
+            state_medicaid_through: old.state_medicaid_through,
+            regions: effective_regions(s),
+            ..s.clone()
+        };
+        let previous_year = s.month0_year().map(|first| first + (now.0.saturating_sub(1) / 12) as i32);
+        let history_cutoff = |cutoff: Option<i32>| cutoff.zip(previous_year).map(|(a, b)| a.min(b));
+        let events = s.param_events()?;
+        let history_matches = same_inputs == *old
+            && s.macro_spec.mode == old.macro_spec.mode
+            && s.policy.initial() == old.policy.initial()
+            && s.policy.changes().iter().take_while(|c| c.month < now)
+                .eq(old.policy.changes().iter().take_while(|c| c.month < now))
+            && events.iter().take_while(|(m, _)| *m < now)
+                .eq(old.param_events()?.iter().take_while(|(m, _)| *m < now))
+            && s.macro_spec.shocks.iter().filter(|sh| sh.month < now)
+                .eq(old.macro_spec.shocks.iter().filter(|sh| sh.month < now))
+            && history_cutoff(s.state_medicaid_through) == history_cutoff(old.state_medicaid_through)
+            && (0..now.0).all(|m| path.state_at(Month(m)) == self.ctx.macro_model.state_at(Month(m)));
+        if !history_matches {
+            return Err(Error::Invalid(vec!["forecast branches require identical inputs through the origin".into()]));
+        }
+
+        let future: Vec<_> = events.into_iter().filter(|(m, _)| *m >= now).collect();
+        let mut probe = (*self.ctx.params).clone();
+        for (_, changes) in &future {
+            for (key, value) in changes { probe.set(key, *value)?; }
+        }
+        let mut branch = self.fork();
+        branch.scenario = Scenario { regions: old.regions, ..s.clone() };
+        branch.ctx.policies = Arc::new(s.policy.clone());
+        branch.ctx.macro_spec = Arc::new(s.macro_spec.clone());
+        branch.ctx.macro_model = path;
+        branch.ctx.state_medicaid_years = s.month0_year().zip(s.state_medicaid_through);
+        if let Some(last) = s.state_medicaid_through {
+            branch.market.coverage.set_state_medicaid_cutoff(last);
+        }
+        branch.param_events = future;
+        Ok(branch)
+    }
+
     fn time<T>(&mut self, name: &'static str, f: impl FnOnce(&mut World) -> T) -> T {
         if self.timings_on {
             let t = Instant::now();
@@ -384,7 +433,7 @@ impl World {
 
     /// Simulate `months` more months (stops at the end of the run).
     pub fn run_months(&mut self, months: u32) {
-        for _ in 0..months {
+        for _ in 0..months.min(self.ctx.total_months.saturating_sub(self.ctx.month.0)) {
             self.step_month();
         }
     }

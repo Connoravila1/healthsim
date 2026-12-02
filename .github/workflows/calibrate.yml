@@ -118,11 +118,13 @@ jobs:
           if [ "$ORIGIN" -lt 2012 ]; then scenario=scenarios/history/us_2007_2012_recession.toml; fi
           if [ "$ORIGIN" -ge 2019 ]; then scenario=scenarios/history/us_2019_2023.toml; fi
           python3 calibration/annual/labor_outlook.py "$ORIGIN" > labor-outlook.toml
-          bin/healthsim-cli forecast "$scenario" --origin "$ORIGIN" --information all --outlook labor-outlook.toml --people "$PEOPLE" --runs 3 --out "annual-$ORIGIN.json"
+          bin/healthsim-cli forecast "$scenario" --origin "$ORIGIN" --information all --outlook labor-outlook.toml --people "$PEOPLE" --runs 3 --out "annual-$ORIGIN.json" --lagged-out "lagged-$ORIGIN.json"
       - uses: actions/upload-artifact@v4
         with:
           name: annual-${{ matrix.origin }}
-          path: annual-*.json
+          path: |
+            annual-*.json
+            lagged-*.json
 
   annual-score:
     if: inputs.checks == 'annual'
@@ -135,13 +137,17 @@ jobs:
           pattern: annual-*
           path: forecasts
           merge-multiple: true
-      - run: python3 calibration/annual/score.py forecasts --out annual-report.md
+      - run: |
+          python3 calibration/annual/score.py forecasts --expected-origins 2007 2023 --out annual-report.md
+          python3 calibration/annual/score.py forecasts --lag 1 --expected-origins 2007 2023 --out annual-report-lagged.md
       - uses: actions/upload-artifact@v4
         with:
           name: annual-report
           path: |
             annual-report.md
             predictions.csv
+            annual-report-lagged.md
+            predictions-lagged.csv
 
   fit-aca:
     if: inputs.checks == 'fit-aca'

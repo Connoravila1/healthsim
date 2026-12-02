@@ -5,7 +5,7 @@ use hs_core::metrics::{RunResult, Summary};
 use hs_core::params::ParamSet;
 use hs_core::scenario::Scenario;
 use hs_core::units::Month;
-use hs_sim::{SimOptions, macro_path, run_one};
+use hs_sim::{SimOptions, World, macro_path};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -13,6 +13,8 @@ use std::sync::Arc;
 const HELP: &str = "forecast SCENARIO --origin YEAR [--information unchanged|policy|outlook|supplied|all]
   --outlook FILE        selected future monthly rates, other rates held at December levels
   --observations FILE   annual metric series, units and observed levels (default calibration/annual/us.toml)
+  --observed-through YEAR  last year with released outcome observations (default origin)
+  --lagged-out FILE     also save forecasts withholding the latest observation year
   --out FILE            JSON output (otherwise stdout)
   --people N --runs N --seed N --set KEY=VALUE --params DIR
 
@@ -190,12 +192,13 @@ impl Outlook {
     }
 }
 
-fn simulate(
+fn economic_path(
     s: &Scenario,
-    base: &ParamSet,
     case: Case,
     outlook: Option<&Outlook>,
-) -> Result<Vec<RunResult>, String> {
+    base: &ParamSet,
+    seed_index: u32,
+) -> Result<Arc<dyn MacroModel>, String> {
     let horizon = s.total_months();
     let origin_end = Month(horizon - 13);
     if let MacroMode::Historical { path, start } = &s.macro_spec.mode {
@@ -214,37 +217,57 @@ fn simulate(
         }
     }
     let effective = s.effective_params(base).map_err(|e| e.to_string())?;
-    (0..s.runs)
-        .map(|i| {
-            let path = macro_path::realize(s, i, &effective).map_err(|e| e.to_string())?;
-            let economic_path: Arc<dyn MacroModel> = if case == Case::Supplied {
-                path
-            } else {
-                let mut states: Vec<_> = (0..=origin_end.0)
-                    .map(|m| *path.state_at(Month(m)))
-                    .collect();
-                let opening = states[origin_end.0 as usize];
-                if case == Case::Outlook {
-                    let year = s.start_year.unwrap() + s.years as i32 - 1;
-                    states.extend(
-                        outlook
-                            .ok_or("outlook case needs --outlook FILE")?
-                            .updates(year, opening)?,
-                    );
-                } else {
-                    states.resize(horizon as usize, opening);
-                }
-                Arc::new(PathMacro::new(states, Month::ZERO).map_err(|e| e.to_string())?)
-            };
-            let opts = SimOptions {
-                macro_model: Some(economic_path),
-                ..Default::default()
-            };
-            run_one(s, base, i, &opts)
-                .map(|v| v.0)
-                .map_err(|e| e.to_string())
-        })
-        .collect()
+    let path = macro_path::realize(s, seed_index, &effective).map_err(|e| e.to_string())?;
+    if case == Case::Supplied {
+        return Ok(path);
+    }
+    let mut states: Vec<_> = (0..=origin_end.0)
+        .map(|m| *path.state_at(Month(m)))
+        .collect();
+    let opening = states[origin_end.0 as usize];
+    if case == Case::Outlook {
+        let year = s.start_year.unwrap() + s.years as i32 - 1;
+        states.extend(
+            outlook
+                .ok_or("outlook case needs --outlook FILE")?
+                .updates(year, opening)?,
+        );
+    } else {
+        states.resize(horizon as usize, opening);
+    }
+    Ok(Arc::new(
+        PathMacro::new(states, Month::ZERO).map_err(|e| e.to_string())?,
+    ))
+}
+
+/// Store one set of yearly metrics per case and seed. Only the next twelve months differ.
+fn simulate(
+    plans: &[(Case, Scenario)],
+    base: &ParamSet,
+    outlook: Option<&Outlook>,
+) -> Result<Vec<Vec<RunResult>>, String> {
+    let held = &plans[0].1;
+    let mut results: Vec<Vec<RunResult>> = plans.iter().map(|_| Vec::new()).collect();
+    for seed in 0..held.runs {
+        let path = economic_path(held, Case::Unchanged, None, base, seed)?;
+        let opts = SimOptions {
+            macro_model: Some(path),
+            ..Default::default()
+        };
+        let mut history = World::new(held, base, seed, &opts).map_err(|e| e.to_string())?;
+        history.run_months(held.total_months() - 12);
+        for (index, (case, scenario)) in plans.iter().enumerate().skip(1) {
+            let path = economic_path(scenario, *case, outlook, base, seed)?;
+            let mut branch = history
+                .fork_forecast(scenario, path)
+                .map_err(|e| e.to_string())?;
+            branch.run_to_end();
+            results[index].push(branch.finish());
+        }
+        history.run_to_end();
+        results[0].push(history.finish());
+    }
+    Ok(results)
 }
 
 fn metric(run: &RunResult, s: &Series, index: usize, start: i32) -> Option<f64> {
@@ -388,6 +411,7 @@ struct Output {
     seed: u64,
     people: u32,
     runs: u32,
+    observed_through: i32,
     cases: Vec<(Case, Vec<Prediction>)>,
 }
 
@@ -400,6 +424,10 @@ pub(super) fn command(o: &Opts) -> Result<(), String> {
     let origin = o
         .num::<i32>("--origin")?
         .ok_or("forecast needs --origin YEAR")?;
+    let observed_through = o.num::<i32>("--observed-through")?.unwrap_or(origin);
+    if observed_through > origin {
+        return Err("--observed-through must be at or before the forecast origin".into());
+    }
     let outlook: Option<Outlook> = o
         .get("--outlook")
         .map(|p| {
@@ -450,7 +478,8 @@ pub(super) fn command(o: &Opts) -> Result<(), String> {
             year.parse::<i32>()
                 .map_err(|_| format!("invalid observation year {year}"))?;
         }
-        s.values.retain(|y, _| y.parse::<i32>().unwrap() <= origin);
+        s.values
+            .retain(|y, _| y.parse::<i32>().unwrap() <= observed_through);
         if s.values
             .values()
             .any(|&v| !v.is_finite() || v < 0.0 || s.unit == Unit::Fraction && v > 1.0)
@@ -459,46 +488,49 @@ pub(super) fn command(o: &Opts) -> Result<(), String> {
         }
     }
     let base = params(o)?;
-    let reference = simulate(&held, &base, Case::Unchanged, None)?;
-    let mut output = Output {
-        scenario: scenario.name.clone(),
-        origin,
-        year: origin + 1,
-        seed: held.seed,
-        people: held.population_size,
-        runs: held.runs,
-        cases: Vec::new(),
-    };
-    for &case in cases {
-        let conditioned;
-        let runs = if case == Case::Unchanged {
-            &reference
-        } else {
-            conditioned = simulate(
-                &scenario_to(&scenario, origin, case)?,
-                &base,
-                case,
-                outlook.as_ref(),
-            )?;
-            &conditioned
-        };
-        let prefix = (origin - start + 1) as usize;
-        for (a, b) in runs.iter().zip(&reference) {
-            if a.seed != b.seed || a.years[..prefix] != b.years[..prefix] {
-                return Err(format!(
-                    "scenario paths diverged before forecast year for run {}",
-                    a.run_index
-                ));
-            }
+    let mut plans = vec![(Case::Unchanged, held.clone())];
+    for &case in cases.iter().filter(|&&case| case != Case::Unchanged) {
+        plans.push((case, scenario_to(&scenario, origin, case)?));
+    }
+    let all = simulate(&plans, &base, outlook.as_ref())?;
+    let reference = &all[0];
+    let project = |panel: &Panel, cutoff| {
+        let projected = plans
+            .iter()
+            .zip(&all)
+            .filter(|((case, _), _)| cases.contains(case))
+            .map(|((case, _), runs)| {
+                (
+                    *case,
+                    panel
+                        .series
+                        .iter()
+                        .map(|s| predict(s, reference, runs, start, origin))
+                        .collect(),
+                )
+            })
+            .collect();
+        Output {
+            scenario: scenario.name.clone(),
+            origin,
+            year: origin + 1,
+            seed: held.seed,
+            people: held.population_size,
+            runs: held.runs,
+            observed_through: cutoff,
+            cases: projected,
         }
-        output.cases.push((
-            case,
-            panel
-                .series
-                .iter()
-                .map(|s| predict(s, &reference, runs, start, origin))
-                .collect(),
-        ));
+    };
+    let output = project(&panel, observed_through);
+    if let Some(path) = o.get("--lagged-out") {
+        let cutoff = observed_through
+            .checked_sub(1)
+            .ok_or("observation cutoff overflow")?;
+        for s in &mut panel.series {
+            s.values
+                .retain(|year, _| year.parse::<i32>().unwrap() <= cutoff);
+        }
+        write_json(path, &project(&panel, cutoff))?;
     }
     if let Some(path) = o.get("--out") {
         write_json(path, &output)
@@ -537,6 +569,35 @@ mod tests {
             assert!(fork.param_events().unwrap().iter().all(|(m, _)| m.0 < 48));
         }
         assert!(scenario_to(&s, 2018, Case::Policy).is_err());
+    }
+
+    #[test]
+    fn shared_history_matches_an_independent_replay_through_the_pandemic() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut s = Scenario::load(root.join("scenarios/history/us_2019_2023.toml")).unwrap();
+        s.population_size = 300;
+        s.runs = 1;
+        if let MacroMode::Historical { path, .. } = &mut s.macro_spec.mode {
+            *path = root.join(&*path).to_string_lossy().into_owned();
+        }
+        let base = hs_sim::load_params(root.join("params")).unwrap();
+        let plans: Vec<_> = [Case::Unchanged, Case::Supplied]
+            .into_iter()
+            .map(|case| (case, scenario_to(&s, 2019, case).unwrap()))
+            .collect();
+        let joined = simulate(&plans, &base, None).unwrap();
+        let given = &plans[1].1;
+        let opts = SimOptions {
+            macro_model: Some(economic_path(given, Case::Supplied, None, &base, 0).unwrap()),
+            ..Default::default()
+        };
+        let (independent, _) = hs_sim::run_one(given, &base, 0, &opts).unwrap();
+        assert_eq!(
+            serde_json::to_value(&joined[1][0]).unwrap(),
+            serde_json::to_value(&independent).unwrap()
+        );
+        assert_eq!(joined[0][0].years[0], independent.years[0]);
+        assert_ne!(joined[0][0].years[1], independent.years[1]);
     }
 
     #[test]

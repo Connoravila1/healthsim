@@ -25,13 +25,17 @@ METRICS = {
 CASES = ("unchanged", "policy", "outlook", "supplied")
 
 
-def score(directory, panel):
+def score(directory, panel, lag=0):
     series = {s["metric"]: s for s in panel["series"]}
     details = []
     origins = set()
-    for path in sorted(directory.glob("annual-*.json")):
+    prefix = "annual" if lag == 0 else "lagged"
+    for path in sorted(directory.glob(f"{prefix}-*.json")):
         run = json.loads(path.read_text())
         origin, year = run["origin"], run["year"]
+        cutoff = run.get("observed_through", origin)
+        if cutoff != origin - lag:
+            raise ValueError(f"unexpected observation cutoff in {path}")
         if origin in origins or year != origin + 1:
             raise ValueError(f"duplicate or invalid forecast origin in {path}")
         origins.add(origin)
@@ -45,10 +49,12 @@ def score(directory, panel):
             for row in rows:
                 key = row["metric"]
                 observed = series[key]["values"].get(str(year))
-                opening = series[key]["values"].get(str(origin))
+                opening = series[key]["values"].get(str(origin)) if cutoff >= origin else None
+                if row["anchor_year"] is not None and row["anchor_year"] > cutoff:
+                    raise ValueError(f"observation leakage in {path}")
                 if row["origin_observed"] != opening or row["unit"] != series[key]["unit"]:
                     raise ValueError(f"forecast observations differ from scoring panel for {key} in {origin}")
-                r = dict(origin=origin, year=year, case=case, metric=key, unit=row["unit"],
+                r = dict(origin=origin, observed_through=cutoff, year=year, case=case, metric=key, unit=row["unit"],
                          effective_people=run["people"], seeds=run["runs"], observed=observed,
                          anchor_year=row["anchor_year"], anchor_value=row["anchor_value"],
                          carry_forward=row["carry_forward"], trend=row["historical_trend"], drift_weight=row["drift_weight"])
@@ -65,16 +71,16 @@ def score(directory, panel):
     return details, sorted(origins)
 
 
-def report(details, origins):
+def report(details, origins, lag=0):
     lines = ["# One-year US health forecasts", "",
-             f"Forecast origins {', '.join(map(str, origins))}. Each forecast was produced before the scorer joined the following year's observations. Values come from revised historical series.",
+             f"Recorded health outcomes through {'the origin' if lag == 0 else 'the preceding calendar year'}. Forecast origins {', '.join(map(str, origins))}. Each forecast was produced before the scorer joined the following year's observations. Values come from revised historical series.",
              "", "## Mean absolute error across matched years", "",
              "Every column in a row uses the same origin and target years. Share errors are percentage points, spending errors are nominal dollars per person, and mortality errors are deaths per 100,000. The raw and anchored simulation columns use the supplied policy, economy and shocks.", "",
              "| Outcome | Years | Carry prior year | Historical trend | Raw simulation | Simulation change from observed level | Unchanged | Specified policy | Policy and unemployment | All supplied inputs |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for key in dict.fromkeys(r["metric"] for r in details):
         cases = {c: {r["year"]: r for r in details if r["metric"] == key and r["case"] == c} for c in CASES}
-        years = [y for y,r in cases["supplied"].items() if r["anchor_year"] == r["origin"] and
+        years = [y for y,r in cases["supplied"].items() if r["anchor_year"] == r["observed_through"] and
                  all(r[k] is not None for k in ("observed","carry_forward","trend","raw","anchored_structural")) and
                  all(cases[c][y]["prediction"] is not None for c in CASES)]
         scale = 100 if next(iter(cases["supplied"].values()))["unit"] == "fraction" else 1
@@ -94,7 +100,7 @@ def report(details, origins):
             vs=[rows["supplied"]["observed"]]+[rows[c]["prediction"] for c in CASES]
             vals.extend(f"{v:,.1f}" if v is not None else "—" for v in vs)
         lines.append(f"| {o+1} | "+" | ".join(vals)+" |")
-    lines+=["","The detailed file includes forecasts with a missing origin measurement. Those rows advance the latest observed level by the simulated change since that observation, or use the raw simulation if no observation exists in the measured window. They are excluded from the matched comparison. Census omitted standard 2020 ACS coverage estimates. Seed ranges describe simulation variability. Historical macro inputs, parameter vintages and the timing of data publication limit prospective interpretation. [Methods and sources](README.md) · [All annual predictions](predictions.csv)"]
+    lines+=["","The headline table requires a measured anchor in the last allowed observation year. The detailed file also includes forecasts missing that measurement. Those rows advance the latest observed level by the simulated change since that observation, or use the raw simulation if no observation exists in the measured window. They are excluded from the matched comparison. Census omitted standard 2020 ACS coverage estimates. Seed ranges describe simulation variability. Historical macro inputs, parameter vintages and the timing of data publication limit prospective interpretation. [Methods and sources](README.md) · [All annual predictions](predictions.csv)"]
     return "\n".join(lines)+"\n"
 
 
@@ -103,10 +109,16 @@ if __name__ == "__main__":
     ap.add_argument("directory", type=Path)
     ap.add_argument("--observations",type=Path,default=Path(__file__).with_name("us.toml"))
     ap.add_argument("--out",type=Path,required=True)
+    ap.add_argument("--lag", type=int, choices=(0, 1), default=0)
+    ap.add_argument("--expected-origins", nargs=2, type=int, metavar=("FIRST", "LAST"))
     args=ap.parse_args()
-    data,origins=score(args.directory,tomllib.loads(args.observations.read_text()))
-    args.out.write_text(report(data,origins))
-    with args.out.with_name("predictions.csv").open("w",newline="") as out:
+    data,origins=score(args.directory,tomllib.loads(args.observations.read_text()), args.lag)
+    if args.expected_origins and origins != list(range(args.expected_origins[0], args.expected_origins[1]+1)):
+        raise ValueError(f"incomplete forecast origin panel: {origins}")
+    filesuffix = "-lagged" if args.lag else ""
+    content = report(data,origins,args.lag).replace("(predictions.csv)", f"(predictions{filesuffix}.csv)")
+    args.out.write_text(content)
+    with args.out.with_name(f"predictions{filesuffix}.csv").open("w",newline="") as out:
         writer=csv.DictWriter(out,fieldnames=list(data[0]),lineterminator="\n")
         writer.writeheader()
         writer.writerows(data)
