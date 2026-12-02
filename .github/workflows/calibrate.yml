@@ -115,7 +115,7 @@ jobs:
         run: |
           chmod +x bin/healthsim-cli
           scenario=scenarios/history/us_2012_2019_aca.toml
-          if [ "$ORIGIN" -lt 2012 ]; then scenario=scenarios/history/us_2007_2012_recession.toml; fi
+          if [ "$ORIGIN" -le 2012 ]; then scenario=scenarios/history/us_2007_2013_recession.toml; fi
           if [ "$ORIGIN" -ge 2019 ]; then scenario=scenarios/history/us_2019_2023.toml; fi
           python3 calibration/annual/labor_outlook.py "$ORIGIN" > labor-outlook.toml
           bin/healthsim-cli forecast "$scenario" --origin "$ORIGIN" --information all --outlook labor-outlook.toml --people "$PEOPLE" --runs 3 --out "annual-$ORIGIN.json" --lagged-out "lagged-$ORIGIN.json"

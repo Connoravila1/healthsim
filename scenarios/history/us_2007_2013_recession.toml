@@ -1,11 +1,11 @@
 # US financial crisis and recovery. Month 0 is January 2006, the measured origin begins in 2007.
 # Policy changes are the represented statutes only. See calibration/annual/README.md.
-name = "us_2007_2012_recession"
+name = "us_2007_2013_recession"
 description = "Pre-marketplace insurance, the financial crisis and early ACA implementation"
 start_year = 2007
 warmup_years = 1
-years = 6
-state_medicaid_through = 2012
+years = 7
+state_medicaid_through = 2013
 seed = 20261127
 population_size = 20000
 runs = 3
@@ -53,7 +53,7 @@ surprise_billing_protection = false
 
 [macro_spec.mode]
 kind = "historical"
-path = "data/macro/us_2006_2012.csv"
+path = "data/macro/us_2006_2013.csv"
 start = 0
 
 [[policy.changes]]

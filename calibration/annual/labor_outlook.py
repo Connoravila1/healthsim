@@ -6,8 +6,8 @@ from pathlib import Path
 
 def labor_outlook(origin):
     series = "us_2017_2024.csv" if origin >= 2019 else "us_2010_2024.csv"
-    if origin < 2012:
-        series = "us_2006_2012.csv"
+    if origin <= 2012:
+        series = "us_2006_2013.csv"
     with (Path(__file__).resolve().parents[2] / "data" / "macro" / series).open() as f:
         rates = {row["date"]: float(row["unemployment_rate"]) for row in csv.DictReader(f)}
     for month in range(1, 13):

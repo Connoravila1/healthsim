@@ -1,4 +1,4 @@
-"""Build the 2006–2012 income, price, credit and labor scenario from monthly series.
+"""Build the 2006–2013 income, price, credit and labor scenario from monthly series.
 
 Use build_us_path.py --fetch to populate raw/. Additionally place monthly ^GSPC closes
 from January 2005 through December 2009 in raw/SP500_yahoo_monthly_2005.json and FRED
@@ -36,8 +36,8 @@ def build(raw, output):
                 elif any(recession[b.prev(k, i)] for i in range(1, 13)):
                     regime = "recovery"
                 writer.writerow([f"{year}-{month:02d}", *(f"{v:.6f}" for v in rates), regime])
-        writer.writerows(row for row in old if row[0] <= "2012-12")
+        writer.writerows(row for row in old if row[0] <= "2013-12")
 
 
 if __name__ == "__main__":
-    build(b.RAW, b.HERE / "us_2006_2012.csv")
+    build(b.RAW, b.HERE / "us_2006_2013.csv")
