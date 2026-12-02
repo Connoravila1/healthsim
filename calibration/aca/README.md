@@ -37,6 +37,16 @@ Files:
 Why this order matters: ex-post fitting of 2014 to 2019 would show that the model can reproduce the history, not that it can predict it. The out-of-sample
 claim is only as good as the discipline of steps 2 and 3.
 
+### Bounded pre-reform fit and matched control
+
+The `fit-aca` option in the calibration workflow runs through December 2013. It varies four parameters within their existing bounds, screens 20 combinations using 10,000 people, and confirms four candidates using two runs of 30,000 people. The fitting criterion is the number of scored 2012–2013 targets passed, with model discrepancy breaking ties. For this exercise, adopt the winning combination only if it passes more targets at confirmation size than the same model with the starting values. Apply any selected values to the historical scenario before running the policy comparison. The `fit` and `calibrate` commands exclude informational targets from their headline scores.
+
+The `aca` and `all` workflow options run the historical scenario alongside a control with federal policy changes, dated parameter changes and state Medicaid rules held at their December 2013 settings. Both paths use the observed macro series and matched random seeds. The control keeps provisions already in force by 2013. The artifact contains both trajectories and their within-seed differences.
+
+```sh
+healthsim-cli compare scenarios/history/us_2012_2019_aca.toml --freeze-after 2013 --people 30000 --runs 3 --out paired.json
+```
+
 ### Definitions that matter when scoring
 
 - **Uninsured rate.** CPS ASEC counts people uninsured the entire year (lowest); ACS and NHIS count uninsured at the time of interview; NHE counts enrollment.
@@ -54,7 +64,7 @@ Rank is a judgment on how much each would move the headline targets (uninsured r
 
 | Rank | Provision | Years | Why it matters | Feature the model would need |
 |---|---|---|---|---|
-| 2 | Reinsurance, risk corridors and risk adjustment (the "three Rs") and co-op failures and insurer exits | 2014 to 2017 | Masked adverse selection and underpricing until 2017, so the 2014 to 2016 benchmark premiums ($273, $276, $299) and the 2017 to 2018 jump ($359 to $481) are partly three-R and exit effects. | Insurer-side transfers keyed to risk scores and to loss ratios; scheduled entry and exit of insurers by region. |
+| 2 | Temporary federal reinsurance, risk corridors and co-op failures | 2014 to 2017 | Masked adverse selection and underpricing until 2017, so the 2014 to 2016 benchmark premiums ($273, $276, $299) and the 2017 to 2018 jump ($359 to $481) are partly three-R and exit effects. | Federal transfers keyed to eligible claims and plan losses, and co-op-specific financing. The model already settles a simplified permanent risk-adjustment pool monthly and allows insolvent carriers to fail. |
 | 3 | End of federal CSR payments (October 2017) and silver loading | 2018 on | Raised benchmark premiums and credits, made bronze and gold plans cheaper after credits, and increased federal spending per enrollee; explains much of the 2018 benchmark jump. | CSR funded by insurers with premium loading on silver, and credits computed on the loaded benchmark. |
 | 4 | Transitional ("keep your plan") policy | 2014 to 2017+ | Kept large numbers of people in pre-ACA risk-rated plans, so the individual market's risk pool changed more slowly than the model's switch on 2014-01-01. | A share of old-rule plans with an expiry schedule. |
 | 5 | Mandate penalty as a percent of income, exemptions, and enforcement | 2014 to 2018 | The flat part understates the penalty for middle- and high-income uninsured people, and enforcement was loosened in 2017. | Percent-of-income penalty with floor and cap, hardship exemptions, and a collection rate. |
