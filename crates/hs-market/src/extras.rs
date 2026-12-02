@@ -50,10 +50,67 @@ pub fn death_band(age: u32) -> usize {
     DEATH_AGE_EDGES.iter().rposition(|e| age >= *e).unwrap_or(0)
 }
 
+/// Sources held by one living respondent in the interview month. Multiple sources can coexist.
+#[derive(Default)]
+struct Covers {
+    employer: bool,
+    direct: bool,
+    medicare: bool,
+    medicaid: bool,
+    other: bool,
+    exchange: bool,
+}
+
+impl Covers {
+    fn at(products: &[hs_coverage::product::Product], people: &People, person: PersonId, now: Month, exchange_open: bool) -> Self {
+        let mut sources = Self::default();
+        for holding in people.active_holdings(person, now) {
+            let Some(product) = products.get(holding.product.idx()) else { continue };
+            if product.segment != Segment::Public
+                && (product.kind == ProductKind::Sharing || !hs_coverage::product::pays_bills(product.kind)) { continue; }
+            match product.segment {
+                Segment::Group => sources.employer = true,
+                Segment::Individual => {
+                    sources.direct = true;
+                    sources.exchange |= exchange_open && product.on_exchange;
+                }
+                Segment::Public => match product.owner {
+                    Owner::Program(PublicProgram::Medicare) => sources.medicare = true,
+                    Owner::Program(PublicProgram::Medicaid) => sources.medicaid = true,
+                    _ => sources.other = true,
+                }
+            }
+        }
+        sources
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+struct CoverageMonths {
+    people: u64,
+    uninsured: u64,
+    employer: u64,
+    direct: u64,
+    medicare: u64,
+    medicaid: u64,
+}
+
+impl CoverageMonths {
+    fn observe(&mut self, c: Covers) {
+        self.people += 1;
+        self.uninsured += u64::from(!(c.employer || c.direct || c.medicare || c.medicaid || c.other));
+        self.employer += u64::from(c.employer);
+        self.direct += u64::from(c.direct);
+        self.medicare += u64::from(c.medicare);
+        self.medicaid += u64::from(c.medicaid);
+    }
+}
+
 /// Accumulates across the months of a year; [`YearAcc::finish`] emits the extras and resets.
 #[derive(Clone, Debug, Default)]
 pub struct YearAcc {
     spend: Vec<i64>,
+    coverage_months: CoverageMonths,
     hospital_operating_loss_share: Option<f64>,
     january_net_marketplace_premium: Option<f64>,
     february_marketplace_credit_share: Option<f64>,
@@ -73,6 +130,17 @@ pub struct YearAcc {
 }
 
 impl YearAcc {
+    /// The ACS samples coverage at interview throughout the year. Each live person contributes
+    /// one observation per month here, regardless of year-end residence or enrollment.
+    pub fn observe_survey_coverage(&mut self, market: &Market, people: &People, now: Month) {
+        let cov = &market.coverage;
+        let products = cov.products();
+        let exchange_open = cov.exchange_open();
+        for person in people.alive_ids() {
+            self.coverage_months.observe(Covers::at(products, people, person, now, exchange_open));
+        }
+    }
+
     /// Measure a complete year of provider accounts before the annual round resets them.
     pub fn observe_hospital_close(&mut self, market: &Market, now: Month, annual_month: u32) {
         if now.0 >= 11 && (now.month_of_year() + 1) % 12 == annual_month {
@@ -208,27 +276,8 @@ impl YearAcc {
         let mut state_groups = [[(0u64, 0u64); 2]; 2]; // all/under-65 x comparison/early
         let mut un_fpl = [(0u64, 0u64); 6];
         for p in people.alive_ids() {
-            let (mut e, mut d, mut m, mut a, mut o, mut x_) = (false, false, false, false, false, false);
-            for h in people.coverage[p.idx()].iter().filter(|h| h.covers(now)) {
-                let Some(pr) = prods.get(h.product.idx()) else { continue };
-                // Coverage as the Census surveys count it: health insurance. Sharing ministries and cash-indemnity
-                // products are not insurance and leave a person counted uninsured.
-                if pr.segment != Segment::Public && (pr.kind == ProductKind::Sharing || !hs_coverage::product::pays_bills(pr.kind)) {
-                    continue;
-                }
-                match pr.segment {
-                    Segment::Group => e = true,
-                    Segment::Individual => {
-                        d = true;
-                        x_ |= exchange_open && pr.on_exchange;
-                    }
-                    Segment::Public => match pr.owner {
-                        Owner::Program(PublicProgram::Medicare) => m = true,
-                        Owner::Program(PublicProgram::Medicaid) => a = true,
-                        _ => o = true,
-                    },
-                }
-            }
+            let Covers { employer: e, direct: d, medicare: m, medicaid: a, other: o, exchange: x_ } =
+                Covers::at(prods, people, p, now, exchange_open);
             let insured = e || d || m || a || o;
             emp += e as u64;
             dir += d as u64;
@@ -273,6 +322,13 @@ impl YearAcc {
                 }
                 un_fpl[b].0 += 1;
                 un_fpl[b].1 += !insured as u64;
+            }
+        }
+        let months = &self.coverage_months;
+        if months.people > 0 {
+            for (source, count) in [("uninsured", months.uninsured), ("employer", months.employer),
+                ("direct_purchase", months.direct), ("medicare", months.medicare), ("medicaid", months.medicaid)] {
+                put(&format!("survey.{source}"), count as f64 / months.people as f64);
             }
         }
         put("cov.employer", emp as f64 / n);
@@ -614,6 +670,15 @@ impl YearAcc {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn survey_coverage_keeps_uninsured_months_and_overlapping_sources() {
+        let mut counts = CoverageMonths::default();
+        counts.observe(Covers::default());
+        counts.observe(Covers { medicaid: true, employer: true, ..Default::default() });
+        counts.observe(Covers { direct: true, ..Default::default() });
+        assert_eq!((counts.people, counts.uninsured, counts.employer, counts.medicaid, counts.direct), (3, 1, 1, 1, 1));
+    }
 
     #[test]
     fn death_bands_follow_the_edges() {

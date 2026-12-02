@@ -1,7 +1,7 @@
 # Revised historical observations. Published observation vintages and model scope are described in README.md.
 
 [[series]]
-metric = "uninsured_rate"
+metric = "derived:survey_coverage_uninsured"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
@@ -23,7 +23,7 @@ source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent
 "2024" = 0.082
 
 [[series]]
-metric = "derived:coverage_share_employer"
+metric = "derived:survey_coverage_employer"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
@@ -45,7 +45,7 @@ source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent
 "2024" = 0.546
 
 [[series]]
-metric = "derived:coverage_share_direct_purchase"
+metric = "derived:survey_coverage_direct_purchase"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
@@ -67,7 +67,7 @@ source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent
 "2024" = 0.141
 
 [[series]]
-metric = "derived:coverage_share_medicaid"
+metric = "derived:survey_coverage_medicaid"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]
@@ -89,7 +89,7 @@ source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent
 "2024" = 0.205
 
 [[series]]
-metric = "derived:coverage_share_medicare"
+metric = "derived:survey_coverage_medicare"
 unit = "fraction"
 source = "Census ACS HIC-4, US civilian noninstitutionalized population, percent at interview."
 [series.values]

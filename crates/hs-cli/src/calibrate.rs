@@ -65,6 +65,7 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("medical_debt_collections_outstanding_usd_per_capita", "medical_debt_outstanding / population, dollars (all medical debt, not only debt in collections)"),
     ("nhe_growth_rate", "growth of (spending_total + admin_costs.total) from the previous year"),
     ("self_funded_share_of_covered_workers", "self_funded_worker_share: covered workers in self-funded plans / covered workers"),
+    ("survey_coverage_*", "share of living person-months uninsured or holding employer, direct purchase, Medicare or Medicaid insurance during the interview year"),
     ("coverage_share_employer", "share of people holding an employer (group) product at year end; a person holding several sources counts in each, as in Census coverage-type tables"),
     ("coverage_share_medicaid", "share holding Medicaid/CHIP at year end (any holding, overlaps with other sources)"),
     ("coverage_share_medicare", "share holding Medicare at year end (any holding, overlaps)"),
@@ -226,6 +227,7 @@ fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y
         return e(&format!("unins.fpl_{band}"));
     }
     match name {
+        "survey_coverage_uninsured" | "survey_coverage_employer" | "survey_coverage_direct_purchase" | "survey_coverage_medicare" | "survey_coverage_medicaid" => e(&format!("survey.{}", name.strip_prefix("survey_coverage_")?)),
         "coverage_share_employer" => direct("cov.employer"),
         "coverage_share_medicaid" | "medicaid_chip_enrollment_share" => direct("cov.medicaid"),
         "coverage_share_medicare" | "medicare_enrollment_share" => direct("cov.medicare"),

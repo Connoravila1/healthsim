@@ -406,6 +406,7 @@ impl World {
             let deaths = w.health.take_death_log();
             w.collector.observe_people(&w.people, now, &deaths);
             w.extra.observe_care(&w.market, &w.people, now, &results);
+            if w.collector.is_measuring() { w.extra.observe_survey_coverage(&w.market, &w.people, now); }
             w.extra.observe_marketplace(&w.market, &w.people, now);
             w.extra.observe_hospital_close(&w.market, now, w.ctx.annual_month);
             w.extra.observe_deaths(&w.people, now, &deaths);

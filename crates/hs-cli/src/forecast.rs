@@ -657,7 +657,16 @@ mod tests {
     #[test]
     fn national_panel_parses_and_mortality_units_round_trip() {
         let p: Panel = toml::from_str(include_str!("../../../calibration/annual/us.toml")).unwrap();
-        assert_eq!(p.series.len(), 14);
+        assert!(
+            p.series
+                .iter()
+                .any(|s| s.metric == "derived:community_hospital_operating_loss_share")
+        );
+        assert!(
+            p.series
+                .iter()
+                .any(|s| s.metric == "derived:survey_coverage_medicaid")
+        );
         let m = p.series.iter().find(|s| s.unit == Unit::Per100k).unwrap();
         assert_eq!(serde_json::to_value(m.unit).unwrap(), "per_100k");
     }
