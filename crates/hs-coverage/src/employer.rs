@@ -81,7 +81,6 @@ impl Coverage {
                 retained_budget_ytd: Money::ZERO,
                 funded_member_months: 0,
                 retained_cost_factor: 1.0,
-                retained_base_per_life: 0.0,
                 enrolled: 0,
                 cost_per_enrollee_last: 0.0,
                 wage_adj_last: 0.0,
@@ -138,7 +137,6 @@ impl Coverage {
                 rec.retained_budget_ytd = Money::ZERO;
                 rec.funded_member_months = 0;
                 rec.retained_cost_factor = 1.0;
-                rec.retained_base_per_life = 0.0;
             }
         }
     }
@@ -284,7 +282,7 @@ impl Coverage {
         let own = (claims - recovered).max(0.0) * rec.retained_cost_factor;
         let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * self.cpi_level;
         let pbm = 1.0 - self.p.esi_pbm_saving * matches!(funding, Funding::SelfFunded { pbm: Some(_), .. }) as u8 as f64;
-        let direct = if matches!(funding, Funding::DirectContract { .. }) { 1.0 - self.p.esi_direct_contract_discount } else { 1.0 };
+        let direct = if matches!(funding, Funding::DirectContract { providers } if !providers.is_empty()) { 1.0 - self.p.esi_direct_contract_discount } else { 1.0 };
         let stop_loss = self.p.esi_stop_loss_load * recovered;
         PlanRate { product: prod.id, per_life: own * pbm * direct + stop_loss + tpa, stop_loss }
     }
@@ -426,6 +424,73 @@ impl Coverage {
         self.products.iter().filter(|p| matches!(p.owner, Owner::SelfFunded) && p.active).map(|p| p.id).take(4).collect()
     }
 
+    /// Compare the cost of buying group coverage with retaining the claims on a
+    /// comparable benefit. Returns the actual menu and its quoted annual cost per life.
+    pub(crate) fn preferred_group(&self, ctx: &Ctx, ents: &Enterprises, rec: &EmployerRec, take: f64)
+        -> Option<(Funding, SmallVec<[ProductId; 4]>, f64)> {
+        let insured = self.pick_carrier(ctx, ents, rec);
+        let insured_offer = insured.map(|(carrier, pid)| {
+            let funding = Funding::FullyInsured { carrier };
+            let price = self.workforce_quote(&self.products[pid.idx()], rec, &funding).per_life;
+            (funding, self.carrier_menu(carrier, rec.region), price)
+        });
+        let workers = f64::from(rec.e.workforce.headcount);
+        if workers < self.p.esi_selffund_min_headcount {
+            return insured_offer;
+        }
+        let menu = self.self_funded_products();
+        let reference = insured.map(|(_, pid)| &self.products[pid.idx()]);
+        let funded_plan = menu.iter().map(|id| &self.products[id.idx()]).min_by(|a, b| {
+            let gap = |p: &Product| reference.map_or(0.0, |r| (p.av - r.av).abs());
+            gap(a).total_cmp(&gap(b))
+        });
+        let Some(plan) = funded_plan else { return insured_offer };
+        let administrator = insured.map(|(id, _)| id);
+        let stop_loss = self.reinsurers.iter().copied().find(|id| ents.get(*id).is_active());
+        let funded = Funding::SelfFunded { tpa: administrator, pbm: administrator, stop_loss, attachment_point: rec.attachment };
+        let price = self.workforce_quote(plan, rec, &funded).per_life;
+        // Margin, administration, stop-loss and the chosen PBM already enter the two
+        // prices. Leave only the state's nonprice regulatory advantage in the decision.
+        let regulatory_share = if self.pol.employer.erisa_preemption {
+            (self.p.esi_selffund_saving - self.p.rating_target_margin).max(0.0)
+        } else { 0.0 };
+        let lives = (workers * take).max(1.0);
+        let mean = self.p.cost_mean_annual_dollars * f64::from(rec.e.workforce.mean_risk_score).max(0.1)
+            * plan.util_mult * plan.price_mult * self.price_level * self.region_factor(rec.region);
+        let attach = stop_loss.map_or(f64::INFINITY, |_| rec.attachment.dollars());
+        let sd = self.grid.retained_sd(mean, self.p.cost_sigma_lognormal, &plan.terms, attach) * rec.retained_cost_factor;
+        let risk = self.p.esi_selffund_risk_cost * sd / lives.sqrt();
+        let bias = if rec.e.funding.is_self_funded() { self.p.esi_status_quo_bias * 0.2 } else { 0.0 };
+        let taste = (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), ctx.year().0, salt::DECIDE_EMPLOYER + 2) - 0.5)
+            * self.p.esi_decision_scale * 0.2;
+        let mut best_cost = price + risk - (bias + taste) / take;
+        let mut best = (funded, menu.clone(), price);
+        if let (Some(offer), Some(reference)) = (insured_offer, reference) {
+            let comparable = offer.2 * plan.av / reference.av.max(0.01) * (1.0 + regulatory_share);
+            if comparable <= best_cost {
+                best_cost = comparable;
+                best = offer;
+            }
+        }
+        // A broker alone cannot supply discounted care. Renew an existing direct
+        // agreement only while it still has contracted providers in business.
+        if workers >= self.p.esi_direct_contract_min_headcount && rec.e.broker.is_some()
+            && let Funding::DirectContract { providers } = &rec.e.funding {
+            let providers: Vec<_> = providers.iter().copied()
+                .filter(|id| ents.items.get(id.idx()).is_some_and(|p| p.is_active())).collect();
+            if !providers.is_empty() {
+                let direct = Funding::DirectContract { providers };
+                let direct_rate = self.workforce_quote(plan, rec, &direct).per_life;
+                let direct_risk = self.grid.retained_sd(mean, self.p.cost_sigma_lognormal, &plan.terms, f64::INFINITY)
+                    * rec.retained_cost_factor * self.p.esi_selffund_risk_cost / lives.sqrt();
+                if direct_rate + direct_risk < best_cost {
+                    return Some((direct, menu, direct_rate));
+                }
+            }
+        }
+        Some(best)
+    }
+
     /// Rule-based annual decision of one employer (offer, funding, menu, contribution, eligibility, waiting period).
     fn decide_employer(&mut self, ctx: &mut Ctx, people: &People, ents: &Enterprises, k: usize) {
         let now = ctx.month;
@@ -440,25 +505,15 @@ impl Coverage {
         let nf = n as f64;
         let wage = (rec.e.workforce.median_wage.dollars()).max(1.0);
         let mtr = 0.25;
-        // Cost of insurance per covered life at the best carrier. With no carrier selling group coverage in the region a
-        // large employer can still self-fund (ERISA plans need no insurer; administrators and stop-loss are separate
-        // businesses); anyone else is left without an offer until a carrier returns.
-        let (carrier, per_life) = match self.pick_carrier(ctx, ents, &rec) {
-            Some((c, pid)) => (Some(c), self.workforce_quote(&self.products[pid.idx()], &rec, &Funding::FullyInsured { carrier: c }).per_life),
-            None => match self.self_funded_products().first() {
-                Some(first) if nf >= self.p.esi_selffund_min_headcount => {
-                    let funding = Funding::SelfFunded { tpa: None, pbm: None, stop_loss: self.reinsurers.first().copied(), attachment_point: rec.attachment };
-                    (None, self.workforce_quote(&self.products[first.idx()], &rec, &funding).per_life)
-                }
-                _ => {
-                    self.employers[k].e.funding = Funding::None;
-                    self.employers[k].e.plan_menu.clear();
-                    return;
-                }
-            },
-        };
         let share = rec.e.contribution.single_share as f64;
         let take = 0.78 * (1.0 - 0.25 * (1.0 - share).max(0.0));
+        let Some((mut funding, mut menu, per_life)) = self.preferred_group(ctx, ents, &rec, take) else {
+            let r = &mut self.employers[k];
+            r.e.funding = Funding::None;
+            r.e.plan_menu.clear();
+            r.offered_last = false;
+            return;
+        };
         let excl = if self.pol.tax.employer_exclusion { 1.0 / (1.0 - mtr) } else { 1.0 };
         let worker_value = self.p.esi_insurance_value_multiple * per_life * take * excl;
         let outlay = per_life * take * share;
@@ -480,7 +535,6 @@ impl Coverage {
         let admin_fixed = self.p.esi_admin_fixed * self.cpi_level / nf;
         let net_cost = (cost_emp - offset + admin_fixed) * (0.5 + objectives.cost_weight as f64);
         let benefit = payroll_tax + soft + mandate;
-        let enrolled = nf * take;
         let taste = (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), 0, salt::EMPLOYER_TASTE) - 0.5) * 2.0 * self.p.esi_decision_scale;
         let bias = if rec.offered_last { self.p.esi_status_quo_bias } else { -self.p.esi_status_quo_bias };
         // What the cost-benefit terms leave out (owners' own coverage, brokers, custom), per size band, set so the
@@ -493,55 +547,16 @@ impl Coverage {
         };
         let gain = benefit - net_cost + taste + bias + constant;
         let draw = u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER);
-        let _ = enrolled;
-        let mut offer = draw < logistic(gain / self.p.esi_decision_scale);
-        let mut funding;
-        let mut menu: SmallVec<[ProductId; 4]> = carrier.map(|c| self.carrier_menu(c, rec.region)).unwrap_or_default();
-        funding = carrier.map_or(Funding::None, |carrier| Funding::FullyInsured { carrier });
-        // Funding choice.
-        if offer && nf >= self.p.esi_selffund_min_headcount && !self.self_funded_products().is_empty() {
-            let fi_total = per_life * take * nf;
-            let mean = self.p.cost_mean_annual_dollars * rec.e.workforce.mean_risk_score.max(0.2) as f64 * self.price_level;
-            let sd = nf.sqrt() * mean * 1.2;
-            let erisa = if self.pol.employer.erisa_preemption { 1.0 } else { 0.5 };
-            // Self-funding saves the insurer's margin, taxes and mandates and its whole administrative load (which the
-            // employer replaces with the administrator's fee, charged below).
-            let insurer_admin = match rec.e.size_band {
-                SizeBand::Micro | SizeBand::Small => self.p.rating_admin_ratio_small_group,
-                SizeBand::Mid => 0.5 * (self.p.rating_admin_ratio_small_group + self.p.rating_admin_ratio_large_group),
-                SizeBand::Large | SizeBand::Jumbo => self.p.rating_admin_ratio_large_group,
-            };
-            let retained_adjustment = (rec.retained_cost_factor - 1.0) * rec.retained_base_per_life * self.trend * take * nf;
-            let saving = fi_total * (self.p.esi_selffund_saving * erisa + insurer_admin) + fi_total * self.p.esi_pbm_saving * 0.5;
-            let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * nf * take;
-            let risk = self.p.esi_selffund_risk_cost * sd * (self.p.esi_stop_loss_load / 1.25);
-            let bias_sf = if matches!(rec.e.funding, Funding::SelfFunded { .. }) { self.p.esi_status_quo_bias * nf * 0.2 } else { 0.0 };
-            let taste_sf = (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER + 2) - 0.5) * self.p.esi_decision_scale * nf * 0.2;
-            if carrier.is_none() || saving - retained_adjustment - tpa - risk + bias_sf + taste_sf > 0.0 {
-                let attach = rec.attachment;
-                let sl = self.reinsurers.first().copied();
-                let tpa_e = carrier.filter(|c| self.bearers.contains_key(c));
-                funding = Funding::SelfFunded { tpa: tpa_e, pbm: tpa_e, stop_loss: sl, attachment_point: attach };
-                menu = self.self_funded_products();
-            } else if nf >= self.p.esi_direct_contract_min_headcount && rec.e.broker.is_some() {
-                funding = Funding::DirectContract { providers: Vec::new() };
-                menu = self.self_funded_products();
-            }
-        }
+        let offer = draw < logistic(gain / self.p.esi_decision_scale) || (mandate > 0.0 && draw < 0.5);
         // ICHRA for small employers when individual coverage is cheaper than the group price.
         if offer && self.pol.employer.ichra_allowed && nf < self.p.rating_large_group_headcount {
             let bench = self.benchmark.get(rec.region).copied().unwrap_or(0.0);
             let allowance = bench * self.p.esi_ichra_allowance_share;
-            let group = per_life * (1.0 + 0.0);
             let ichra_cost = allowance * (1.0 + self.p.esi_ichra_admin_load);
-            if bench > 0.0 && ichra_cost < group * share * 0.8 - self.p.esi_status_quo_bias / 10.0 {
+            if bench > 0.0 && ichra_cost < per_life * share * 0.8 - self.p.esi_status_quo_bias / 10.0 {
                 funding = Funding::Ichra { allowance: money(allowance) };
                 menu.clear();
             }
-        }
-        // Mandate: large employers that would face the penalty keep offering.
-        if !offer && mandate > 0.0 && self.pol.employer.mandate.is_some() && draw < 0.5 {
-            offer = true;
         }
         let plans = self.plans_for(&menu, true);
         let r = &mut self.employers[k];
@@ -771,7 +786,7 @@ impl Coverage {
         let mut quotes = Vec::new();
         for p in menu.iter() {
             let prod = &self.products[p.idx()];
-            let per = prod.manual * rec.risk_factor * self.region_factor(rec.region);
+            let per = self.workforce_quote(prod, &rec, &Funding::FullyInsured { carrier }).per_life;
             quotes.push(BenefitQuote {
                 source: carrier,
                 funding: Funding::FullyInsured { carrier },

@@ -109,6 +109,21 @@ impl SpendGrid {
         }
     }
 
+    /// Standard deviation of claims retained on a life after plan cost sharing and stop-loss.
+    pub fn retained_sd(&self, mean: f64, sigma: f64, terms: &Terms, attach: f64) -> f64 {
+        let mut values = Vec::with_capacity(self.z.len());
+        self.spends(mean, sigma, &mut values);
+        let n = values.len() as f64;
+        let mut first = 0.0;
+        let mut second = 0.0;
+        for spend in values {
+            let retained = (spend - terms.member_pays(spend)).min(attach);
+            first += retained;
+            second += retained * retained;
+        }
+        (second / n - (first / n).powi(2)).max(0.0).sqrt()
+    }
+
     /// Exposure of a person with mean spending `mean` (already including any utilization multiplier) to `terms`,
     /// with household losses capped at `cap` dollars (use `f64::INFINITY` for no cap).
     pub fn exposure(&self, mean: f64, sigma: f64, terms: &Terms, cap: f64, scratch: &mut Vec<f64>) -> Exposure {
@@ -189,6 +204,11 @@ mod tests {
         assert!(recovered > 0.0);
         assert_eq!(recovered, lognormal_excess(9_000.0, 1.6, 105_000.0));
         assert!(recovered < Terms::FULL.excess_plan_paid(9_000.0, 1.6, 100_000.0));
+        let grid = SpendGrid::new(32);
+        let retained = |a| grid.retained_sd(9_000.0, 1.6, &terms, a);
+        assert_eq!(retained(0.0), 0.0);
+        assert!(retained(5_000.0) < retained(25_000.0));
+        assert!(retained(25_000.0) < retained(f64::INFINITY));
     }
 
     fn cs(d: i64, c: f32, o: i64) -> CostSharing {

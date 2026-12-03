@@ -391,8 +391,6 @@ pub struct EmployerRec {
     pub funded_member_months: u64,
     /// Adjustment to the prospective retained claims component from the last plan year.
     pub retained_cost_factor: f64,
-    /// Prior claims allowance per member-year at the unadjusted rate, for the funding decision.
-    pub retained_base_per_life: f64,
     /// Enrolled workers now.
     pub enrolled: u32,
     /// Total benefit cost per enrollee last year (dollars), for pass-through.
@@ -418,11 +416,6 @@ impl EmployerRec {
     /// Small simulated groups borrow more of the model's expected cost.
     pub(crate) fn close_claims(&mut self, full_member_years: f64, max_rate_change: f64) {
         let exposure = self.funded_member_months as f64 / 12.0;
-        self.retained_base_per_life = if exposure > 0.0 {
-            self.retained_budget_ytd.dollars() / (exposure * self.retained_cost_factor)
-        } else {
-            0.0
-        };
         self.retained_cost_factor = if exposure > 0.0 && self.retained_budget_ytd > Money::ZERO {
             let credibility = (exposure / full_member_years.max(1.0)).sqrt().min(1.0);
             let indicated = self.retained_cost_factor * self.claims_ytd.dollars() / self.retained_budget_ytd.dollars();

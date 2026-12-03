@@ -2201,14 +2201,12 @@ fn funded_quotes_respond_to_retained_claims_and_sampled_exposure() {
         r.retained_budget_ytd = money(6_000.0 * years as f64);
         r.claims_ytd = r.retained_budget_ytd.mul_f64(ratio);
         r.close_claims(1_000.0, 0.25);
-        assert!((r.retained_base_per_life - 6_000.0).abs() < 0.01);
         assert!((w.cov.group_premium(plan, &r, &rating) - base) * direction > 0.0);
         assert!(if years == 1 { r.retained_cost_factor < 1.04 } else {
             ((r.retained_cost_factor - 1.0) * direction - 0.25).abs() < 1e-10
         });
         r.close_claims(1_000.0, 0.25);
         assert_eq!(r.retained_cost_factor, 1.0);
-        assert_eq!(r.retained_base_per_life, 0.0);
     }
 }
 
@@ -2237,6 +2235,23 @@ fn workforce_quotes_use_sampled_ages_once_and_agree_before_and_after_menu_pricin
     assert!(quote(insured, &older) > quote(insured, rec));
     older.e.workforce.mean_risk_score *= 1.3;
     assert!(quote(funded, &older) > quote(funded, rec));
+}
+
+#[test]
+fn employer_funding_responds_to_the_quoted_alternatives() {
+    use hs_core::employer::Funding;
+    let mut w = employer_world(0, 0, 0, 1, 7);
+    let rec = w.cov.employers[0].clone();
+    for plan in w.cov.products.iter_mut().filter(|p| matches!(p.owner, crate::product::Owner::Bearer(_)) && p.segment == Segment::Group) {
+        plan.manual = 50_000.0;
+    }
+    let choose = |w: &World| w.cov.preferred_group(&w.ctx, &w.ents, &rec, 0.75).unwrap();
+    w.cov.p.esi_tpa_fee_pmpm = 0.0;
+    let (funding, menu, cost) = choose(&w);
+    assert!(funding.is_self_funded());
+    assert!(menu.iter().any(|id| (w.cov.workforce_quote(&w.cov.products[id.idx()], &rec, &funding).per_life - cost).abs() < 1e-8));
+    w.cov.p.esi_tpa_fee_pmpm = 100_000.0;
+    assert!(matches!(choose(&w).0, Funding::FullyInsured { .. }));
 }
 
 #[test]
