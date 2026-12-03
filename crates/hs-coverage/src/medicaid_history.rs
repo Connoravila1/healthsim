@@ -20,6 +20,7 @@ struct State {
     postal: &'static str,
     cumulative: u32,
     expansion: Option<i32>,
+    first_procedural_month: i32,
     limits: Vec<(i32, Limits)>,
 }
 
@@ -36,9 +37,13 @@ fn states() -> &'static [State] {
         let mut states: Vec<_> = include_str!("../../../data/states/population_2010.csv").lines().skip(1).map(|line| {
             let (postal, pop) = line.split_once(',').unwrap();
             cumulative += pop.parse::<u32>().unwrap();
-            State { postal, cumulative, expansion: None, limits: vec![] }
+            State { postal, cumulative, expansion: None, first_procedural_month: 0, limits: vec![] }
         }).collect();
         let ids: BTreeMap<_, _> = states.iter().enumerate().map(|(i, s)| (s.postal, i)).collect();
+        for row in include_str!("../../../data/states/unwinding_2023.csv").lines().skip(1) {
+            let (postal, month) = row.split_once(',').unwrap();
+            states[ids[postal]].first_procedural_month = 2023 * 12 + month.parse::<i32>().unwrap() - 1;
+        }
         let mut events = vec![Vec::new(); states.len()];
         // Only the first four columns are codes, dates or numbers. The trailing
         // free-text source notes can contain quoted commas.
@@ -133,6 +138,13 @@ impl History {
             limits.childless = prior.childless;
         }
         (limits, expanded && !self.without_expansion)
+    }
+
+    /// The February 2023 state plans delayed paperwork-based closures beyond the
+    /// federal floor. Other eligibility determinations could take effect in April.
+    pub fn procedural_delay(self, h: HouseholdId, start: Month) -> u32 {
+        if self.month(start) != 2023 * 12 + 3 { return 0; }
+        (self.state(h).first_procedural_month - (2023 * 12 + 3)) as u32
     }
 
     pub fn count(self, now: Month) -> usize {

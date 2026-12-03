@@ -431,13 +431,15 @@ impl Coverage {
                 && u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw() as u64, 0, salt::MEDICAID_CHURN + 1) < self.p.medicaid_child_continuous_share;
             // Stagger reviews of the cohort enrolled at the end of the mandate over twelve
             // months. Later applicants qualify through the ordinary entry rules below.
+            let eligible_now = self.medicaid_eligible(people, person, now);
             let waiting_for_review = self.medicaid_unwind_start.is_some_and(|start| {
-                if now >= start + 12 { return false; }
+                let delay = if eligible_now { self.history.map_or(0, |h| h.procedural_delay(people.household[i], start)) } else { 0 };
+                if now >= start + delay + 12 { return false; }
                 let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw(), start.0, salt::MEDICAID_CHURN + 2)) as u32;
-                now < start + offset && people.coverage[i].iter().any(|h| h.product == mdp && h.start < start && h.paid_through >= now)
+                now < start + delay + offset && people.coverage[i].iter().any(|h| h.product == mdp && h.start < start && h.paid_through >= now)
             });
             if self.pol.benefits.medicaid_continuous_enrollment || waiting_for_review || continuous
-                || self.medicaid_eligible(people, person, now) && !procedural {
+                || eligible_now && !procedural {
                 self.grant(people, person, mdp, HolderRole::Primary, now, next);
                 covered = true;
             } else {

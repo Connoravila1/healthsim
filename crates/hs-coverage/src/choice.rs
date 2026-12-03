@@ -855,8 +855,11 @@ impl Coverage {
         }
         let max_comm = opts.iter().map(|o| o.commission).fold(0.0, f64::max).max(1e-9);
         let switch = self.p.choice_switch_cost * (0.5 + people.inertia[ti] as f64);
-        let gumbel = |salt_k: u32| {
-            let u = u01(&ctx.seeds, StreamKind::Decision, key, period, salt_k).clamp(1e-9, 1.0 - 1e-9);
+        // Tastes are traits of the person, drawn once and kept: a fresh draw every year made people at the margin
+        // flip in and out of coverage at random (one in eight employer-covered people uninsured a year later), so
+        // churn, not prices and rules, set the uninsured rate. A taste for a plan is keyed by the product.
+        let gumbel = |salt_k: u32, item: u64| {
+            let u = u01(&ctx.seeds, StreamKind::Decision, key ^ (item << 32), 0, salt_k).clamp(1e-9, 1.0 - 1e-9);
             -(-u.ln()).ln()
         };
         let value = |k: usize, o: &Opt| {
@@ -876,7 +879,7 @@ impl Coverage {
         let mut log_sum = f64::NEG_INFINITY;
         for (k, o) in opts.iter().enumerate().filter(|(_, o)| o.product.is_some()) {
             let v = value(k, o);
-            let u = v + inner * gumbel(salt::CHOICE_NOISE + 16 * (k as u32 + 1));
+            let u = v + inner * gumbel(salt::CHOICE_TASTE_PLAN, o.product.map_or(0, |p| p.0 as u64 + 1));
             if u > best_u {
                 best_u = u;
                 best = Some(k);
@@ -888,8 +891,8 @@ impl Coverage {
         match (best, none) {
             (Some(b), Some(n)) => {
                 let iv = inner * log_sum;
-                let covered = iv + noise_scale * gumbel(salt::CHOICE_NOISE + 1);
-                let without = value(n, &opts[n]) + noise_scale * gumbel(salt::CHOICE_NOISE + 2);
+                let covered = iv + noise_scale * gumbel(salt::CHOICE_TASTE_COVERED, 0);
+                let without = value(n, &opts[n]) + noise_scale * gumbel(salt::CHOICE_TASTE_WITHOUT, 0);
                 if covered >= without { b } else { n }
             }
             (Some(b), None) => b,

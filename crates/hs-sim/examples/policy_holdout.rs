@@ -53,6 +53,22 @@ fn apply_path(sc: &mut Scenario, path: &str) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+// Census ACS Subject Definitions, Appendix A, 1982 base thresholds.
+// The survey adjustment is the mean CPI-U for the preceding twelve months.
+fn poverty_base(size: usize, children: usize, head_age: u32) -> f64 {
+    let row: &[u32] = match (size, head_age >= 65) {
+        (1, false) => &[5019], (1, true) => &[4626],
+        (2, false) => &[6460, 6649], (2, true) => &[5831, 6624],
+        (3, _) => &[7546, 7765, 7772], (4, _) => &[9950, 10113, 9783, 9817],
+        (5, _) => &[11999, 12174, 11801, 11512, 11336],
+        (6, _) => &[13801, 13856, 13570, 13297, 12890, 12649],
+        (7, _) => &[15880, 15979, 15637, 15399, 14955, 14437, 13869],
+        (8, _) => &[17760, 17917, 17595, 17312, 16911, 16402, 15872, 15738],
+        _ => &[21364, 21468, 21182, 20943, 20549, 20008, 19518, 19397, 18649],
+    };
+    f64::from(row[children.min(row.len()-1)])
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let [scenario, state, path, seed, people] = args.as_slice() else {
@@ -69,6 +85,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     let params = load_params(default_params_dir())?;
     let mut world = World::new(&sc, &params, seed, &SimOptions::default())?;
     let mut output = io::BufWriter::new(io::stdout().lock());
+    let mut inflation = std::collections::BTreeMap::new();
+    for row in include_str!("../../../data/population/acs_poverty_factors.csv").lines().skip(1) {
+        let mut fields = row.split(',');
+        let year: i32 = fields.next().unwrap().parse()?;
+        let factors: Vec<f64> = fields.map(str::parse).collect::<Result<_, _>>()?;
+        inflation.insert(year, factors);
+    }
     // ACS income is the previous twelve months of each current family member's
     // income. Keep individual histories so marriage and separation move income
     // with the person. Use current income only for unobserved pre-start months.
@@ -93,17 +116,17 @@ fn main() -> Result<(), Box<dyn Error>> {
                 income_history.push([dollars; 12]);
                 income_sum.push(12.0 * dollars);
             }
-            let slot = &mut income_history[i][now.month_of_year() as usize];
-            income_sum[i] += dollars - *slot;
-            *slot = dollars;
         }
+        let factor = inflation.get(&row.year).ok_or("missing survey poverty factor")?[now.month_of_year() as usize];
         for id in pop.alive_ids() {
             let age = pop.age_years(id, now);
             if !(19..=64).contains(&age) { continue; }
             let h = pop.household[id.idx()];
             let size = pop.living_members(h).count();
             let last_year = pop.living_members(h).map(|id| income_sum[id.idx()] / 12.0).sum::<f64>();
-            let ratio = last_year.max(0.0) / world.market.coverage.fpl(size);
+            let children = pop.living_members(h).filter(|&m| pop.age_years(m, now) < 18).count();
+            let head_age = pop.age_years(pop.household_head(h), now);
+            let ratio = last_year.max(0.0) / (poverty_base(size, children, head_age) * factor).round();
             let pov = (100.0 * ratio).round() as u32;
             let cell = match (pov, age) {
                 (0..=137, _) => &mut row.low,
@@ -117,6 +140,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             cell.uninsured += u64::from(!insured);
             cell.direct += u64::from(direct);
             cell.medicaid += u64::from(medicaid);
+        }
+        for (i, income) in pop.income.iter().enumerate() {
+            let slot = &mut income_history[i][now.month_of_year() as usize];
+            income_sum[i] += income.dollars() - *slot;
+            *slot = income.dollars();
         }
         serde_json::to_writer(&mut output, &row)?;
         writeln!(output)?;
