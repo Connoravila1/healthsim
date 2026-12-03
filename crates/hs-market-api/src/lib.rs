@@ -399,7 +399,7 @@ pub trait CoverageMarket: CoverageView {
     fn begin_month(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises);
     /// How a person could pay right now.
     fn payer_context(&self, ctx: &Ctx, people: &People, person: PersonId) -> PayerContext;
-    /// Adjudicate a booked episode.
+    /// Adjudicate the service on the booked offer under the plan, retaining the clinical indication from the need.
     fn adjudicate(&mut self, ctx: &mut Ctx, people: &People, ents: &Enterprises, need: &CareNeed, offer: &CareOffer, booking: &Booking) -> Adjudication;
     /// Collect the patient share from the household (savings, credit,
     /// charity, crowdfunding, default, bankruptcy).

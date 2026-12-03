@@ -377,7 +377,7 @@ impl World {
             let professional = &w.health.params().professional;
             let mut ancillary = Vec::new();
             let mut results = w.market.resolve_observing_deliveries(&mut w.ctx, &mut w.people, &needs, |need, service| {
-                if let Some(work) = professional.companion(need, service) {
+                if let Some(work) = professional.companion_for_delivery(need, service) {
                     ancillary.push(work);
                 }
             });

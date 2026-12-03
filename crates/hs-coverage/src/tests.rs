@@ -142,10 +142,10 @@ fn booking(billed: Money) -> Booking {
     Booking { delivered: true, wait_days: 0, delay_months: 0, quality: 0.8, billed, diverted_offer: None, production_cost: Money::ZERO, charity_discount: Money::ZERO, billed_to: PayerKey::Cash, provider_admin: Money::ZERO, refusal: None }
 }
 
-fn offer_for(key: PayerKey, price: Money) -> CareOffer {
+fn offer_for(service: ServiceLine, key: PayerKey, price: Money) -> CareOffer {
     CareOffer {
         provider: EnterpriseId(0),
-        service: ServiceLine::Imaging,
+        service,
         region: RegionId(0),
         prices: smallvec::smallvec![(key, price)],
         price_posted: true,
@@ -215,7 +215,7 @@ fn adjudication_math_with_accumulators() {
     let run = |w: &mut World, billed: i64, ep: u32| {
         let b = Money::from_whole_dollars(billed);
         let n = need(id, ServiceLine::Imaging, Urgency::Scheduled, ep);
-        w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(key, b), &booking(b))
+        w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(n.service, key, b), &booking(b))
     };
     // 1,000 stays inside the deductible.
     let a = run(&mut w, 1_000, 1);
@@ -250,6 +250,32 @@ fn adjudication_math_with_accumulators() {
 }
 
 #[test]
+fn substitution_uses_the_delivered_services_coverage_and_copay() {
+    let ps = params_with(&[("coverage.adj.prior_auth_prob", 0.0), ("coverage.adj.honest_denial_rate", 0.0)]);
+    let mut people = People::new();
+    let id = adult(&mut people, 40, 80_000, None, 1.0, 4, 50_000);
+    let mut w = world(individual_market_policy(RatingRule::ModifiedCommunity), ps, people, Enterprises::default(), 11);
+    let pid = w.cov.products.iter().find(|p| p.spec.name.ends_with("Gold") && p.segment == crate::product::Segment::Individual).unwrap().id;
+    let carrier = w.cov.products[pid.idx()].risk_bearer().unwrap();
+    w.ents.get_mut(carrier).conduct.honesty = 1.0;
+    w.people.coverage[id.idx()].clear();
+    w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, Month(0), Month(12));
+    let billed = money(200.0);
+    let copay = money(25.0);
+    let spec = &mut w.cov.products[pid.idx()].spec;
+    spec.cost_sharing.copay_primary = copay;
+    spec.scope.services = vec![ServiceLine::Telehealth];
+    let n = need(id, ServiceLine::SpecialistVisit, Urgency::Scheduled, 1);
+    let offer = offer_for(ServiceLine::Telehealth, PayerKey::Product(pid), billed);
+    let visit = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
+    assert_eq!((visit.patient_owes, visit.private_paid), (copay, billed - copay));
+
+    w.cov.products[pid.idx()].spec.scope.services = vec![ServiceLine::SpecialistVisit];
+    let uncovered = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
+    assert_eq!((uncovered.patient_owes, uncovered.private_paid), (billed, Money::ZERO));
+}
+
+#[test]
 fn adjudication_conserves_the_bill_across_payers() {
     let ps = params_with(&[]);
     let mut people = People::new();
@@ -266,8 +292,7 @@ fn adjudication_conserves_the_bill_across_payers() {
         let ctx_pay = w.cov.payer_context(&w.ctx, &w.people, id);
         let key = ctx_pay.coverage.first().map_or(PayerKey::Cash, |c| c.payer);
         let billed = Money::from_whole_dollars(200 + 137 * (ep as i64 % 90));
-        let mut offer = offer_for(key, billed.mul_f64(0.8));
-        offer.service = svc;
+        let offer = offer_for(svc, key, billed.mul_f64(0.8));
         let n = need(id, svc, urgency, ep as u32 + 1);
         let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
         let split = a.private_paid + a.public_paid + a.patient_owes + a.written_off;
@@ -295,7 +320,7 @@ fn surprise_billing_protection_limits_out_of_network_emergency_bills() {
         }
         w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, now, now + 12);
         let b = Money::from_whole_dollars(20_000);
-        let mut offer = offer_for(PayerKey::Product(pid), b);
+        let mut offer = offer_for(ServiceLine::Emergency, PayerKey::Product(pid), b);
         offer.in_network_for.clear();
         let n = need(id, ServiceLine::Emergency, Urgency::Emergent, 1);
         w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(b))
@@ -709,7 +734,7 @@ fn bearer_capital_balances_its_flows() {
             let key = w.cov.payer_context(&w.ctx, &w.people, *id).coverage.first().map_or(PayerKey::Cash, |c| c.payer);
             let billed = Money::from_whole_dollars(300 + 211 * (k as i64 % 40));
             let n = need(*id, ServiceLine::Imaging, Urgency::Scheduled, (m * 1000 + k) as u32 + 1);
-            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(key, billed), &booking(billed));
+            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(n.service, key, billed), &booking(billed));
             let _ = w.cov.collect_patient_share(&mut w.ctx, &mut w.people, &mut w.ents, *id, a.patient_owes);
         }
         w.cov.end_month(&mut w.ctx, &mut w.people, &mut w.ents);
@@ -778,7 +803,7 @@ fn dishonest_bearers_deny_valid_claims_and_enforcement_catches_them() {
         for ep in 0..60u32 {
             let b = Money::from_whole_dollars(3_000);
             let n = need(id, ServiceLine::Imaging, Urgency::Scheduled, ep + 1);
-            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Product(pid), b), &booking(b));
+            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(n.service, PayerKey::Product(pid), b), &booking(b));
             denied += a.denied as u32;
             assert_eq!(a.private_paid + a.public_paid + a.patient_owes + a.written_off, b);
         }
@@ -869,15 +894,15 @@ fn diagnosis_indemnity_pays_once_on_a_listed_condition() {
     let b = Money::from_whole_dollars(500);
     let paid = |w: &World| w.cov.ledger().member_cash;
     // A bill without the condition pays nothing.
-    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Cash, b), &booking(b));
+    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(n.service, PayerKey::Cash, b), &booking(b));
     assert_eq!(paid(&w), Money::ZERO);
     // First diagnosis of the listed condition pays the lump sum; the second does not.
     n.condition = ConditionCode(10);
     n.episode_id = EpisodeId::from_parts(id, 2);
-    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Cash, b), &booking(b));
+    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(n.service, PayerKey::Cash, b), &booking(b));
     assert_eq!(paid(&w), Money::from_whole_dollars(20_000));
     n.episode_id = EpisodeId::from_parts(id, 3);
-    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Cash, b), &booking(b));
+    w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(n.service, PayerKey::Cash, b), &booking(b));
     assert_eq!(paid(&w), Money::from_whole_dollars(20_000));
 }
 
@@ -1297,8 +1322,7 @@ fn advantage_claims_count_as_medicare_and_the_plan_is_paid_a_capitation() {
     let ctx_pay = w.cov.payer_context(&w.ctx, &w.people, ma_id);
     assert_eq!(ctx_pay.coverage.first().map(|c| c.payer), Some(PayerKey::Public(PublicProgram::Medicare)), "providers see Medicare");
     let billed = Money::from_whole_dollars(1_000);
-    let mut offer = offer_for(PayerKey::Public(PublicProgram::Medicare), billed);
-    offer.service = ServiceLine::SpecialistVisit;
+    let offer = offer_for(ServiceLine::SpecialistVisit, PayerKey::Public(PublicProgram::Medicare), billed);
     let n = need(ma_id, ServiceLine::SpecialistVisit, Urgency::Scheduled, 1);
     let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
     assert_eq!(a.private_paid, Money::ZERO, "an Advantage plan's payments are Medicare's: {a:?}");
@@ -1399,8 +1423,7 @@ fn a_nursing_home_resident_who_has_spent_down_gets_medicaid_with_a_patient_liabi
     w.cov.pc.ltc_last[id.idx()] = Some(w.ctx.month);
     w.cov.begin_month(&mut w.ctx, &mut w.people, &mut w.ents);
     let billed = Money::from_whole_dollars(8_000);
-    let mut offer = offer_for(PayerKey::Public(PublicProgram::Medicaid), billed);
-    offer.service = ServiceLine::LongTermCare;
+    let offer = offer_for(ServiceLine::LongTermCare, PayerKey::Public(PublicProgram::Medicaid), billed);
     let mut n = need(id, ServiceLine::LongTermCare, Urgency::Maintenance, 3);
     n.base_units = 30.0;
     let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
@@ -1498,8 +1521,7 @@ fn traditional_senior(w: &World) -> PersonId {
 }
 
 fn claim(w: &mut World, id: PersonId, svc: ServiceLine, cond: ConditionCode, units: f32, billed: Money) -> hs_market_api::Adjudication {
-    let mut offer = offer_for(PayerKey::Public(PublicProgram::Medicare), billed);
-    offer.service = svc;
+    let offer = offer_for(svc, PayerKey::Public(PublicProgram::Medicare), billed);
     let mut n = need(id, svc, Urgency::Scheduled, 7);
     n.condition = cond;
     n.base_units = units;
@@ -2092,7 +2114,7 @@ fn csr_reconciles_to_standard_claims_and_funding_changes_only_the_payer() {
         for (i, charge) in [350, 1_100, 4_300, 1_800, 5_700].into_iter().enumerate() {
             let n = need(id, ServiceLine::Imaging, Urgency::Scheduled, i as u32 + 1);
             let billed = Money::from_whole_dollars(charge);
-            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Product(pid), billed), &booking(billed));
+            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(n.service, PayerKey::Product(pid), billed), &booking(billed));
             assert!(!a.denied);
             patient += a.patient_owes;
         }
@@ -2138,7 +2160,7 @@ fn dependent_claims_hit_the_sponsoring_employer_and_its_actual_stop_loss_policy(
         let cash = w.cov.employers[employer.idx()].e.finances.cash;
         let reinsurer_cash = w.cov.pending_capital.get(&stop_loss).copied().unwrap_or(Money::ZERO);
         let n = need(dependent, ServiceLine::Imaging, Urgency::Scheduled, i as u32 + 1);
-        let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Product(pid), billed), &booking(billed));
+        let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(n.service, PayerKey::Product(pid), billed), &booking(billed));
         assert!(a.private_paid > attachment);
         let employer_paid = cash - w.cov.employers[employer.idx()].e.finances.cash;
         let reinsurer_paid = reinsurer_cash - w.cov.pending_capital.get(&stop_loss).copied().unwrap_or(Money::ZERO);

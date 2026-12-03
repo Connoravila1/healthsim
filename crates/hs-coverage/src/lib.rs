@@ -572,7 +572,10 @@ impl CoverageMarket for Coverage {
 
     fn adjudicate(&mut self, ctx: &mut Ctx, people: &People, ents: &Enterprises, need: &CareNeed, offer: &CareOffer, booking: &Booking) -> Adjudication {
         self.note_condition(need, ctx.month);
-        self.adjudicate_impl(ctx, people, ents, need, offer, booking)
+        // Patients can meet an office or urgent-care need with a different service.
+        // The contract prices and covers the service on the provider's claim.
+        let claim = CareNeed { service: offer.service, ..need.clone() };
+        self.adjudicate_impl(ctx, people, ents, &claim, offer, booking)
     }
 
     fn collect_patient_share(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, amount: Money) -> Collection {

@@ -47,8 +47,13 @@ impl ProfessionalFees {
         }
     }
 
+    /// Estimate professional work if this encounter is delivered as requested.
+    pub fn companion(&self, n: &CareNeed) -> Option<CareNeed> {
+        self.companion_for_delivery(n, n.service)
+    }
+
     /// Professional work associated with the service actually delivered to this patient.
-    pub fn companion(&self, n: &CareNeed, delivered: S) -> Option<CareNeed> {
+    pub fn companion_for_delivery(&self, n: &CareNeed, delivered: S) -> Option<CareNeed> {
         let units = self.units(delivered, n.base_units);
         if units <= 0.0 {
             return None;
@@ -95,15 +100,15 @@ mod tests {
         let hs = HealthSystem::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../params/health")).expect("builds");
         let pf = &hs.params().professional;
         let n = need(S::InpatientSurgical, 6.0);
-        let c = pf.companion(&n, n.service).expect("surgery carries professional fees");
+        let c = pf.companion(&n).expect("surgery carries professional fees");
         assert_eq!((c.person, c.episode_id, c.month), (n.person, n.episode_id, n.month));
         assert_eq!(c.service, S::SpecialistVisit);
         assert_eq!(c.consequence_if_forgone.added_mortality_hazard, 0.0);
         assert_eq!(c.base_units, pf.units(S::InpatientSurgical, n.base_units));
-        let office = pf.companion(&n, S::PrimaryCare).expect("substituted office service");
+        let office = pf.companion_for_delivery(&n, S::PrimaryCare).expect("substituted office service");
         assert_eq!(office.base_units, pf.units(S::PrimaryCare, n.base_units));
         // A longer stay carries at least as much physician time, and a pharmacy fill carries none.
         assert!(pf.units(S::InpatientMedical, 10.0) >= pf.units(S::InpatientMedical, 2.0));
-        assert!(pf.companion(&n, S::PharmacyBrand).is_none());
+        assert!(pf.companion_for_delivery(&n, S::PharmacyBrand).is_none());
     }
 }
