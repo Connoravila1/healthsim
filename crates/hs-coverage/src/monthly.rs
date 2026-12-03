@@ -30,6 +30,9 @@ impl Coverage {
             // A renewal rule changes incumbent Medicaid reviews. Its effective date
             // does not reopen employer and individual plans for the entire country.
             self.pol.benefits.medicaid_continuous_enrollment = continuous;
+            // Changing who funds CSR affects the issuer's books, not the member's
+            // current benefits or right to enroll outside open enrollment.
+            self.pol.benefits.reimburse_exchange_cost_sharing = ctx.policy().benefits.reimburse_exchange_cost_sharing;
             self.pol.insurance.marketplace_window.clone_from(&ctx.policy().insurance.marketplace_window);
             self.policy_dirty |= self.pol != *ctx.policy();
             self.pol = ctx.policy().clone();

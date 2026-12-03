@@ -66,6 +66,9 @@ pub struct Accum {
     pub ded: Money,
     /// Member out-of-pocket cost counted toward the maximum.
     pub oop: Money,
+    /// Parallel accumulators for the unreduced silver contract.
+    pub standard_ded: Money,
+    pub standard_oop: Money,
 }
 
 /// One column per person-level fact this crate keeps (indexed by `PersonId`).
@@ -172,13 +175,13 @@ impl PersonCols {
         let i = match pos {
             Some(i) => i,
             None => {
-                v.push(Accum { product, year, ded: Money::ZERO, oop: Money::ZERO });
+                v.push(Accum { product, year, ded: Money::ZERO, oop: Money::ZERO, standard_ded: Money::ZERO, standard_oop: Money::ZERO });
                 v.len() - 1
             }
         };
         let a = &mut v[i];
         if a.year != year {
-            *a = Accum { product, year, ded: Money::ZERO, oop: Money::ZERO };
+            *a = Accum { product, year, ded: Money::ZERO, oop: Money::ZERO, standard_ded: Money::ZERO, standard_oop: Money::ZERO };
         }
         a
     }
@@ -220,6 +223,8 @@ pub struct Bearer {
     pub premium_ytd: Money,
     /// Net risk adjustment received this year (signed cents).
     pub risk_transfer_ytd: Money,
+    /// Treasury payments for reduced member cost sharing.
+    pub csr_received_ytd: Money,
     /// Claims paid this year (cents).
     pub claims_ytd: Money,
     /// Administrative cost this year (cents).
@@ -258,6 +263,7 @@ impl Bearer {
             products: SmallVec::new(),
             premium_ytd: Money::ZERO,
             risk_transfer_ytd: Money::ZERO,
+            csr_received_ytd: Money::ZERO,
             claims_ytd: Money::ZERO,
             admin_ytd: Money::ZERO,
             invest_ytd: Money::ZERO,
@@ -405,6 +411,8 @@ pub struct Ledger {
     pub premiums_from_employers: Money,
     /// Of which paid by governments (subsidies).
     pub premiums_from_government: Money,
+    /// Treasury reimbursement of member cost-sharing reductions, separate from premiums.
+    pub csr_reimbursements: Money,
     /// Claims paid by private bearers and pools.
     pub private_claims: Money,
     /// Claims paid by public programs.

@@ -86,6 +86,10 @@ pub struct Experience {
     pub claims: f64,
     /// Net receipts from the insured risk pool, in dollars.
     pub risk_transfer: f64,
+    /// Extra issuer liability on accepted CSR claims, against the standard silver policy.
+    pub csr_cost: f64,
+    /// Amount actually reimbursed by the Treasury this plan year.
+    pub csr_received: f64,
     /// Administrative cost this year (dollars).
     pub admin: f64,
     /// Member-months this year.
@@ -105,12 +109,19 @@ pub struct Experience {
 }
 
 impl Experience {
+    /// Cost to fund the same observed book under the reimbursement rule in force for the filing.
+    pub fn indicated_claims(&self, reimbursed: bool) -> f64 {
+        if reimbursed { (self.claims - self.csr_cost).max(0.0) } else { self.claims }
+    }
+
     /// Close the year: ytd becomes last year.
     pub fn roll(&mut self) {
         // Risk transfers adjust the revenue available to cover this book's claims.
         self.last_premium = self.premium + self.risk_transfer;
         self.risk_transfer = 0.0;
-        self.last_claims = self.claims;
+        self.last_claims = (self.claims - self.csr_received).max(0.0);
+        self.csr_cost = 0.0;
+        self.csr_received = 0.0;
         self.last_admin = self.admin;
         self.last_member_months = self.member_months;
         self.premium = 0.0;

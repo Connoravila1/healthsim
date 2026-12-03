@@ -124,6 +124,8 @@ pub struct Policy {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct BenefitRules {
+    /// Treasury reimburses qualified health plans for required cost-sharing reductions.
+    pub reimburse_exchange_cost_sharing: bool,
     /// Medicare pays for dental care (traditional Medicare does not).
     pub medicare_dental: bool,
     /// Keep Medicaid beneficiaries enrolled between eligibility reviews during a retention mandate.
@@ -140,14 +142,14 @@ impl Default for BenefitRules {
     /// The US as it is: Medicare has no dental benefit, most state Medicaid programs cover some adult dental care,
     /// and the proposals for universal coverage are not in force.
     fn default() -> Self {
-        BenefitRules { medicaid_continuous_enrollment: false, medicare_dental: false, medicaid_adult_dental: true, universal_dental: false, universal_long_term_care: false }
+        BenefitRules { reimburse_exchange_cost_sharing: false, medicaid_continuous_enrollment: false, medicare_dental: false, medicaid_adult_dental: true, universal_dental: false, universal_long_term_care: false }
     }
 }
 
 impl BenefitRules {
     /// A universal plan that covers everything, including dental and long-term care (the usual single-payer proposal).
     pub fn comprehensive() -> BenefitRules {
-        BenefitRules { medicaid_continuous_enrollment: false, medicare_dental: true, medicaid_adult_dental: true, universal_dental: true, universal_long_term_care: true }
+        BenefitRules { reimburse_exchange_cost_sharing: false, medicaid_continuous_enrollment: false, medicare_dental: true, medicaid_adult_dental: true, universal_dental: true, universal_long_term_care: true }
     }
 }
 

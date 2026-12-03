@@ -717,7 +717,7 @@ fn bearer_capital_balances_its_flows() {
     }
     for (b, cap0) in before {
         let bear = &w.cov.bearers()[&b];
-        let expected = bear.premium_ytd + bear.risk_transfer_ytd + bear.invest_ytd + bear.reins_recovered_ytd - bear.claims_ytd - bear.admin_ytd - bear.reins_paid_ytd;
+        let expected = bear.premium_ytd + bear.risk_transfer_ytd + bear.csr_received_ytd + bear.invest_ytd + bear.reins_recovered_ytd - bear.claims_ytd - bear.admin_ytd - bear.reins_paid_ytd;
         let delta = w.ents.get(b).capital - cap0;
         let diff = (delta - expected).0.abs();
         // Capitation and risk transfers run through the same books; allow rounding of a cent per month per flow.
@@ -2044,4 +2044,50 @@ fn dated_individual_age_rating_uses_the_filed_state_and_year() {
         let ratio = w.cov.individual_age_factor(27, 3.0) / w.cov.individual_age_factor(14, 3.0);
         assert!((ratio - adult / child).abs() < 1e-8, "{state} {year}");
     }
+}
+
+#[test]
+fn csr_reconciles_to_standard_claims_and_funding_changes_only_the_payer() {
+    let claims = |csr, funded| {
+        let mut policy = Policy::current_us();
+        policy.benefits.reimburse_exchange_cost_sharing = funded;
+        let mut people = People::new();
+        let id = adult(&mut people, 40, 25_000, None, 1.0, 4, 2_000);
+        let params = params_with(&[("coverage.adj.prior_auth_prob", 0.0), ("coverage.adj.honest_denial_rate", 0.0)]);
+        let mut w = world(policy, params, people, Enterprises::default(), 11);
+        let product = w.cov.products.iter().find(|p| w.cov.is_exchange_silver(p) && p.kind == ProductKind::MajorMedical).unwrap();
+        let pid = product.id;
+        let bearer = product.risk_bearer().unwrap();
+        w.ents.get_mut(bearer).conduct.honesty = 1.0;
+        w.people.coverage[id.idx()].clear();
+        w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, Month(0), Month(12));
+        w.cov.pc.csr[id.idx()] = csr;
+        let start_capital = w.cov.pending_capital.get(&bearer).copied().unwrap_or(Money::ZERO);
+        let prior_subsidies = w.cov.gov.subsidy_month;
+        let mut patient = Money::ZERO;
+        for (i, charge) in [350, 1_100, 4_300, 1_800, 5_700].into_iter().enumerate() {
+            let n = need(id, ServiceLine::Imaging, Urgency::Scheduled, i as u32 + 1);
+            let billed = Money::from_whole_dollars(charge);
+            let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Product(pid), billed), &booking(billed));
+            assert!(!a.denied);
+            patient += a.patient_owes;
+        }
+        let paid = w.cov.ledger.csr_reimbursements;
+        assert_eq!(w.cov.bearers[&bearer].csr_received_ytd, paid);
+        assert_eq!(w.cov.gov.subsidy_month - prior_subsidies, paid);
+        let exp = &w.cov.products[pid.idx()].exp;
+        (patient, paid, money(exp.csr_cost), w.cov.pending_capital[&bearer] - start_capital,
+         exp.indicated_claims(funded), exp.claims)
+    };
+    let standard = claims(0, true);
+    let funded = claims(94, true);
+    let unfunded = claims(94, false);
+    assert!(funded.0 < standard.0);
+    assert_eq!(funded.1, standard.0 - funded.0);
+    assert_eq!(funded.1, funded.2);
+    assert_eq!(unfunded.1, Money::ZERO);
+    assert_eq!((unfunded.0, unfunded.2), (funded.0, funded.2));
+    assert_eq!(funded.3 - unfunded.3, funded.1);
+    assert!((funded.4 - standard.5).abs() < 0.01);
+    assert_eq!(unfunded.4, funded.5);
 }

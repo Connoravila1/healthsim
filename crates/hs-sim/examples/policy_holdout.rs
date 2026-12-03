@@ -25,6 +25,7 @@ struct Observation<'a> {
     hospital_cost: f64,
     admissions: u64,
     benchmark_premium_age_27: f64,
+    csr_reimbursed: f64,
     low: SurveyCell,
     middle: SurveyCell,
     older: SurveyCell,
@@ -34,6 +35,22 @@ struct Observation<'a> {
 }
 
 fn apply_path(sc: &mut Scenario, path: &str) -> Result<(), Box<dyn Error>> {
+    if matches!(path, "never-fund-csr" | "continue-csr") {
+        let mut initial = sc.policy.initial().clone();
+        let mut changes = sc.policy.changes().to_vec();
+        if path == "never-fund-csr" { initial.benefits.reimburse_exchange_cost_sharing = false; }
+        let mut found = false;
+        for change in &mut changes {
+            if let Some(benefits) = change.patch.0.get_mut("benefits").and_then(|v| v.as_table_mut())
+                && (path == "never-fund-csr" || benefits.get("reimburse_exchange_cost_sharing").and_then(|v| v.as_bool()) == Some(false))
+            {
+                found |= benefits.remove("reimburse_exchange_cost_sharing").is_some();
+            }
+        }
+        if !found { return Err(format!("no CSR funding event in {path}").into()); }
+        sc.policy = PolicyTimeline::new(initial, changes)?;
+        return Ok(());
+    }
     match path {
         "history" => return Ok(()),
         "without-expansion" => { sc.without_medicaid_expansion = true; return Ok(()); }
@@ -113,12 +130,14 @@ fn main() -> Result<(), Box<dyn Error>> {
         if baseline.is_some_and(|end| year > end) { break; }
         let prior_cost = world.market.hospital_uncompensated_cost;
         let prior_admissions = world.market.hospital_admissions;
+        let prior_csr = world.market.coverage.ledger().csr_reimbursements;
         world.step_month();
         let mut row = Observation {
             state, path, seed, initial_people: sc.population_size, year, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
             admissions: world.market.hospital_admissions - prior_admissions,
             benchmark_premium_age_27: world.market.coverage.benchmark_premium_monthly(27),
+            csr_reimbursed: (world.market.coverage.ledger().csr_reimbursements - prior_csr).dollars(),
             low: Default::default(), middle: Default::default(),
             older: Default::default(), younger: Default::default(),
             low_income_cells: if Some(year) == baseline { vec![[0; 7]; 36] } else { Vec::new() },

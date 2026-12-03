@@ -138,6 +138,8 @@ single_filing_threshold = 10150
 head_filing_threshold = 13050
 monthly_bronze_cap = 204
 affordability_share = 0.08
+[policy.changes.patch.benefits]
+reimburse_exchange_cost_sharing = true
 [policy.changes.patch.coverage]
 kind = "current_us"
 medicare = true
@@ -209,6 +211,12 @@ penalty_per_fte = 226000
 affordability_pct = 0.0969
 [policy.changes.param_overrides]
 "coverage.aca.short_term_months" = 3
+
+[[policy.changes]]
+month = 93
+label = "October 2017: federal payment of exchange cost-sharing reductions ends"
+[policy.changes.patch.benefits]
+reimburse_exchange_cost_sharing = false
 
 [[policy.changes]]
 month = 96
@@ -611,8 +619,8 @@ key = "coverage.aca.pct_orig_6"
 "2018" = 0.0956
 "2019" = 0.0986
 
-# Not encoded (no feature): reinsurance, risk corridors, risk adjustment and co-op failures (2014-2016); the end of CSR
-# payments in October 2017 and silver loading; navigator funding cut (2018 plan year, $62.5M to $10M); the shortened
+# Not encoded (no feature): reinsurance, risk corridors, risk adjustment and co-op failures (2014-2016); state-specific loading instructions;
+# navigator funding cut (2018 plan year, $62.5M to $10M); the shortened
 # open-enrollment period (2018 plan year onward); Medicaid work requirements (Arkansas, June 2018, vacated March 2019);
 # section 1332 reinsurance waivers (from 2017 plan year); association health plans (June 2018 rule, vacated March
 # 2019); the 2014-2015 transitional ("grandfathered by administrative action") plan policy; the percent-of-income mandate penalty. See calibration/aca/timeline.md.

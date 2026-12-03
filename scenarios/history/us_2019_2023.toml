@@ -49,6 +49,7 @@ emtala = true
 kind = "charity_only"
 
 [policy.initial.benefits]
+reimburse_exchange_cost_sharing = true
 medicare_dental = false
 medicaid_adult_dental = true
 universal_dental = false
@@ -103,6 +104,12 @@ ifr_by_age_ref = "health.pandemic.ifr"
 duration_months = 36
 elective_suspension_months = 2
 capacity_surge = 0.1
+
+[[policy.changes]]
+month = 9
+label = "October 2017: federal payment of exchange cost-sharing reductions ends"
+[policy.changes.patch.benefits]
+reimburse_exchange_cost_sharing = false
 
 [[policy.changes]]
 month = 12

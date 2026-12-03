@@ -163,7 +163,8 @@ impl Coverage {
         let y10 = ctx.macro_state().yield_10y;
         let n = self.products.len();
         // The industry's experience is the complement of an insurer's own: small books borrow it (credibility theory).
-        let (mp, mc) = self.products.iter().filter(|p| p.active && matches!(p.owner, Owner::Bearer(_)) && p.segment != Segment::Public && pays_bills(p.kind)).fold((0.0, 0.0), |a, p| (a.0 + p.exp.premium + p.exp.risk_transfer, a.1 + p.exp.claims));
+        let funded = self.pol.benefits.reimburse_exchange_cost_sharing;
+        let (mp, mc) = self.products.iter().filter(|p| p.active && matches!(p.owner, Owner::Bearer(_)) && p.segment != Segment::Public && pays_bills(p.kind)).fold((0.0, 0.0), |a, p| (a.0 + p.exp.premium + p.exp.risk_transfer, a.1 + p.exp.indicated_claims(funded)));
         let mut anchor: Vec<(usize, f64)> = Vec::new();
         let market_obs = if mp > 0.0 { mc / mp } else { f64::NAN };
         for i in 0..n {
@@ -176,7 +177,7 @@ impl Coverage {
             }
             let mm = self.products[i].exp.member_months;
             let target = self.target_loss_ratio(&self.products[i], seg == Segment::Group);
-            let (prem, claims) = (self.products[i].exp.premium + self.products[i].exp.risk_transfer, self.products[i].exp.claims);
+            let (prem, claims) = (self.products[i].exp.premium + self.products[i].exp.risk_transfer, self.products[i].exp.indicated_claims(funded));
             let years = mm / 12.0;
             let z = (years / self.p.rating_credibility_full_member_years).sqrt().clamp(0.0, 1.0);
             let invest = y10.max(0.0) * self.p.rating_float_months_claims / 12.0 * target;
@@ -198,7 +199,7 @@ impl Coverage {
             p.manual = experience_manual.max(0.0);
             anchor.push((i, experience_manual));
             // Rebate under the loss-ratio floor, as a discount on next year's premium.
-            let lr_adj = claims / prem.max(1.0);
+            let lr_adj = (p.exp.claims - p.exp.csr_received).max(0.0) / prem.max(1.0);
             p.rebate_rate = if prem > 0.0 && lr_adj < floor && mm >= 12.0 { ((floor - lr_adj) * 1.0).min(0.2) } else { 0.0 };
             if p.rebate_rate > 0.0 {
                 self.ledger.rebates += money(p.rebate_rate * prem);

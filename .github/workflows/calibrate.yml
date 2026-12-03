@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit, policy-baseline, policy-geography, policy-geography-schedule, policy-data-geography]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit, policy-baseline, policy-csr-dev, policy-geography, policy-geography-schedule, policy-data-geography]
         default: all
       people:
         description: People per run
@@ -205,7 +205,7 @@ jobs:
           path: market-premiums.csv
 
   policy-binary:
-    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-geography"]'), inputs.checks)
+    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-csr-dev","policy-geography"]'), inputs.checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -244,8 +244,36 @@ jobs:
           name: baseline-${{ matrix.state }}
           path: ${{ matrix.state }}.json
 
+  policy-csr-dev:
+    if: inputs.checks == 'policy-csr-dev'
+    needs: policy-binary
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        state: [IL, MO]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: policy-runner
+          path: bin
+      - env:
+          STATE: ${{ matrix.state }}
+          PEOPLE: ${{ inputs.people }}
+        run: |
+          chmod +x bin/policy_holdout
+          python3 data/macro/state_path.py data/macro/us_2017_2024.csv "$STATE" "$RUNNER_TEMP/macro.csv"
+          for policy in history never-fund-csr continue-csr; do
+            bin/policy_holdout scenarios/history/us_2019_2023.toml "$STATE" "$policy" 0 "$PEOPLE" "$RUNNER_TEMP/macro.csv" > "$STATE-$policy.jsonl"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csr-${{ matrix.state }}
+          path: '*.jsonl'
+
   policy-states:
-    if: inputs.checks != 'policy-baseline'
+    if: inputs.checks != 'policy-baseline' && inputs.checks != 'policy-csr-dev'
     needs: policy-binary
     runs-on: ubuntu-latest
     outputs:

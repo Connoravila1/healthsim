@@ -86,9 +86,10 @@ impl Coverage {
         let _ = (ctx, ents);
         for b in self.bearers.values_mut() {
             b.last_premium = b.premium_ytd;
-            b.last_profit = b.premium_ytd + b.risk_transfer_ytd + b.invest_ytd + b.reins_recovered_ytd - b.claims_ytd - b.admin_ytd - b.reins_paid_ytd;
+            b.last_profit = b.premium_ytd + b.risk_transfer_ytd + b.csr_received_ytd + b.invest_ytd + b.reins_recovered_ytd - b.claims_ytd - b.admin_ytd - b.reins_paid_ytd;
             b.premium_ytd = Money::ZERO;
             b.risk_transfer_ytd = Money::ZERO;
+            b.csr_received_ytd = Money::ZERO;
             b.claims_ytd = Money::ZERO;
             b.caught = 0;
             b.claims_n = 0;

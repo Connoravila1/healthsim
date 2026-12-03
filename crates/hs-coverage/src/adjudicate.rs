@@ -248,10 +248,9 @@ impl Coverage {
         a
     }
 
-    /// Cost sharing on `allowed` for a payer, updating plan-year accumulators. Returns `(member cost, part toward deductible)`.
-    #[allow(clippy::too_many_arguments)]
-    fn cost_share(&mut self, person: PersonId, prod_id: ProductId, terms: &Terms, copay: f64, allowed: Money, need: &CareNeed, oon: bool, year: u32, update: bool) -> Money {
-        let (ded_paid, oop_paid) = self.pc.accum_of(person, prod_id, year);
+    /// Member cost and deductible credit for one claim under a given schedule.
+    fn member_bill(&self, terms: &Terms, copay: f64, allowed: Money, need: &CareNeed, oon: bool, paid: (Money, Money)) -> (Money, Money) {
+        let (ded_paid, oop_paid) = paid;
         let ded_cap = money(terms.ded);
         let ded_rem = (ded_cap - ded_paid).non_negative();
         let preventive_free = self.pol.insurance.essential_benefits && need.urgency == Urgency::Preventive && self.p.adj_hdhp_preventive_free >= 0.5;
@@ -267,12 +266,55 @@ impl Coverage {
         };
         let room = if terms.oop_max.is_finite() { (money(terms.oop_max) - oop_paid).non_negative() } else { Money::MAX };
         let member = member.min(room).min(allowed);
-        if update {
-            let a = self.pc.accum_mut(person, prod_id, year);
-            a.ded += part_ded.min(member);
-            a.oop += member;
+        (member, part_ded.min(member))
+    }
+
+    /// The member faces the variant. The standard schedule has its own year-to-date
+    /// deductible and OOP maximum for reconciling the insurer's incremental liability.
+    #[allow(clippy::too_many_arguments)]
+    fn cost_share(&mut self, person: PersonId, product: ProductId, terms: &Terms, standard: Option<&Terms>,
+                  copay: f64, allowed: Money, need: &CareNeed, oon: bool, year: u32) -> (Money, Money) {
+        let paid = self.pc.accum_of(person, product, year);
+        let (member, ded) = self.member_bill(terms, copay, allowed, need, oon, paid);
+        let standard_bill = standard.map(|t| {
+            let prior = self.pc.accum_mut(person, product, year);
+            let paid = (prior.standard_ded, prior.standard_oop);
+            self.member_bill(t, copay, allowed, need, oon, paid)
+        });
+        let a = self.pc.accum_mut(person, product, year);
+        a.ded += ded;
+        a.oop += member;
+        if let Some((base_member, base_ded)) = standard_bill {
+            a.standard_ded += base_ded;
+            a.standard_oop += base_member;
+            (member, base_member)
+        } else {
+            (member, member)
         }
-        member
+    }
+
+    /// The claim settlement already includes the member benefit. Only its financing
+    /// changes here. A later claim can offset an earlier reduction as deductibles fill.
+    fn reconcile_csr(&mut self, plan: PInfo, difference: Money) {
+        if difference == Money::ZERO { return; }
+        let Some(b) = plan.bearer() else { return; };
+        // A capitated provider already receives the contracted PMPM for standard
+        // benefits. The issuer finances the additional member cost it waives.
+        if plan.kind == ProductKind::Capitated {
+            self.products[plan.id.idx()].exp.claims += difference.dollars();
+            self.bearers.get_mut(&b).expect("registered exchange issuer").claims_ytd += difference;
+            self.ledger.private_claims += difference;
+            self.credit_ent(b, -difference);
+        }
+        let exp = &mut self.products[plan.id.idx()].exp;
+        exp.csr_cost += difference.dollars();
+        if self.pol.benefits.reimburse_exchange_cost_sharing {
+            exp.csr_received += difference.dollars();
+            self.gov.subsidy_month += difference;
+            self.ledger.csr_reimbursements += difference;
+            self.bearers.get_mut(&b).expect("registered exchange issuer").csr_received_ytd += difference;
+            self.credit_ent(b, difference);
+        }
     }
 
     /// Denial machinery for a private bearer's claim. Returns `(denied, extra admin cost, consumer time)`.
@@ -465,6 +507,13 @@ impl Coverage {
                 None => PayerKey::Product(pi.id),
             };
             let (terms, copay) = self.plan_terms(people, person, &self.products[idx]);
+            let silver = self.is_exchange_silver(&self.products[idx]);
+            let csr = silver && self.pc.csr[person.idx()] > 0;
+            let standard = silver.then(|| {
+                if !csr { return terms; }
+                let income = people.household_income(people.household[person.idx()]).dollars().max(0.0);
+                Terms::from_spec(&self.products[idx].spec.cost_sharing, income / self.p.fin_median_income)
+            });
             // Sharing ministries pay a share of what is left after insurance, at their discretion.
             if pi.kind == ProductKind::Sharing {
                 if let Some(a0) = primary_allowed {
@@ -498,12 +547,12 @@ impl Coverage {
                         // Not covered here (outside an exclusive network); the next payer may still be primary.
                         continue;
                     }
-                    let mut member = if pi.program == Some(PublicProgram::Medicare) && is_post_acute_medicare(need.service) {
-                        self.medicare_post_acute_member(need, a.amount)
+                    let (mut member, standard_member) = if pi.program == Some(PublicProgram::Medicare) && is_post_acute_medicare(need.service) {
+                        (self.medicare_post_acute_member(need, a.amount), Money::ZERO)
                     } else if pi.program == Some(PublicProgram::Medicare) && is_medicare_part_a(need.service) {
-                        a.amount.min(money(self.p.medicare_part_a_deductible * self.cpi_level))
+                        (a.amount.min(money(self.p.medicare_part_a_deductible * self.cpi_level)), Money::ZERO)
                     } else {
-                        self.cost_share(person, pi.id, &terms, copay, a.amount, need, a.oon, year, true)
+                        self.cost_share(person, pi.id, &terms, standard.as_ref(), copay, a.amount, need, a.oon, year)
                     };
                     // Medicaid nursing-home care: the resident's income above the personal-needs allowance goes to the cost
                     // of care. Home and community care under a waiver carries no such liability.
@@ -535,6 +584,9 @@ impl Coverage {
                     out.allowed = a.amount;
                     out.product = Some(self.reported_product(&pi));
                     out.payer_admin += admin;
+                    if csr && plan_pay == a.amount - member {
+                        self.reconcile_csr(pi, standard_member - member);
+                    }
                     self.book_payment(ctx, pi, plan_pay, admin, person);
                     self.note_payment(&mut out, pi, plan_pay);
                     total_paid += plan_pay;
@@ -542,15 +594,15 @@ impl Coverage {
                 Some(a0) => {
                     if cs_resp <= Money::ZERO {
                         // Still advance accumulators as if primary so deductibles progress.
-                        let _ = self.cost_share(person, pi.id, &terms, copay, a0, need, false, year, true);
+                        let _ = self.cost_share(person, pi.id, &terms, standard.as_ref(), copay, a0, need, false, year);
                         continue;
                     }
                     let own = self.allowed_amount(&self.products[idx], key, need, offer, billed, region);
                     let a2 = a0.min(if own.amount.is_zero() { a0 } else { own.amount });
-                    let member2 = if pi.program == Some(PublicProgram::Medicare) && is_medicare_part_a(need.service) {
-                        a2.min(money(self.p.medicare_part_a_deductible * self.cpi_level))
+                    let (member2, standard_member) = if pi.program == Some(PublicProgram::Medicare) && is_medicare_part_a(need.service) {
+                        (a2.min(money(self.p.medicare_part_a_deductible * self.cpi_level)), Money::ZERO)
                     } else {
-                        self.cost_share(person, pi.id, &terms, copay, a2, need, false, year, true)
+                        self.cost_share(person, pi.id, &terms, standard.as_ref(), copay, a2, need, false, year)
                     };
                     let would_pay = a2 - member2;
                     let mut pay = cs_resp.min(would_pay);
@@ -573,6 +625,9 @@ impl Coverage {
                         out.payer_admin += admin;
                         self.book_payment(ctx, pi, pay, admin, person);
                         self.note_payment(&mut out, pi, pay);
+                    }
+                    if csr && pay == cs_resp.min(would_pay) {
+                        self.reconcile_csr(pi, pay - cs_resp.min(a2 - standard_member));
                     }
                     cs_resp -= pay;
                     total_paid += pay;
