@@ -17,6 +17,10 @@ on:
       survey_years:
         description: SIPP observation years as a JSON list
         default: "[2013,2014,2017,2018,2019,2021,2022,2023]"
+      survey_components:
+        description: Include coverage sources for diagnostics on open survey outcomes
+        type: boolean
+        default: false
       commit:
         description: Commit the reports to the branch
         type: boolean
@@ -312,7 +316,13 @@ jobs:
         run: |
           test -s calibration/policy_holdout/local/forecast.json
           test -s calibration/policy_holdout/local/coverage_forecast.json
-      - run: python3 calibration/policy_holdout/sipp_observations.py ${{ matrix.year }} --cache "$RUNNER_TEMP/sipp" > sipp-observed-${{ matrix.year }}.json
+      - env:
+          YEAR: ${{ matrix.year }}
+          COMPONENTS: ${{ inputs.survey_components }}
+        run: |
+          args=()
+          if [[ "$COMPONENTS" == true ]]; then args+=(--components); fi
+          python3 calibration/policy_holdout/sipp_observations.py "$YEAR" --cache "$RUNNER_TEMP/sipp" "${args[@]}" > "sipp-observed-$YEAR.json"
       - uses: actions/upload-artifact@v4
         with:
           name: sipp-observed-${{ matrix.year }}

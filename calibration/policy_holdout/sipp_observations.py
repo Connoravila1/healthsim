@@ -73,12 +73,15 @@ def person_key(row, cols, fields):
     return (ssuid, *(int(row[cols[c]].strip()) for c in fields))
 
 
-def observations(year, cache):
+def observations(year, cache, components=False):
     definitions = {r.reform + "_" + r.metric: r for r in ROWS if year in (r.before, r.after, r.preperiod)}
     needed = {}
     for r in definitions.values():
         for group in (r.exposed, r.comparison):
             needed.setdefault(group, set()).add(r.metric)
+    if components:
+        for metrics in needed.values():
+            metrics.update(("medicaid", "direct", "uninsured"))
     states = state_groups()
     core = fetch(BASE + PUBLIC[year], cache)
     # The 2019 release's replicate file identifies a December person by SSUID
@@ -147,7 +150,13 @@ def observations(year, cache):
         full, *rep = [a-b for a,b in zip(rates[r.exposed], rates[r.comparison], strict=True)]
         estimates[name] = {"differential": full, "se": math.sqrt(4*mean((x-full)**2 for x in rep)),
                            "rates": {g: v[0] for g,v in rates.items()}}
-    return {"year": year, "sample_counts": counts, "weighted_people": {g:t["people"][0] for g,t in totals.items()},
+    details = {}
+    if components:
+        details["sources_by_group"] = {
+            g: {metric: 100 * t[metric][0] / t["people"][0] for metric in sorted(needed[g])}
+            for g, t in totals.items()
+        }
+    return {**details, "year": year, "sample_counts": counts, "weighted_people": {g:t["people"][0] for g,t in totals.items()},
             "replicate_count": 240, "largest_weight0_difference": max_weight_difference,
             "core_sha256": source_digest(core), "weights_sha256": source_digest(weights), "estimates": estimates}
 
@@ -156,6 +165,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("year", type=int, choices=PUBLIC)
     parser.add_argument("--cache", required=True, type=Path)
+    parser.add_argument("--components", action="store_true", help="add source-specific rates for diagnostics on opened outcomes")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
-    print(json.dumps(observations(args.year, args.cache), sort_keys=True, allow_nan=False))
+    print(json.dumps(observations(args.year, args.cache, args.components), sort_keys=True, allow_nan=False))

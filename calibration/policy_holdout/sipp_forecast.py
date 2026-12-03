@@ -79,7 +79,10 @@ def freeze(directory, revision, run):
         pre = [] if row.preperiod is None else [change(seed, "history", row.preperiod, row.before) for seed in range(3)]
         predictions.append({**vars(row), "predicted": mean(values), "seeds": values,
                             "policy_off": mean(off), "off_seeds": off, "pretrend_seeds": pre})
-    return {"engine": "90f103626aa1b1900ada9fd3d6ee4bcbfd3ff8fc", "interview_revision": revision, "run": run,
+    # The original interview added only read-only measurements to the registered county engine.
+    engine = ("90f103626aa1b1900ada9fd3d6ee4bcbfd3ff8fc"
+              if revision == "80bbd0b4a845f52cfd7659a5379710850b62a8fe" else revision)
+    return {"engine": engine, "interview_revision": revision, "run": run,
             "histories_sha256": hashes, "december_counts": levels, "predictions": predictions}
 
 
