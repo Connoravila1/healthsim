@@ -2300,3 +2300,27 @@ fn group_renewal_uses_independent_comparable_medical_experience() {
     assert_eq!(rate(individual, 100_000.0, 50_000.0), rate(individual, 100_000.0, 100_000.0));
     assert_eq!(rate(peer, 75_000.0, 50_000.0), rate(peer, 75_000.0, 100_000.0));
 }
+
+#[test]
+fn full_credibility_removes_the_manual_prior_and_new_filings_obey_the_rate_limit() {
+    let w = employer_world(1, 0, 1, 0, 3);
+    let id = w.cov.products.iter().find(|p| p.segment == Segment::Group && p.kind == ProductKind::MajorMedical
+        && matches!(p.owner, crate::product::Owner::Bearer(_))).unwrap().id;
+    let initial = w.cov.products[id.idx()].manual;
+    let rate = |full: bool, cost_multiplier: f64| {
+        let mut c = w.cov.clone();
+        let exposure = if full { 12.0 * c.p.rating_credibility_full_member_years } else { 12.0 };
+        c.p.cost_mean_annual_dollars *= cost_multiplier;
+        c.p.rating_model_anchor_weight = 0.8;
+        let x = &mut c.products[id.idx()].exp;
+        x.member_months = exposure;
+        x.premium = 100_000.0;
+        x.claims = 94_000.0;
+        c.reprice_all(&w.ctx, &w.ents);
+        c.products[id.idx()].manual
+    };
+    assert_eq!(rate(true, 1.0), rate(true, 8.0));
+    let upper = initial * (1.0 + w.cov.p.rating_max_rate_change);
+    assert!(rate(false, 1.0) < upper);
+    assert_eq!(rate(false, 8.0), upper);
+}

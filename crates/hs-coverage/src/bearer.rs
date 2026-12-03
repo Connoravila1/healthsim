@@ -188,7 +188,6 @@ impl Coverage {
                 totals.2 += 1;
             }
         }
-        let mut anchor: Vec<(usize, f64)> = Vec::new();
         for i in 0..n {
             let (seg, active, owner) = {
                 let p = &self.products[i];
@@ -201,7 +200,7 @@ impl Coverage {
             let target = self.target_loss_ratio(&self.products[i], seg == Segment::Group);
             let (prem, claims) = (self.products[i].exp.premium + self.products[i].exp.risk_transfer, self.products[i].exp.indicated_claims(funded));
             let years = mm / 12.0;
-            let z = (years / self.p.rating_credibility_full_member_years).sqrt().clamp(0.0, 1.0);
+            let z = if prem > 0.0 { (years / self.p.rating_credibility_full_member_years).sqrt().clamp(0.0, 1.0) } else { 0.0 };
             let invest = y10.max(0.0) * self.p.rating_float_months_claims / 12.0 * target;
             let obs = if prem > 0.0 { claims / prem } else { target };
             let experience = obs / (target + invest);
@@ -214,20 +213,28 @@ impl Coverage {
                 }
                 (premiums > 0.0).then(|| costs.max(0.0) / premiums / (target + invest))
             }).unwrap_or(1.0);
-            let mut factor = 1.0 + self.p.rating_adjust_speed * ((1.0 - z) * market + z * experience - 1.0);
-            factor = (factor * self.trend).clamp(1.0 - self.p.rating_max_rate_change, 1.0 + self.p.rating_max_rate_change);
-            // Insurers short of capital raise rates.
-            if let Owner::Bearer(b) = owner
-                && ents.get(b).capital.dollars() < self.p.seed_carrier_capital_floor * self.p.rating_solvency_min_ratio
-                && factor < 1.0
-            {
-                factor = 1.0;
-            }
+            let factor = 1.0 + self.p.rating_adjust_speed * ((1.0 - z) * market + z * experience - 1.0);
+            let product = &self.products[i];
+            let experience_rate = product.manual * factor * self.trend;
+            // The expected-cost model supplies part of the complement to the observed experience.
+            // Once a book has full credibility its own rate indication takes the whole weight.
+            let indicated = match product.kind {
+                ProductKind::MajorMedical | ProductKind::Catastrophic | ProductKind::Hdhp | ProductKind::ReferencePriced
+                | ProductKind::ShortTerm | ProductKind::Capitated => {
+                    let weight = self.p.rating_model_anchor_weight.clamp(0.0, 1.0) * (1.0 - z);
+                    experience_rate + weight * (self.initial_manual(product) - experience_rate)
+                }
+                _ => experience_rate,
+            };
+            let weak_capital = matches!(owner, Owner::Bearer(b) if ents.get(b).capital.dollars()
+                < self.p.seed_carrier_capital_floor * self.p.rating_solvency_min_ratio);
+            let min_factor = if weak_capital { 1.0 } else { 1.0 - self.p.rating_max_rate_change };
+            let manual = if product.manual > 0.0 {
+                indicated.clamp(product.manual * min_factor, product.manual * (1.0 + self.p.rating_max_rate_change))
+            } else { indicated };
             let floor = self.mlr_floor(seg, seg == Segment::Group) as f64;
             let p = &mut self.products[i];
-            let experience_manual = p.manual * factor;
-            p.manual = experience_manual.max(0.0);
-            anchor.push((i, experience_manual));
+            p.manual = manual.max(0.0);
             // Rebate under the loss-ratio floor, as a discount on next year's premium.
             let lr_adj = (p.exp.claims - p.exp.csr_received).max(0.0) / prem.max(1.0);
             p.rebate_rate = if prem > 0.0 && lr_adj < floor && mm >= 12.0 { ((floor - lr_adj) * 1.0).min(0.2) } else { 0.0 };
@@ -245,16 +252,6 @@ impl Coverage {
                 p.exp.small_years = p.exp.small_years.saturating_add(1);
             } else {
                 p.exp.small_years = 0;
-            }
-        }
-        // Pull each manual rate toward the actuarial price at today's price level, so one noisy or still-ramping year
-        // of experience does not run the rate away from expected cost.
-        let w = self.p.rating_model_anchor_weight.clamp(0.0, 1.0);
-        for (i, experience_manual) in anchor {
-            let kind = self.products[i].kind;
-            if matches!(kind, ProductKind::MajorMedical | ProductKind::Catastrophic | ProductKind::Hdhp | ProductKind::ReferencePriced | ProductKind::ShortTerm | ProductKind::Capitated) {
-                let model = self.initial_manual(&self.products[i]);
-                self.products[i].manual = ((1.0 - w) * experience_manual + w * model).max(0.0);
             }
         }
     }
