@@ -23,7 +23,7 @@ def weighted_median(samples):
             return wage
 
 
-def extract(path):
+def extract(path, puma_range=None):
     male, female = [0]*18, [0]*18
     workers, adults = [[0]*8 for _ in range(2)], [[0]*8 for _ in range(2)]
     schooling, wages = [[0]*5 for _ in range(3)], [[] for _ in range(5)]
@@ -35,7 +35,10 @@ def extract(path):
                 rd = csv.reader(f)
                 names = next(rd)
                 ix = [names.index(n) for n in ("AGEP", "SEX", "PWGTP", "ESR", "SCHL", "WAGP", "WKHP", "WKW", "ADJINC")]
+                puma = names.index("PUMA") if puma_range is not None else None
                 for row in rd:
+                    if puma is not None and int(row[puma]) not in puma_range:
+                        continue
                     age, sex, weight, esr, school, wage, hours, weeks, adj = [row[i].strip() for i in ix]
                     age, sex, weight = int(age), int(sex)-1, int(weight)
                     (male, female)[sex][min(age//5,17)] += weight
