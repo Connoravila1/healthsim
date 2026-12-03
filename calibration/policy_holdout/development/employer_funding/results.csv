@@ -1,0 +1,15 @@
+state,year,forecast_pct,observed_pct,survey_se_pp,error_pp,forecast_change_pp,observed_change_pp,source,source_sha256
+IL,2017,82.78410411340926,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2017/Illinois2017.zip,59bad3c5c5b043e56f3454f80726357a60624967d7e0d3ca7f5cd502cbe8e617
+IL,2018,73.31820545549094,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2018/Illinois2018.zip,eff10f641405a1022d0b381fc601e91f91db55552cc566125699c6437d3bf85b
+IL,2019,63.87931465108147,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2019/Illinois2019.zip,5b33c1367e410bae1c12deae222974f745b7c3c2e1eb9c09a407783999d49c47
+IL,2020,69.61909379882549,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2020/Illinois2020.zip,55545aa2dd27b4f21f8ec4fd97f704b95adc0d2f8db68e0f021862599d5c4102
+IL,2021,88.24753974261922,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2021/Illinois2021.zip,42dc9e4a210b6cc5efa864b96f9d4903bcf350746259d837e737149fe64636c9
+IL,2022,99.60474308300395,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2022/Illinois2022.zip,73e817de78d340aa752475ef734607641eb4ca02ef3abebda706d84d735396fb
+IL,2023,99.9277076761304,58.6,4.13,41.327707676130395,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2023/Illinois2023.zip,182f846c884da247373940bab151e65850bb54b2f664aef7594f5453271e967e
+MO,2017,82.22139047440815,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2017/Missouri2017.zip,ec523d51a18177457574260685375a59c304811c220b2fe60ac297c30910198b
+MO,2018,71.77629398115262,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2018/Missouri2018.zip,8eedb2a30839d21e0a4f0b8d402fc5f2415c2177208186022551084063b2c15f
+MO,2019,67.40547588005215,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2019/Missouri2019.zip,633e3a48211b49cfdc1443b95d240f87fda7e736eaedf9a110465122c8482bd1
+MO,2020,75.93088071348942,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2020/Missouri2020.zip,20f0138cd35040853f6e0ab7bef989ac8c7e717e62cafd6e5f265337e668c38b
+MO,2021,99.92784125075165,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2021/Missouri2021.zip,dd5f4d8e4a852774d596a1fc2bddc4b180724e7e06358d64070a4e42cbafee45
+MO,2022,99.97436883250032,,,,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2022/Missouri2022.zip,277aec77e44f322ee9252af8f0df1c1063570371e4f6ba1c67c1160a281aa6d4
+MO,2023,99.88457098884186,63.9,5.77,35.98457098884186,,,https://meps.ahrq.gov/mepsweb/data_stats/summ_tables/insr/excel/2023/Missouri2023.zip,4b5511d67b8041362f6a7503efdc62f852ac9633b8e9ce68262bc8cbf8ea17a9
