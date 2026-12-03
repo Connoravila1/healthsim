@@ -1,0 +1,946 @@
+{
+  "beats_zero": true,
+  "levels": {
+    "2012": {
+      "Fresno": 1526.285098056929,
+      "Kern": 808.943960692996
+    },
+    "2013": {
+      "Fresno": 2238.7405788529104,
+      "Kern": 927.7102036355036
+    },
+    "2014": {
+      "Fresno": 2291.4699839213527,
+      "Kern": 615.4458857623008
+    },
+    "2018": {
+      "Fresno": 1200.6415839135602,
+      "Kern": 678.1920049014698
+    }
+  },
+  "passed": false,
+  "pretrend_within": false,
+  "reports": [
+    {
+      "amounts": {
+        "BAD_DEBT": 9735411,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 25087267,
+        "DIS_TOT": 17647,
+        "GR_PT_REV": 1228502783,
+        "OTH_OP_REV": 4597798,
+        "TOT_OP_EXP": 267603710
+      },
+      "cost_per_discharge": 422.45518772477897,
+      "county": "Kern",
+      "end": "2012-06-30",
+      "facility": 106150722,
+      "start": "2011-07-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 22308890,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 5023545,
+        "DIS_TOT": 9389,
+        "GR_PT_REV": 600312821,
+        "OTH_OP_REV": 2464320,
+        "TOT_OP_EXP": 154734336
+      },
+      "cost_per_discharge": 738.4069225061528,
+      "county": "Fresno",
+      "end": "2012-08-31",
+      "facility": 106100005,
+      "start": "2011-09-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 2330305,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 560084,
+        "DIS_TOT": 534,
+        "GR_PT_REV": 34787883,
+        "OTH_OP_REV": 57361,
+        "TOT_OP_EXP": 22561093
+      },
+      "cost_per_discharge": 3501.398852511537,
+      "county": "Fresno",
+      "end": "2012-06-30",
+      "facility": 106100697,
+      "start": "2011-07-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 89542047,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 104052806,
+        "DIS_TOT": 37823,
+        "GR_PT_REV": 2797629110,
+        "OTH_OP_REV": 18943976,
+        "TOT_OP_EXP": 807162079
+      },
+      "cost_per_discharge": 1442.0957630315286,
+      "county": "Fresno",
+      "end": "2012-08-31",
+      "facility": 106100717,
+      "start": "2011-09-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 8261141,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 514314,
+        "DIS_TOT": 3012,
+        "GR_PT_REV": 204319330,
+        "OTH_OP_REV": 1870787,
+        "TOT_OP_EXP": 72001526
+      },
+      "cost_per_discharge": 1000.0313973722152,
+      "county": "Kern",
+      "end": "2012-12-31",
+      "facility": 106150706,
+      "start": "2012-01-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 926943,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 12498,
+        "DIS_TOT": 2897,
+        "GR_PT_REV": 63004749,
+        "OTH_OP_REV": 172643,
+        "TOT_OP_EXP": 32429168
+      },
+      "cost_per_discharge": 166.02187264332773,
+      "county": "Kern",
+      "end": "2012-12-31",
+      "facility": 106150775,
+      "start": "2012-01-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 0,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 0,
+        "DIS_TOT": 10538,
+        "GR_PT_REV": 618960601,
+        "OTH_OP_REV": 2489866,
+        "TOT_OP_EXP": 276132787
+      },
+      "cost_per_discharge": 0.0,
+      "county": "Kern",
+      "end": "2012-06-30",
+      "facility": 106150736,
+      "start": "2011-07-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 3475104,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 1103871,
+        "DIS_TOT": 854,
+        "GR_PT_REV": 66244212,
+        "OTH_OP_REV": 168857,
+        "TOT_OP_EXP": 19601012
+      },
+      "cost_per_discharge": 1572.8359576469009,
+      "county": "Kern",
+      "end": "2012-06-30",
+      "facility": 106150737,
+      "start": "2011-07-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 25621139,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 29951243,
+        "DIS_TOT": 13007,
+        "GR_PT_REV": 965903488,
+        "OTH_OP_REV": 2858569,
+        "TOT_OP_EXP": 253053862
+      },
+      "cost_per_discharge": 1106.6932795245555,
+      "county": "Kern",
+      "end": "2012-06-30",
+      "facility": 106150761,
+      "start": "2011-07-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 5716466,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 4629852,
+        "DIS_TOT": 2549,
+        "GR_PT_REV": 157401110,
+        "OTH_OP_REV": 165338,
+        "TOT_OP_EXP": 69233494
+      },
+      "cost_per_discharge": 1781.090788896313,
+      "county": "Kern",
+      "end": "2012-01-31",
+      "facility": 106150782,
+      "start": "2011-02-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 18024653,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 17676968,
+        "DIS_TOT": 19544,
+        "GR_PT_REV": 1313323746,
+        "OTH_OP_REV": 3550878,
+        "TOT_OP_EXP": 307251079
+      },
+      "cost_per_discharge": 422.42320173587694,
+      "county": "Kern",
+      "end": "2012-12-31",
+      "facility": 106150788,
+      "start": "2012-01-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 7995105,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 867585,
+        "DIS_TOT": 2131,
+        "GR_PT_REV": 105336822,
+        "OTH_OP_REV": 199035,
+        "TOT_OP_EXP": 32614784
+      },
+      "cost_per_discharge": 1279.8467158020758,
+      "county": "Fresno",
+      "end": "2012-12-31",
+      "facility": 106100797,
+      "start": "2012-01-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 26836823,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 46479540,
+        "DIS_TOT": 24946,
+        "GR_PT_REV": 1717180525,
+        "OTH_OP_REV": 8429833,
+        "TOT_OP_EXP": 399704289
+      },
+      "cost_per_discharge": 669.6772364333503,
+      "county": "Fresno",
+      "end": "2012-06-30",
+      "facility": 106100899,
+      "start": "2011-07-01",
+      "year": 2012
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 10030235,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 1468198,
+        "DIS_TOT": 2184,
+        "GR_PT_REV": 125756512,
+        "OTH_OP_REV": 129503,
+        "TOT_OP_EXP": 43803997
+      },
+      "cost_per_discharge": 1828.4514104079747,
+      "county": "Fresno",
+      "end": "2013-12-31",
+      "facility": 106100797,
+      "start": "2013-01-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 19251469,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 29537451,
+        "DIS_TOT": 16113,
+        "GR_PT_REV": 1282796931,
+        "OTH_OP_REV": 5614161,
+        "TOT_OP_EXP": 306084604
+      },
+      "cost_per_discharge": 709.2325228373312,
+      "county": "Kern",
+      "end": "2013-06-30",
+      "facility": 106150722,
+      "start": "2012-07-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 31874004,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 6162097,
+        "DIS_TOT": 11410,
+        "GR_PT_REV": 771402083,
+        "OTH_OP_REV": 3002550,
+        "TOT_OP_EXP": 199646656
+      },
+      "cost_per_discharge": 849.7877653659284,
+      "county": "Fresno",
+      "end": "2013-08-31",
+      "facility": 106100005,
+      "start": "2012-09-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 2160068,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 477593,
+        "DIS_TOT": 394,
+        "GR_PT_REV": 33733152,
+        "OTH_OP_REV": 587841,
+        "TOT_OP_EXP": 22394938
+      },
+      "cost_per_discharge": 4327.76517917549,
+      "county": "Fresno",
+      "end": "2013-06-30",
+      "facility": 106100697,
+      "start": "2012-07-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 394042214,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 72195181,
+        "DIS_TOT": 38706,
+        "GR_PT_REV": 3050056087,
+        "OTH_OP_REV": 16486004,
+        "TOT_OP_EXP": 874011788
+      },
+      "cost_per_discharge": 3386.6332887237977,
+      "county": "Fresno",
+      "end": "2013-08-31",
+      "facility": 106100717,
+      "start": "2012-09-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 6804509,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 422766,
+        "DIS_TOT": 2674,
+        "GR_PT_REV": 209396400,
+        "OTH_OP_REV": 1403867,
+        "TOT_OP_EXP": 68983918
+      },
+      "cost_per_discharge": 872.2931889563356,
+      "county": "Kern",
+      "end": "2013-12-31",
+      "facility": 106150706,
+      "start": "2013-01-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 494387,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 1847285,
+        "DIS_TOT": 3416,
+        "GR_PT_REV": 55428119,
+        "OTH_OP_REV": 1247568,
+        "TOT_OP_EXP": 35274937
+      },
+      "cost_per_discharge": 420.8297469772405,
+      "county": "Kern",
+      "end": "2013-12-31",
+      "facility": 106150775,
+      "start": "2013-01-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 0,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 0,
+        "DIS_TOT": 10272,
+        "GR_PT_REV": 639800524,
+        "OTH_OP_REV": 1211029,
+        "TOT_OP_EXP": 287380683
+      },
+      "cost_per_discharge": 0.0,
+      "county": "Kern",
+      "end": "2013-06-30",
+      "facility": 106150736,
+      "start": "2012-07-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 2799734,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 950407,
+        "DIS_TOT": 917,
+        "GR_PT_REV": 65510797,
+        "OTH_OP_REV": 405315,
+        "TOT_OP_EXP": 19674613
+      },
+      "cost_per_discharge": 1202.904837244967,
+      "county": "Kern",
+      "end": "2013-06-30",
+      "facility": 106150737,
+      "start": "2012-07-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 29064699,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 28565642,
+        "DIS_TOT": 12065,
+        "GR_PT_REV": 954443157,
+        "OTH_OP_REV": 3597712,
+        "TOT_OP_EXP": 256082669
+      },
+      "cost_per_discharge": 1263.5990844227076,
+      "county": "Kern",
+      "end": "2013-06-30",
+      "facility": 106150761,
+      "start": "2012-07-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 8779001,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 3838630,
+        "DIS_TOT": 2065,
+        "GR_PT_REV": 198745854,
+        "OTH_OP_REV": 844486,
+        "TOT_OP_EXP": 79898142
+      },
+      "cost_per_discharge": 2430.4217793185508,
+      "county": "Kern",
+      "end": "2013-12-31",
+      "facility": 106150782,
+      "start": "2013-01-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 19367417,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 21159787,
+        "DIS_TOT": 18009,
+        "GR_PT_REV": 1424731294,
+        "OTH_OP_REV": 3200323,
+        "TOT_OP_EXP": 333934806
+      },
+      "cost_per_discharge": 522.4004693268957,
+      "county": "Kern",
+      "end": "2013-12-31",
+      "facility": 106150788,
+      "start": "2013-01-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 30131526,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 34934541,
+        "DIS_TOT": 22429,
+        "GR_PT_REV": 1615950462,
+        "OTH_OP_REV": 10084654,
+        "TOT_OP_EXP": 456306975
+      },
+      "cost_per_discharge": 801.0652505913613,
+      "county": "Fresno",
+      "end": "2013-06-30",
+      "facility": 106100899,
+      "start": "2012-07-01",
+      "year": 2013
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 12829017,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 5786673,
+        "DIS_TOT": 2051,
+        "GR_PT_REV": 159081637,
+        "OTH_OP_REV": 1991902,
+        "TOT_OP_EXP": 57314304
+      },
+      "cost_per_discharge": 3156.4175875507817,
+      "county": "Fresno",
+      "end": "2014-12-31",
+      "facility": 106100797,
+      "start": "2014-01-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 8850296,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 30721518,
+        "DIS_TOT": 14894,
+        "GR_PT_REV": 1442248553,
+        "OTH_OP_REV": 4265775,
+        "TOT_OP_EXP": 325457638
+      },
+      "cost_per_discharge": 591.6965432695482,
+      "county": "Kern",
+      "end": "2014-06-30",
+      "facility": 106150722,
+      "start": "2013-07-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 27728780,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 6903992,
+        "DIS_TOT": 13145,
+        "GR_PT_REV": 933465219,
+        "OTH_OP_REV": 3043031,
+        "TOT_OP_EXP": 220108592
+      },
+      "cost_per_discharge": 612.6598885991156,
+      "county": "Fresno",
+      "end": "2014-08-31",
+      "facility": 106100005,
+      "start": "2013-09-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 2257528,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 379425,
+        "DIS_TOT": 290,
+        "GR_PT_REV": 32190804,
+        "OTH_OP_REV": 640878,
+        "TOT_OP_EXP": 21457744
+      },
+      "cost_per_discharge": 5880.143355194192,
+      "county": "Fresno",
+      "end": "2014-06-30",
+      "facility": 106100697,
+      "start": "2013-07-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 97601874,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 80608403,
+        "DIS_TOT": 38853,
+        "GR_PT_REV": 3245680703,
+        "OTH_OP_REV": 18908241,
+        "TOT_OP_EXP": 854553732
+      },
+      "cost_per_discharge": 1180.9308494983284,
+      "county": "Fresno",
+      "end": "2014-08-31",
+      "facility": 106100717,
+      "start": "2013-09-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 4854412,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 282450,
+        "DIS_TOT": 3659,
+        "GR_PT_REV": 211143731,
+        "OTH_OP_REV": 1474544,
+        "TOT_OP_EXP": 70576844
+      },
+      "cost_per_discharge": 459.4622134288438,
+      "county": "Kern",
+      "end": "2014-12-31",
+      "facility": 106150706,
+      "start": "2014-01-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 1612408,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 1132116,
+        "DIS_TOT": 3590,
+        "GR_PT_REV": 51680139,
+        "OTH_OP_REV": 1669180,
+        "TOT_OP_EXP": 26521640
+      },
+      "cost_per_discharge": 367.6362222358759,
+      "county": "Kern",
+      "end": "2014-12-31",
+      "facility": 106150775,
+      "start": "2014-01-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 0,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 0,
+        "DIS_TOT": 9426,
+        "GR_PT_REV": 655057091,
+        "OTH_OP_REV": 10041547,
+        "TOT_OP_EXP": 297767776
+      },
+      "cost_per_discharge": 0.0,
+      "county": "Kern",
+      "end": "2014-06-30",
+      "facility": 106150736,
+      "start": "2013-07-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 2898075,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 299997,
+        "DIS_TOT": 819,
+        "GR_PT_REV": 71400413,
+        "OTH_OP_REV": 193161,
+        "TOT_OP_EXP": 21154821
+      },
+      "cost_per_discharge": 1146.3818033078903,
+      "county": "Kern",
+      "end": "2014-06-30",
+      "facility": 106150737,
+      "start": "2013-07-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 41864414,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 21593373,
+        "DIS_TOT": 12082,
+        "GR_PT_REV": 992934308,
+        "OTH_OP_REV": 2974815,
+        "TOT_OP_EXP": 252524518
+      },
+      "cost_per_discharge": 1320.0264449773204,
+      "county": "Kern",
+      "end": "2014-06-30",
+      "facility": 106150761,
+      "start": "2013-07-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 2773519,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 1736172,
+        "DIS_TOT": 2200,
+        "GR_PT_REV": 210546021,
+        "OTH_OP_REV": 422142,
+        "TOT_OP_EXP": 87206283
+      },
+      "cost_per_discharge": 844.9235895221368,
+      "county": "Kern",
+      "end": "2014-12-31",
+      "facility": 106150782,
+      "start": "2014-01-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 13079884,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 4595637,
+        "DIS_TOT": 19058,
+        "GR_PT_REV": 1617753285,
+        "OTH_OP_REV": 2750677,
+        "TOT_OP_EXP": 340165593
+      },
+      "cost_per_discharge": 193.4402693567914,
+      "county": "Kern",
+      "end": "2014-12-31",
+      "facility": 106150788,
+      "start": "2014-01-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 18169678,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 34293545,
+        "DIS_TOT": 20383,
+        "GR_PT_REV": 1612174034,
+        "OTH_OP_REV": 7580429,
+        "TOT_OP_EXP": 400433262
+      },
+      "cost_per_discharge": 627.1982387643455,
+      "county": "Fresno",
+      "end": "2014-06-30",
+      "facility": 106100899,
+      "start": "2013-07-01",
+      "year": 2014
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 6698074,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 6414360,
+        "DIS_TOT": 17388,
+        "GR_PT_REV": 2036793802,
+        "OTH_OP_REV": 2913740,
+        "TOT_OP_EXP": 394970758
+      },
+      "cost_per_discharge": 145.15628719728414,
+      "county": "Kern",
+      "end": "2018-12-31",
+      "facility": 106150788,
+      "start": "2018-01-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 3152181,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 3608855,
+        "DIS_TOT": 1838,
+        "GR_PT_REV": 304635598,
+        "OTH_OP_REV": 4001747,
+        "TOT_OP_EXP": 158186696
+      },
+      "cost_per_discharge": 1861.7830480568382,
+      "county": "Fresno",
+      "end": "2018-12-31",
+      "facility": 106100797,
+      "start": "2018-01-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 8407621,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 14163206,
+        "DIS_TOT": 15571,
+        "GR_PT_REV": 1841674088,
+        "OTH_OP_REV": 2921108,
+        "TOT_OP_EXP": 448437213
+      },
+      "cost_per_discharge": 350.65626095195904,
+      "county": "Kern",
+      "end": "2018-06-30",
+      "facility": 106150722,
+      "start": "2017-07-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 30503518,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 3016397,
+        "DIS_TOT": 15196,
+        "GR_PT_REV": 1521611858,
+        "OTH_OP_REV": 3406781,
+        "TOT_OP_EXP": 326936001
+      },
+      "cost_per_discharge": 469.01123952515604,
+      "county": "Fresno",
+      "end": "2018-08-31",
+      "facility": 106100005,
+      "start": "2017-09-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 561313,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 72924,
+        "DIS_TOT": 221,
+        "GR_PT_REV": 24584680,
+        "OTH_OP_REV": 42942,
+        "TOT_OP_EXP": 22220293
+      },
+      "cost_per_discharge": 2588.8352347824202,
+      "county": "Fresno",
+      "end": "2018-06-30",
+      "facility": 106100697,
+      "start": "2017-07-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 81293947,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 65688245,
+        "DIS_TOT": 40506,
+        "GR_PT_REV": 4789561343,
+        "OTH_OP_REV": 29650277,
+        "TOT_OP_EXP": 1199987124
+      },
+      "cost_per_discharge": 886.666908189922,
+      "county": "Fresno",
+      "end": "2018-08-31",
+      "facility": 106100717,
+      "start": "2017-09-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 3667566,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 4241442,
+        "DIS_TOT": 2400,
+        "GR_PT_REV": 194164135,
+        "OTH_OP_REV": 534561,
+        "TOT_OP_EXP": 85498216
+      },
+      "cost_per_discharge": 1442.0321650035935,
+      "county": "Kern",
+      "end": "2018-12-31",
+      "facility": 106150706,
+      "start": "2018-01-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 587424,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 918953,
+        "DIS_TOT": 1378,
+        "GR_PT_REV": 43100575,
+        "OTH_OP_REV": 632239,
+        "TOT_OP_EXP": 34730160
+      },
+      "cost_per_discharge": 864.8271090698905,
+      "county": "Kern",
+      "end": "2018-12-31",
+      "facility": 106150775,
+      "start": "2018-01-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 12992728,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 2033631,
+        "DIS_TOT": 10081,
+        "GR_PT_REV": 858133928,
+        "OTH_OP_REV": 58911135,
+        "TOT_OP_EXP": 380914435
+      },
+      "cost_per_discharge": 559.3136202715147,
+      "county": "Kern",
+      "end": "2018-06-30",
+      "facility": 106150736,
+      "start": "2017-07-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 2263032,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 41917,
+        "DIS_TOT": 533,
+        "GR_PT_REV": 106956653,
+        "OTH_OP_REV": 355071,
+        "TOT_OP_EXP": 27000303
+      },
+      "cost_per_discharge": 1077.3227063208785,
+      "county": "Kern",
+      "end": "2018-06-30",
+      "facility": 106150737,
+      "start": "2017-07-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 12766268,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 14100033,
+        "DIS_TOT": 13903,
+        "GR_PT_REV": 1242904949,
+        "OTH_OP_REV": 2117171,
+        "TOT_OP_EXP": 319717235
+      },
+      "cost_per_discharge": 493.7896893353642,
+      "county": "Kern",
+      "end": "2018-06-30",
+      "facility": 106150761,
+      "start": "2017-07-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 2237000,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 215221,
+        "DIS_TOT": 2098,
+        "GR_PT_REV": 279912801,
+        "OTH_OP_REV": 1142779,
+        "TOT_OP_EXP": 119071713
+      },
+      "cost_per_discharge": 492.4382010612739,
+      "county": "Kern",
+      "end": "2018-12-31",
+      "facility": 106150782,
+      "start": "2018-01-01",
+      "year": 2018
+    },
+    {
+      "amounts": {
+        "BAD_DEBT": 7331224,
+        "CHAR_HB": "0.0",
+        "CHAR_OTH": 10908974,
+        "DIS_TOT": 23542,
+        "GR_PT_REV": 1843225783,
+        "OTH_OP_REV": 7986679,
+        "TOT_OP_EXP": 476436848
+      },
+      "cost_per_discharge": 196.9114890134649,
+      "county": "Fresno",
+      "end": "2018-06-30",
+      "facility": 106100899,
+      "start": "2017-07-01",
+      "year": 2018
+    }
+  ],
+  "rows": {
+    "2012-2013": {
+      "direction": true,
+      "error": -366.08506598189456,
+      "observed": 593.6892378534739,
+      "policy_off": 227.60417187157933,
+      "predicted": 227.60417187157933,
+      "trend_prediction": null,
+      "within": false
+    },
+    "2013-2014": {
+      "direction": false,
+      "error": -489.84743875308885,
+      "observed": 364.99372294164505,
+      "policy_off": -273.26227763343985,
+      "predicted": -124.85371581144379,
+      "trend_prediction": 593.6892378534739,
+      "within": false
+    },
+    "2013-2018": {
+      "direction": true,
+      "error": 562.4732936242928,
+      "observed": -788.5807962053163,
+      "policy_off": -721.8246307532912,
+      "predicted": -226.10750258102357,
+      "trend_prediction": 2968.4461892673694,
+      "within": false
+    }
+  },
+  "source_sha256": {
+    "2012": "fc44a50ca0a0720573d496f83525b70bee9a33992acbd02b5bcdc28eb0befee5",
+    "2013": "bcbe279a8f051756910b181ac04b1ee13a0f32bdc9873142e568dc9b9bb8ee65",
+    "2014": "c496773989189276226f29b1960da7783ef0608883732f3121971f3f69767ac1",
+    "2018": "2a5e72599dc9a25c236fa49e95ce03a371a6ddaadd45f7f73343b67ae1f53c38"
+  },
+  "status": "scored",
+  "unavailable": []
+}
