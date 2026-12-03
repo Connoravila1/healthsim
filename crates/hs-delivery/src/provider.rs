@@ -99,8 +99,10 @@ pub struct Books {
     pub bad_debt: Money,
     /// Charity care given (discounts at the door and write-offs).
     pub charity: Money,
-    /// Gross charges booked.
+    /// Charges at full established rates before contractual adjustments and charity.
     pub gross_charges: Money,
+    /// Delivered inpatient medical, surgical, maternity and neonatal episodes.
+    pub admissions: u64,
     /// Units delivered.
     pub units: f64,
     /// Units delivered to publicly insured patients.

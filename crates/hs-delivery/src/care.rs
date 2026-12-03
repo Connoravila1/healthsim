@@ -563,6 +563,7 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
     let rated = sample::uniform(&mut g) < rate;
     let obs = (quality as f64 + sample::normal(&mut g, 0.0, d.p.rep.rating_noise_sd)).clamp(0.0, 1.0) as f32;
     let cost_of_units = pv.services[si].ac * units;
+    let list_charge = pv.services[si].chargemaster.mul_f64(units);
     let mc = Money::from_dollars(pv.services[si].mc * units);
     let discount = d.p.charity.discount;
     let emergency_unpaid = self_pay && need.urgency == Urgency::Emergent && free;
@@ -583,7 +584,8 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
         pv.books.public_units += units;
     }
     pv.note_mix(billed_to, units as f32);
-    pv.books.gross_charges += billed;
+    pv.books.gross_charges += list_charge;
+    pv.books.admissions += u64::from(s.is_inpatient());
     pv.books.nonlabor += mc;
     pv.books.admin += admin;
     pv.pay(mc);

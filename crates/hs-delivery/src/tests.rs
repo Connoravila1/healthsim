@@ -350,6 +350,26 @@ fn er_visit(w: &mut World, person: u32) -> Option<bool> {
 }
 
 #[test]
+fn hospital_gross_charges_use_full_established_rates_before_payer_discounts() {
+    let mut w = world(Policy::default());
+    w.annual();
+    let s = ServiceLine::InpatientMedical;
+    let need = need(0, s, Urgency::Emergent, 1.0);
+    let payer = insured(0, PayerKey::Public(PublicProgram::Medicare));
+    let offer = w.d.offers(&w.ctx, &need, &payer).into_iter()
+        .find(|o| w.d.provider(o.provider).is_some_and(|p| p.ptype.is_hospital()) && o.price_for(payer.coverage[0].payer).is_some()).unwrap();
+    let list = Money::from_whole_dollars(100_000);
+    w.d.provider_mut(offer.provider).unwrap().services[s.index()].chargemaster = list;
+    let before = w.d.provider(offer.provider).unwrap().books.clone();
+    let b = w.d.book(&mut w.ctx, &need, &offer, &payer);
+    assert!(b.delivered && b.diverted_offer.is_none());
+    assert!(b.billed < list);
+    let after = &w.d.provider(offer.provider).unwrap().books;
+    assert_eq!(after.gross_charges - before.gross_charges, list);
+    assert_eq!(after.admissions - before.admissions, 1);
+}
+
+#[test]
 fn emtala_on_treats_emergent_uninsured_and_off_may_refuse() {
     let mut on = Policy::default();
     on.emergency.emtala = true;

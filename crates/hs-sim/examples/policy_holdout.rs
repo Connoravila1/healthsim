@@ -99,6 +99,24 @@ fn carrier_books(world: &World, now: hs_core::units::Month) -> Vec<CarrierBooks>
 }
 
 #[derive(Serialize)]
+struct HospitalFiling {
+    id: u32,
+    gross_charges: i64,
+    operating_expense: i64,
+    charity: i64,
+    bad_debt: i64,
+    admissions: u64,
+}
+
+fn hospital_filings(world: &World) -> Vec<HospitalFiling> {
+    world.market.delivery.providers_iter().filter(|p| p.ptype.is_hospital()).map(|p| {
+        let b = &p.books;
+        HospitalFiling { id: p.id.0, gross_charges: b.gross_charges.cents(), operating_expense: b.costs().cents(),
+            charity: b.charity.cents(), bad_debt: b.bad_debt.cents(), admissions: b.admissions }
+    }).collect()
+}
+
+#[derive(Serialize)]
 struct Observation<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     december_survey: Option<DecemberSurvey>,
@@ -113,6 +131,10 @@ struct Observation<'a> {
     hospital_cost: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     hospital_all_payer_cost: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hospital_filings: Option<Vec<HospitalFiling>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hospital_books_reset: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     county: Option<&'a str>,
     admissions: u64,
@@ -232,6 +254,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let prior_all_payer = world.market.hospital_all_payer_uncompensated_cost;
         let prior_admissions = world.market.hospital_admissions;
         let prior_csr = world.market.coverage.ledger().csr_reimbursements;
+        let hospital_books_reset = sc.historical_county.as_ref().map(|_| world.ctx.is_annual_month() && now.0 >= 12);
         world.step_month();
         let mut row = Observation {
             december_survey: (now.month_of_year() == 11 && thresholds.as_ref().is_some_and(|t| t.contains_key(&(year, 1, false))))
@@ -240,6 +263,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             state, path, seed, initial_people: sc.population_size, year, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
             hospital_all_payer_cost: sc.historical_county.as_ref().map(|_| (world.market.hospital_all_payer_uncompensated_cost - prior_all_payer).dollars()),
+            hospital_filings: sc.historical_county.as_ref().map(|_| hospital_filings(&world)),
+            hospital_books_reset,
             county: sc.historical_county.as_deref(),
             admissions: world.market.hospital_admissions - prior_admissions,
             benchmark_premium_age_27: world.market.coverage.benchmark_premium_monthly(27),
