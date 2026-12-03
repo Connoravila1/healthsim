@@ -1,0 +1,26 @@
+state,seed,year,month,carrier_id,carrier_name,founded_simulation_month,reason,capital_dollars,group_members_previous_month
+IL,0,2019,7,1001,Carrier 5,0,insolvent,-488590.38,336
+IL,0,2019,12,997,Carrier 1,0,insolvent,-15192.48,1159
+IL,0,2020,6,999,Carrier 3,0,insolvent,-563174.70,2529
+IL,0,2020,8,1000,Carrier 4,0,insolvent,-158844.61,683
+IL,0,2021,3,1002,Carrier 6,0,insolvent,-497137.20,574
+IL,0,2021,4,1233,Start-up insurer EN1233,48,shuttered,1191292.55,26
+IL,0,2021,6,998,Carrier 2,0,insolvent,-71311.29,2812
+IL,0,2022,7,1289,Start-up insurer EN1289,60,shuttered,502194.55,48
+IL,0,2022,7,1297,Start-up insurer EN1297,60,shuttered,586404.39,62
+IL,0,2023,5,1355,Start-up insurer EN1355,72,shuttered,526060.48,31
+IL,0,2023,5,1358,Start-up insurer EN1358,72,shuttered,606930.71,14
+MO,0,2019,1,997,Carrier 4,0,insolvent,79802.82,460
+MO,0,2019,8,998,Carrier 5,0,insolvent,-58894.43,424
+MO,0,2020,5,994,Carrier 1,0,insolvent,-239432.44,1384
+MO,0,2020,5,999,Carrier 6,0,insolvent,-21241.20,564
+MO,0,2020,8,996,Carrier 3,0,insolvent,-209261.86,2492
+MO,0,2020,9,995,Carrier 2,0,insolvent,-331980.59,1721
+MO,0,2021,2,1252,Start-up insurer EN1252,48,shuttered,1187029.56,8
+MO,0,2021,3,1237,Start-up insurer EN1237,48,shuttered,797269.86,13
+MO,0,2021,4,1246,Start-up insurer EN1246,48,shuttered,203403.47,15
+MO,0,2022,1,1325,Start-up insurer EN1325,60,shuttered,806978.76,
+MO,0,2022,3,1318,Start-up insurer EN1318,60,shuttered,926458.02,29
+MO,0,2023,3,1392,Start-up insurer EN1392,72,shuttered,889872.79,25
+MO,0,2023,3,1399,Start-up insurer EN1399,72,shuttered,1058451.05,32
+MO,0,2023,4,1389,Start-up insurer EN1389,72,shuttered,607615.24,30

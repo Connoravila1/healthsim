@@ -88,7 +88,7 @@ high = 1.0
 unit = "probability of honouring a valid claim"
 source = "none; guess"
 evidence = "assumption"
-note = "Honesty of seeded carriers."
+note = "Probability a modeled insurer honors a valid claim, applied to incumbents and newly founded insurers."
 
 [[param]]
 key = "coverage.seed.honesty_ministry"

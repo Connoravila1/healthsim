@@ -182,8 +182,8 @@ impl Market {
                 let k = [4usize, 5, 6][(sample::uniform(&mut g) * 3.0) as usize % 3];
                 let contract = templates[k].clone();
                 let inc = count_capability(&self.ents, region, |c| matches!(c, Capability::BearRisk { .. }));
-                try_found(self, ctx, &mut g, Capability::BearRisk { contract }, "Start-up insurer", RevenueBasis::Premiums, LegalForm::ForProfit, capital_claims, prm.insurer_rate, sig_unins, inc, 0.95, &mut founded, &mut blocked);
                 let cp = self.coverage.params().clone();
+                try_found(self, ctx, &mut g, Capability::BearRisk { contract }, "Start-up insurer", RevenueBasis::Premiums, LegalForm::ForProfit, capital_claims, prm.insurer_rate, sig_unins, inc, cp.seed_honesty_carrier as f32, &mut founded, &mut blocked);
                 let rules = PoolRules {
                     promised_share_paid: cp.seed_ministry_promised_share as f32,
                     max_grant: Some(Money::from_dollars(cp.seed_ministry_max_grant)),
