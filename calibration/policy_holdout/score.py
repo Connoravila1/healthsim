@@ -120,11 +120,27 @@ def freeze(args):
     states = PANELS[args.panel]
     schedules = json.loads(args.schedule.read_text())["states"]
     fingerprints, model, levels = {}, {}, []
+    history_by_seed = {}
     for state in states:
         for period, paths in (("aca", ["history", "without-expansion"]), ("recent", ["history", "without-credits", "without-unwinding"])):
             for path in paths:
                 for seed in range(3):
                     months, digest = read_months(args.raw, state, period, path, seed)
+                    if any(row.get("initial_people", 30000) != 30000 for row in months):
+                        raise ValueError("Registered sample requires 30,000 initial people")
+                    if args.panel == "reserve" and any("initial_people" not in row for row in months):
+                        raise ValueError("Reserve simulations must record their initial population")
+                    history_key = (state, period, seed)
+                    if path == "history":
+                        history_by_seed[history_key] = months
+                    else:
+                        start = {"without-expansion": (2014, 1), "without-credits": (2021, 4),
+                                 "without-unwinding": (2023, 4)}[path]
+                        for actual, withheld in zip(history_by_seed[history_key], months, strict=True):
+                            if (actual["year"], actual["month"]) >= start:
+                                break
+                            if any(actual[key] != withheld[key] for key in actual if key != "path"):
+                                raise ValueError(f"Paths diverged before {start}: {state}, {path}, seed {seed}")
                     fingerprints[f"{state}-{period}-{seed}-{path}"] = digest
                     annual = annual_model(months, schedules[state])
                     model.setdefault((period, path, seed), {})[state] = annual
@@ -183,11 +199,20 @@ def score(args):
                             placebo=placebo, pretrend_ok=abs(placebo)<=row.tolerance,
                             policy_contribution=float(saved["policy_contribution"]), components=json.dumps(values)))
     save_csv(args.out / "results.csv", results)
+    comparison = {}
     for reform in ("expansion", "credits", "unwinding"):
         rows = [r for r in results if r["reform"] == reform]
         model = mean(abs(r["error"])/r["tolerance"] for r in rows)
         zero = mean(abs(r["actual"])/r["tolerance"] for r in rows)
+        comparison[reform] = dict(rows=len(rows), within=sum(r["within"] and r["sign"] for r in rows),
+                                 normalized_mae=model, zero_normalized_mae=zero, beats_zero=model < zero,
+                                 pretrends_within=all(r["pretrend_ok"] for r in rows))
         print(f"{reform}: normalized MAE {model:.2f}, zero {zero:.2f}, within {sum(r['within'] and r['sign'] for r in rows)}/{len(rows)}, pretrend {all(r['pretrend_ok'] for r in rows)}")
+    passed = all(r["within"] and r["sign"] for r in results) and all(v["beats_zero"] for v in comparison.values())
+    report = dict(panel=args.panel, model_commit=manifest["model_commit"],
+                  forecast_gate_passed=passed, pretrends_within=all(r["pretrend_ok"] for r in results),
+                  observation_sha256=source_digest(args.observed), reforms=comparison)
+    (args.out / "score.json").write_text(json.dumps(report, indent=2) + "\n")
     for r in results:
         print(f"{r['reform']:10} {r['year']} {r['metric']:15} observed {r['actual']:8.2f} forecast {r['predicted']:8.2f} policy {r['policy_contribution']:8.2f} placebo {r['placebo']:8.2f}")
 
