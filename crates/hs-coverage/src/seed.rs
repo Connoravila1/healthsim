@@ -114,14 +114,14 @@ impl Coverage {
     }
 
     /// Re-read every parameter after a dated parameter change (see `PolicyChange::param_overrides`).
-    /// Decisions already taken stay; the next pricing, eligibility and choice use the new values, and enrollment reopens.
-    pub(crate) fn reload_params(&mut self, ctx: &Ctx, alive: f64) {
+    /// Decisions already taken stay; the next pricing, eligibility and choice use the new values. The caller specifies whether enrollment reopens.
+    pub fn reload_params(&mut self, ctx: &Ctx, alive: f64, reopen: bool) {
         self.p = CovParams::from_params(&ctx.params);
         self.apply_sample_scale(&ctx.params, alive);
         self.hsa_self_limit = ctx.params.get("us_policy.hsa_contribution_limit_self_only_2025");
         self.hsa_family_limit = ctx.params.get("us_policy.hsa_contribution_limit_family_2025");
         self.medicare_age = ctx.params.get("us_policy.medicare_eligibility_age_years");
-        self.params_reloaded = true;
+        self.params_reloaded |= reopen;
     }
 
     /// The simulated people are a sample of a larger represented population (the delivery crate treats each

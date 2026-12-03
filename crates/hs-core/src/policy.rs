@@ -302,10 +302,26 @@ pub enum RatingRule {
     PureCommunity,
 }
 
+/// A temporary marketplace enrollment opportunity, with inclusive simulation months.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketplaceWindow {
+    /// First application month.
+    pub first: Month,
+    /// Last application month.
+    pub last: Month,
+    /// Postal codes of participating states. Empty applies to all households.
+    #[serde(default)]
+    pub states: Vec<String>,
+}
+
 /// Private insurance regulation.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct InsuranceRules {
+    /// A dated opportunity to enroll in a marketplace plan without a qualifying event.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub marketplace_window: Option<MarketplaceWindow>,
     /// Premium-setting rule (the `community_rating` switch).
     pub community_rating: RatingRule,
     /// Insurers must sell to anyone who applies at the posted price.
@@ -330,6 +346,7 @@ pub struct InsuranceRules {
 impl Default for InsuranceRules {
     fn default() -> Self {
         InsuranceRules {
+            marketplace_window: None,
             community_rating: RatingRule::ModifiedCommunity,
             guaranteed_issue: true,
             essential_benefits: true,
@@ -633,6 +650,7 @@ impl Policy {
                 flat_credit_refundable: false,
             },
             insurance: InsuranceRules {
+                marketplace_window: None,
                 community_rating: RatingRule::RiskRated,
                 guaranteed_issue: false,
                 essential_benefits: false,
@@ -700,6 +718,9 @@ impl Policy {
                 errs.push(format!("{name} must be within 0..=1, got {v}"));
             }
         };
+        if self.insurance.marketplace_window.as_ref().is_some_and(|w| w.first > w.last) {
+            errs.push("marketplace_window must end on or after its first month".into());
+        }
         let mandate = self.tax.shared_responsibility;
         if !(0.0..=1.0).contains(&mandate.income_rate) || !(0.0..=1.0).contains(&mandate.affordability_share)
             || mandate.income_rate > 0.0 && (mandate.single_filing_threshold == 0 || mandate.head_filing_threshold == 0 || mandate.monthly_bronze_cap == 0 || mandate.affordability_share == 0.0) {

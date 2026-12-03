@@ -453,9 +453,14 @@ impl Market {
 impl Market {
     /// A dated parameter change fired: every component re-reads its parameters from `ctx.params`.
     pub fn params_changed(&mut self, ctx: &mut Ctx, people: &People) {
+        self.reload_scheduled_params(ctx, people, true);
+    }
+
+    /// Refresh inputs while allowing tax credit changes to leave employer enrollment closed.
+    pub fn reload_scheduled_params(&mut self, ctx: &mut Ctx, people: &People, reopen: bool) {
         self.prm = MarketParams::from_params(&ctx.params);
         self.delivery.on_params_changed(ctx, people);
-        self.coverage.on_params_changed(ctx, people);
+        self.coverage.reload_params(ctx, people.alive_count() as f64, reopen);
     }
 }
 

@@ -1883,3 +1883,35 @@ fn continuous_medicaid_protects_incumbents_and_staggers_reviews() {
         w.ctx.advance();
     }
 }
+
+#[test]
+fn temporary_marketplace_window_preserves_the_employer_calendar() {
+    use hs_core::decide::OptionSource;
+    use hs_core::policy::MarketplaceWindow;
+    let mut people = People::new();
+    let id = adult(&mut people, 35, 60_000, None, 1.0, 3, 8_000);
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 42);
+    let window = MarketplaceWindow { first: Month(3), last: Month(8), states: vec!["OH".into()] };
+    w.cov.pol.insurance.marketplace_window = Some(window);
+    let residence = crate::medicaid_history::History::new(2017, 2023, w.ctx.seeds);
+    w.cov.history = Some(residence.with_market(Some("OH"), false));
+    let mut reviews = Vec::new();
+    for month in 1..=10 {
+        w.ctx.month = Month(month);
+        w.cov.pc.source[id.idx()] = Source::None;
+        if w.cov.marketplace_review_due(&w.ctx, &w.people, id) { reviews.push(month); }
+        w.cov.pc.source[id.idx()] = Source::Employer(EmployerId(0));
+        assert!(!w.cov.marketplace_review_due(&w.ctx, &w.people, id));
+    }
+    assert_eq!(reviews.len(), 1);
+    assert!((3..=8).contains(&reviews[0]));
+    w.ctx.month = Month(reviews[0]);
+    w.cov.pc.source[id.idx()] = Source::None;
+    let unit = w.cov.unit_of(&w.people, id, w.ctx.month);
+    let offers = w.cov.options_for(&w.ctx, &w.people, &unit, Occasion::Marketplace);
+    assert!(offers.iter().any(|o| o.option_source == OptionSource::Marketplace));
+    assert!(offers.iter().all(|o| matches!(o.option_source, OptionSource::None | OptionSource::Marketplace)
+        || o.product == w.cov.pc.prem[id.idx()].product));
+    w.cov.history = Some(residence.with_market(Some("CA"), false));
+    assert!(!w.cov.marketplace_review_due(&w.ctx, &w.people, id));
+}

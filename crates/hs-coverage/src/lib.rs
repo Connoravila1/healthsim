@@ -550,7 +550,7 @@ impl CoverageMarket for Coverage {
     }
 
     fn on_params_changed(&mut self, ctx: &mut Ctx, people: &People) {
-        self.reload_params(ctx, people.alive_count() as f64);
+        self.reload_params(ctx, people.alive_count() as f64, true);
     }
 
     fn annual(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, delivery: &dyn DeliveryView) {

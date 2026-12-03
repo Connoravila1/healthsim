@@ -30,6 +30,7 @@ impl Coverage {
             // A renewal rule changes incumbent Medicaid reviews. Its effective date
             // does not reopen employer and individual plans for the entire country.
             self.pol.benefits.medicaid_continuous_enrollment = continuous;
+            self.pol.insurance.marketplace_window.clone_from(&ctx.policy().insurance.marketplace_window);
             self.policy_dirty |= self.pol != *ctx.policy();
             self.pol = ctx.policy().clone();
         }
@@ -177,6 +178,9 @@ impl Coverage {
                     self.pc.source[i] = Source::None;
                     self.pc.sep_until[i] = now + 2;
                 }
+            }
+            if self.marketplace_review_due(ctx, people, id) {
+                self.choose_for(ctx, people, ents, id, Occasion::Marketplace);
             }
             // 5. premiums and renewal (policyholders)
             if self.pc.prem[i].product.is_some() {
@@ -807,6 +811,27 @@ impl Coverage {
     }
 
     // ------------------------------------------------------------------ policy changes
+
+    /// Give a household one review opportunity during a temporary marketplace window.
+    /// Existing public or employer coverage continues through its normal renewal.
+    pub(crate) fn marketplace_review_due(&self, ctx: &Ctx, people: &People, id: PersonId) -> bool {
+        let Some(window) = &self.pol.insurance.marketplace_window else { return false; };
+        let now = ctx.month;
+        if now < window.first || now > window.last || self.last_open == Some(now)
+            || !(18..65).contains(&people.age_years(id, now))
+            || !matches!(self.pc.source[id.idx()], Source::None | Source::Individual)
+            || self.holds_public_primary(people, id, now) {
+            return false;
+        }
+        let household = people.household[id.idx()];
+        if !window.states.is_empty() && !self.history.is_some_and(|h| window.states.iter().any(|s| s == h.postal(household))) {
+            return false;
+        }
+        let draw = crate::util::u01(&ctx.seeds, hs_core::rng::StreamKind::Decision, household.raw(),
+            window.first.0, crate::util::salt::MARKETPLACE_REVIEW);
+        let offset = (draw * (f64::from(window.last.0 - window.first.0) + 1.0)) as u32;
+        now == window.first + offset
+    }
 
     /// Remove invalid offers before either employers or households choose.
     pub(crate) fn retire_illegal(&mut self, ctx: &mut Ctx, people: &mut People) {

@@ -84,6 +84,7 @@ pub mod salt {
     pub const CHOICE_TASTE_PLAN: u32 = 0x106;
     pub const CHOICE_TASTE_COVERED: u32 = 0x107;
     pub const CHOICE_TASTE_WITHOUT: u32 = 0x108;
+    pub const MARKETPLACE_REVIEW: u32 = 0x109;
     pub const MEDICAID_TAKEUP: u32 = 0x110;
     pub const MEDICAID_CHURN: u32 = 0x111;
     pub const MEDICAID_REENROLL: u32 = 0x112;

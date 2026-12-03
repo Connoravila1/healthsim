@@ -39,6 +39,8 @@ pub enum Occasion {
     Open,
     /// A special enrollment period after a qualifying event.
     Special,
+    /// Temporary marketplace-wide opportunity with no employer enrollment event.
+    Marketplace,
     /// Just lost a job with employer coverage.
     JobLoss,
     /// A worker's employer offer just began (new hire past the waiting period, or newly eligible hours): the
@@ -581,6 +583,12 @@ impl Coverage {
                 o.cost += a;
             }
         }
+        if occasion == Occasion::Marketplace {
+            // Employer affordability still sets eligibility for the marketplace credit.
+            let held = self.pc.prem[i].product;
+            out.retain(|o| o.product.is_none() || o.option_source == OptionSource::Marketplace
+                || (o.source == Source::Individual && o.product == held));
+        }
         (out, available_credit)
     }
 
@@ -832,7 +840,8 @@ impl Coverage {
         }
         let ti = self.decider(people, PersonId(i as u32), ctx.month).idx();
         let lit = people.health_literacy[ti] as f64;
-        let attend = occasion != Occasion::Open || self.initial_pass || u01(&ctx.seeds, StreamKind::Decision, key, period, salt::CHOICE_ATTEND) < self.p.choice_attention_base + self.p.choice_attention_literacy * lit;
+        let voluntary_review = matches!(occasion, Occasion::Open | Occasion::Marketplace);
+        let attend = !voluntary_review || self.initial_pass || u01(&ctx.seeds, StreamKind::Decision, key, period, salt::CHOICE_ATTEND) < self.p.choice_attention_base + self.p.choice_attention_literacy * lit;
         if !attend && let Some(c) = current {
             return c;
         }
@@ -864,7 +873,7 @@ impl Coverage {
         };
         let value = |k: usize, o: &Opt| {
             let mut v = -o.cost + steer * o.commission / max_comm;
-            if Some(k) != current && current.is_some() && occasion == Occasion::Open {
+            if Some(k) != current && current.is_some() && voluntary_review {
                 v -= switch;
             }
             v
@@ -982,6 +991,8 @@ impl Coverage {
         let now = ctx.month;
         let unit = self.unit_of(people, adult, now);
         let opts = self.options_for(ctx, people, &unit, occasion);
+        if occasion == Occasion::Marketplace && self.pc.prem[adult.idx()].product.is_some()
+            && self.current_index(people, &unit, &opts, now).is_none() { return false; }
         // An advisor, sometimes.
         let i = self.decider(people, adult, now).idx();
         let lit = people.health_literacy[i] as f64;

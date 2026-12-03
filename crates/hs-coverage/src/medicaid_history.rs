@@ -125,6 +125,10 @@ impl History {
         &states[states.partition_point(|s| s.cumulative <= resident)]
     }
 
+    pub fn postal(self, household: HouseholdId) -> &'static str {
+        self.state(household).postal
+    }
+
     pub fn limits(self, h: HouseholdId, now: Month) -> (Limits, bool) {
         let state = self.state(h);
         let month = self.month(now);

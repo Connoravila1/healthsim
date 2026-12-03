@@ -357,7 +357,8 @@ impl World {
                 p.set(k, *v).expect("validated when the world was built");
             }
             self.ctx.params = Arc::new(p);
-            self.market.params_changed(&mut self.ctx, &self.people);
+            let reopen = over.keys().any(|key| key != "coverage.aca.enhanced_subsidies");
+            self.market.reload_scheduled_params(&mut self.ctx, &self.people, reopen);
         }
         self.time("immigration", |w| {
             w.immigration.step(&mut w.ctx, &mut w.people, &mut w.market.life);

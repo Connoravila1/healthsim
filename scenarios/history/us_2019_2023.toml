@@ -146,6 +146,16 @@ hours_threshold = 30
 penalty_per_fte = 270000
 affordability_pct = 0.0983
 
+# HealthCare.gov's special enrollment opportunity preceded the enhanced credits.
+# https://www.cms.gov/newsroom/fact-sheets/2021-marketplace-special-enrollment-period-report-4
+[[policy.changes]]
+month = 49
+label = "2021-02: HealthCare.gov special enrollment through August"
+[policy.changes.patch.insurance.marketplace_window]
+first = 49
+last = 55
+states = ["AL","AK","AZ","AR","DE","FL","GA","HI","IL","IN","IA","KS","KY","LA","ME","MI","MS","MO","MT","NE","NH","NM","NC","ND","OH","OK","OR","SC","SD","TN","TX","UT","VA","WV","WI","WY"]
+
 # 2021-04 (month 51): ARPA enhanced premium credits take effect for 2021 and 2022 (see the param_overrides entries at the end).
 
 # 2022-01 (month 60): No Surprises Act protections; employer mandate $2,750, 9.61% (Rev. Proc. 2021-36).
