@@ -44,7 +44,8 @@ impl Coverage {
         // Region attributes drawn once per run (Market streams): Medicaid expansion, price level, geographic factor.
         self.seeds = Some(ctx.seeds);
         self.history = ctx.state_medicaid_years.map(|(first, last)| crate::medicaid_history::History::new(first, last, ctx.seeds)
-            .with_market(ctx.historical_state.as_deref(), ctx.without_medicaid_expansion));
+            .with_market(ctx.historical_state.as_deref(), ctx.without_medicaid_expansion)
+            .with_county(ctx.historical_county.as_deref()));
         self.expansion = (0..n).map(|r| u01(&ctx.seeds, StreamKind::Market, r as u64, 0, salt::EXPANSION) < self.p.medicaid_expansion_share).collect();
         self.geo = (0..n).map(|r| (self.p.sched_geo_adjustment_sd * z01(&ctx.seeds, StreamKind::Market, r as u64, 0, salt::GEO)).exp()).collect();
         let raw: Vec<f64> = (0..n).map(|r| (self.p.seed_region_price_sd * z01(&ctx.seeds, StreamKind::Market, r as u64, 1, salt::GEO)).exp()).collect();

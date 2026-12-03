@@ -156,7 +156,7 @@ impl World {
     /// Build the world of run `run_index`: synthesize, seed health, coverage and delivery, snapshot the baseline.
     pub fn new(scenario: &Scenario, base: &ParamSet, run_index: u32, opts: &SimOptions) -> Result<World> {
         let t0 = Instant::now();
-        if scenario.historical_state.is_some() || scenario.without_medicaid_expansion { scenario.validate()?; }
+        if scenario.historical_state.is_some() || scenario.historical_county.is_some() || scenario.without_medicaid_expansion { scenario.validate()?; }
         let regions = effective_regions(scenario);
         let scenario = &Scenario { regions, ..scenario.clone() };
         let params = Arc::new(scenario.effective_params(base)?);

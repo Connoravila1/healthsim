@@ -16,6 +16,7 @@ pub(crate) struct Limits {
     pub childless: f64,
     /// Local demonstration limit for nonpregnant adults without dependent children.
     pub demonstration_childless: f64,
+    pub demonstration_parent: f64,
     pub maternity: f64,
     pub postpartum_months: u32,
 }
@@ -23,9 +24,25 @@ pub(crate) struct Limits {
 struct State {
     postal: &'static str,
     cumulative: u32,
+    population: u32,
+    counties: Vec<County>,
     expansion: Option<i32>,
     first_procedural_month: i32,
     limits: Vec<(i32, Limits)>,
+}
+
+struct County {
+    fips: &'static str,
+    cumulative: u32,
+    waivers: Vec<AdultWaiver>,
+}
+
+struct AdultWaiver {
+    start: i32,
+    end: i32,
+    known_by_year: i32,
+    limit: f64,
+    childless_only: bool,
 }
 
 fn month_index(date: &str) -> i32 {
@@ -40,10 +57,30 @@ fn states() -> &'static [State] {
         let mut cumulative = 0;
         let mut states: Vec<_> = include_str!("../../../data/states/population_2010.csv").lines().skip(1).map(|line| {
             let (postal, pop) = line.split_once(',').unwrap();
-            cumulative += pop.parse::<u32>().unwrap();
-            State { postal, cumulative, expansion: None, first_procedural_month: 0, limits: vec![] }
+            let population = pop.parse::<u32>().unwrap();
+            cumulative += population;
+            State { postal, cumulative, population, counties: vec![], expansion: None, first_procedural_month: 0, limits: vec![] }
         }).collect();
         let ids: BTreeMap<_, _> = states.iter().enumerate().map(|(i, s)| (s.postal, i)).collect();
+        for row in include_str!("../../../data/states/county_markets.csv").lines().skip(1) {
+            let mut fields = row.split(',');
+            let state = &mut states[ids[fields.next().unwrap()]];
+            let fips = fields.next().unwrap();
+            let population = fields.nth(1).unwrap().parse::<u32>().unwrap();
+            let cumulative = population + state.counties.last().map_or(0, |c| c.cumulative);
+            assert!(cumulative <= state.population);
+            state.counties.push(County { fips, cumulative, waivers: vec![] });
+        }
+        for row in include_str!("../../../data/states/county_adult_waivers.csv").lines().skip(1) {
+            let mut fields = row.split(',');
+            let fips = fields.next().unwrap();
+            let county = states.iter_mut().flat_map(|s| &mut s.counties).find(|c| c.fips == fips).unwrap();
+            county.waivers.push(AdultWaiver {
+                start: month_index(fields.next().unwrap()), end: month_index(fields.next().unwrap()),
+                known_by_year: fields.next().unwrap().parse().unwrap(), limit: fields.next().unwrap().parse().unwrap(),
+                childless_only: fields.next().unwrap().parse().unwrap(),
+            });
+        }
         for row in include_str!("../../../data/states/unwinding_2023.csv").lines().skip(1) {
             let (postal, month) = row.split_once(',').unwrap();
             states[ids[postal]].first_procedural_month = 2023 * 12 + month.parse::<i32>().unwrap() - 1;
@@ -103,16 +140,24 @@ pub(crate) struct History {
     last: i32,
     seeds: RunSeeds,
     fixed_state: Option<&'static State>,
+    fixed_county: Option<&'static County>,
     without_expansion: bool,
     pub current: Month,
 }
 
 impl History {
-    pub fn new(first: i32, last: i32, seeds: RunSeeds) -> Self { Self { first, last, seeds, fixed_state: None, without_expansion: false, current: Month::ZERO } }
+    pub fn new(first: i32, last: i32, seeds: RunSeeds) -> Self { Self { first, last, seeds, fixed_state: None, fixed_county: None, without_expansion: false, current: Month::ZERO } }
 
     pub fn with_market(mut self, postal: Option<&str>, without_expansion: bool) -> Self {
         self.fixed_state = postal.map(|code| states().iter().find(|s| s.postal == code).expect("validated state"));
+        self.fixed_county = None;
         self.without_expansion = without_expansion;
+        self
+    }
+
+    pub fn with_county(mut self, fips: Option<&str>) -> Self {
+        self.fixed_county = fips.map(|code| self.fixed_state.expect("validated county state").counties.iter()
+            .find(|c| c.fips == code).expect("validated county"));
         self
     }
 
@@ -174,14 +219,19 @@ impl History {
             limits.parent = prior.parent;
             limits.childless = prior.childless;
         }
-        // Cook County opened CountyCare before statewide adult expansion. Use the operating
-        // date and the original waiver's expiry on both paths. At a frozen policy vintage an
-        // already announced sunset still takes effect, and an unannounced waiver cannot start.
+        // Calendar sunsets known at the forecast origin still occur on the expansion-off path.
         let calendar = self.first * 12 + now.0 as i32;
-        if state.postal == "IL" && self.last >= 2012 && (2013 * 12 + 1..2014 * 12).contains(&calendar) {
-            let residence = u01(&self.seeds, StreamKind::Population, h.raw(), 0, salt::COUNTY_RESIDENCE);
-            if residence < 5_194_675.0 / 12_830_632.0 {
-                limits.demonstration_childless = 1.33;
+        if !state.counties.is_empty() {
+            let county = self.fixed_county.or_else(|| {
+                let draw = u01(&self.seeds, StreamKind::Population, h.raw(), 0, salt::COUNTY_RESIDENCE);
+                let resident = (draw * f64::from(state.population)) as u32;
+                state.counties.get(state.counties.partition_point(|c| c.cumulative <= resident))
+            });
+            if let Some(rule) = county.and_then(|c| c.waivers.iter()
+                .filter(|r| r.known_by_year <= self.last && (r.start..r.end).contains(&calendar))
+                .max_by_key(|r| r.start)) {
+                limits.demonstration_childless = rule.limit;
+                if !rule.childless_only { limits.demonstration_parent = rule.limit; }
             }
         }
         (limits, expanded && !self.without_expansion)
@@ -244,6 +294,25 @@ mod tests {
         assert_eq!(frozen.limits(cook, Month(37)).0.demonstration_childless, 0.0);
         frozen.set_last_year(2013);
         assert_eq!(frozen.limits(cook, Month(48)).0.demonstration_childless, 0.0);
+    }
+
+    #[test]
+    fn county_markets_follow_their_own_rules_and_respect_the_forecast_vintage() {
+        let ca = History::new(2010, 2019, RunSeeds::new(17, "aca")).with_market(Some("CA"), true);
+        let kern = ca.with_county(Some("06029"));
+        let fresno = ca.with_county(Some("06019"));
+        for id in [HouseholdId(0), HouseholdId(100)] {
+            for (month, expected) in [(17, 0.0), (18, 1.0), (37, 1.0), (38, 1.33), (47, 1.33), (48, 0.0)] {
+                let (rules, statewide) = kern.limits(id, Month(month));
+                assert_eq!((rules.demonstration_childless, rules.demonstration_parent), (expected, expected));
+                assert!(!statewide);
+                assert_eq!(fresno.limits(id, Month(month)).0.demonstration_childless, 0.0);
+            }
+            let mut vintage = kern;
+            vintage.set_last_year(2012);
+            assert_eq!(vintage.limits(id, Month(38)).0.demonstration_childless, 1.0);
+            assert_eq!(vintage.limits(id, Month(48)).0.demonstration_childless, 0.0);
+        }
     }
 
     #[test]

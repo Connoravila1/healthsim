@@ -687,7 +687,9 @@ impl Builder {
 pub fn synthesize(scenario: &Scenario, params: &ParamSet, seeds: &RunSeeds) -> Synthesized {
     let mut cfg = PopParams::from_params(params);
     let starting_profile = scenario.historical_state.as_deref().zip(scenario.month0_year())
-        .and_then(|(state, year)| crate::state_profile::StateProfile::at(state, year).map(|p| (p, year)));
+        .and_then(|(state, year)| scenario.historical_county.as_deref()
+            .and_then(|county| crate::state_profile::StateProfile::at(county, year))
+            .or_else(|| crate::state_profile::StateProfile::at(state, year)).map(|p| (p, year)));
     if let Some((profile, year)) = starting_profile { profile.apply(&mut cfg, year); }
     let mut sample = synthesize_with(&cfg, scenario.population_size as usize, scenario.regions as usize, start_unemployment(scenario), seeds);
     sample.starting_profile = starting_profile;

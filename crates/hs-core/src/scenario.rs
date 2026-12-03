@@ -119,6 +119,9 @@ pub struct Scenario {
     /// Postal abbreviation when the whole simulated market is in one historical state.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub historical_state: Option<String>,
+    /// Condition a historical state market on a county in the bundled policy inventory (five-digit FIPS).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub historical_county: Option<String>,
     /// Withhold the ACA adult expansion, retaining pre-expansion adult limits in adopting states.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub without_medicaid_expansion: bool,
@@ -158,6 +161,7 @@ impl Default for Scenario {
             start_year: None,
             state_medicaid_through: None,
             historical_state: None,
+            historical_county: None,
             without_medicaid_expansion: false,
             seed: 20_261_127,
             population_size: 100_000,
@@ -210,6 +214,13 @@ impl Scenario {
             let known = include_str!("../../../data/states/population_2010.csv").lines().skip(1)
                 .any(|row| row.split_once(',').is_some_and(|(state, _)| state == postal));
             if !known { errs.push(format!("unknown historical state {postal}")); }
+        }
+        if let Some(county) = &self.historical_county {
+            let known = include_str!("../../../data/states/county_markets.csv").lines().skip(1).any(|row| {
+                let mut fields = row.split(',');
+                fields.next() == self.historical_state.as_deref() && fields.next() == Some(county.as_str())
+            });
+            if !known { errs.push(format!("county {county} requires its matching historical state and a county policy record")); }
         }
         if (self.historical_state.is_some() || self.without_medicaid_expansion) && self.state_medicaid_through.is_none() {
             errs.push("historical state or expansion override requires state_medicaid_through".into());

@@ -63,6 +63,10 @@ struct Observation<'a> {
     year: i32,
     month: u32,
     hospital_cost: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hospital_all_payer_cost: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    county: Option<&'a str>,
     admissions: u64,
     benchmark_premium_age_27: f64,
     csr_reimbursed: f64,
@@ -147,6 +151,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         _ => return Err("a single macro-path override requires historical mode".into()),
     }
     sc.historical_state = Some(state.clone());
+    sc.historical_county = std::env::var("HEALTHSIM_HISTORICAL_COUNTY").ok().or(sc.historical_county);
     sc.population_size = people.parse()?;
     sc.life_history_sample = 0;
     apply_path(&mut sc, path)?;
@@ -175,6 +180,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let year = first + (now.0 / 12) as i32;
         if baseline.is_some_and(|end| year > end) { break; }
         let prior_cost = world.market.hospital_uncompensated_cost;
+        let prior_all_payer = world.market.hospital_all_payer_uncompensated_cost;
         let prior_admissions = world.market.hospital_admissions;
         let prior_csr = world.market.coverage.ledger().csr_reimbursements;
         world.step_month();
@@ -182,6 +188,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             carrier_books: audit_carriers.then(|| carrier_books(&world, now)),
             state, path, seed, initial_people: sc.population_size, year, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
+            hospital_all_payer_cost: sc.historical_county.as_ref().map(|_| (world.market.hospital_all_payer_uncompensated_cost - prior_all_payer).dollars()),
+            county: sc.historical_county.as_deref(),
             admissions: world.market.hospital_admissions - prior_admissions,
             benchmark_premium_age_27: world.market.coverage.benchmark_premium_monthly(27),
             csr_reimbursed: (world.market.coverage.ledger().csr_reimbursements - prior_csr).dollars(),

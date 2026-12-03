@@ -234,13 +234,10 @@ impl Coverage {
         }
         let parent = self.has_child_in_household(people, person, now);
         let limit = if let Some((rules, expanded)) = historical {
-            let categorical = if parent {
-                rules.parent
-            } else if people.flags[i].contains(PersonFlags::PREGNANT) {
-                rules.childless
-            } else {
-                rules.childless.max(rules.demonstration_childless)
-            };
+            let mut categorical = if parent { rules.parent } else { rules.childless };
+            if !people.flags[i].contains(PersonFlags::PREGNANT) {
+                categorical = categorical.max(if parent { rules.demonstration_parent } else { rules.demonstration_childless });
+            }
             // State survey thresholds already incorporate disregard and actual budget changes.
             if expanded { categorical.max(self.p.medicaid_adult_fpl_expansion) } else { categorical }
         } else if self.medicaid_like_only() || self.household_in_expansion_state(h) {

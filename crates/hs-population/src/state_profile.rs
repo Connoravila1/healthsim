@@ -20,7 +20,8 @@ impl StateProfile {
         static PROFILES: OnceLock<BTreeMap<String, Vec<StateProfile>>> = OnceLock::new();
         let profiles = PROFILES.get_or_init(|| {
             let mut profiles = BTreeMap::<String, Vec<StateProfile>>::new();
-            for line in include_str!("../../../data/population/acs_state_starts.jsonl").lines() {
+            for line in include_str!("../../../data/population/acs_state_starts.jsonl").lines()
+                .chain(include_str!("../../../data/population/acs_county_starts.jsonl").lines()) {
                 let p: StateProfile = serde_json::from_str(line).expect("embedded ACS profile");
                 profiles.entry(p.state.clone()).or_default().push(p);
             }
@@ -70,6 +71,11 @@ mod tests {
     use super::*;
     #[test]
     fn census_profiles_are_historical_and_normalized() {
+        assert!(StateProfile::at("06019", 2009).is_none());
+        let fresno = StateProfile::at("06019", 2010).unwrap();
+        let kern = StateProfile::at("06029", 2010).unwrap();
+        assert_ne!(fresno.wage, kern.wage);
+        assert!([fresno, kern].iter().all(|p| (p.age_share.iter().sum::<f64>() - 1.0).abs() < 1e-10));
         assert!(StateProfile::at("KY", 2009).is_none());
         assert_eq!(StateProfile::at("KY", 2016).unwrap().year, 2008);
         for row in include_str!("../../../data/states/population_2010.csv").lines().skip(1) {

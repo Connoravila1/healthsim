@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit, policy-baseline, policy-csr-dev, policy-carriers-dev, policy-geography, policy-geography-schedule, policy-data-geography, policy-geography-prices, policy-sipp-sample, policy-county-starts]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit, policy-baseline, policy-csr-dev, policy-carriers-dev, policy-geography, policy-geography-schedule, policy-data-geography, policy-geography-prices, policy-sipp-sample, policy-county-starts, policy-local-hospitals]
         default: all
       people:
         description: People per run
@@ -227,6 +227,36 @@ jobs:
           name: county-starts
           path: acs_county_starts.jsonl
 
+  policy-local-hospitals:
+    if: inputs.checks == 'policy-local-hospitals'
+    needs: policy-binary
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        county: ['06019', '06029']
+        seed: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: policy-runner
+          path: bin
+      - env:
+          HEALTHSIM_HISTORICAL_COUNTY: ${{ matrix.county }}
+          SEED: ${{ matrix.seed }}
+          PEOPLE: ${{ inputs.people }}
+        run: |
+          chmod +x bin/policy_holdout
+          python3 data/macro/state_path.py data/macro/us_2010_2024.csv "$HEALTHSIM_HISTORICAL_COUNTY" "$RUNNER_TEMP/macro.csv" --rates data/macro/county_unemployment.csv --through 2019-12
+          for policy in history without-expansion; do
+            bin/policy_holdout scenarios/history/us_2012_2019_aca.toml CA "$policy" "$SEED" "$PEOPLE" "$RUNNER_TEMP/macro.csv" > "$HEALTHSIM_HISTORICAL_COUNTY-$SEED-$policy.jsonl"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: county-${{ matrix.county }}-${{ matrix.seed }}
+          path: '*.jsonl'
+
   policy-sipp-sample:
     if: inputs.checks == 'policy-sipp-sample'
     runs-on: ubuntu-latest
@@ -244,7 +274,7 @@ jobs:
           path: counts.csv
 
   policy-binary:
-    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-csr-dev","policy-carriers-dev","policy-geography"]'), inputs.checks)
+    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-csr-dev","policy-carriers-dev","policy-geography","policy-local-hospitals"]'), inputs.checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -317,7 +347,7 @@ jobs:
           path: '*.jsonl'
 
   policy-states:
-    if: inputs.checks != 'policy-baseline' && inputs.checks != 'policy-csr-dev' && inputs.checks != 'policy-carriers-dev'
+    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-geography"]'), inputs.checks)
     needs: policy-binary
     runs-on: ubuntu-latest
     outputs:

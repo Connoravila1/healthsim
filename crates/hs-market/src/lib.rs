@@ -138,6 +138,8 @@ pub struct Market {
     flows: YearFlows,
     /// Cumulative hospital cost of charity and non-Medicare bad debt.
     pub hospital_uncompensated_cost: Money,
+    /// Cumulative hospital cost of charity and bad debt across all payers.
+    pub hospital_all_payer_uncompensated_cost: Money,
     /// Cumulative delivered inpatient hospital episodes.
     pub hospital_admissions: u64,
     needs_y: Vec<u32>,
@@ -180,6 +182,7 @@ impl Market {
             llm: None,
             flows: YearFlows::default(),
             hospital_uncompensated_cost: Money::ZERO,
+            hospital_all_payer_uncompensated_cost: Money::ZERO,
             hospital_admissions: 0,
             needs_y: vec![0; n_regions * ServiceLine::COUNT],
             unmet_y: vec![0; n_regions * ServiceLine::COUNT],
@@ -399,8 +402,12 @@ impl Market {
             let bad_debt = if medicare { col.provider_charity } else { split.uncompensated };
             let charges = booking.billed + booking.charity_discount;
             if charges > Money::ZERO {
-                let share = (booking.charity_discount + bad_debt).dollars() / charges.dollars();
-                self.hospital_uncompensated_cost += booking.production_cost.mul_f64(share.clamp(0.0, 1.0));
+                let cost = |unpaid: Money| {
+                    let share = (booking.charity_discount + unpaid).dollars() / charges.dollars();
+                    booking.production_cost.mul_f64(share.clamp(0.0, 1.0))
+                };
+                self.hospital_uncompensated_cost += cost(bad_debt);
+                self.hospital_all_payer_uncompensated_cost += cost(split.uncompensated);
             }
         }
         self.flows.billed += booking.billed;
