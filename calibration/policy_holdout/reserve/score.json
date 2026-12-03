@@ -1,0 +1,33 @@
+{
+  "panel": "reserve",
+  "model_commit": "2a9b0a38a0cc95af18df0b883841edc4eb80ae00",
+  "forecast_gate_passed": false,
+  "pretrends_within": true,
+  "observation_sha256": "3799ae0c135d7baf83685f617b48b7a5252e5b30df83a447ce7a1fb656c9852a",
+  "reforms": {
+    "expansion": {
+      "rows": 4,
+      "within": 1,
+      "normalized_mae": 3.5356224030335857,
+      "zero_normalized_mae": 3.1468494960561286,
+      "beats_zero": false,
+      "pretrends_within": true
+    },
+    "credits": {
+      "rows": 2,
+      "within": 1,
+      "normalized_mae": 1.427761564607585,
+      "zero_normalized_mae": 0.521325231659881,
+      "beats_zero": false,
+      "pretrends_within": true
+    },
+    "unwinding": {
+      "rows": 2,
+      "within": 0,
+      "normalized_mae": 1.2948782534242242,
+      "zero_normalized_mae": 0.6784429946132369,
+      "beats_zero": false,
+      "pretrends_within": true
+    }
+  }
+}
