@@ -78,7 +78,10 @@ impl Coverage {
                 rates: SmallVec::new(),
                 claims_ytd: Money::ZERO,
                 claims_last: Money::ZERO,
-                lives_last: 0,
+                retained_budget_ytd: Money::ZERO,
+                funded_member_months: 0,
+                retained_cost_factor: 1.0,
+                retained_base_per_life: 0.0,
                 enrolled: 0,
                 cost_per_enrollee_last: 0.0,
                 wage_adj_last: 0.0,
@@ -129,6 +132,13 @@ impl Coverage {
             if reborn {
                 r.funding = hs_core::employer::Funding::None;
                 r.plan_menu.clear();
+                let rec = &mut self.employers[k];
+                rec.claims_ytd = Money::ZERO;
+                rec.claims_last = Money::ZERO;
+                rec.retained_budget_ytd = Money::ZERO;
+                rec.funded_member_months = 0;
+                rec.retained_cost_factor = 1.0;
+                rec.retained_base_per_life = 0.0;
             }
         }
     }
@@ -256,13 +266,17 @@ impl Coverage {
             let mean = r.cost * prod.util_mult * prod.price_mult * self.price_level * rf;
             let mut scratch = Vec::with_capacity(32);
             let claims = self.grid.exposure(mean, r.sigma, &prod.terms, f64::INFINITY, &mut scratch).plan_paid;
-            let attach = rec.attachment.dollars();
-            let ex = self.p.esi_stop_loss_load * crate::actuarial::lognormal_excess(mean, r.sigma, attach) * (claims / mean.max(1.0)).clamp(0.0, 1.0);
-            let own = (claims - crate::actuarial::lognormal_excess(mean, r.sigma, attach) * (claims / mean.max(1.0)).clamp(0.0, 1.0)).max(0.0);
+            let recovered = match rec.e.funding {
+                Funding::SelfFunded { stop_loss: Some(_), attachment_point, .. } =>
+                    crate::actuarial::lognormal_excess(mean, r.sigma, attachment_point.dollars())
+                        * (claims / mean.max(1.0)).clamp(0.0, 1.0),
+                _ => 0.0,
+            };
+            let own = (claims - recovered).max(0.0) * rec.retained_cost_factor;
             let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * self.cpi_level;
             let pbm = 1.0 - self.p.esi_pbm_saving * matches!(rec.e.funding, Funding::SelfFunded { pbm: Some(_), .. }) as u8 as f64;
             let direct = if matches!(rec.e.funding, Funding::DirectContract { .. }) { 1.0 - self.p.esi_direct_contract_discount } else { 1.0 };
-            return (own * pbm * direct + ex + tpa) * (1.0 + 0.0);
+            return own * pbm * direct + self.p.esi_stop_loss_load * recovered + tpa;
         }
         prod.manual * rec.risk_factor * rf * agerel * self.size_load(rec.e.size_band)
     }
@@ -310,21 +324,15 @@ impl Coverage {
         (1.0 - self.p.rating_admin_ratio_large_group) / (1.0 - ratio).max(0.3)
     }
 
-    /// Experience and age adjustment of a group's rate. Small groups are community or age rated when the
-    /// policy requires; large groups are priced on their own claims.
+    /// Workforce risk and age adjustment for insured groups. Small groups use community or age rating
+    /// when the policy requires it.
     pub(crate) fn employer_risk_factor(&self, rec: &EmployerRec, raw_risk: f64, age_rel_mean: f64) -> f64 {
         let n = rec.e.workforce.headcount as f64;
         let large = n >= self.p.rating_large_group_headcount;
         let community = !matches!(self.pol.insurance.community_rating, hs_core::policy::RatingRule::RiskRated);
         let z = if community && !large { 0.0 } else { (n / self.p.rating_large_group_headcount).sqrt().clamp(0.0, 1.0) };
         let rel = raw_risk / age_rel_mean.max(0.2);
-        let mut f = 1.0 + z * (rel - 1.0);
-        // Experience of the group's own claims last year (large groups).
-        if large && rec.lives_last > 0 && rec.cost_per_enrollee_last > 0.0 {
-            let _ = rec;
-            f = 0.7 * f + 0.3 * f;
-        }
-        f.clamp(0.5, 2.5)
+        (1.0 + z * (rel - 1.0)).clamp(0.5, 2.5)
     }
 
     // ------------------------------------------------------------------ the annual decision
@@ -504,12 +512,13 @@ impl Coverage {
                 SizeBand::Mid => 0.5 * (self.p.rating_admin_ratio_small_group + self.p.rating_admin_ratio_large_group),
                 SizeBand::Large | SizeBand::Jumbo => self.p.rating_admin_ratio_large_group,
             };
+            let retained_adjustment = (rec.retained_cost_factor - 1.0) * rec.retained_base_per_life * self.trend * take * nf;
             let saving = fi_total * (self.p.esi_selffund_saving * erisa + insurer_admin) + fi_total * self.p.esi_pbm_saving * 0.5;
             let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * nf * take;
             let risk = self.p.esi_selffund_risk_cost * sd * (self.p.esi_stop_loss_load / 1.25);
             let bias_sf = if matches!(rec.e.funding, Funding::SelfFunded { .. }) { self.p.esi_status_quo_bias * nf * 0.2 } else { 0.0 };
             let taste_sf = (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), year, salt::DECIDE_EMPLOYER + 2) - 0.5) * self.p.esi_decision_scale * nf * 0.2;
-            if carrier.is_none() || saving - tpa - risk + bias_sf + taste_sf > 0.0 {
+            if carrier.is_none() || saving - retained_adjustment - tpa - risk + bias_sf + taste_sf > 0.0 {
                 let attach = rec.attachment;
                 let sl = self.reinsurers.first().copied();
                 let tpa_e = carrier.filter(|c| self.bearers.contains_key(c));

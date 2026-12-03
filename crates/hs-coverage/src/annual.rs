@@ -113,8 +113,7 @@ impl Coverage {
             l.losses_ytd = Money::ZERO;
         }
         for r in self.employers.iter_mut() {
-            r.claims_last = r.claims_ytd;
-            r.claims_ytd = Money::ZERO;
+            r.close_claims(self.p.rating_credibility_full_member_years, self.p.rating_max_rate_change);
             r.e.finances.health_cost_ytd = Money::ZERO;
         }
     }

@@ -2140,3 +2140,28 @@ fn reinsurance_attachment_follows_each_person_payer_and_year() {
         assert_eq!(pc.claim_excess(person, payer, year, money(payment), attachment), money(excess));
     }
 }
+
+#[test]
+fn funded_quotes_respond_to_retained_claims_and_sampled_exposure() {
+    let w = employer_world(0, 0, 1, 0, 7);
+    let plan = w.cov.products.iter().find(|p| matches!(p.owner, crate::product::Owner::SelfFunded)
+        && p.kind == ProductKind::MajorMedical).unwrap();
+    let rating = w.cov.rating_of(&w.people, PersonId(0), w.ctx.month);
+    let original = &w.cov.employers[0];
+    let base = w.cov.group_premium(plan, original, &rating);
+    for (years, ratio, direction) in [(1, 2.0, 1.0), (1000, 2.0, 1.0), (1000, 0.5, -1.0)] {
+        let mut r = original.clone();
+        r.funded_member_months = years * 12;
+        r.retained_budget_ytd = money(6_000.0 * years as f64);
+        r.claims_ytd = r.retained_budget_ytd.mul_f64(ratio);
+        r.close_claims(1_000.0, 0.25);
+        assert!((r.retained_base_per_life - 6_000.0).abs() < 0.01);
+        assert!((w.cov.group_premium(plan, &r, &rating) - base) * direction > 0.0);
+        assert!(if years == 1 { r.retained_cost_factor < 1.04 } else {
+            ((r.retained_cost_factor - 1.0) * direction - 0.25).abs() < 1e-10
+        });
+        r.close_claims(1_000.0, 0.25);
+        assert_eq!(r.retained_cost_factor, 1.0);
+        assert_eq!(r.retained_base_per_life, 0.0);
+    }
+}

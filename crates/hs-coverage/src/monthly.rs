@@ -378,11 +378,13 @@ impl Coverage {
             if let Some(e) = emp_id.and_then(|e| self.employers.get_mut(e.idx())) {
                 e.e.finances.cash += person_pay;
                 let tpa = money(self.p.esi_tpa_fee_pmpm * self.cpi_level * pf.lives as f64);
-                let sl = money(e.sl_prem_life_month * pf.lives as f64);
                 let (tpa_to, sl_to) = match e.e.funding {
                     hs_core::employer::Funding::SelfFunded { tpa, stop_loss, .. } => (tpa, stop_loss),
                     _ => (None, None),
                 };
+                let sl = if sl_to.is_some() { money(e.sl_prem_life_month * pf.lives as f64) } else { Money::ZERO };
+                e.funded_member_months += u64::from(pf.lives);
+                e.retained_budget_ytd += (pf.gross - tpa - sl).non_negative();
                 e.e.finances.health_cost_ytd += tpa + sl;
                 self.pending_employer_cost += tpa + sl;
                 self.ledger.external_in += tpa + sl;
@@ -393,8 +395,6 @@ impl Coverage {
                 }
                 if let Some(s) = sl_to {
                     self.credit_ent(s, sl);
-                } else {
-                    self.ledger.external_out += sl;
                 }
             }
         } else {
