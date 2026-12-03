@@ -36,6 +36,8 @@ pub struct Ctx {
     pub historical_state: Option<String>,
     /// County FIPS when the historical scenario represents one county.
     pub historical_county: Option<String>,
+    /// Residents represented across all delivery regions of a dated county market.
+    pub opening_county_population: Option<u32>,
     /// Suppress the historical ACA adult eligibility expansion.
     pub without_medicaid_expansion: bool,
     /// Current simulation month (month 0 = start of warm-up).
@@ -94,6 +96,7 @@ impl Ctx {
             state_medicaid_years: scenario.month0_year().zip(scenario.state_medicaid_through),
             historical_state: scenario.historical_state.clone(),
             historical_county: scenario.historical_county.clone(),
+            opening_county_population: scenario.opening_county_population(),
             without_medicaid_expansion: scenario.without_medicaid_expansion,
             month: Month::ZERO,
             warmup_months: scenario.warmup_months().0,

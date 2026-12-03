@@ -284,6 +284,12 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
     counts.resize(nreg, 0);
     let total_pop: u64 = counts.iter().map(|c| *c as u64).sum();
     let mean_pop = (total_pop as f64 / nreg as f64).max(1.0);
+    // Preserve a small represented catchment for currently empty regions. In a
+    // named county all subdivisions together represent its one resident population.
+    let market_weight = |count: u32| (f64::from(count) / mean_pop).max(0.05);
+    let population_per_weight = ctx.opening_county_population.map_or(d.p.scale.market_population, |population| {
+        f64::from(population) / counts.iter().map(|&n| market_weight(n)).sum::<f64>()
+    });
     d.rating_boost = vec![0.0; nreg];
     d.rating_manual.resize(nreg, 0.0);
     d.regions.clear();
@@ -306,7 +312,7 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
         let con_u = sample::uniform(&mut rng);
         let np_u = sample::uniform(&mut rng);
         let sim_pop = counts[r];
-        let market_pop = d.p.scale.market_population * (sim_pop as f64 / mean_pop).max(0.05);
+        let market_pop = population_per_weight * market_weight(sim_pop);
         let ratio = sim_pop as f64 / market_pop;
         let mut demand = [0.0; N];
         for s in ServiceLine::ALL.iter().copied() {

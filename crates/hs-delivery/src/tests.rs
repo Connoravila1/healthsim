@@ -350,6 +350,27 @@ fn er_visit(w: &mut World, person: u32) -> Option<bool> {
 }
 
 #[test]
+fn county_provider_regions_share_one_origin_vintage_population() {
+    let mut sc = Scenario { historical_county: Some("06019".into()), warmup_years: 0, ..Default::default() };
+    sc.start_year = Some(2009);
+    assert_eq!(sc.opening_county_population(), None);
+    sc.start_year = Some(2012);
+    assert_eq!(sc.opening_county_population(), Some(930_450));
+    sc.start_year = Some(2010);
+    let pr = params();
+    let mut ctx = Ctx::new(&sc, pr.clone(), 0);
+    let mut people = People::new();
+    for n in 0..120 {
+        people.add_person(NewPerson::new(-360, Sex::Female, RegionId(if n < 80 { 0 } else { 1 })));
+    }
+    let mut d = Delivery::new(&pr);
+    let mut ents = Enterprises::default();
+    d.on_start(&mut ctx, &people, &mut ents);
+    assert!((d.market_population() - 909_153.0).abs() < 1e-6);
+    assert!((d.regions[0].market_pop / d.regions[1].market_pop - 2.0).abs() < 1e-10);
+}
+
+#[test]
 fn hospital_gross_charges_use_full_established_rates_before_payer_discounts() {
     let mut w = world(Policy::default());
     w.annual();

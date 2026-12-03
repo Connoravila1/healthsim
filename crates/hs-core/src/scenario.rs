@@ -270,6 +270,20 @@ impl Scenario {
         self.start_year
     }
 
+    /// Latest county resident count in the bundled sources published before the January origin.
+    pub fn opening_county_population(&self) -> Option<u32> {
+        let county = self.historical_county.as_deref()?;
+        let year = self.month0_year()?;
+        let column = match year {
+            2012.. => 3, // County counts from the 2010 Census were released in 2011.
+            2010..=2011 => 4, // The July 2008 estimates were released in March 2009.
+            _ => return None,
+        };
+        let row = include_str!("../../../data/states/county_markets.csv").lines().skip(1)
+            .find(|row| row.split(',').nth(1) == Some(county))?;
+        Some(row.split(',').nth(column)?.parse().expect("embedded county population"))
+    }
+
     /// Calendar year that simulation month 0 stands for, if `start_year` is set.
     pub fn month0_year(&self) -> Option<i32> {
         self.start_year.map(|y| y - self.warmup_years as i32)
