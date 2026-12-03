@@ -14,6 +14,8 @@ pub(crate) struct Limits {
     pub child: f64,
     pub parent: f64,
     pub childless: f64,
+    /// Local demonstration limit for nonpregnant adults without dependent children.
+    pub demonstration_childless: f64,
     pub maternity: f64,
     pub postpartum_months: u32,
 }
@@ -172,6 +174,16 @@ impl History {
             limits.parent = prior.parent;
             limits.childless = prior.childless;
         }
+        // Cook County opened CountyCare before statewide adult expansion. Use the operating
+        // date and the original waiver's expiry on both paths. At a frozen policy vintage an
+        // already announced sunset still takes effect, and an unannounced waiver cannot start.
+        let calendar = self.first * 12 + now.0 as i32;
+        if state.postal == "IL" && self.last >= 2012 && (2013 * 12 + 1..2014 * 12).contains(&calendar) {
+            let residence = u01(&self.seeds, StreamKind::Population, h.raw(), 0, salt::COUNTY_RESIDENCE);
+            if residence < 5_194_675.0 / 12_830_632.0 {
+                limits.demonstration_childless = 1.33;
+            }
+        }
         (limits, expanded && !self.without_expansion)
     }
 
@@ -203,6 +215,35 @@ mod tests {
 
     fn household(h: History, postal: &str) -> HouseholdId {
         (0..100_000).map(HouseholdId).find(|&id| h.state(id).postal == postal).unwrap()
+    }
+
+    #[test]
+    fn county_demonstration_precedes_statewide_expansion_and_expires_on_both_paths() {
+        let base = History::new(2010, 2019, RunSeeds::new(17, "aca"));
+        let il = base.with_market(Some("IL"), false);
+        let mo = base.with_market(Some("MO"), false);
+        let within = |id| il.limits(id, Month(37)).0.demonstration_childless > 0.0;
+        let cook = (0..1000).map(HouseholdId).find(|&id| within(id)).unwrap();
+        let other = (0..1000).map(HouseholdId).find(|&id| !within(id)).unwrap();
+        for no_expansion in [false, true] {
+            let market = base.with_market(Some("IL"), no_expansion);
+            assert_eq!(market.limits(cook, Month(36)).0.demonstration_childless, 0.0);
+            for month in 37..48 {
+                let (limits, statewide) = market.limits(cook, Month(month));
+                assert_eq!(limits.demonstration_childless, 1.33);
+                assert_eq!(limits.childless, 0.0);
+                assert!(!statewide);
+                assert_eq!(market.limits(other, Month(month)).0.demonstration_childless, 0.0);
+                assert_eq!(mo.limits(cook, Month(month)).0.demonstration_childless, 0.0);
+            }
+            assert_eq!(market.limits(cook, Month(48)).0.demonstration_childless, 0.0);
+            assert_eq!(market.limits(cook, Month(48)).1, !no_expansion);
+        }
+        let mut frozen = il;
+        frozen.set_last_year(2011);
+        assert_eq!(frozen.limits(cook, Month(37)).0.demonstration_childless, 0.0);
+        frozen.set_last_year(2013);
+        assert_eq!(frozen.limits(cook, Month(48)).0.demonstration_childless, 0.0);
     }
 
     #[test]
