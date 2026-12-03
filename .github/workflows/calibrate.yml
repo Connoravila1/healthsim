@@ -185,6 +185,25 @@ jobs:
             calibration/policy_holdout/geography/local_results.csv
             calibration/policy_holdout/geography/score.json
 
+  geographic-price-diagnostic:
+    if: inputs.checks == 'policy-data-geography'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: forecast
+        run: echo "id=$(jq -er .runner calibration/policy_holdout/geography/freeze.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.forecast.outputs.id }}
+          pattern: policy-??-recent-*
+          path: raw
+      - run: python3 calibration/policy_holdout/market_premiums.py --raw raw --out market-premiums.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geographic-price-diagnostic
+          path: market-premiums.csv
+
   policy-binary:
     if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-geography"]'), inputs.checks)
     runs-on: ubuntu-latest
