@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit, policy-baseline]
         default: all
       people:
         description: People per run
@@ -142,7 +142,7 @@ jobs:
             hospital-changes.json
 
   policy-binary:
-    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve"]'), inputs.checks)
+    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline"]'), inputs.checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -155,7 +155,34 @@ jobs:
           name: policy-runner
           path: target/release/examples/policy_holdout
 
+  policy-baseline:
+    if: inputs.checks == 'policy-baseline'
+    needs: policy-binary
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        state: [AR, IL, KY, MO, MS, NC, OH, TN, VA, WV]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: policy-runner
+          path: bin
+      - env:
+          STATE: ${{ matrix.state }}
+          HEALTHSIM_BASELINE_YEAR: 2013
+        run: |
+          chmod +x bin/policy_holdout
+          python3 data/macro/state_path.py data/macro/us_2010_2024.csv "$STATE" "$RUNNER_TEMP/macro.csv"
+          bin/policy_holdout scenarios/history/us_2012_2019_aca.toml "$STATE" history 0 30000 "$RUNNER_TEMP/macro.csv" > "$RUNNER_TEMP/baseline.jsonl"
+          python3 calibration/policy_holdout/baseline.py "$STATE" "$RUNNER_TEMP/baseline.jsonl" "$STATE.json" --cache "$RUNNER_TEMP/acs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baseline-${{ matrix.state }}
+          path: ${{ matrix.state }}.json
+
   policy-states:
+    if: inputs.checks != 'policy-baseline'
     needs: policy-binary
     runs-on: ubuntu-latest
     outputs:

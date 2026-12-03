@@ -52,23 +52,37 @@ pub fn death_band(age: u32) -> usize {
 
 /// Sources held by one living respondent in the interview month. Multiple sources can coexist.
 #[derive(Default)]
-struct Covers {
-    employer: bool,
-    direct: bool,
-    medicare: bool,
-    medicaid: bool,
+pub struct Covers {
+    /// Employer or group plan.
+    pub employer: bool,
+    /// Individually purchased private plan.
+    pub direct: bool,
+    /// Medicare enrollment.
+    pub medicare: bool,
+    /// Medicaid or CHIP enrollment.
+    pub medicaid: bool,
     other: bool,
     exchange: bool,
 }
 
 /// Survey indicators for any insurance, direct purchase, and Medicaid, with overlapping sources.
 pub fn survey_coverage(market: &Market, people: &People, person: PersonId, now: Month) -> (bool, bool, bool) {
+    let c = survey_sources(market, people, person, now);
+    (c.insured(), c.direct, c.medicaid)
+}
+
+/// All coverage sources at the survey interview date.
+pub fn survey_sources(market: &Market, people: &People, person: PersonId, now: Month) -> Covers {
     let cov = &market.coverage;
-    let c = Covers::at(cov.products(), people, person, now, cov.exchange_open());
-    (c.employer || c.direct || c.medicare || c.medicaid || c.other, c.direct, c.medicaid)
+    Covers::at(cov.products(), people, person, now, cov.exchange_open())
 }
 
 impl Covers {
+    /// Any qualifying public or private coverage.
+    pub fn insured(&self) -> bool {
+        self.employer || self.direct || self.medicare || self.medicaid || self.other
+    }
+
     fn at(products: &[hs_coverage::product::Product], people: &People, person: PersonId, now: Month, exchange_open: bool) -> Self {
         let mut sources = Self::default();
         for holding in people.active_holdings(person, now) {

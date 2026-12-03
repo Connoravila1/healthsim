@@ -28,6 +28,8 @@ struct Observation<'a> {
     middle: SurveyCell,
     older: SurveyCell,
     younger: SurveyCell,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    low_income_cells: Vec<[u64; 7]>,
 }
 
 fn apply_path(sc: &mut Scenario, path: &str) -> Result<(), Box<dyn Error>> {
@@ -87,6 +89,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     apply_path(&mut sc, path)?;
     sc.validate()?;
     let first = sc.month0_year().ok_or("expected calendar years")?;
+    let baseline = std::env::var("HEALTHSIM_BASELINE_YEAR").ok().map(|s| s.parse::<i32>()).transpose()?;
     let seed = seed.parse()?;
     let params = load_params(default_params_dir())?;
     let mut world = World::new(&sc, &params, seed, &SimOptions::default())?;
@@ -105,15 +108,18 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut income_sum: Vec<f64> = Vec::new();
     while !world.finished() {
         let now = world.month();
+        let year = first + (now.0 / 12) as i32;
+        if baseline.is_some_and(|end| year > end) { break; }
         let prior_cost = world.market.hospital_uncompensated_cost;
         let prior_admissions = world.market.hospital_admissions;
         world.step_month();
         let mut row = Observation {
-            state, path, seed, initial_people: sc.population_size, year: first + (now.0 / 12) as i32, month: now.month_of_year() + 1,
+            state, path, seed, initial_people: sc.population_size, year, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
             admissions: world.market.hospital_admissions - prior_admissions,
             low: Default::default(), middle: Default::default(),
             older: Default::default(), younger: Default::default(),
+            low_income_cells: if Some(year) == baseline { vec![[0; 7]; 36] } else { Vec::new() },
         };
         let pop = &world.people;
         for (i, income) in pop.income.iter().enumerate() {
@@ -141,11 +147,20 @@ fn main() -> Result<(), Box<dyn Error>> {
                 (401..=500, 26..=39) => &mut row.younger,
                 _ => continue,
             };
-            let (insured, direct, medicaid) = hs_market::extras::survey_coverage(&world.market, pop, id, now);
+            let coverage = hs_market::extras::survey_sources(&world.market, pop, id, now);
             cell.people += 1;
-            cell.uninsured += u64::from(!insured);
-            cell.direct += u64::from(direct);
-            cell.medicaid += u64::from(medicaid);
+            cell.uninsured += u64::from(!coverage.insured());
+            cell.direct += u64::from(coverage.direct);
+            cell.medicaid += u64::from(coverage.medicaid);
+            if pov < 138 && !row.low_income_cells.is_empty() {
+                let age_band = usize::from(age >= 26) + usize::from(age >= 50);
+                let poverty_band = usize::from(pov >= 50) + usize::from(pov >= 100);
+                let employed = pop.employment[id.idx()].is_employed();
+                let group = ((age_band * 3 + poverty_band) * 2 + usize::from(children > 0)) * 2 + usize::from(employed);
+                let eligible = world.market.coverage.medicaid_eligibility(pop, id, now).0;
+                let counts = [true, !coverage.insured(), coverage.medicaid, coverage.employer, coverage.direct, coverage.medicare, eligible];
+                for (value, flag) in row.low_income_cells[group].iter_mut().zip(counts) { *value += u64::from(flag); }
+            }
         }
         for (i, income) in pop.income.iter().enumerate() {
             let slot = &mut income_history[i][now.month_of_year() as usize];
