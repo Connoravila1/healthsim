@@ -122,6 +122,10 @@ impl History {
         (self.first * 12 + now.0 as i32).min(self.last * 12 + 11)
     }
 
+    pub fn market_year(self) -> Option<(&'static str, i32)> {
+        Some((self.fixed_state?.postal, self.month(self.current) / 12))
+    }
+
     fn state(self, h: HouseholdId) -> &'static State {
         if let Some(state) = self.fixed_state { return state; }
         let states = states();

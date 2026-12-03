@@ -246,6 +246,22 @@ jobs:
           name: policy-${{ matrix.state }}-${{ matrix.period }}-${{ matrix.seed }}
           path: '*.jsonl'
 
+  freeze-geography:
+    if: inputs.checks == 'policy-geography'
+    needs: policy-predict
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: policy-??-*
+          path: raw
+      - run: python3 calibration/policy_holdout/score.py geography --out forecast freeze --schedule calibration/policy_holdout/geography/schedule.json --raw raw --revision "$GITHUB_SHA" --run "$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geographic-forecast
+          path: forecast
+
   annual:
     if: inputs.checks == 'annual'
     needs: cli

@@ -81,6 +81,35 @@ impl Coverage {
         interp(&AGE_ANCHORS, &self.p.rating_age_curve, age as f64)
     }
 
+    /// Filed individual-market age factors in a historical state. Anchor at age 40
+    /// so changing the permitted age distribution does not itself reset the price level.
+    pub(crate) fn individual_age_factor(&self, age: u32, max_ratio: f64) -> f64 {
+        let fallback = self.age_factor(age).min(max_ratio);
+        if !matches!(self.pol.insurance.community_rating, hs_core::policy::RatingRule::ModifiedCommunity) {
+            return fallback;
+        }
+        let Some((state, year)) = self.history.and_then(|h| h.market_year()) else { return fallback; };
+        if year < 2014 { return fallback; }
+        if matches!(state, "NY" | "VT") { return self.age_factor(40); }
+        static CURVES: std::sync::OnceLock<[[f64; 9]; 51]> = std::sync::OnceLock::new();
+        let curves = CURVES.get_or_init(|| {
+            let mut lines = include_str!("../../../data/states/market_rating_curves_2018.csv").lines().skip(1);
+            std::array::from_fn(|_| {
+                let mut row = lines.next().expect("CMS age band").split(',').skip(1);
+                std::array::from_fn(|_| row.next().unwrap().parse().unwrap())
+            })
+        });
+        // New Jersey's non-default curve is for small groups only.
+        let column = match state { "AL" => 1, "DC" => 2, "MA" => 3, "MN" => 4,
+                                   "MS" => 5, "OR" => 7, "UT" => 8, _ => 0 };
+        let rate = if year < 2018 && age < 21 {
+            match state { "DC" | "MA" | "MN" | "UT" => curves[0][column], _ => 0.635 }
+        } else {
+            curves[age.clamp(14, 64) as usize - 14][column]
+        };
+        rate.min(curves[21-14][column] * max_ratio) * self.age_factor(40) / curves[40-14][column]
+    }
+
     /// Regional premium index (1.0 = reference).
     #[inline]
     pub(crate) fn region_factor(&self, region: usize) -> f64 {
@@ -136,6 +165,9 @@ impl Coverage {
             Pricing::CommunityRated => 1.0,
             // The manual rate is at the average working-age relativity (as in group pricing and the tax-credit
             // benchmark), so the age factor is taken relative to that average.
+            Pricing::AgeBanded { max_ratio } if prod.segment == Segment::Individual
+                && (crate::product::exchange_medical(prod.kind) || prod.kind == ProductKind::Catastrophic) =>
+                self.individual_age_factor(r.age, f64::from(max_ratio)) / self.age_norm,
             Pricing::AgeBanded { max_ratio } => self.age_factor(r.age).min(max_ratio as f64) / self.age_norm,
             Pricing::RiskRated => (r.cost / self.p.cost_mean_annual_dollars).clamp(0.05, 25.0),
             Pricing::FrontLoaded { years } => {

@@ -439,7 +439,7 @@ impl Coverage {
             return 0.0;
         }
         let mean = on_sale.iter().sum::<f64>() / on_sale.len() as f64;
-        mean * self.age_factor(age) / self.age_norm / 12.0
+        mean * self.individual_age_factor(age, f64::INFINITY) / self.age_norm / 12.0
     }
 
     /// Diagnostics: whether a person is Medicaid-eligible now, and the household's income as a ratio of the poverty line.

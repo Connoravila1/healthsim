@@ -227,7 +227,7 @@ impl Coverage {
             }
         }
         if total == 0.0 { return; }
-        let monthly = total / f64::from(lives) * self.age_factor(age) / self.age_norm / 12.0;
+        let monthly = total / f64::from(lives) * self.individual_age_factor(age, f64::INFINITY) / self.age_norm / 12.0;
         let factor = filed / monthly;
         for p in &mut self.products {
             if p.active && p.segment == Segment::Individual && p.on_exchange && exchange_medical(p.kind) {

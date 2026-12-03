@@ -2019,9 +2019,29 @@ fn parent_can_price_renew_and_end_group_coverage_across_addresses() {
     assert!(w.people.active_holdings(child, w.ctx.month).any(|h| h.product == pid));
     assert_eq!(w.cov.pc.source[child.idx()], Source::Dependent(head));
     assert_eq!(w.cov.pc.prem[head.idx()].lives, 2);
+    let unit = w.cov.unit_of(&w.people, head, w.ctx.month);
+    let continuation = w.cov.options_for(&w.ctx, &w.people, &unit, Occasion::JobLoss)
+        .into_iter().find(|o| matches!(o.source, Source::Cobra(_))).unwrap();
+    assert!(continuation.nonresident.contains(&child));
+    w.cov.apply_choice(&mut w.ctx, &mut w.people, &mut w.ents, &unit, continuation, None, Occasion::JobLoss);
+    assert_eq!(w.cov.pc.source[child.idx()], Source::Dependent(head));
     w.people.birth_month[child.idx()] = -26 * 12;
     assert!(!w.cov.dependent_can_renew(&w.people, head, child, w.ctx.month));
     w.cov.drop_unit(&mut w.people, head, pid, w.ctx.month);
     assert!(!w.people.active_holdings(child, w.ctx.month).any(|h| h.product == pid));
     assert_eq!(w.cov.pc.source[child.idx()], Source::None);
+}
+
+#[test]
+fn dated_individual_age_rating_uses_the_filed_state_and_year() {
+    let mut w = employer_world(0, 0, 1, 0, 2);
+    for (state, year, adult, child) in [
+        ("OH", 2017, 1.048, 0.635), ("OH", 2018, 1.048, 0.765),
+        ("DC", 2018, 0.727, 0.654), ("MA", 2014, 1.220, 0.751),
+        ("NY", 2018, 1.0, 1.0), ("VT", 2018, 1.0, 1.0)
+    ] {
+        w.cov.history = Some(crate::medicaid_history::History::new(year, year, w.ctx.seeds).with_market(Some(state), false));
+        let ratio = w.cov.individual_age_factor(27, 3.0) / w.cov.individual_age_factor(14, 3.0);
+        assert!((ratio - adult / child).abs() < 1e-8, "{state} {year}");
+    }
 }

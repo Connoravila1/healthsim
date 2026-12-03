@@ -291,7 +291,7 @@ impl Coverage {
             .iter()
             .zip(unit.public_mec.iter())
             .filter(|(_, e)| !(aca && **e))
-            .map(|(r, _)| b * self.age_factor(r.age) / self.age_norm)
+            .map(|(r, _)| b * self.individual_age_factor(r.age, f64::INFINITY) / self.age_norm)
             .collect();
         let cap = self.p.esi_family_cap.max(1.0) as usize;
         if v.len() > cap {
@@ -439,11 +439,7 @@ impl Coverage {
             extended.lives.push(child);
             extended.ratings.push(individual.ratings[0]);
             extended.public_mec.push(individual.public_mec[0]);
-            let terms = self.unit_terms(prod, &individual);
-            let insured = (prod, terms, prod.spec.cost_sharing.copay_primary.dollars());
-            let public = self.primary_program(people, child, now);
-            let base = public.as_ref().map(|(_, terms, mult)| (terms, *mult));
-            risk_delta += self.risk_cost(&individual, Some(insured), base, scratch) - self.risk_cost(&individual, None, base, scratch);
+            risk_delta += self.dependent_risk_delta(people, child, now, prod, &individual, scratch);
         }
         let gross = self.unit_premiums(prod, Some(rec), &extended, people, now)?.iter().sum::<f64>();
         let employer = rec.e.contribution.employer_pays(money(gross), true).dollars().clamp(0.0, gross);
@@ -455,6 +451,21 @@ impl Coverage {
         Some(Opt { gross, person, employer, nonresident: extra,
             cost: resident.cost + after_tax * (person - resident.person) + beta * risk_delta - extra_hsa,
             name: format!("{} including children living elsewhere", resident.name), ..resident.clone() })
+    }
+
+    fn dependent_risk_delta(&self, people: &People, child: PersonId, now: Month, prod: &Product, individual: &Unit, scratch: &mut Vec<f64>) -> f64 {
+        let terms = self.unit_terms(prod, individual);
+        let insured = (prod, terms, prod.spec.cost_sharing.copay_primary.dollars());
+        let public = self.primary_program(people, child, now);
+        let base = public.as_ref().map(|(_, terms, mult)| (terms, *mult));
+        self.risk_cost(individual, Some(insured), base, scratch) - self.risk_cost(individual, None, base, scratch)
+    }
+
+    fn current_nonresident(&self, people: &People, head: PersonId, product: ProductId, now: Month) -> SmallVec<[PersonId; 2]> {
+        people.children_of(head).iter().copied().filter(|&child|
+            people.is_alive(child) && people.household[child.idx()] != people.household[head.idx()]
+                && self.pc.source[child.idx()] == Source::Dependent(head)
+                && self.can_be_dependent(people, head, child, now) && self.renewable(people, child, product, now)).collect()
     }
 
     /// The employer's offer to this unit's head, if any: record and eligibility.
@@ -586,7 +597,7 @@ impl Coverage {
         // COBRA continuation.
         if let Source::Employer(e) = self.pc.source[i]
             && occasion == Occasion::JobLoss
-            && let Some(opt) = self.cobra_option(people, unit, e, &mut scratch, beta, w, base_terms.as_ref())
+            && let Some(opt) = self.cobra_option(people, unit, e, now, &mut scratch, beta, w, base_terms.as_ref())
         {
             out.push(opt);
         }
@@ -846,7 +857,7 @@ impl Coverage {
         }
     }
 
-    fn cobra_option(&self, people: &People, unit: &Unit, e: EmployerId, scratch: &mut Vec<f64>, beta: f64, w: f64, base: Option<&Terms>) -> Option<Opt> {
+    fn cobra_option(&self, people: &People, unit: &Unit, e: EmployerId, now: Month, scratch: &mut Vec<f64>, beta: f64, w: f64, base: Option<&Terms>) -> Option<Opt> {
         let rules = self.pol.employer.cobra?;
         let rec = self.employers.get(e.idx())?;
         if (rec.e.workforce.headcount as f64) < self.p.esi_cobra_min_headcount || !rec.e.offers_coverage() {
@@ -860,16 +871,21 @@ impl Coverage {
         let gross = self.pc.prem[unit.head.idx()].gross.dollars() * 12.0 * (1.0 + rules.admin_fee_pct as f64);
         let terms = self.unit_terms(prod, unit);
         let rc = self.risk_cost(unit, Some((prod, terms, prod.spec.cost_sharing.copay_primary.dollars())), base.map(|t| (t, 1.0)), scratch);
-        let _ = people;
+        let nonresident = self.current_nonresident(people, unit.head, held, now);
+        let mut risk = rc;
+        for &child in &nonresident {
+            let individual = self.single(&self.unit_of(people, child, now));
+            risk += self.dependent_risk_delta(people, child, now, prod, &individual, scratch);
+        }
         Some(Opt {
             product: Some(held),
             source: Source::Cobra(e),
-            nonresident: SmallVec::new(),
+            nonresident,
             gross,
             person: gross,
             employer: 0.0,
             subsidy: 0.0,
-            cost: w * gross + beta * rc,
+            cost: w * gross + beta * risk,
             commission: 0.0,
             hsa_employer: 0.0,
             name: format!("COBRA {}", prod.spec.name),
@@ -948,7 +964,19 @@ impl Coverage {
         let inner = noise_scale * lam;
         let (mut best, mut best_u) = (None, f64::NEG_INFINITY);
         let mut log_sum = f64::NEG_INFINITY;
-        for (k, o) in opts.iter().enumerate().filter(|(_, o)| o.product.is_some()) {
+        let mut plans = opts.iter().enumerate().filter(|(_, o)| o.product.is_some()).peekable();
+        while let Some((mut k, mut o)) = plans.next() {
+            // The two dependent rosters are quotes for the same employer product.
+            // A subscriber can choose the better quote, with a single plan taste.
+            if let Some(&(j, extension)) = plans.peek()
+                && !extension.nonresident.is_empty() && extension.product == o.product && extension.source == o.source
+            {
+                plans.next();
+                if value(j, extension) > value(k, o) {
+                    k = j;
+                    o = extension;
+                }
+            }
             let v = value(k, o);
             let u = v + inner * gumbel(salt::CHOICE_TASTE_PLAN, o.product.map_or(0, |p| p.0 as u64 + 1));
             if u > best_u {
@@ -983,9 +1011,7 @@ impl Coverage {
         match held {
             Some(h) => {
                 let in_force = |o: &Opt| o.product == Some(h) && o.source == src;
-                let previous: SmallVec<[PersonId; 2]> = people.children_of(unit.head).iter().copied().filter(|&child|
-                    people.is_alive(child) && people.household[child.idx()] != people.household[unit.head.idx()]
-                        && self.pc.source[child.idx()] == Source::Dependent(unit.head) && self.renewable(people, child, h, now)).collect();
+                let previous = self.current_nonresident(people, unit.head, h, now);
                 opts.iter().position(|o| in_force(o) && o.nonresident == previous).or_else(|| opts.iter().position(in_force))
             }
             None => opts.iter().position(|o| o.product.is_none()).filter(|_| matches!(src, Source::None)),
