@@ -352,7 +352,7 @@ impl Market {
         let hospital = self.delivery.provider(offer.provider).is_some_and(|p| p.ptype.is_hospital());
         let adj = self.coverage.adjudicate(ctx, people, &self.ents, need, offer, &booking);
         let col = if adj.patient_owes > Money::ZERO {
-            self.coverage.collect_at_facility(ctx, people, &mut self.ents, need.person, adj.patient_owes, hospital)
+            self.coverage.collect_after_discount(ctx, people, &mut self.ents, need.person, adj.patient_owes, hospital, booking.charity_discount)
         } else {
             hs_market_api::Collection::default()
         };

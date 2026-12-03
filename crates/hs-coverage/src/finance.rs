@@ -18,6 +18,12 @@ use hs_core::sink::keys;
 use hs_core::units::{Money, Month};
 use hs_market_api::{Collection, Enterprises};
 
+/// The provider applies its assistance schedule once to the original eligible balance.
+fn remaining_assistance(outstanding: Money, prior_discount: Money, fraction: f64) -> Money {
+    ((outstanding + prior_discount).mul_f64(fraction.clamp(0.0, 1.0)) - prior_discount)
+        .non_negative().min(outstanding)
+}
+
 impl Coverage {
     /// The adult who bears a person's bills and debts: the person if an adult, otherwise the household head
     /// (or the oldest living adult).
@@ -92,7 +98,7 @@ impl Coverage {
     // ------------------------------------------------------------------ settlement
 
     /// Collect the patient share of one bill (see the module docs).
-    pub(crate) fn collect_impl(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, amount: Money, hospital: bool) -> Collection {
+    pub(crate) fn collect_impl(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, amount: Money, hospital: bool, prior_discount: Money) -> Collection {
         let now = ctx.month;
         let i = person.idx();
         self.pc.ensure(people.len());
@@ -122,12 +128,12 @@ impl Coverage {
         let u = |k: u32| u01(&ctx.seeds, StreamKind::Social, key, now.0, k);
 
         // 1. Hospital financial assistance, by income.
-        if hospital && ratio < self.p.charity_fap_max_fpl && left >= money(self.p.charity_fap_min_bill) {
+        if hospital && ratio < self.p.charity_fap_max_fpl && left + prior_discount >= money(self.p.charity_fap_min_bill) {
             let lit = people.health_literacy[ri] as f64;
             let takeup = (self.p.charity_fap_takeup * (0.6 + 0.8 * lit)).clamp(0.0, 0.98);
             if u(salt::FAP) < takeup {
                 let d = if ratio <= self.p.charity_fap_free_fpl { 1.0 } else { (self.p.charity_fap_max_fpl - ratio) / (self.p.charity_fap_max_fpl - self.p.charity_fap_free_fpl).max(1e-6) };
-                let aid = left.mul_f64(d.clamp(0.0, 1.0));
+                let aid = remaining_assistance(left, prior_discount, d);
                 if aid > Money::ZERO {
                     col.charity += aid;
                     col.provider_charity += aid;
@@ -460,5 +466,18 @@ impl Coverage {
             }
         }
         self.debtors = keep;
+    }
+}
+
+#[cfg(test)]
+mod assistance_tests {
+    use super::*;
+    #[test]
+    fn advance_discounts_count_towards_the_total_assistance_award() {
+        let dollars = Money::from_whole_dollars;
+        assert_eq!(remaining_assistance(dollars(70), dollars(30), 0.5), dollars(20));
+        assert_eq!(remaining_assistance(dollars(70), dollars(30), 0.2), Money::ZERO);
+        assert_eq!(remaining_assistance(dollars(70), dollars(30), 1.0), dollars(70));
+        assert_eq!(remaining_assistance(dollars(100), Money::ZERO, 0.5), dollars(50));
     }
 }
