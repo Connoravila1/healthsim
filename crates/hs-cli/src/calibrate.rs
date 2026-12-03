@@ -84,7 +84,7 @@ pub const DERIVED: &[(&str, &str)] = &[
     ("uninsured_rate_fpl_*", "year-end uninsured share by household income / poverty line (fpl_lt100, lt138, 100_199, 200_299, 300_399, ge400)"),
     ("phc_share_medicare / medicaid / other_health_programs", "public payments by the paying product's program / spending_total (dual-eligible episodes are booked to the main product)"),
     ("nhe_share_*", "payer dollars / (spending_total + insurer admin); private insurance includes insurer admin; other is the remainder (the model has no investment or public health)"),
-    ("spending_share_top_1pct / 5pct / 10pct / bottom_50pct", "share of the year's person-level billed spending (all alive people plus those who died in the year) by rank"),
+    ("spending_share_top_1pct / 5pct / 10pct / bottom_50pct", "share of settled payments ranked across everyone alive during the year, including zero spenders; the simulation includes institutional care and estimates recoveries on financed balances"),
     ("esi_offer_rate_*", "share of firms with 3 or more workers offering coverage, by true headcount (3-9, 3-49, 50-199, 200+, overall)"),
     ("esi_avg_premium_single_usd / family", "mean annual gross premium of enrolled workers with self-only / family coverage"),
     ("esi_worker_contribution_single_usd / family", "mean annual worker-paid premium of enrolled workers"),
@@ -254,10 +254,10 @@ fn extra_metric(r: &RunResult, ym: &hs_core::metrics::YearMetrics, name: &str, y
             let used = sp.out_of_pocket.dollars() + sp.private_insurance.dollars() + ym.admin_costs.insurer_admin.dollars() + e("pay.medicare")? + e("pay.medicaid")?;
             Some((nhe - used) / nhe.max(1e-9))
         }
-        "spending_share_top_1pct" => direct("spend.top1"),
-        "spending_share_top_5pct" => direct("spend.top5"),
-        "spending_share_top_10pct" => direct("spend.top10"),
-        "spending_share_bottom_50pct" => direct("spend.bottom50"),
+        "spending_share_top_1pct" => direct("spend.paid_top1"),
+        "spending_share_top_5pct" => direct("spend.paid_top5"),
+        "spending_share_top_10pct" => direct("spend.paid_top10"),
+        "spending_share_bottom_50pct" => direct("spend.paid_bottom50"),
         "esi_offer_rate_firms_overall" => direct("esi.offer_overall"),
         "esi_offer_rate_3_9" => direct("esi.offer_3_9"),
         "esi_offer_rate_3_49" => direct("esi.offer_3_49"),

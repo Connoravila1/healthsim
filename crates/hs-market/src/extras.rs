@@ -150,7 +150,31 @@ pub struct YearAcc {
     needs_by_person: Vec<[u16; 6]>,
 }
 
+// Rank each person once, including people with zero spending.
+fn concentration(mut amounts: Vec<i64>) -> [f64; 4] {
+    let total: i64 = amounts.iter().sum();
+    if total == 0 {
+        return [0.0; 4];
+    }
+    amounts.sort_unstable_by(|a, b| b.cmp(a));
+    let top = |frac: f64| {
+        let count = (amounts.len() as f64 * frac).ceil() as usize;
+        amounts[..count].iter().sum::<i64>() as f64 / total as f64
+    };
+    [top(0.01), top(0.05), top(0.10), 1.0 - top(0.50)]
+}
+
 impl YearAcc {
+    // Rank the settled payer components in DEC_COMPS other than uncompensated charges.
+    // Financing includes proceeds on sold debt and expected recoveries on provider-carried balances.
+    fn paid_concentration(&self, people: &People, now: Month) -> [f64; 4] {
+        let amounts = (0..people.len())
+            .filter(|&i| people.alive[i] || people.death_month[i].is_some_and(|month| month.year() == now.year()))
+            .map(|i| self.spend_by_person.get(i).map_or(0, |parts| parts[..6].iter().sum()))
+            .collect();
+        concentration(amounts)
+    }
+
     /// The ACS samples coverage at interview throughout the year. Each live person contributes
     /// one observation per month here, regardless of year-end residence or enrollment.
     pub fn observe_survey_coverage(&mut self, market: &Market, people: &People, now: Month) {
@@ -434,16 +458,12 @@ impl YearAcc {
             }
         }
         put("spend.decedent_share", decedents as f64 / spend.iter().sum::<i64>().max(1) as f64);
-        spend.sort_unstable_by(|a, b| b.cmp(a));
-        let total: i64 = spend.iter().sum();
-        let top = |frac: f64| -> f64 {
-            let k = ((spend.len() as f64 * frac).ceil() as usize).min(spend.len());
-            spend[..k].iter().sum::<i64>() as f64 / total.max(1) as f64
-        };
-        put("spend.top1", top(0.01));
-        put("spend.top5", top(0.05));
-        put("spend.top10", top(0.10));
-        put("spend.bottom50", 1.0 - top(0.50));
+        let billed = concentration(spend);
+        let paid = self.paid_concentration(people, now);
+        for ((name, billed), paid) in ["top1", "top5", "top10", "bottom50"].into_iter().zip(billed).zip(paid) {
+            put(&format!("spend.{name}"), billed);
+            put(&format!("spend.paid_{name}"), paid);
+        }
 
         // Spending decomposition: by age band and payer, by service line and payer, and per enrollee of each program.
         if !self.dec.is_empty() {
@@ -699,6 +719,28 @@ mod tests {
         counts.observe(Covers { medicaid: true, employer: true, ..Default::default() });
         counts.observe(Covers { direct: true, ..Default::default() });
         assert_eq!((counts.people, counts.uninsured, counts.employer, counts.medicaid, counts.direct), (3, 1, 1, 1, 1));
+    }
+
+    #[test]
+    fn expenditure_ranks_use_payments_and_include_zero_spenders_who_died_during_the_year() {
+        use hs_core::ids::RegionId;
+        use hs_core::people::{NewPerson, Sex};
+        let mut people = People::new();
+        for _ in 0..102 {
+            people.add_person(NewPerson::new(-240, Sex::Female, RegionId(0)));
+        }
+        people.mark_dead(PersonId(100), Month(20));
+        people.mark_dead(PersonId(101), Month(11));
+        let mut year = YearAcc::default();
+        assert_eq!(year.paid_concentration(&people, Month(23)), [0.0; 4]);
+        year.spend_by_person.resize(102, [0; 7]);
+        // The first patient incurred the most charges. Their plan and charity settled only 80.
+        year.spend_by_person[0] = [0, 60, 0, 0, 0, 20, 1000];
+        year.spend_by_person[1][0] = 100;
+        year.spend_by_person[2][3] = 70;
+        year.spend_by_person[101][0] = 5000;
+        // 101 people were alive during this year. The highest 1% rounds up to two people.
+        assert_eq!(year.paid_concentration(&people, Month(23)), [180.0 / 250.0, 1.0, 1.0, 0.0]);
     }
 
     #[test]
