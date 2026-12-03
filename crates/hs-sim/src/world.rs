@@ -371,8 +371,23 @@ impl World {
             w.market.set_work_capacity(cap);
         });
         self.time("market_begin", |w| w.market.begin_month(&mut w.ctx, &mut w.people));
-        let needs = self.time("health_step", |w| w.health.step_month(&mut w.ctx, &mut w.people));
-        let results = self.time("resolve", |w| w.market.resolve(&mut w.ctx, &mut w.people, &needs));
+        let mut needs = self.time("health_step", |w| w.health.step_month(&mut w.ctx, &mut w.people));
+        let clinical_count = needs.len();
+        let results = self.time("resolve", |w| {
+            let professional = &w.health.params().professional;
+            let mut ancillary = Vec::new();
+            let mut results = w.market.resolve_observing_deliveries(&mut w.ctx, &mut w.people, &needs, |need, service| {
+                if let Some(work) = professional.companion(need, service) {
+                    ancillary.push(work);
+                }
+            });
+            if !ancillary.is_empty() {
+                // Clinical encounters get first access to monthly capacity. Ancillary work is billed once.
+                results.extend(w.market.resolve(&mut w.ctx, &mut w.people, &ancillary));
+                needs.extend(ancillary);
+            }
+            results
+        });
         assert_eq!(results.len(), needs.len(), "the market must answer every need");
         if self.diag.is_some() && self.ctx.is_measuring() {
             let now = self.ctx.month;
@@ -398,7 +413,7 @@ impl World {
             }
             self.diag = Some(d);
         }
-        self.time("health_apply", |w| w.health.apply_results(&mut w.ctx, &mut w.people, &needs, &results));
+        self.time("health_apply", |w| w.health.apply_results(&mut w.ctx, &mut w.people, &needs[..clinical_count], &results[..clinical_count]));
         self.time("market_end", |w| w.market.end_month(&mut w.ctx, &mut w.people));
         self.time("metrics", |w| {
             let now = w.ctx.month;

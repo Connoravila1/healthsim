@@ -575,10 +575,9 @@ fn needs_per_py(n: usize, months: u32, seed: u64) -> (Vec<f64>, Vec<[f64; 3]>, f
         }
         let needs = hs.step_month(&mut ctx, &mut people);
         for nd in &needs {
-            // Professional fees and office work are companions of other needs, not visits of their own.
-            // The same for physician-administered drug sessions (code 146), which the survey counts as drugs.
+            // The survey counts physician-administered drug sessions (code 146) as drugs.
             // Terminal stays (code 147) are extra stays of people who are dying, not part of the survey rate.
-            if (nd.service == hs_core::care::ServiceLine::SpecialistVisit && nd.condition == hs_core::care::ConditionCode::NONE) || nd.condition.0 == 146 || nd.condition.0 == 147 {
+            if nd.condition.0 == 146 || nd.condition.0 == 147 {
                 continue;
             }
             cnt[nd.service.index()] += 1.0;

@@ -487,8 +487,6 @@ impl HealthModel for HealthSystem {
         let mut needs = std::mem::take(&mut all.needs);
         let birth_needs = self.create_births(ctx, people, &all.births);
         needs.extend(birth_needs);
-        let companions: Vec<CareNeed> = needs.iter().filter_map(|n| self.prm.professional.companion(n)).collect();
-        needs.extend(companions);
         needs.sort_by_key(|n| (n.person, n.episode_id, n.service));
         ctx.sink.add(keys::NEEDS, needs.len() as f64);
         self.stats.needs += needs.len() as u64;

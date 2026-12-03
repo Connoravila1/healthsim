@@ -281,7 +281,34 @@ impl Market {
         self.condition_namer.map_or_else(|| format!("condition {}", c.0), |f| f(c))
     }
 
-    fn resolve_one(&mut self, ctx: &mut Ctx, people: &mut People, need: &CareNeed, ext: Option<Seek>) -> CareResult {
+    /// Resolve a batch and identify the service actually booked for each completed encounter.
+    /// The callback observes substitutions and diversions after settlement.
+    pub fn resolve_observing_deliveries(
+        &mut self,
+        ctx: &mut Ctx,
+        people: &mut People,
+        needs: &[CareNeed],
+        mut delivered: impl FnMut(&CareNeed, ServiceLine),
+    ) -> Vec<CareResult> {
+        let t = self.t();
+        self.coverage.cover_newborns(people, ctx.month);
+        let ext = self.decide_externally(ctx, people, needs);
+        if let Some(t) = t {
+            self.timings.resolve_decide += t.elapsed();
+        }
+        let mut out = Vec::with_capacity(needs.len());
+        for (i, need) in needs.iter().enumerate() {
+            let (r, service) = self.resolve_one(ctx, people, need, ext[i]);
+            if let Some(service) = service {
+                delivered(need, service);
+            }
+            debug_assert!(r.split_is_consistent());
+            out.push(r);
+        }
+        out
+    }
+
+    fn resolve_one(&mut self, ctx: &mut Ctx, people: &mut People, need: &CareNeed, ext: Option<Seek>) -> (CareResult, Option<ServiceLine>) {
         let i = need.person.idx();
         let region = people.region[i].idx().min(self.n_regions - 1);
         let cell = region * ServiceLine::COUNT + need.service.index();
@@ -295,7 +322,7 @@ impl Market {
             ctx.sink.life_event_with(need.person, month, LifeEventKind::CareForgone, None, || {
                 format!("{} for {} not received ({r:?})", need.service, m.condition_name(need.condition))
             });
-            CareResult::forgone(need, r)
+            (CareResult::forgone(need, r), None)
         };
         if !people.alive[i] {
             return forgo(self, ctx, ForgoneReason::Died);
@@ -393,7 +420,7 @@ impl Market {
         if let Some(t) = t1 {
             self.timings.resolve_pay += t.elapsed();
         }
-        CareResult {
+        let result = CareResult {
             episode_id: need.episode_id,
             person: need.person,
             service: need.service,
@@ -411,7 +438,8 @@ impl Market {
             quality: booking.quality,
             queue_wait_days: booking.wait_days,
             admin_cost: admin,
-        }
+        };
+        (result, Some(offer.service))
     }
 
     fn rule_decide(
@@ -521,19 +549,7 @@ impl CareSystem for Market {
     }
 
     fn resolve(&mut self, ctx: &mut Ctx, people: &mut People, needs: &[CareNeed]) -> Vec<CareResult> {
-        let t = self.t();
-        self.coverage.cover_newborns(people, ctx.month);
-        let ext = self.decide_externally(ctx, people, needs);
-        if let Some(t) = t {
-            self.timings.resolve_decide += t.elapsed();
-        }
-        let mut out = Vec::with_capacity(needs.len());
-        for (i, need) in needs.iter().enumerate() {
-            let r = self.resolve_one(ctx, people, need, ext[i]);
-            debug_assert!(r.split_is_consistent());
-            out.push(r);
-        }
-        out
+        self.resolve_observing_deliveries(ctx, people, needs, |_, _| {})
     }
 
     fn end_month(&mut self, ctx: &mut Ctx, people: &mut People) {

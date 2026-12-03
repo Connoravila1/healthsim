@@ -171,7 +171,12 @@ fn an_outside_consumer_decider_drives_care_seeking() {
     let sc = small("llm", Policy::current_us());
     let (base, _) = run_one(&sc, &p, 0, &SimOptions::default()).unwrap();
     let forgo = FnDecider(|_, req: &DecisionRequest, _| match req {
-        DecisionRequest::SeekCare { .. } => DecisionResponse::new(Action::Care(CareChoice::Forgo)),
+        DecisionRequest::SeekCare { need, .. } => {
+            let ancillary = need.service == hs_core::care::ServiceLine::SpecialistVisit
+                && need.condition == hs_health::api::condition_name(hs_core::care::ConditionCode::NONE);
+            assert!(!ancillary, "a patient who declines every encounter cannot incur its professional fees");
+            DecisionResponse::new(Action::Care(CareChoice::Forgo))
+        }
         DecisionRequest::ChooseCoverage { .. } => DecisionResponse::new(Action::Coverage { option: 0 }),
         _ => DecisionResponse::new(Action::Choice { index: 0 }),
     });

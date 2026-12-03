@@ -7,10 +7,9 @@
 //!
 //! **Hospital fees.** The hospital lines are priced for the facility. The surgeon, anesthesiologist, hospitalist and consultant, the
 //! emergency physician, the obstetrician and the neonatologist bill separately (in the NHE they are physician and
-//! clinical services, not hospital care). Every need for a hospital line therefore carries a companion need of
+//! clinical services, not hospital care). A completed hospital encounter can require
 //! physician time in the same episode, priced as specialist-visit units: `fixed` units per need plus `per_unit`
-//! units per bed-day or session of the facility need. The companion has no consequence of its own, so a refused
-//! facility need is the only one that harms the patient.
+//! units per booked bed-day or session. A declined encounter incurs no associated professional charges.
 //!
 //! # Simplifications
 //! The companion is a specialist-visit need that goes through the same seeking and capacity rules as any other
@@ -48,9 +47,9 @@ impl ProfessionalFees {
         }
     }
 
-    /// The companion need of a hospital or office need, if the line carries one.
-    pub fn companion(&self, n: &CareNeed) -> Option<CareNeed> {
-        let units = self.units(n.service, n.base_units);
+    /// Professional work associated with the service actually delivered to this patient.
+    pub fn companion(&self, n: &CareNeed, delivered: S) -> Option<CareNeed> {
+        let units = self.units(delivered, n.base_units);
         if units <= 0.0 {
             return None;
         }
@@ -96,14 +95,15 @@ mod tests {
         let hs = HealthSystem::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../params/health")).expect("builds");
         let pf = &hs.params().professional;
         let n = need(S::InpatientSurgical, 6.0);
-        let c = pf.companion(&n).expect("surgery carries professional fees");
+        let c = pf.companion(&n, n.service).expect("surgery carries professional fees");
         assert_eq!((c.person, c.episode_id, c.month), (n.person, n.episode_id, n.month));
         assert_eq!(c.service, S::SpecialistVisit);
         assert_eq!(c.consequence_if_forgone.added_mortality_hazard, 0.0);
-        assert!(c.base_units > 0.0);
+        assert_eq!(c.base_units, pf.units(S::InpatientSurgical, n.base_units));
+        let office = pf.companion(&n, S::PrimaryCare).expect("substituted office service");
+        assert_eq!(office.base_units, pf.units(S::PrimaryCare, n.base_units));
         // A longer stay carries at least as much physician time, and a pharmacy fill carries none.
         assert!(pf.units(S::InpatientMedical, 10.0) >= pf.units(S::InpatientMedical, 2.0));
-        assert!(pf.companion(&need(S::PharmacyBrand, 1.0)).is_none());
-        assert!(pf.companion(&need(S::PrimaryCare, 1.0)).is_some_and(|c| c.service == S::SpecialistVisit), "office work is billed apart from the visit");
+        assert!(pf.companion(&n, S::PharmacyBrand).is_none());
     }
 }
