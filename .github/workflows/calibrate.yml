@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules]
         default: all
       people:
         description: People per run
@@ -94,8 +94,37 @@ jobs:
           name: report-${{ matrix.id }}
           path: ${{ matrix.report }}
 
+  policy-observations:
+    if: startsWith(inputs.checks, 'policy-data-') || inputs.checks == 'policy-schedules'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          CHECK: ${{ inputs.checks }}
+        run: |
+          root=calibration/policy_holdout
+          if [ "$CHECK" = policy-schedules ]; then
+            for panel in dev panel reserve; do
+              python3 "$root/observations.py" "$panel" schedule "schedule-$panel.json" --cache "$RUNNER_TEMP/public-files"
+            done
+          else
+            panel=${CHECK#policy-data-}
+            if [ "$panel" != dev ]; then
+              test -s "$root/$panel/predictions.csv"
+              test -s "$root/$panel/freeze.json"
+            fi
+            python3 "$root/observations.py" "$panel" observed "observed-$panel.json" --cache "$RUNNER_TEMP/public-files"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: policy-data
+          path: |
+            observed-*.json
+            schedule-*.json
+
   policy-binary:
-    if: startsWith(inputs.checks, 'policy-')
+    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve"]'), inputs.checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
