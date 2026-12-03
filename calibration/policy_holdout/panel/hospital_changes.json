@@ -1,0 +1,530 @@
+{
+  "sources": {
+    "https://data.cms.gov/sites/default/files/2026-09/1ed975f4-abc2-4e71-90c2-0d81cea4c3b8/CostReport_2012_Final.csv": "d15d3af87c702d11c6e627005294f6e517719a4ef38809336873178c9c6da456",
+    "https://data.cms.gov/sites/default/files/2026-09/33bcf4f2-fbaf-4d82-b945-f9ac40896525/CostReport_2013_Final.csv": "33d5a9c50c41e378750066b7b7992fb8f017a525a753921c9b8a03ffc5208685",
+    "https://data.cms.gov/sites/default/files/2026-09/64bbb8b4-55c1-410f-a676-afff804e571c/CostReport_2014_Final.csv": "7ef533424449ea46329b5f4ba18da112254b6fa83ee0d8b60c8563c6ccf078be",
+    "https://data.cms.gov/sites/default/files/2026-09/93e2ef4e-7e38-41b8-b858-6434061194fb/CostReport_2019_Final.csv": "26be9187e5acbfbd867ebfd863f842a22bacd6fe423a1088f252dcdbfe797ffb",
+    "https://data.cms.gov/sites/default/files/2026-09/b9d68c82-8adb-46f0-9d9a-d49f2b3e9319/CostReport_2011_Final.csv": "cf893221cd007bc488dd7b99061290df7585eaebe92630c8929715f29d779086",
+    "https://data.cms.gov/sites/default/files/2026-09/ccf521c3-429e-4ac5-889d-e2e07d9b0b82/CostReport_2015_Final.csv": "769cbc20bfd7804c8b27918ad7bbeb6e6507b20612a03e437de757c3e8b0e5b9",
+    "https://data.cms.gov/sites/default/files/2026-09/e26efb20-0229-4b2a-861f-0552d9260bab/CostReport_2018_Final.csv": "784e2f27f5ff126235c36576d2a838f8752437c5edcff7c90dda62dc59f69195",
+    "https://data.cms.gov/sites/default/files/2026-09/e708feb7-2645-4e94-8e97-7780f93d41a0/CostReport_2017_Final.csv": "405888ab4b9e19c0e2597b59f024f0cbaddaa0d0432682ddafbfb8493760df97"
+  },
+  "states": {
+    "KY": {
+      "2014": {
+        "groups": {
+          "enters_report_sample": {
+            "change_per_discharge": 15.539484812003144,
+            "facilities": 2
+          },
+          "leaves_report_sample": {
+            "change_per_discharge": -159.0010027788073,
+            "facilities": 5
+          },
+          "other_matched": {
+            "change_per_discharge": -204.70717869785673,
+            "facilities": 81
+          }
+        },
+        "largest": [
+          {
+            "ccn": "180141",
+            "change_per_discharge": -147.33336657115495,
+            "cost_after": 0,
+            "cost_before": 78311073.0,
+            "discharges_after": 0,
+            "discharges_before": 17226.0,
+            "group": "leaves_report_sample"
+          },
+          {
+            "ccn": "180067",
+            "change_per_discharge": -39.52551042798595,
+            "cost_after": 96091098.0,
+            "cost_before": 122642691.0,
+            "discharges_after": 35180.0,
+            "discharges_before": 34025.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "180009",
+            "change_per_discharge": -18.273654116325467,
+            "cost_after": 10366172.0,
+            "cost_before": 20676997.0,
+            "discharges_after": 16677.0,
+            "discharges_before": 19733.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "180035",
+            "change_per_discharge": -16.35879852027088,
+            "cost_after": 19266679.0,
+            "cost_before": 29073127.0,
+            "discharges_after": 28408.0,
+            "discharges_before": 30160.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "180130",
+            "change_per_discharge": -13.710958445989982,
+            "cost_after": 4829683.0,
+            "cost_before": 12395966.0,
+            "discharges_after": 24799.0,
+            "discharges_before": 24836.0,
+            "group": "other_matched"
+          }
+        ],
+        "matched_facility_change": -229.55248463972634
+      },
+      "2018": {
+        "groups": {
+          "enters_report_sample": {
+            "change_per_discharge": 9.502801632197057,
+            "facilities": 3
+          },
+          "leaves_report_sample": {
+            "change_per_discharge": -20.18021421462477,
+            "facilities": 6
+          },
+          "other_matched": {
+            "change_per_discharge": -708.6805921205749,
+            "facilities": 80
+          }
+        },
+        "largest": [
+          {
+            "ccn": "180067",
+            "change_per_discharge": -158.6687937723854,
+            "cost_after": 37672943.0,
+            "cost_before": 122642691.0,
+            "discharges_after": 40909.0,
+            "discharges_before": 34025.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "180141",
+            "change_per_discharge": -107.64858606263337,
+            "cost_after": 20744465.0,
+            "cost_before": 78311073.0,
+            "discharges_after": 15709.0,
+            "discharges_before": 17226.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "180088",
+            "change_per_discharge": -34.840600129067205,
+            "cost_after": 20585369.0,
+            "cost_before": 39450182.0,
+            "discharges_after": 73695.0,
+            "discharges_before": 62349.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "180038",
+            "change_per_discharge": -31.0377517939284,
+            "cost_after": 13427626.0,
+            "cost_before": 30150749.0,
+            "discharges_after": 14617.0,
+            "discharges_before": 16262.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "180011",
+            "change_per_discharge": -23.665616473840327,
+            "cost_after": 4204235.0,
+            "cost_before": 16853767.0,
+            "discharges_after": 6012.0,
+            "discharges_before": 7372.0,
+            "group": "other_matched"
+          }
+        ],
+        "matched_facility_change": -712.0425916559802
+      }
+    },
+    "TN": {
+      "2014": {
+        "groups": {
+          "enters_report_sample": {
+            "change_per_discharge": 1.9467666374602932,
+            "facilities": 3
+          },
+          "leaves_report_sample": {
+            "change_per_discharge": -13.836044861137177,
+            "facilities": 8
+          },
+          "other_matched": {
+            "change_per_discharge": 69.66407221270066,
+            "facilities": 100
+          }
+        },
+        "largest": [
+          {
+            "ccn": "440152",
+            "change_per_discharge": -73.26569847807934,
+            "cost_after": 95415093.0,
+            "cost_before": 153357276.0,
+            "discharges_after": 13849.0,
+            "discharges_before": 12612.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "440120",
+            "change_per_discharge": 31.411327111871138,
+            "cost_after": 22720729.0,
+            "cost_before": -449788.0,
+            "discharges_after": 22160.0,
+            "discharges_before": 22650.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "440039",
+            "change_per_discharge": 18.862769268867027,
+            "cost_after": 129059528.0,
+            "cost_before": 118176713.0,
+            "discharges_after": 55467.0,
+            "discharges_before": 49969.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "440161",
+            "change_per_discharge": 18.310721767843592,
+            "cost_after": 21597001.0,
+            "cost_before": 8309491.0,
+            "discharges_after": 25522.0,
+            "discharges_before": 24409.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "440006",
+            "change_per_discharge": 14.43921985961342,
+            "cost_after": 16394052.0,
+            "cost_before": 5899248.0,
+            "discharges_after": 13102.0,
+            "discharges_before": 12316.0,
+            "group": "other_matched"
+          }
+        ],
+        "matched_facility_change": 49.637545861465696
+      },
+      "2018": {
+        "groups": {
+          "enters_report_sample": {
+            "change_per_discharge": 1.7974181267001117,
+            "facilities": 3
+          },
+          "leaves_report_sample": {
+            "change_per_discharge": -13.50866851869963,
+            "facilities": 12
+          },
+          "other_matched": {
+            "change_per_discharge": 230.41725215835757,
+            "facilities": 96
+          }
+        },
+        "largest": [
+          {
+            "ccn": "440152",
+            "change_per_discharge": -114.21933313552447,
+            "cost_after": 69333268.0,
+            "cost_before": 153357276.0,
+            "discharges_after": 11068.0,
+            "discharges_before": 12612.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "440104",
+            "change_per_discharge": 53.57930254507008,
+            "cost_after": 67230164.0,
+            "cost_before": 24362793.0,
+            "discharges_after": 38922.0,
+            "discharges_before": 26524.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "440039",
+            "change_per_discharge": -45.445959776571456,
+            "cost_after": 86794115.0,
+            "cost_before": 118176713.0,
+            "discharges_after": 57902.0,
+            "discharges_before": 49969.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "440120",
+            "change_per_discharge": 29.977179642808032,
+            "cost_after": 23029361.0,
+            "cost_before": -449788.0,
+            "discharges_after": 21108.0,
+            "discharges_before": 22650.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "440161",
+            "change_per_discharge": 29.71948998188852,
+            "cost_after": 31900693.0,
+            "cost_before": 8309491.0,
+            "discharges_after": 30644.0,
+            "discharges_before": 24409.0,
+            "group": "other_matched"
+          }
+        ],
+        "matched_facility_change": 208.62609101096518
+      }
+    },
+    "VA": {
+      "2014": {
+        "groups": {
+          "enters_report_sample": {
+            "change_per_discharge": 55.20858463474795,
+            "facilities": 3
+          },
+          "leaves_report_sample": {
+            "change_per_discharge": -11.879763527341625,
+            "facilities": 3
+          },
+          "other_matched": {
+            "change_per_discharge": 692.2399858249734,
+            "facilities": 80
+          }
+        },
+        "largest": [
+          {
+            "ccn": "490009",
+            "change_per_discharge": 607.0789989560707,
+            "cost_after": 438181357.0,
+            "cost_before": 19076068.0,
+            "discharges_after": 28251.0,
+            "discharges_before": 28928.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "490005",
+            "change_per_discharge": 39.72724760754302,
+            "cost_after": 27460864.0,
+            "cost_before": 0,
+            "discharges_after": 22336.0,
+            "discharges_before": 0,
+            "group": "enters_report_sample"
+          },
+          {
+            "ccn": "490022",
+            "change_per_discharge": 38.62337599145319,
+            "cost_after": 38112965.0,
+            "cost_before": 11740695.0,
+            "discharges_after": 22597.0,
+            "discharges_before": 25649.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "490105",
+            "change_per_discharge": 34.7040679089415,
+            "cost_after": 23177108.0,
+            "cost_before": -834704.0,
+            "discharges_after": 11.0,
+            "discharges_before": 46.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "490120",
+            "change_per_discharge": 15.958995263488248,
+            "cost_after": 16378480.0,
+            "cost_before": 5499562.0,
+            "discharges_after": 15278.0,
+            "discharges_before": 15267.0,
+            "group": "other_matched"
+          }
+        ],
+        "matched_facility_change": 766.4385368147816
+      },
+      "2018": {
+        "groups": {
+          "enters_report_sample": {
+            "change_per_discharge": 58.60597284215106,
+            "facilities": 6
+          },
+          "leaves_report_sample": {
+            "change_per_discharge": -135.5731001801817,
+            "facilities": 9
+          },
+          "other_matched": {
+            "change_per_discharge": 686.9809906877442,
+            "facilities": 74
+          }
+        },
+        "largest": [
+          {
+            "ccn": "490032",
+            "change_per_discharge": 159.61841689405904,
+            "cost_after": 148000831.0,
+            "cost_before": 32329079.0,
+            "discharges_after": 36769.0,
+            "discharges_before": 31805.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "490009",
+            "change_per_discharge": 90.83019297722373,
+            "cost_after": 84908804.0,
+            "cost_before": 19076068.0,
+            "discharges_after": 28950.0,
+            "discharges_before": 28928.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "490109",
+            "change_per_discharge": -60.07090382010524,
+            "cost_after": 0,
+            "cost_before": 42707349.0,
+            "discharges_after": 0,
+            "discharges_before": 190.0,
+            "group": "leaves_report_sample"
+          },
+          {
+            "ccn": "490106",
+            "change_per_discharge": -52.34788571332121,
+            "cost_after": 0,
+            "cost_before": 37216677.0,
+            "discharges_after": 0,
+            "discharges_before": 22.0,
+            "group": "leaves_report_sample"
+          },
+          {
+            "ccn": "490007",
+            "change_per_discharge": 41.19100267438146,
+            "cost_after": 61532576.0,
+            "cost_before": 31336865.0,
+            "discharges_after": 24099.0,
+            "discharges_before": 24468.0,
+            "group": "other_matched"
+          }
+        ],
+        "matched_facility_change": 749.5103386875144
+      }
+    },
+    "WV": {
+      "2014": {
+        "groups": {
+          "leaves_report_sample": {
+            "change_per_discharge": -56.92484145417931,
+            "facilities": 4
+          },
+          "other_matched": {
+            "change_per_discharge": -411.8171658353125,
+            "facilities": 45
+          }
+        },
+        "largest": [
+          {
+            "ccn": "510058",
+            "change_per_discharge": -125.82117334517791,
+            "cost_after": 6006461.0,
+            "cost_before": 36270286.0,
+            "discharges_after": 9700.0,
+            "discharges_before": 13002.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "510001",
+            "change_per_discharge": -70.80442283203924,
+            "cost_after": 20069173.0,
+            "cost_before": 38555329.0,
+            "discharges_after": 24547.0,
+            "discharges_before": 25439.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "510022",
+            "change_per_discharge": -43.971199513292305,
+            "cost_after": 27676600.0,
+            "cost_before": 40483747.0,
+            "discharges_after": 35600.0,
+            "discharges_before": 34172.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "510070",
+            "change_per_discharge": -29.615156942728245,
+            "cost_after": 3960894.0,
+            "cost_before": 11306388.0,
+            "discharges_after": 11281.0,
+            "discharges_before": 13726.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "510047",
+            "change_per_discharge": -27.68659330617218,
+            "cost_after": 0,
+            "cost_before": 6544197.0,
+            "discharges_after": 0,
+            "discharges_before": 2960.0,
+            "group": "leaves_report_sample"
+          }
+        ],
+        "matched_facility_change": -450.6217933194753
+      },
+      "2018": {
+        "groups": {
+          "enters_report_sample": {
+            "change_per_discharge": 11.114857943452996,
+            "facilities": 2
+          },
+          "leaves_report_sample": {
+            "change_per_discharge": -49.06233526676736,
+            "facilities": 5
+          },
+          "other_matched": {
+            "change_per_discharge": -650.5286461196403,
+            "facilities": 44
+          }
+        },
+        "largest": [
+          {
+            "ccn": "510058",
+            "change_per_discharge": -127.65110719531049,
+            "cost_after": 5616078.0,
+            "cost_before": 36270286.0,
+            "discharges_after": 11491.0,
+            "discharges_before": 13002.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "510001",
+            "change_per_discharge": -75.60161227204894,
+            "cost_after": 19051527.0,
+            "cost_before": 38555329.0,
+            "discharges_after": 29374.0,
+            "discharges_before": 25439.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "510006",
+            "change_per_discharge": -54.69144204194015,
+            "cost_after": 4149297.0,
+            "cost_before": 17432440.0,
+            "discharges_after": 12092.0,
+            "discharges_before": 11521.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "510070",
+            "change_per_discharge": -34.46864120535374,
+            "cost_after": 2909580.0,
+            "cost_before": 11306388.0,
+            "discharges_after": 10379.0,
+            "discharges_before": 13726.0,
+            "group": "other_matched"
+          },
+          {
+            "ccn": "510007",
+            "change_per_discharge": -33.38381375130277,
+            "cost_after": 10811848.0,
+            "cost_before": 19630027.0,
+            "discharges_after": 15978.0,
+            "discharges_before": 17599.0,
+            "group": "other_matched"
+          }
+        ],
+        "matched_facility_change": -692.7865638009836
+      }
+    }
+  }
+}
