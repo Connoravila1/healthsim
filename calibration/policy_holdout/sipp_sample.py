@@ -1,9 +1,10 @@
-"""Count December survey records in candidate cohorts without extracting insurance outcomes."""
+"""Count people and person-months in candidate cohorts without extracting insurance outcomes."""
 import argparse
 import csv
 import io
 import sys
 import zipfile
+from collections import defaultdict
 from pathlib import Path
 
 from observations import fetch, source_digest
@@ -14,7 +15,7 @@ FILES = {
     2022: "2023/pu2023_csv.zip", 2023: "2024/pu2024_csv.zip",
 }
 GROUPS = ("low", "middle", "older", "younger")
-COLUMNS = ("MONTHCODE", "TAGE_EHC", "TEHC_ST", "TFCYINCPOV", "WPFINWGT")
+COLUMNS = ("MONTHCODE", "TAGE_EHC", "TEHC_ST", "TFCYINCPOV", "WPFINWGT", "SSUID", "PNUM")
 
 
 def cohort(age, ratio):
@@ -34,11 +35,11 @@ def cohort(age, ratio):
 def count(stream, states):
     reader = csv.reader(stream, delimiter="|")
     header = [v.upper().strip() for v in next(reader)]
-    imonth, iage, istate, iratio, iwgt = (header.index(c) for c in COLUMNS)
+    imonth, iage, istate, iratio, iwgt, ihh, iperson = (header.index(c) for c in COLUMNS)
     cells = {(state, group): [0, 0., 0.] for state in states.values() for group in GROUPS}
+    annual_weights = {key: defaultdict(float) for key in cells}
+    person_months = defaultdict(int)
     for row in reader:
-        if row[imonth].strip() != "12":
-            continue
         values = [row[i].strip() for i in (iage, istate, iratio, iwgt)]
         if any(v in ("", ".") for v in values):
             continue
@@ -46,13 +47,17 @@ def count(stream, states):
         where = states.get(state)
         group = cohort(age, ratio)
         if where is not None and group and weight > 0:
-            cell = cells[where, group]
-            cell[0] += 1
-            cell[1] += weight
-            cell[2] += weight**2
+            key = where, group
+            annual_weights[key][row[ihh], row[iperson]] += weight
+            person_months[key] += 1
+            if row[imonth].strip() == "12":
+                cell = cells[key]
+                cell[0] += 1
+                cell[1] += weight
+                cell[2] += weight**2
     if not all(any(n for (st, g), (n, _, _) in cells.items() if g == group) for group in GROUPS):
         raise ValueError("No eligible records in one or more national cohorts")
-    return cells
+    return cells, annual_weights, person_months
 
 
 def main():
@@ -68,12 +73,15 @@ def main():
     with zipfile.ZipFile(path) as archive:
         member, = [i for i in archive.namelist() if i.lower().endswith(".csv")]
         with io.TextIOWrapper(archive.open(member), encoding="utf-8-sig") as f:
-            cells = count(f, states)
+            cells, annual_weights, person_months = count(f, states)
     writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(["year", "state", "cohort", "december_records", "weight_only_effective_n", "archive_sha256"])
+    writer.writerow(["year", "state", "cohort", "december_records", "december_weight_only_effective_n", "unique_annual_people", "person_months", "annual_person_weight_only_effective_n", "archive_sha256"])
     digest = source_digest(path)
     for (state, group), (n, w, w2) in sorted(cells.items()):
-        writer.writerow([args.year, state, group, n, w*w/w2 if w2 else 0., digest])
+        weights = annual_weights[state, group].values()
+        total, squared = sum(weights), sum(x*x for x in weights)
+        writer.writerow([args.year, state, group, n, w*w/w2 if w2 else 0., len(weights),
+                         person_months[state, group], total*total/squared if squared else 0., digest])
 
 
 if __name__ == "__main__":
