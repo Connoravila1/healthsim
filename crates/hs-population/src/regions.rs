@@ -72,8 +72,8 @@ pub fn build_regions(n: usize, cfg: &PopParams, seeds: &RunSeeds) -> Vec<RegionP
     let total: f64 = shares.iter().sum();
     let mut counts: Vec<usize> = shares.iter().map(|s| (s / total * n as f64).round() as usize).collect();
     if n >= 3 {
-        for c in &mut counts {
-            *c = (*c).max(1);
+        for (count, share) in counts.iter_mut().zip(&shares) {
+            if *share > 0.0 { *count = (*count).max(1); }
         }
     }
     while counts.iter().sum::<usize>() > n {

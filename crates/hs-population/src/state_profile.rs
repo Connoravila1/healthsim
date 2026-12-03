@@ -30,6 +30,20 @@ impl StateProfile {
     }
 
     pub(crate) fn apply(&self, cfg: &mut PopParams, first_year: i32) {
+        // The March 2012 release of Census 2010 urban areas was unavailable at
+        // the January 2010 origin. Census 2000 uses the contemporary definition.
+        let census = if first_year >= 2013 { 2 } else { 1 };
+        let row = include_str!("../../../data/population/state_rural.csv").lines()
+            .skip(1).find(|line| line.split(',').next() == Some(self.state.as_str()))
+            .expect("rural share for historical state");
+        let rural: f64 = row.split(',').nth(census).unwrap().parse().unwrap();
+        let classes = &mut cfg.region.classes;
+        let urban_and_suburban = classes[0].share + classes[1].share;
+        if urban_and_suburban > 0.0 {
+            classes[0].share = (1.0 - rural) * classes[0].share / urban_and_suburban;
+            classes[1].share = 1.0 - rural - classes[0].share;
+            classes[2].share = rural;
+        }
         cfg.age_share = self.age_share;
         cfg.male_share = self.male_share;
         cfg.labor.lfpr_male = self.labor[0];
