@@ -386,7 +386,6 @@ impl Coverage {
         let i = person.idx();
         let next = now + 1;
         let mut covered = false;
-        let year = ctx.year().0;
         self.track_disability(people, person, now);
         self.ssi_step(ctx, people, person, annual);
         // Universal programs: automatic enrollment of every resident while the program runs.
@@ -464,13 +463,13 @@ impl Coverage {
                 let prior_covered = self.pc.uninsured_months[i] > 0 || annual || limited_u65;
                 if eligible && prior_covered {
                     // SSI recipients are enrolled by the Social Security Administration's data match in most states.
-                    let draw = if self.pc.ssi[i] {
-                        true
-                    } else if annual {
-                        self.medicaid_takes_up(ctx, people, person, year)
-                    } else {
-                        u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_REENROLL) < self.p.medicaid_reenroll_monthly
-                    };
+                    // Participation is a share of eligible residents, not a fresh
+                    // chance at every monthly visit. Applications can complete in any
+                    // month. January's annual and monthly passes share the same draw.
+                    let participates = self.medicaid_takes_up(ctx, people, person, 0);
+                    let completes = now == Month::ZERO || u01(&ctx.seeds, StreamKind::Decision, person.raw(),
+                        now.0, salt::MEDICAID_REENROLL) < self.p.medicaid_reenroll_monthly;
+                    let draw = self.pc.ssi[i] || (participates && completes);
                     if draw {
                         self.grant(people, person, mdp, HolderRole::Primary, now, next);
                         covered = true;

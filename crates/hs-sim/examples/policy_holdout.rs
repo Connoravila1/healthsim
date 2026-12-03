@@ -69,6 +69,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let params = load_params(default_params_dir())?;
     let mut world = World::new(&sc, &params, seed, &SimOptions::default())?;
     let mut output = io::BufWriter::new(io::stdout().lock());
+    // ACS income is the previous twelve months of each current family member's
+    // income. Keep individual histories so marriage and separation move income
+    // with the person. Use current income only for unobserved pre-start months.
+    let mut income_history: Vec<[f64; 12]> = Vec::new();
+    let mut income_sum: Vec<f64> = Vec::new();
     while !world.finished() {
         let now = world.month();
         let prior_cost = world.market.hospital_uncompensated_cost;
@@ -82,12 +87,23 @@ fn main() -> Result<(), Box<dyn Error>> {
             older: Default::default(), younger: Default::default(),
         };
         let pop = &world.people;
+        for (i, income) in pop.income.iter().enumerate() {
+            let dollars = income.dollars();
+            if i == income_history.len() {
+                income_history.push([dollars; 12]);
+                income_sum.push(12.0 * dollars);
+            }
+            let slot = &mut income_history[i][now.month_of_year() as usize];
+            income_sum[i] += dollars - *slot;
+            *slot = dollars;
+        }
         for id in pop.alive_ids() {
             let age = pop.age_years(id, now);
             if !(19..=64).contains(&age) { continue; }
             let h = pop.household[id.idx()];
             let size = pop.living_members(h).count();
-            let ratio = pop.household_income(h).dollars().max(0.0) / world.market.coverage.fpl(size);
+            let last_year = pop.living_members(h).map(|id| income_sum[id.idx()] / 12.0).sum::<f64>();
+            let ratio = last_year.max(0.0) / world.market.coverage.fpl(size);
             let pov = (100.0 * ratio).round() as u32;
             let cell = match (pov, age) {
                 (0..=137, _) => &mut row.low,
