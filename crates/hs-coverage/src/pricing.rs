@@ -113,6 +113,21 @@ impl Coverage {
         rate.min(curves[21-14][column] * max_ratio) * self.age_factor(40) / curves[40-14][column]
     }
 
+    /// Average filed age factor in the represented market, for a quote without a named household.
+    pub(crate) fn reference_age_factor(&self, age: u32) -> f64 {
+        if let Some(history) = self.history {
+            let mut sum = 0.0;
+            let mut population = 0u64;
+            for (market, people) in history.rating_markets() {
+                sum += f64::from(people) * self.individual_age_factor(age, f64::INFINITY, Some(market));
+                population += u64::from(people);
+            }
+            sum / population as f64
+        } else {
+            self.individual_age_factor(age, f64::INFINITY, None)
+        }
+    }
+
     /// Regional premium index (1.0 = reference).
     #[inline]
     pub(crate) fn region_factor(&self, region: usize) -> f64 {

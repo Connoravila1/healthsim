@@ -439,18 +439,7 @@ impl Coverage {
             return 0.0;
         }
         let mean = on_sale.iter().sum::<f64>() / on_sale.len() as f64;
-        let factor = if let Some(history) = self.history {
-            let mut sum = 0.0;
-            let mut population = 0u64;
-            for (market, people) in history.rating_markets() {
-                sum += f64::from(people) * self.individual_age_factor(age, f64::INFINITY, Some(market));
-                population += u64::from(people);
-            }
-            sum / population as f64
-        } else {
-            self.individual_age_factor(age, f64::INFINITY, None)
-        };
-        mean * factor / self.age_norm / 12.0
+        mean * self.reference_age_factor(age) / self.age_norm / 12.0
     }
 
     /// Diagnostics: whether a person is Medicaid-eligible now, and the household's income as a ratio of the poverty line.
