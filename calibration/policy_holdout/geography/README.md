@@ -25,6 +25,19 @@ Turning expansion on in the same simulated states reduced their low-income unins
 
 Enhanced credits moved the simulated older-minus-younger uninsured and direct-purchase differentials by −3.83 and +4.74 points. The measured historical changes were small, with 90% survey margins of 0.91 and 0.96 points. Across the three simulation seeds the historical forecast for the uninsured differential ranged from −3.94 to −3.55 points. For unwinding the paired model paths attributed −0.01 point of the uninsured differential to ending continuous enrollment. The historical forecast fell within tolerance, while its near-zero modeled policy contribution leaves uncertainty about this lever. Direct-purchase survey responses can include supplemental policies. [Forecasts](predictions.csv) · [Observed effects and margins](results.csv)
 
+### Who was available to gain coverage?
+
+At 401–500% of poverty, the model entered the enhanced-credit period with substantially more uninsured people in both age groups. The 41-jurisdiction averages below use the same states and weights as the registered coverage test. Percentages in the final column are simulated alternative-path levels. There is no observed 2022 outcome for a world that continued the original credits. [Cohort observations](observations.json) · [State, year, policy and seed levels](model_levels.json)
+
+| Cohort and insurance status | 2019 survey | 2019 model | 2022 survey | 2022 model | 2022 model with original credits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ages 50–64, uninsured | 6.64% | 12.23% | 5.86% | 7.45% | 13.76% |
+| Ages 26–39, uninsured | 8.65% | 14.38% | 7.38% | 13.37% | 15.85% |
+| Ages 50–64, direct purchase | 12.39% | 14.51% | 13.31% | 16.86% | 9.00% |
+| Ages 26–39, direct purchase | 7.84% | 8.05% | 8.63% | 7.34% | 4.21% |
+
+The older group's measured uninsured share fell 0.78 point, while the model predicted a 4.78-point fall. Among younger adults the corresponding declines were 1.27 and 1.01 points. The principal uninsured error arose in the older group's response. The two observed age groups both gained directly purchased coverage, while the model predicted a decline among younger adults.
+
 ## Starting conditions and sources
 
 In 2013 the simulated low-income uninsured shares were 39.9% for expansion states and 49.3% for their weighted regional controls. ACS measured 30.8% and 35.9%. Simulated hospital costs at baseline were $3,754 and $4,183 per discharge, against $1,335 and $1,607 in CMS filings. Accurate average changes can coexist with large starting-level errors. The coverage survey uses Census families and the simulation approximates them with households. CMS reporting rules changed during the period. In 2013 the included facilities with reported costs represented 97.6% of eligible discharge volume, rising to 99.6% in 2014 and 99.7% in 2018. Neither sampling margins nor variation across simulation seeds capture all this uncertainty. [Simulated levels](model_levels.json) · [Survey counts, hospital coverage and source hashes](observations.json) · [Measurement definitions](../PROTOCOL.md)
