@@ -60,11 +60,19 @@ def forecast(directory, state, year):
         raise ValueError(f"Incomplete {state} {year}")
     if any((r["state"], r["path"], r["seed"], r["initial_people"]) != (state, "history", 0, 30000) for r in months):
         raise ValueError("Unexpected simulation")
-    if any(p["status"]["state"] != "active" for r in months for p in r["carrier_books"]):
-        raise ValueError("December totals would exclude a carrier that exited during the year")
-    books = months[-1]["carrier_books"]
-    members = sum(b["group_members"] for row in months for b in row["carrier_books"])
-    return sum(b["group_claims_ytd"] for b in books), sum(b["group_premiums_ytd"] for b in books), members
+    # A closing balance is published in the exit month, then the issuer leaves the monthly file.
+    active, closed = set(), {}
+    members = 0
+    for month in months:
+        books = {b["id"]: b for b in month["carrier_books"]}
+        if len(books) != len(month["carrier_books"]) or active - books.keys() or closed.keys() & books.keys():
+            raise ValueError(f"Incomplete or duplicated issuer history in {state} {year}-{month['month']}")
+        members += sum(b["group_members"] for b in books.values())
+        closed.update((i, b) for i, b in books.items() if b["status"]["state"] == "exited")
+        active = books.keys() - closed.keys()
+        if month["month"] == 12:
+            closed.update(books)
+    return sum(b["group_claims_ytd"] for b in closed.values()), sum(b["group_premiums_ytd"] for b in closed.values()), members
 
 
 def main():
