@@ -345,6 +345,8 @@ impl Coverage {
             flow.employer += crate::util::money(employer / 12.0);
             flow.person += crate::util::money((gross - employer) / 12.0);
             flow.lives = flow.lives.saturating_add(1);
+            let lives = usize::from(flow.lives);
+            self.refresh_group_tier(parent, pid, lives);
         }
     }
 

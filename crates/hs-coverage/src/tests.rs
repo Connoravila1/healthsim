@@ -1953,3 +1953,21 @@ fn prefiled_state_premium_applies_only_at_market_initialization() {
     w.cov.update_filed_benchmark(&w.ctx, &w.people);
     assert!((w.cov.benchmark_premium_monthly(27) - 282.5).abs() < 1e-6);
 }
+
+#[test]
+fn large_group_workers_face_the_same_single_quote_and_family_tier() {
+    let w = employer_world(0, 0, 2, 1, 2);
+    let rec = w.cov.employers.iter().find(|r| !r.rates.is_empty()).unwrap();
+    let prod = &w.cov.products[rec.rates[0].product.idx()];
+    let mut worker_rates = Vec::new();
+    for id in w.people.alive_ids().filter(|&id| w.people.employer(id) == Some(rec.e.id)) {
+        let unit = w.cov.unit_of(&w.people, id, w.ctx.month);
+        let rates = w.cov.unit_premiums(prod, Some(rec), &unit, &w.people, w.ctx.month).unwrap();
+        worker_rates.push(rates.iter().sum::<f64>());
+    }
+    assert!(worker_rates.len() >= 50);
+    assert!(worker_rates.iter().all(|p| *p > 0.0 && *p == worker_rates[0]));
+    let family = w.cov.pooled_tier(prod, rec, 3).unwrap();
+    assert!(family > w.cov.pooled_tier(prod, rec, 2).unwrap());
+    assert_eq!(Some(family), w.cov.pooled_tier(prod, rec, 5));
+}

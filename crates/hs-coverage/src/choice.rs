@@ -223,8 +223,12 @@ impl Coverage {
 
     // ------------------------------------------------------------------ pricing a unit
 
-    /// Premiums of every life in the unit on a product (dollars per year), `None` if any life is declined.
+    /// Annual premium components, either one employer tier or separately rated lives.
+    /// Returns `None` if a member is declined.
     pub(crate) fn unit_premiums(&self, prod: &Product, rec: Option<&EmployerRec>, unit: &Unit, people: &People, now: Month) -> Option<SmallVec<[f64; 6]>> {
+        if let Some(price) = rec.and_then(|r| self.pooled_tier(prod, r, unit.lives.len())) {
+            return Some(smallvec::smallvec![price]);
+        }
         let mut v: SmallVec<[f64; 6]> = SmallVec::new();
         for (k, life) in unit.lives.iter().enumerate() {
             let r = &unit.ratings[k];

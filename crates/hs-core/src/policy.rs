@@ -551,6 +551,8 @@ pub struct CobraRules {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct EmployerRules {
+    /// Quote a pooled enrollment tier to workers in self-funded and 50+ employee group plans.
+    pub pool_large_group_premiums: bool,
     /// Employer mandate; `None` = no mandate (TOML: `{ kind = "none" }` or `{ kind = "some", ... }`). Current US defaults are the 2026 ACA values
     /// (50 FTEs, 30 hours, $3,340 per FTE (Rev. Proc. 2025-26), 9.96% affordability (Rev. Proc. 2025-25)).
     /// Historical runs override these by year (see `calibration/policy_defaults_check.md`).
@@ -570,6 +572,7 @@ pub struct EmployerRules {
 impl Default for EmployerRules {
     fn default() -> Self {
         EmployerRules {
+            pool_large_group_premiums: true,
             mandate: Some(EmployerMandate {
                 fte_threshold: 50,
                 hours_threshold: 30,
@@ -679,6 +682,7 @@ impl Policy {
             },
             emergency: EmergencyRules { emtala: true },
             employer: EmployerRules {
+                pool_large_group_premiums: true,
                 mandate: None,
                 erisa_preemption: true,
                 ichra_allowed: true,

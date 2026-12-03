@@ -284,7 +284,9 @@ impl Coverage {
             {
                 self.grant(people, id, pid, HolderRole::Dependent, now, now + 1);
                 self.pc.source[k] = Source::Dependent(head);
-                self.pc.prem[head.idx()].lives = self.pc.prem[head.idx()].lives.saturating_add(1);
+                let lives = self.pc.prem[head.idx()].lives.saturating_add(1);
+                self.pc.prem[head.idx()].lives = lives;
+                self.refresh_group_tier(head, pid, usize::from(lives));
             } else if people.age_years(id, now) == 0 && !self.parent_holds_private(people, head, now) && self.medicaid_eligible(people, id, now) {
                 // Babies of families with no private policy who qualify are covered from birth (deemed newborn eligibility).
                 let mdp = self.program_product(PublicProgram::Medicaid);
@@ -319,8 +321,7 @@ impl Coverage {
     fn collect_policy(&mut self, ctx: &mut Ctx, people: &mut People, head: PersonId, bearer_lives: &mut std::collections::BTreeMap<EnterpriseId, f64>) -> Money {
         let now = ctx.month;
         let i = head.idx();
-        let pf = self.pc.prem[i];
-        let Some(pid) = pf.product else { return Money::ZERO };
+        let Some(pid) = self.pc.prem[i].product else { return Money::ZERO };
         if !self.products[pid.idx()].active {
             self.drop_unit(people, head, pid, now);
             return Money::ZERO;
@@ -336,6 +337,14 @@ impl Coverage {
                 return Money::ZERO;
             }
         }
+        if matches!(self.pc.source[i], Source::Employer(_)) {
+            let lives = 1 + people.living_members(people.household[i]).filter(|&id| {
+                self.pc.source[id.idx()] == Source::Dependent(head)
+                    && self.renewable(people, id, pid, now) && self.can_be_dependent(people, head, id, now)
+            }).count();
+            self.refresh_group_tier(head, pid, lives);
+        }
+        let pf = self.pc.prem[i];
         let person_pay = pf.person;
         // Restricted account pays first, inside pay_from_household.
         let rebate = self.products[pid.idx()].rebate_rate;

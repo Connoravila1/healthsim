@@ -267,6 +267,39 @@ impl Coverage {
         prod.manual * rec.risk_factor * rf * agerel * self.size_load(rec.e.size_band)
     }
 
+    /// Annual quote for a worker's tier on a pooled employer plan. Its risk and unit cost
+    /// come from the employer's whole workforce. A worker's diagnoses never enter the quote.
+    pub(crate) fn pooled_tier(&self, prod: &Product, rec: &EmployerRec, lives: usize) -> Option<f64> {
+        if !self.pol.employer.pool_large_group_premiums || prod.segment != Segment::Group
+            || (rec.e.size_band < SizeBand::Mid && !matches!(prod.owner, Owner::SelfFunded)) {
+            return None;
+        }
+        let single = rec.rates.iter().find(|r| r.product == prod.id).map_or_else(
+            || {
+                // A plan can be offered before its first annual menu pricing.
+                let cost = self.p.cost_mean_annual_dollars * f64::from(rec.e.workforce.mean_risk_score).max(0.1);
+                let rating = Rating { age: 40, region: rec.region, cost, perceived: cost, sigma: self.p.cost_sigma_lognormal, class: 5 };
+                self.group_premium(prod, rec, &rating)
+            }, |r| r.per_life);
+        // MEPS-IC 2006 premiums for single, employee-plus-one, and family coverage.
+        // Only the relative tier weights are carried forward from the historical survey.
+        let factor = match lives { 0 => 0.0, 1 => 1.0, 2 => 7988.0 / 4118.0, _ => 11381.0 / 4118.0 };
+        Some(single * factor)
+    }
+
+    /// Bill the employer and employee at the same pooled tier that was quoted at selection.
+    pub(crate) fn refresh_group_tier(&mut self, head: PersonId, pid: ProductId, lives: usize) {
+        let Source::Employer(e) = self.pc.source[head.idx()] else { return; };
+        let Some(rec) = self.employers.get(e.idx()) else { return; };
+        let Some(annual) = self.pooled_tier(&self.products[pid.idx()], rec, lives) else { return; };
+        let employer = rec.e.contribution.employer_pays(money(annual), lives > 1).non_negative().min(money(annual));
+        let flow = &mut self.pc.prem[head.idx()];
+        flow.gross = money(annual / 12.0);
+        flow.employer = employer.mul_f64(1.0 / 12.0);
+        flow.person = flow.gross - flow.employer;
+        flow.lives = lives.min(usize::from(u8::MAX)) as u8;
+    }
+
     /// Premium load of small groups relative to large ones (higher administration and selling cost per member).
     pub(crate) fn size_load(&self, band: SizeBand) -> f64 {
         let ratio = match band {
