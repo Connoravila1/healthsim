@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit]
         default: all
       people:
         description: People per run
@@ -110,7 +110,7 @@ jobs:
           path: state-starts-*.json
 
   policy-observations:
-    if: startsWith(inputs.checks, 'policy-data-') || inputs.checks == 'policy-schedules'
+    if: startsWith(inputs.checks, 'policy-data-') || inputs.checks == 'policy-schedules' || inputs.checks == 'policy-hospital-audit'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -119,7 +119,9 @@ jobs:
           CHECK: ${{ inputs.checks }}
         run: |
           root=calibration/policy_holdout
-          if [ "$CHECK" = policy-schedules ]; then
+          if [ "$CHECK" = policy-hospital-audit ]; then
+            python3 "$root/observations.py" panel facilities hospital-changes.json --cache "$RUNNER_TEMP/public-files"
+          elif [ "$CHECK" = policy-schedules ]; then
             for panel in dev panel reserve; do
               python3 "$root/observations.py" "$panel" schedule "schedule-$panel.json" --cache "$RUNNER_TEMP/public-files"
             done
@@ -137,6 +139,7 @@ jobs:
           path: |
             observed-*.json
             schedule-*.json
+            hospital-changes.json
 
   policy-binary:
     if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve"]'), inputs.checks)

@@ -100,7 +100,7 @@ def acs(path):
     return result
 
 
-def hospital_rows(files, states, years, schedule_only):
+def hospital_rows(files, states, years, schedule_only, facilities=False):
     records = {}
     for path in files:
         with path.open(encoding="utf-8-sig") as stream:
@@ -119,6 +119,8 @@ def hospital_rows(files, states, years, schedule_only):
                     if not schedule_only and row["Cost of Uncompensated Care"].strip():
                         cost = float(row["Cost of Uncompensated Care"])
                     records[key] = priority, volume, cost
+    if facilities:
+        return hospital_changes(records, states)
     totals = defaultdict(lambda: dict(cost=0, discharges=0, all_discharges=0, facilities=0,
                                       eligible=0, close_discharges=[0]*12))
     for (state, year, _), ((end, _), volume, cost) in records.items():
@@ -135,10 +137,52 @@ def hospital_rows(files, states, years, schedule_only):
     return {s: {y: totals[s, y] for y in years} for s in states}
 
 
+
+def hospital_changes(records, states):
+    result = {}
+    for state in states:
+        state_years = defaultdict(dict)
+        for (s, year, ccn), (_, volume, cost) in records.items():
+            if s == state and volume > 0 and cost is not None:
+                state_years[year][ccn] = (cost, volume)
+        state_results = {}
+        for end in (2014, 2018):
+            before, after = state_years[2013], state_years[end]
+            before_d = sum(d for _, d in before.values())
+            after_d = sum(d for _, d in after.values())
+            classes = defaultdict(lambda: {"facilities": 0, "change_per_discharge": 0})
+            contributions = []
+            for ccn in sorted(before.keys() | after.keys()):
+                old, volume_old = before.get(ccn, (0, 0))
+                new, volume_new = after.get(ccn, (0, 0))
+                if ccn not in before:
+                    group = "enters_report_sample"
+                elif ccn not in after:
+                    group = "leaves_report_sample"
+                elif old == 0 and new > 0:
+                    group = "zero_to_positive"
+                elif old > 0 and new == 0:
+                    group = "positive_to_zero"
+                else:
+                    group = "other_matched"
+                contribution = new/after_d - old/before_d
+                classes[group]["facilities"] += 1
+                classes[group]["change_per_discharge"] += contribution
+                contributions.append(dict(ccn=ccn, group=group, change_per_discharge=contribution,
+                                          cost_before=old, cost_after=new, discharges_before=volume_old,
+                                          discharges_after=volume_new))
+            common = before.keys() & after.keys()
+            matched = sum(after[i][0] for i in common)/sum(after[i][1] for i in common)
+            matched -= sum(before[i][0] for i in common)/sum(before[i][1] for i in common)
+            state_results[end] = dict(groups=classes, matched_facility_change=matched,
+                                       largest=sorted(contributions, key=lambda x: -abs(x["change_per_discharge"]))[:5])
+        result[state] = state_results
+    return result
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("panel", choices=PANELS)
-    p.add_argument("mode", choices=("schedule", "observed"))
+    p.add_argument("mode", choices=("schedule", "observed", "facilities"))
     p.add_argument("output", type=Path)
     p.add_argument("--cache", type=Path, required=True)
     a = p.parse_args()
@@ -154,6 +198,12 @@ def main():
             path = fetch(url, a.cache)
             digests[url] = source_digest(path)
             files.append(path)
+    if a.mode == "facilities":
+        if not (ROOT / a.panel / "results.csv").is_file():
+            raise ValueError("Facility diagnostics require an already scored panel")
+        output = dict(sources=digests, states=hospital_rows(files, states, years, False, facilities=True))
+        a.output.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n")
+        return
     cms = hospital_rows(files, states, years, schedule_only)
     result = {"sources": digests, "states": {}}
     for state in states:
