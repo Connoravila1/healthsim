@@ -71,6 +71,15 @@ pub struct Accum {
     pub standard_oop: Money,
 }
 
+/// Entity whose payments count toward a per-person annual attachment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ClaimPayer {
+    /// Commercial carrier buying reinsurance.
+    Carrier(EnterpriseId),
+    /// Employer buying stop-loss cover for a self-funded plan.
+    Employer(EmployerId),
+}
+
 /// One column per person-level fact this crate keeps (indexed by `PersonId`).
 #[derive(Clone, Debug, Default)]
 pub struct PersonCols {
@@ -122,8 +131,8 @@ pub struct PersonCols {
     pub trigger_policy: Vec<Option<ProductId>>,
     /// Whether a once-only trigger has already paid.
     pub trigger_paid: Vec<bool>,
-    /// Insurer claims this plan year (cents), for reinsurance and stop-loss.
-    pub claims_py: Vec<Money>,
+    /// This year’s claims paid by each reinsured carrier or self-funded employer.
+    pub claims_py: Vec<SmallVec<[(ClaimPayer, Money); 1]>>,
     /// Plan year of `claims_py`.
     pub claims_py_year: Vec<u32>,
     /// Is the person on the debtors list.
@@ -166,6 +175,27 @@ impl PersonCols {
         if self.sep_until.len() < n {
             self.sep_until.resize(n, Month::ZERO);
         }
+    }
+
+    /// Increment the payer's own claims and return the newly covered portion above attachment.
+    pub fn claim_excess(&mut self, person: PersonId, payer: ClaimPayer, year: u32, pay: Money, attachment: Money) -> Money {
+        if pay <= Money::ZERO {
+            return Money::ZERO;
+        }
+        let i = person.idx();
+        let totals = &mut self.claims_py[i];
+        if self.claims_py_year[i] != year {
+            totals.clear();
+            self.claims_py_year[i] = year;
+        }
+        let index = totals.iter().position(|(id, _)| *id == payer).unwrap_or_else(|| {
+            totals.push((payer, Money::ZERO));
+            totals.len() - 1
+        });
+        let total = &mut totals[index].1;
+        let remaining = (attachment - *total).non_negative();
+        *total += pay;
+        (pay - remaining).non_negative()
     }
 
     /// The accumulator of `(person, product)` for `year`, reset if from an older year.

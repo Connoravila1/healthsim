@@ -10,6 +10,7 @@
 //! The invariant (tested): `billed = private_paid + public_paid + patient_owes + written_off`.
 
 use crate::Coverage;
+use crate::state::{ClaimPayer, Source};
 use crate::actuarial::Terms;
 use crate::product::{Product, ProductKind, Segment, pays_bills};
 use crate::util::{money, salt, u01};
@@ -776,19 +777,10 @@ impl Coverage {
 
     /// Reinsurance: the bearer's annual claims for one person above the attachment point are recovered.
     fn reinsure(&mut self, ctx: &Ctx, bearer: EnterpriseId, pay: Money, person: PersonId) {
-        let year = ctx.year().0;
-        let i = person.idx();
-        if self.pc.claims_py_year[i] != year {
-            self.pc.claims_py_year[i] = year;
-            self.pc.claims_py[i] = Money::ZERO;
-        }
-        let before = self.pc.claims_py[i];
-        self.pc.claims_py[i] += pay;
+        let Some(r) = self.bearers.get(&bearer).and_then(|b| b.reinsurer) else { return };
         let attach = money(self.p.rating_reinsurance_attachment * self.price_level);
-        let excess = (self.pc.claims_py[i] - attach).non_negative() - (before - attach).non_negative();
-        if excess > Money::ZERO
-            && let Some(r) = self.bearers.get(&bearer).and_then(|b| b.reinsurer)
-        {
+        let excess = self.pc.claim_excess(person, ClaimPayer::Carrier(bearer), ctx.year().0, pay, attach);
+        if excess > Money::ZERO {
             self.credit_ent(r, -excess);
             self.credit_ent(bearer, excess);
             if let Some(b) = self.bearers.get_mut(&bearer) {
@@ -797,28 +789,27 @@ impl Coverage {
         }
     }
 
-    /// A claim on a self-funded employer plan: the employer's fund pays up to the stop-loss attachment per person-year.
+    /// Charge the sponsoring employer for a covered member, including dependents and former employees on COBRA.
     fn self_funded_claim(&mut self, ctx: &Ctx, person: PersonId, pay: Money) {
-        let year = ctx.year().0;
-        let i = person.idx();
-        let Some(e) = self.pc.source[i].employer_id() else { return };
+        let holder = match self.pc.source[person.idx()] {
+            Source::Dependent(head) => head,
+            _ => person,
+        };
+        let Some(e) = self.pc.source[holder.idx()].employer_id() else { return };
         let Some(rec) = self.employers.get_mut(e.idx()) else { return };
-        if self.pc.claims_py_year[i] != year {
-            self.pc.claims_py_year[i] = year;
-            self.pc.claims_py[i] = Money::ZERO;
-        }
-        let before = self.pc.claims_py[i];
-        self.pc.claims_py[i] += pay;
-        let attach = rec.attachment;
-        let stop_paid = ((self.pc.claims_py[i] - attach).non_negative() - (before - attach).non_negative()).min(pay);
+        let stop_loss = match rec.e.funding {
+            hs_core::employer::Funding::SelfFunded { stop_loss: Some(sl), attachment_point, .. } => Some((sl, attachment_point)),
+            _ => None,
+        };
+        let stop_paid = stop_loss.map_or(Money::ZERO, |(_, attach)| {
+            self.pc.claim_excess(person, ClaimPayer::Employer(e), ctx.year().0, pay, attach)
+        });
         let own = pay - stop_paid;
         rec.claims_ytd += own;
         rec.e.finances.cash -= own;
         rec.e.finances.health_cost_ytd += own;
         self.pending_employer_cost += own;
-        if stop_paid > Money::ZERO
-            && let hs_core::employer::Funding::SelfFunded { stop_loss: Some(sl), .. } = rec.e.funding
-        {
+        if let Some((sl, _)) = stop_loss && stop_paid > Money::ZERO {
             self.credit_ent(sl, -stop_paid);
         }
     }

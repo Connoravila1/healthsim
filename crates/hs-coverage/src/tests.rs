@@ -2091,3 +2091,52 @@ fn csr_reconciles_to_standard_claims_and_funding_changes_only_the_payer() {
     assert!((funded.4 - standard.5).abs() < 0.01);
     assert_eq!(unfunded.4, funded.5);
 }
+
+#[test]
+fn dependent_claims_hit_the_sponsoring_employer_and_its_actual_stop_loss_policy() {
+    use hs_core::employer::Funding;
+    let mut w = employer_world(0, 0, 1, 0, 5);
+    let (parent, dependent) = (PersonId(0), PersonId(1));
+    let employer = EmployerId(0);
+    let stop_loss = w.cov.reinsurers[0];
+    let pid = w.cov.products.iter().find(|p| matches!(p.owner, crate::product::Owner::SelfFunded)
+        && p.kind == ProductKind::MajorMedical).unwrap().id;
+    let attachment = money(1_000.0);
+    w.cov.pc.source[parent.idx()] = Source::Cobra(employer);
+    w.cov.pc.source[dependent.idx()] = Source::Dependent(parent);
+    w.people.coverage[dependent.idx()].clear();
+    w.cov.grant(&mut w.people, dependent, pid, HolderRole::Dependent, Month(0), Month(12));
+    let billed = money(50_000.0);
+    for (i, cover) in [Some(stop_loss), None].into_iter().enumerate() {
+        w.cov.employers[employer.idx()].e.funding = Funding::SelfFunded {
+            tpa: None, pbm: None, stop_loss: cover, attachment_point: attachment,
+        };
+        let cash = w.cov.employers[employer.idx()].e.finances.cash;
+        let reinsurer_cash = w.cov.pending_capital.get(&stop_loss).copied().unwrap_or(Money::ZERO);
+        let n = need(dependent, ServiceLine::Imaging, Urgency::Scheduled, i as u32 + 1);
+        let a = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer_for(PayerKey::Product(pid), billed), &booking(billed));
+        assert!(a.private_paid > attachment);
+        let employer_paid = cash - w.cov.employers[employer.idx()].e.finances.cash;
+        let reinsurer_paid = reinsurer_cash - w.cov.pending_capital.get(&stop_loss).copied().unwrap_or(Money::ZERO);
+        assert_eq!(employer_paid, if cover.is_some() { attachment } else { a.private_paid });
+        assert_eq!(employer_paid + reinsurer_paid, a.private_paid);
+    }
+}
+
+#[test]
+fn reinsurance_attachment_follows_each_person_payer_and_year() {
+    let mut pc = PersonCols::default();
+    pc.ensure(2);
+    let (first, second) = (PersonId(0), PersonId(1));
+    let carrier = ClaimPayer::Carrier(EnterpriseId(0));
+    let next = ClaimPayer::Carrier(EnterpriseId(1));
+    let employer = ClaimPayer::Employer(EmployerId(0));
+    let attachment = money(100.0);
+    for (person, payer, year, payment, excess) in [
+        (first, carrier, 1, 80.0, 0.0), (first, next, 1, 75.0, 0.0), (first, employer, 1, 90.0, 0.0),
+        (second, carrier, 1, 80.0, 0.0), (first, carrier, 1, 30.0, 10.0), (first, next, 1, 45.0, 20.0),
+        (first, employer, 1, 20.0, 10.0), (first, carrier, 2, 90.0, 0.0), (first, carrier, 2, 20.0, 10.0),
+    ] {
+        assert_eq!(pc.claim_excess(person, payer, year, money(payment), attachment), money(excess));
+    }
+}
