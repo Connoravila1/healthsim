@@ -14,7 +14,7 @@ FILES = {
     2022: "2023/pu2023_csv.zip", 2023: "2024/pu2024_csv.zip",
 }
 GROUPS = ("low", "middle", "older", "younger")
-COLUMNS = ("MONTHCODE", "TAGE", "TEHC_ST", "TFCYINCPOV", "WPFINWGT")
+COLUMNS = ("MONTHCODE", "TAGE_EHC", "TEHC_ST", "TFCYINCPOV", "WPFINWGT")
 
 
 def cohort(age, ratio):
