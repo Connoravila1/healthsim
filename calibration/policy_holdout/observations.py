@@ -15,6 +15,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PANELS = {"dev": ["IL", "MO"], "panel": ["KY", "TN", "WV", "VA"], "reserve": ["AR", "MS", "OH", "NC"]}
+GEOGRAPHY_DESIGN = ROOT / "geography/design.json"
+if GEOGRAPHY_DESIGN.exists():
+    PANELS["geography"] = json.loads(GEOGRAPHY_DESIGN.read_text())["states"]
 ACS_YEARS = [2012, 2013, 2014, 2017, 2018, 2019, 2021, 2022, 2023]
 HOSPITAL_YEARS = [2012, 2013, 2014, 2018]
 DISCHARGES = "Total Discharges (V + XVIII + XIX + Unknown)"

@@ -6,7 +6,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean
-from observations import PANELS, source_digest
+from observations import GEOGRAPHY_DESIGN, PANELS, source_digest
+from functools import lru_cache
 
 
 @dataclass(frozen=True)
@@ -82,12 +83,22 @@ def level(data, state, year, group, metric):
     return 100 * cell[metric] / cell["people"]
 
 
+@lru_cache
+def expansion_comparisons(states):
+    if list(states) == PANELS.get("geography"):
+        groups = json.loads(GEOGRAPHY_DESIGN.read_text())["expansion_controls"]
+        if not all(t in states and cs and all(c in states for c in cs) for t, cs in groups.items()):
+            raise ValueError("Invalid registered expansion comparison")
+        return list(groups.items())
+    return [(t, [c]) for t,c in zip(states[::2], states[1::2], strict=True)]
+
+
 def contrast(data, states, row, before, after):
     def delta(state, group):
         return level(data, state, after, group, row.metric) - level(data, state, before, group, row.metric)
     if row.reform == "expansion":
-        pairs = [delta(t, row.exposed) - delta(c, row.exposed) for t, c in zip(states[::2], states[1::2])]
-        return pairs
+        return [delta(t, row.exposed) - mean(delta(c, row.exposed) for c in controls)
+                for t, controls in expansion_comparisons(tuple(states))]
     return [delta(s, row.exposed) - delta(s, row.control) for s in states]
 
 
@@ -102,7 +113,8 @@ def margin(levels, states, row, before, after):
                     return level(levels, state, year, group, row.metric)
                 return levels[state][year][group]["replicate_rates"][row.metric][rep]
             if row.reform == "expansion":
-                return mean(rate(t, row.exposed)-rate(c, row.exposed) for t,c in zip(states[::2], states[1::2]))
+                return mean(rate(t, row.exposed) - mean(rate(c, row.exposed) for c in controls)
+                            for t, controls in expansion_comparisons(tuple(states)))
             return mean(rate(s, row.exposed)-rate(s, row.control) for s in states)
         full = estimate(None)
         variance += (4/80)*sum((estimate(r)-full)**2 for r in range(80))
@@ -128,7 +140,7 @@ def freeze(args):
                     months, digest = read_months(args.raw, state, period, path, seed)
                     if any(row.get("initial_people", 30000) != 30000 for row in months):
                         raise ValueError("Registered sample requires 30,000 initial people")
-                    if args.panel == "reserve" and any("initial_people" not in row for row in months):
+                    if args.panel in ("reserve", "geography") and any("initial_people" not in row for row in months):
                         raise ValueError("Reserve simulations must record their initial population")
                     history_key = (state, period, seed)
                     if path == "history":
@@ -168,6 +180,8 @@ def freeze(args):
                     seeds=[0,1,2], input_hashes=fingerprints, schedule_sha256=source_digest(args.schedule),
                     predictions_sha256=source_digest(args.out / "predictions.csv"),
                     levels_sha256=source_digest(args.out / "model_levels.json"))
+    if args.panel == "geography":
+        manifest["design_sha256"] = source_digest(GEOGRAPHY_DESIGN)
     (args.out / "freeze.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
@@ -179,6 +193,8 @@ def score(args):
         for y, cms in observed[state]["cms"].items():
             levels[state][int(y)]["cost/discharge"] = cms["cost"] / cms["discharges"]
     manifest = json.loads((args.out / "freeze.json").read_text())
+    if args.panel == "geography" and manifest.get("design_sha256") != source_digest(GEOGRAPHY_DESIGN):
+        raise ValueError("Geographic design changed since the forecasts were locked")
     if manifest["panel"] != args.panel or manifest["predictions_sha256"] != source_digest(args.out / "predictions.csv"):
         raise ValueError("Panel or prediction file changed since freeze")
     predictions = list(csv.DictReader((args.out / "predictions.csv").open()))
