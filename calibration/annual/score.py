@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import math
 import statistics
 import tomllib
 from pathlib import Path
@@ -79,16 +80,38 @@ def report(details, origins, lag=0):
              "Every column in a row uses the same origin and target years. Share errors are percentage points, spending errors are nominal dollars per person, and mortality errors are deaths per 100,000. The raw and anchored simulation columns use the supplied policy, economy and shocks.", "",
              "| Outcome | Years | Last observation | Historical trend | Raw simulation | Simulation change from observed level | Unchanged | Specified policy | Policy and unemployment | All supplied inputs | All inputs, full paired response |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    pairs = {case: [0, 0, 0] for case in CASES[1:]}
     for key in dict.fromkeys(r["metric"] for r in details):
         cases = {c: {r["year"]: r for r in details if r["metric"] == key and r["case"] == c} for c in CASES}
         years = [y for y,r in cases["supplied"].items() if r["anchor_year"] == r["observed_through"] and
                  all(r[k] is not None for k in ("observed","carry_forward","trend","raw","anchored_structural")) and
                  all(cases[c][y]["prediction"] is not None for c in CASES)]
+        for y in years:
+            obs = cases["supplied"][y]["observed"]
+            control_error = abs(cases["unchanged"][y]["prediction"] - obs)
+            for case, counts in pairs.items():
+                error = abs(cases[case][y]["prediction"] - obs)
+                if math.isclose(error, control_error, rel_tol=1e-10, abs_tol=1e-10):
+                    counts[2] += 1
+                elif error < control_error:
+                    counts[0] += 1
+                else:
+                    counts[1] += 1
         scale = 100 if next(iter(cases["supplied"].values()))["unit"] == "fraction" else 1
         def mae(case, col):
             return f'{scale*statistics.mean(abs(cases[case][y][col]-cases[case][y]["observed"]) for y in years):,.2f}' if years else "—"
         vals = [mae("supplied",c) for c in ("carry_forward","trend","raw","anchored_structural")] + [mae(c,"prediction") for c in CASES] + [mae("supplied","unshrunk_prediction")]
         lines.append(f'| {METRICS.get(key,key)} | {len(years)} | '+" | ".join(vals)+" |")
+    lines.extend(["", "## Does supplying the policy improve the forecast?", "",
+                  "Each cell compares the absolute error with the unchanged-policy case at the same origin, "
+                  "for the same outcome and seeds. The policy-only comparison holds the economic outlook fixed. "
+                  "Outcomes in the same year can move together. These counts measure predictive value "
+                  "against the observed next year and do not identify the causal effect.", "",
+                  "| Inputs supplied | Closer to observation | Farther from observation | Tied |",
+                  "|---|---:|---:|---:|"])
+    labels = {"policy": "Policy only", "outlook": "Policy and unemployment", "supplied": "Policy, economy and shocks"}
+    for case, (closer, farther, tied) in pairs.items():
+        lines.append(f"| {labels[case]} | {closer} | {farther} | {tied} |")
     lines += ["", "## National health spending and mortality by target year", "",
               "Columns show the observed level followed by the forecast under each input assumption. A year without a major new law still allows existing people, insurers and providers to evolve.", "",
               "| Year | Health spending observed | Unchanged | Policy | Policy and unemployment | All inputs | Mortality observed | Unchanged | Policy | Policy and unemployment | All inputs |",

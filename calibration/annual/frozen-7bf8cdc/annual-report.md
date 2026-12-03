@@ -24,6 +24,16 @@ Every column in a row uses the same origin and target years. Share errors are pe
 | Hospitals in a system | 17 | 0.87 | 0.28 | 16.59 | 1.75 | 0.39 | 0.46 | 0.46 | 0.47 | 0.74 |
 | Hospitals with operating losses | 11 | 2.35 | 2.78 | 19.15 | 11.49 | 2.31 | 4.01 | 4.53 | 4.42 | 4.88 |
 
+## Does supplying the policy improve the forecast?
+
+Each cell compares the absolute error with the unchanged-policy case at the same origin, for the same outcome and seeds. The policy-only comparison holds the economic outlook fixed. Outcomes in the same year can move together. These counts measure predictive value against the observed next year and do not identify the causal effect.
+
+| Inputs supplied | Closer to observation | Farther from observation | Tied |
+|---|---:|---:|---:|
+| Policy only | 59 | 69 | 106 |
+| Policy and unemployment | 57 | 86 | 91 |
+| Policy, economy and shocks | 56 | 83 | 95 |
+
 ## National health spending and mortality by target year
 
 Columns show the observed level followed by the forecast under each input assumption. A year without a major new law still allows existing people, insurers and providers to evolve.
