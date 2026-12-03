@@ -57,7 +57,7 @@ def acs(path):
         for name in members:
             with archive.open(name) as binary, io.TextIOWrapper(binary, encoding="utf-8-sig") as stream:
                 rd = csv.reader(stream)
-                columns = next(rd)
+                columns = [column.strip().upper() for column in next(rd)]
                 relationship = "RELSHIPP" if "RELSHIPP" in columns else "RELP"
                 # Old layout uses RELP 16 for institutionalized GQ, new layout RELSHIPP 37.
                 ix = [columns.index(k) for k in ("AGEP", "POVPIP", relationship, "ESR", "PWGTP", "HICOV", "HINS2", "HINS4")]
