@@ -41,7 +41,7 @@ def hospital_rate(report):
     return (charity + debt) * expense / gross / admissions / 100
 
 
-def facility_levels(accounts, periods):
+def facility_levels(accounts, periods, restrict_to=None):
     windows = defaultdict(dict)
     for row in periods:
         start, end = (ordinal_month(date.fromisoformat(row[k])) for k in ("start", "end"))
@@ -56,6 +56,8 @@ def facility_levels(accounts, periods):
         rates = defaultdict(list)
         matched = []
         for provider, months in accounts.items():
+            if restrict_to is not None and provider not in restrict_to[real_id]:
+                continue
             if any(m not in months for span in dates.values() for m in span):
                 continue
             reports = {y: tuple(map(sum, zip(*(months[m] for m in span), strict=True))) for y, span in dates.items()}
@@ -76,29 +78,42 @@ def replay(raw, revision, run):
     old = freeze(raw, revision, run)
     with (LOCAL / "reporting_periods.csv").open() as stream:
         periods = list(csv.DictReader(stream))
-    levels, cohorts = {}, {}
+    levels, common_levels, cohorts = {}, {}, {}
     for seed in range(3):
-        levels[seed] = {}
-        for policy in PATHS:
-            levels[seed][policy] = {}
-            for county, fips in COUNTIES.items():
+        levels[seed] = {policy: {} for policy in PATHS}
+        common_levels[seed] = {policy: {} for policy in PATHS}
+        for county, fips in COUNTIES.items():
+            accounts = {}
+            county_periods = [r for r in periods if r["county"] == county]
+            eligible = {}
+            for policy in PATHS:
                 filename = f"{fips}-{seed}-{policy}.jsonl"
                 file, = raw.rglob(filename)
-                accounts = monthly_accounts(file)
-                value, cohort = facility_levels(accounts, [r for r in periods if r["county"] == county])
+                accounts[policy] = monthly_accounts(file)
+                value, cohort = facility_levels(accounts[policy], county_periods)
                 levels[seed][policy][county] = value
+                eligible[policy] = cohort
                 cohorts[filename] = cohort
+            # A policy can change whether a synthetic hospital has later admissions.
+            # Hold the set of hospitals fixed across arms for a sensitivity comparison.
+            common = {r["facility"]: set.intersection(*(set(eligible[p][r["facility"]]) for p in PATHS))
+                      for r in county_periods}
+            for policy in PATHS:
+                common_levels[seed][policy][county], _ = facility_levels(accounts[policy], county_periods, common)
     observed = json.loads((LOCAL / "hospital_results.json").read_text())["rows"]
     scores = {}
     for first, last in [(2012, 2013), (2013, 2014), (2013, 2018)]:
         period = f"{first}-{last}"
         scores[period] = {"observed": observed[period]["observed"]}
         for policy in PATHS:
-            values = []
+            values, common_values = [], []
             for seed in range(3):
                 fresno, kern = (levels[seed][policy][n] for n in COUNTIES)
                 values.append((fresno[last]-fresno[first]) - (kern[last]-kern[first]))
+                fresno, kern = (common_levels[seed][policy][n] for n in COUNTIES)
+                common_values.append((fresno[last]-fresno[first]) - (kern[last]-kern[first]))
             scores[period][policy] = {"facility_mean": mean(values), "seeds": values,
+                                      "common_facilities": mean(common_values), "common_seeds": common_values,
                                       "former_method": old["contrasts"][policy][period]["mean"]}
     return {"revision": revision, "run": run, "histories_sha256": old["histories_sha256"],
             "county_levels": levels, "simulated_cohorts": cohorts, "comparisons": scores}
