@@ -14,6 +14,9 @@ on:
       people:
         description: People per run
         default: "30000"
+      survey_years:
+        description: SIPP observation years as a JSON list
+        default: "[2013,2014,2017,2018,2019,2021,2022,2023]"
       commit:
         description: Commit the reports to the branch
         type: boolean
@@ -302,7 +305,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        year: [2013, 2014, 2017, 2018, 2019, 2021, 2022, 2023]
+        year: ${{ fromJSON(inputs.survey_years) }}
     steps:
       - uses: actions/checkout@v4
       - name: Verify the county and national forecasts are published

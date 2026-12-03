@@ -67,10 +67,10 @@ def indicators(get, reference_year, metrics):
     return {m: {"uninsured": not insured, "direct": direct, "medicaid": medicaid}[m] for m in metrics}
 
 
-def person_key(row, cols):
+def person_key(row, cols, fields):
     # Different releases pad numeric person numbers differently in the two files.
     ssuid = row[cols["SSUID"]].strip()
-    return (ssuid, *(int(row[cols[c]].strip()) for c in ("SPANEL", "SWAVE", "PNUM")))
+    return (ssuid, *(int(row[cols[c]].strip()) for c in fields))
 
 
 def observations(year, cache):
@@ -81,6 +81,9 @@ def observations(year, cache):
             needed.setdefault(group, set()).add(r.metric)
     states = state_groups()
     core = fetch(BASE + PUBLIC[year], cache)
+    # The 2019 release's replicate file identifies a December person by SSUID
+    # and PNUM. Other releases also publish the panel and interview wave.
+    fields = ("PNUM",) if year == 2018 else ("SPANEL", "SWAVE", "PNUM")
     subjects = {}
     counts = {g: 0 for g in needed}
     with table(core) as (cols, rows):
@@ -100,7 +103,7 @@ def observations(year, cache):
                 group = states[state]
             if group not in needed:
                 continue
-            key = person_key(row, cols)
+            key = person_key(row, cols, fields)
             if key in subjects:
                 raise ValueError("Duplicate eligible December person")
             subjects[key] = (group, weight, indicators(get, year, needed[group]))
@@ -110,15 +113,20 @@ def observations(year, cache):
     weights = fetch(BASE + weights_file, cache)
     totals = {g: {m: [0.] * 241 for m in ["people", *needed[g]]} for g in needed}
     max_weight_difference = 0.
+    matched = set()
     with table(weights) as (cols, rows):
         prefix = "REPWGT" if "REPWGT240" in cols else "REPWT"
         indexes = [cols[prefix + str(i)] for i in range(241)]
         for row in rows:
             if row[cols["MONTHCODE"]].strip() != "12":
                 continue
-            person = subjects.pop(person_key(row, cols), None)
+            key = person_key(row, cols, fields)
+            if key in matched:
+                raise ValueError("Duplicate December replicate row for an eligible person")
+            person = subjects.pop(key, None)
             if person is None:
                 continue
+            matched.add(key)
             group, weight, flags = person
             values = [float(row[i]) for i in indexes]
             if not all(math.isfinite(w) and w >= 0 for w in values):
