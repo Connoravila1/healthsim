@@ -431,16 +431,20 @@ impl Coverage {
             return self.adjudicate_dental(ctx, people, need, offer, billed, region, out);
         }
         let mut held = self.ordered_payers(people, person, now);
-        // Pregnancy category: a delivery or newborn stay of a person under the pregnancy income limit is paid by Medicaid
-        // when they have no other coverage (retroactive enrollment) or when they take up the category in place of their
-        // private plan (low-income pregnant women commonly do, because the coverage is free).
-        if matches!(need.service, ServiceLine::Maternity | ServiceLine::Neonatal)
-            && self.medicaid_on()
-            && self.fpl_ratio(people, person) <= self.p.medicaid_pregnancy_fpl * (1.0 - self.squeeze)
-            && (held.is_empty() || self.medicaid_takes_up(ctx, people, person, year + 7000))
-        {
-            held.clear();
-            held.push(Held { product: self.program_product(PublicProgram::Medicaid), order: 9 });
+        // The state may cover maternity care retroactively. An existing private payer
+        // remains liable first, including when Medicaid covers the residual cost sharing.
+        if matches!(need.service, ServiceLine::Maternity | ServiceLine::Neonatal) && self.medicaid_on() {
+            let medicaid = self.program_product(PublicProgram::Medicaid);
+            let household = people.household[person.idx()];
+            let limit = self.history.map_or(self.p.medicaid_pregnancy_fpl * (1.0 - self.squeeze),
+                |h| h.limits(household, now).0.maternity);
+            let family_size = people.living_members(household).count() + usize::from(need.service == ServiceLine::Maternity);
+            let qualifies = people.household_income(household).dollars() <= limit * self.fpl(family_size);
+            if qualifies && !held.iter().any(|h| h.product == medicaid)
+                && (held.is_empty() || self.medicaid_takes_up(ctx, people, person, year + 7000)) {
+                held.push(Held { product: medicaid, order: 9 });
+                held.sort_by_key(|h| (h.order, h.product.0));
+            }
         }
         let mut time = Money::ZERO;
         let mut cs_resp = Money::ZERO;

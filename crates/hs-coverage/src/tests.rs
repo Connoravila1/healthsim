@@ -1915,3 +1915,26 @@ fn temporary_marketplace_window_preserves_the_employer_calendar() {
     w.cov.history = Some(residence.with_market(Some("CA"), false));
     assert!(!w.cov.marketplace_review_due(&w.ctx, &w.people, id));
 }
+
+#[test]
+fn income_rise_does_not_end_an_enrolled_pregnancy_before_the_state_postpartum_deadline() {
+    use hs_core::people::PersonFlags;
+    for (year, protected) in [(2013, 2), (2023, 12)] {
+        let mut people = People::new();
+        let id = adult(&mut people, 30, 90_000, None, 1.0, 2, 35_000);
+        let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 12);
+        w.cov.history = Some(crate::medicaid_history::History::new(year, year+2, w.ctx.seeds)
+            .with_market(Some("KY"), false));
+        let mdp = w.cov.program_product(PublicProgram::Medicaid);
+        w.cov.grant(&mut w.people, id, mdp, HolderRole::Primary, Month(0), Month(1));
+        w.people.flags[id.idx()].insert(PersonFlags::PREGNANT);
+        w.ctx.month = Month(1);
+        w.cov.program_step(&w.ctx, &mut w.people, id, false);
+        w.people.flags[id.idx()].remove(PersonFlags::PREGNANT);
+        for month in 2..=protected+2 {
+            w.ctx.month = Month(month);
+            w.cov.program_step(&w.ctx, &mut w.people, id, false);
+            assert_eq!(w.people.active_holdings(id, w.ctx.month).any(|h| h.product == mdp), month <= protected+1);
+        }
+    }
+}

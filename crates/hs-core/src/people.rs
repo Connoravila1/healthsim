@@ -116,6 +116,9 @@ impl PersonFlags {
     /// coverage for Medicare, SSI and Medicaid disability eligibility.
     pub const WORK_LIMITED: PersonFlags = PersonFlags(16);
 
+    /// Current pregnancy recorded by the health model.
+    pub const PREGNANT: PersonFlags = PersonFlags(32);
+
     /// No flags.
     pub const NONE: PersonFlags = PersonFlags(0);
 

@@ -14,6 +14,8 @@ pub(crate) struct Limits {
     pub child: f64,
     pub parent: f64,
     pub childless: f64,
+    pub maternity: f64,
+    pub postpartum_months: u32,
 }
 
 struct State {
@@ -50,7 +52,7 @@ fn states() -> &'static [State] {
         for line in include_str!("../../../data/states/policy_events.csv").lines().skip(1) {
             let mut fields = line.splitn(5, ',');
             let (postal, date, rule, value) = (fields.next().unwrap(), fields.next().unwrap(), fields.next().unwrap(), fields.next().unwrap());
-            if !matches!(rule, "medicaid_expansion" | "chip_child_fpl" | "medicaid_parent_fpl" | "medicaid_childless_adult_fpl") {
+            if !matches!(rule, "medicaid_expansion" | "chip_child_fpl" | "medicaid_parent_fpl" | "medicaid_childless_adult_fpl" | "medicaid_pregnancy_fpl" | "medicaid_postpartum_months") {
                 continue;
             }
             let i = ids[postal];
@@ -66,7 +68,7 @@ fn states() -> &'static [State] {
             for (mut month, rule, pct) in changes {
                 // Some January survey snapshots list the upcoming 138% expansion
                 // threshold before implementation (e.g. Michigan, April 2014).
-                if rule != "chip_child_fpl" && pct == 138 && month >= 2014 * 12
+                if matches!(rule, "medicaid_parent_fpl" | "medicaid_childless_adult_fpl") && pct == 138 && month >= 2014 * 12
                     && let Some(start) = state.expansion
                 {
                     month = month.max(start);
@@ -80,7 +82,10 @@ fn states() -> &'static [State] {
                     match rule {
                         "chip_child_fpl" => limits.child = limit,
                         "medicaid_parent_fpl" => limits.parent = limit,
-                        _ => limits.childless = limit,
+                        "medicaid_pregnancy_fpl" => limits.maternity = limit,
+                        "medicaid_postpartum_months" => limits.postpartum_months = u32::from(pct),
+                        "medicaid_childless_adult_fpl" => limits.childless = limit,
+                        _ => unreachable!(),
                     }
                 }
                 state.limits.push((month, limits));

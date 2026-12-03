@@ -438,7 +438,14 @@ impl Coverage {
                 let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw(), start.0, salt::MEDICAID_CHURN + 2)) as u32;
                 now < start + delay + offset && people.coverage[i].iter().any(|h| h.product == mdp && h.start < start && h.paid_through >= now)
             });
-            if self.pol.benefits.medicaid_continuous_enrollment || waiting_for_review || continuous
+            if people.flags[i].contains(PersonFlags::PREGNANT) {
+                self.pc.medicaid_pregnant_month[i] = Some(now);
+            }
+            let maternity_protected = self.pc.medicaid_pregnant_month[i].is_some_and(|last| {
+                let months = self.history.map_or(2, |h| h.limits(people.household[i], now).0.postpartum_months);
+                now.since(last) <= months
+            });
+            if self.pol.benefits.medicaid_continuous_enrollment || waiting_for_review || continuous || maternity_protected
                 || eligible_now && !procedural {
                 self.grant(people, person, mdp, HolderRole::Primary, now, next);
                 covered = true;
@@ -487,6 +494,9 @@ impl Coverage {
             self.pc.sep_until[i] = self.pc.sep_until[i].max(now + 2);
         }
         // Direct-care programs.
+        if people.flags[i].contains(PersonFlags::PREGNANT) && people.active_holdings(person, now).any(|h| h.product == mdp) {
+            self.pc.medicaid_pregnant_month[i] = Some(now);
+        }
         let odp = self.program_product(PublicProgram::OtherDirect);
         if self.has_direct_care(ctx, people, person, now) {
             self.grant(people, person, odp, HolderRole::Primary, now, next);

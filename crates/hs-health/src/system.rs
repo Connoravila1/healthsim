@@ -237,6 +237,11 @@ impl HealthSystem {
         let floor = self.prm.gp.risk_floor;
         for (i, ph) in self.store.iter().enumerate() {
             if people.alive[i] {
+                if ph.preg_month > 0 {
+                    people.flags[i].insert(PersonFlags::PREGNANT);
+                } else {
+                    people.flags[i].remove(PersonFlags::PREGNANT);
+                }
                 people.disability[i] = ph.dis.clamp(0.0, 1.0);
                 people.risk_score[i] = (ph.cost_exp / mean).max(floor);
             }
