@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts]
         default: all
       people:
         description: People per run
@@ -93,6 +93,21 @@ jobs:
         with:
           name: report-${{ matrix.id }}
           path: ${{ matrix.report }}
+
+  policy-starts:
+    if: inputs.checks == 'policy-starts'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 calibration/policy_holdout/start_population.py ${{ matrix.shard }} --cache "$RUNNER_TEMP/acs" --out state-starts-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: state-starts-${{ matrix.shard }}
+          path: state-starts-*.json
 
   policy-observations:
     if: startsWith(inputs.checks, 'policy-data-') || inputs.checks == 'policy-schedules'
