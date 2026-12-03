@@ -199,13 +199,28 @@ def score(args):
         raise ValueError("Panel or prediction file changed since freeze")
     predictions = list(csv.DictReader((args.out / "predictions.csv").open()))
     results = []
+    local = []
     for row, saved in zip(ROWS, predictions, strict=True):
         if (saved["reform"], saved["metric"], int(saved["year"])) != (row.reform, row.metric, row.after):
             raise ValueError("Unexpected prediction order")
         values = contrast(levels, states, row, row.before, row.after)
         actual = mean(values)
         predicted = float(saved["predicted"])
-        placebo = mean(contrast(levels, states, row, *row.placebo))
+        prior = contrast(levels, states, row, *row.placebo)
+        placebo = mean(prior)
+        if args.panel == "geography":
+            units = list(dict(expansion_comparisons(tuple(states)))) if row.reform == "expansion" else states
+            history = [json.loads(saved[f"predicted_state_contrasts_{seed}"]) for seed in range(3)]
+            alternative = [json.loads(saved[f"without_policy_state_contrasts_{seed}"]) for seed in range(3)]
+            historical_means = [mean(xs) for xs in zip(*history, strict=True)]
+            alternative_means = [mean(xs) for xs in zip(*alternative, strict=True)]
+            span = (row.after - row.before) / (row.placebo[1] - row.placebo[0])
+            for state, observed_change, forecast, counterfactual, previous in zip(
+                    units, values, historical_means, alternative_means, prior, strict=True):
+                local.append(dict(reform=row.reform, metric=row.metric, year=row.after, state=state,
+                                  observed=observed_change, predicted=forecast, without_policy=counterfactual,
+                                  historical_trend=previous * span, tolerance=row.tolerance,
+                                  error=forecast - observed_change, within=abs(forecast - observed_change) <= row.tolerance))
         error = predicted - actual
         results.append(dict(reform=row.reform, metric=row.metric, year=row.after, actual=actual, predicted=predicted,
                             sampling_moe90=margin(levels, states, row, row.before, row.after),
@@ -215,6 +230,8 @@ def score(args):
                             placebo=placebo, pretrend_ok=abs(placebo)<=row.tolerance,
                             policy_contribution=float(saved["policy_contribution"]), components=json.dumps(values)))
     save_csv(args.out / "results.csv", results)
+    if local:
+        save_csv(args.out / "local_results.csv", local)
     comparison = {}
     for reform in ("expansion", "credits", "unwinding"):
         rows = [r for r in results if r["reform"] == reform]

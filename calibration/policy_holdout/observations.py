@@ -182,15 +182,47 @@ def hospital_changes(records, states):
         result[state] = state_results
     return result
 
+def merge_observations(files, expected):
+    sources, states = {}, {}
+    for file in files:
+        shard = json.loads(file.read_text())
+        if states.keys() & shard["states"].keys():
+            raise ValueError(f"Duplicate state in {file}")
+        for url, digest in shard["sources"].items():
+            if url in sources and sources[url] != digest:
+                raise ValueError(f"Inconsistent public source vintage for {url}")
+            sources[url] = digest
+        states.update(shard["states"])
+    if set(states) != set(expected):
+        raise ValueError(f"Geography differs from the design by {set(states) ^ set(expected)}")
+    return dict(sources=sources, states=states)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("panel", choices=PANELS)
     p.add_argument("mode", choices=("schedule", "observed", "facilities"))
     p.add_argument("output", type=Path)
     p.add_argument("--cache", type=Path, required=True)
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--shard", type=int, choices=range(8))
+    group.add_argument("--merge-shards", type=Path)
     a = p.parse_args()
+    if a.panel == "geography" and a.mode == "observed":
+        lock = ROOT / a.panel
+        freeze = json.loads((lock / "freeze.json").read_text())
+        if (freeze["panel"] != a.panel or freeze["design_sha256"] != source_digest(GEOGRAPHY_DESIGN)
+                or freeze["predictions_sha256"] != source_digest(lock / "predictions.csv")):
+            raise ValueError("Geographic observations require published forecasts matching the registered design")
+    if (a.shard is not None or a.merge_shards) and (a.mode != "observed" or a.panel != "geography"):
+        p.error("shards apply to observations for the geographic confirmation")
+    if a.merge_shards:
+        files = [a.merge_shards / f"observed-geography-{i}.json" for i in range(8)]
+        result = merge_observations(files, PANELS[a.panel])
+        a.output.write_text(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+        return
     a.cache.mkdir(parents=True, exist_ok=True)
-    states = PANELS[a.panel]
+    states = PANELS[a.panel] if a.shard is None else PANELS[a.panel][a.shard::8]
     schedule_only = a.mode == "schedule"
     years = [2013] if schedule_only else HOSPITAL_YEARS
     manifest = json.loads((ROOT / "cms_files.json").read_text())
@@ -222,6 +254,8 @@ def main():
             path = fetch(url, a.cache)
             digests[url] = source_digest(path)
             surveys[year] = acs(path)
+            if a.shard is not None:
+                path.unlink()
         result["states"][state] = dict(acs=surveys, cms=cms[state])
     a.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
 

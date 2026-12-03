@@ -110,7 +110,7 @@ jobs:
           path: state-starts-*.json
 
   policy-observations:
-    if: startsWith(inputs.checks, 'policy-data-') || inputs.checks == 'policy-schedules' || inputs.checks == 'policy-hospital-audit' || inputs.checks == 'policy-geography-schedule'
+    if: (startsWith(inputs.checks, 'policy-data-') && inputs.checks != 'policy-data-geography') || inputs.checks == 'policy-schedules' || inputs.checks == 'policy-hospital-audit' || inputs.checks == 'policy-geography-schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -142,6 +142,48 @@ jobs:
             observed-*.json
             schedule-*.json
             hospital-changes.json
+
+  geography-observations:
+    if: inputs.checks == 'policy-data-geography'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 calibration/policy_holdout/observations.py geography observed "observed-geography-$SHARD.json" --shard "$SHARD" --cache "$RUNNER_TEMP/public-files"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geographic-observations-${{ matrix.shard }}
+          path: observed-geography-*.json
+
+  score-geography:
+    if: inputs.checks == 'policy-data-geography'
+    needs: geography-observations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: geographic-observations-*
+          path: shards
+          merge-multiple: true
+      - run: |
+          root=calibration/policy_holdout
+          python3 "$root/observations.py" geography observed "$root/geography/observations.json" --merge-shards shards --cache "$RUNNER_TEMP/public-files"
+          python3 "$root/score.py" geography --out "$root/geography" score --observed "$root/geography/observations.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geographic-score
+          path: |
+            calibration/policy_holdout/geography/observations.json
+            calibration/policy_holdout/geography/results.csv
+            calibration/policy_holdout/geography/local_results.csv
+            calibration/policy_holdout/geography/score.json
 
   policy-binary:
     if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-geography"]'), inputs.checks)
