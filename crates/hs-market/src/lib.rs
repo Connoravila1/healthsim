@@ -348,9 +348,11 @@ impl Market {
             return forgo(self, ctx, r);
         }
         let t1 = self.t();
+        let offer = booking.diverted_offer.as_deref().unwrap_or(offer);
+        let hospital = self.delivery.provider(offer.provider).is_some_and(|p| p.ptype.is_hospital());
         let adj = self.coverage.adjudicate(ctx, people, &self.ents, need, offer, &booking);
         let col = if adj.patient_owes > Money::ZERO {
-            self.coverage.collect_patient_share(ctx, people, &mut self.ents, need.person, adj.patient_owes)
+            self.coverage.collect_at_facility(ctx, people, &mut self.ents, need.person, adj.patient_owes, hospital)
         } else {
             hs_market_api::Collection::default()
         };
@@ -362,12 +364,12 @@ impl Market {
         self.delivery.settle(
             ctx,
             &mut self.ents,
-            &Settlement { provider: offer.provider, service: offer.service, split, provider_charity: Money::ZERO },
+            &Settlement { provider: offer.provider, service: offer.service, split, provider_charity: col.provider_charity },
         );
-        if self.delivery.provider(offer.provider).is_some_and(|p| p.ptype.is_hospital()) {
-            self.hospital_admissions += u64::from(need.service.is_inpatient());
+        if hospital {
+            self.hospital_admissions += u64::from(offer.service.is_inpatient());
             let medicare = booking.billed_to == hs_market_api::PayerKey::Public(hs_market_api::PublicProgram::Medicare);
-            let bad_debt = if medicare { Money::ZERO } else { split.uncompensated };
+            let bad_debt = if medicare { col.provider_charity } else { split.uncompensated };
             let charges = booking.billed + booking.charity_discount;
             if charges > Money::ZERO {
                 let share = (booking.charity_discount + bad_debt).dollars() / charges.dollars();

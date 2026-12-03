@@ -238,6 +238,9 @@ pub struct Booking {
     /// Amount the provider bills the primary payer key (gross, before
     /// adjudication). Equals the quoted price unless the price was not posted.
     pub billed: Money,
+    /// Actual facility and its payer contracts when an emergency is diverted after selection.
+    #[serde(default)]
+    pub diverted_offer: Option<Box<CareOffer>>,
     /// Facility production cost of the delivered units.
     #[serde(default)]
     pub production_cost: Money,
@@ -350,8 +353,11 @@ pub struct Adjudication {
 pub struct Collection {
     /// Paid from savings or income.
     pub paid: Money,
-    /// Paid by charity pools / foundations.
+    /// All financial assistance, including provider forgiveness and external grants.
     pub charity: Money,
+    /// Portion of charity forgiven by the facility and never collected from an outside payer.
+    #[serde(default)]
+    pub provider_charity: Money,
     /// Raised by crowdfunding.
     pub crowdfunded: Money,
     /// Put on credit / medical debt (still collected from the provider's view
@@ -408,9 +414,31 @@ pub fn assemble_split(adj: &Adjudication, col: &Collection) -> (PayerSplit, Admi
         out_of_pocket: col.paid + col.financed,
         private_insurance: adj.private_paid,
         public: adj.public_paid,
-        charity: col.charity + col.crowdfunded,
-        uncompensated: col.uncollected,
+        charity: col.charity - col.provider_charity + col.crowdfunded,
+        uncompensated: col.uncollected + col.provider_charity,
     };
     let admin = AdminCosts { provider_billing: Money::ZERO, insurer_admin: adj.payer_admin, consumer_time: col.consumer_time };
     (split, admin)
+}
+
+#[cfg(test)]
+mod settlement_tests {
+    use super::*;
+
+    #[test]
+    fn hospital_forgiveness_reduces_revenue_while_foundation_aid_is_collected() {
+        let dollars = Money::from_whole_dollars;
+        let adj = Adjudication {
+            private_paid: Money::ZERO, public_paid: Money::ZERO, medicaid_paid: Money::ZERO,
+            patient_owes: dollars(100), written_off: Money::ZERO, denied: false,
+            product: None, payer_admin: Money::ZERO,
+        };
+        let col = Collection { paid: dollars(20), charity: dollars(70), provider_charity: dollars(50),
+            uncollected: dollars(10), ..Collection::default() };
+        let (split, _) = assemble_split(&adj, &col);
+        assert_eq!(split.total(), dollars(100));
+        assert_eq!(split.charity, dollars(20));
+        assert_eq!(split.uncompensated, dollars(60));
+        assert_eq!(split.collected(), dollars(40));
+    }
 }

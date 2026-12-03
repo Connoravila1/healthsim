@@ -139,7 +139,7 @@ fn need(person: PersonId, service: ServiceLine, urgency: Urgency, episode: u32) 
 }
 
 fn booking(billed: Money) -> Booking {
-    Booking { delivered: true, wait_days: 0, delay_months: 0, quality: 0.8, billed, production_cost: Money::ZERO, charity_discount: Money::ZERO, billed_to: PayerKey::Cash, provider_admin: Money::ZERO, refusal: None }
+    Booking { delivered: true, wait_days: 0, delay_months: 0, quality: 0.8, billed, diverted_offer: None, production_cost: Money::ZERO, charity_discount: Money::ZERO, billed_to: PayerKey::Cash, provider_admin: Money::ZERO, refusal: None }
 }
 
 fn offer_for(key: PayerKey, price: Money) -> CareOffer {

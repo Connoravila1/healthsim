@@ -92,7 +92,7 @@ impl Coverage {
     // ------------------------------------------------------------------ settlement
 
     /// Collect the patient share of one bill (see the module docs).
-    pub(crate) fn collect_impl(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, amount: Money) -> Collection {
+    pub(crate) fn collect_impl(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, amount: Money, hospital: bool) -> Collection {
         let now = ctx.month;
         let i = person.idx();
         self.pc.ensure(people.len());
@@ -122,7 +122,7 @@ impl Coverage {
         let u = |k: u32| u01(&ctx.seeds, StreamKind::Social, key, now.0, k);
 
         // 1. Hospital financial assistance, by income.
-        if ratio < self.p.charity_fap_max_fpl && left >= money(self.p.charity_fap_min_bill) {
+        if hospital && ratio < self.p.charity_fap_max_fpl && left >= money(self.p.charity_fap_min_bill) {
             let lit = people.health_literacy[ri] as f64;
             let takeup = (self.p.charity_fap_takeup * (0.6 + 0.8 * lit)).clamp(0.0, 0.98);
             if u(salt::FAP) < takeup {
@@ -130,9 +130,10 @@ impl Coverage {
                 let aid = left.mul_f64(d.clamp(0.0, 1.0));
                 if aid > Money::ZERO {
                     col.charity += aid;
+                    col.provider_charity += aid;
                     left -= aid;
                     self.ledger.fap += aid;
-                    ctx.sink.add_money(keys::CHARITY_SPEND, aid);
+                    // The delivery settlement records this write-off once.
                     col.consumer_time += tv.mul_f64(self.p.fin_financing_hours);
                     ctx.sink.life_event_with(person, now, LifeEventKind::CharityAid, Some(aid), || "hospital financial assistance".to_string());
                 }

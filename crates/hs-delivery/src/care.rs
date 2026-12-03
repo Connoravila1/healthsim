@@ -301,46 +301,49 @@ pub(crate) fn offers_slow(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &Paye
     out.into_iter().map(|(_, o)| o).collect()
 }
 
+fn facility_offer(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerContext, pv: &Provider,
+                  s: ServiceLine, from: RegionId, keys: &[PayerKey], holder: Option<hs_core::ids::EnterpriseId>) -> CareOffer {
+    let units = need.base_units.max(0.0) as f64;
+    let (_, wait) = d.queue_state(ctx, pv, s, units, need.urgency);
+    let wait = if holder == Some(pv.id) && s == need.service { wait.min(d.p.queue.standing_lag_days) } else { wait };
+    let mut prices = SmallVec::new();
+    let mut in_net = SmallVec::new();
+    for k in keys {
+        let (p, n) = d.episode_price(ctx, pv, *k, s, units, need.urgency);
+        prices.push((*k, p));
+        if n {
+            in_net.push(*k);
+        }
+    }
+    CareOffer {
+        provider: pv.id,
+        service: s,
+        region: if pv.ptype.is_virtual() { from } else { pv.home },
+        prices,
+        price_posted: ctx.policy().prices.posted_prices || pv.posts_prices,
+        in_network_for: in_net,
+        expected_wait_days: wait.round().clamp(0.0, u16::MAX as f64) as u16,
+        distance_km: d.distance_km(pv, need.person, from),
+        reputation: pv.reputation,
+        ratings_count: pv.ratings_count.round() as u32,
+        warranty_days: pv.warranty_days,
+        treats_without_payment: d.treats_without_payment(ctx, pv, s, need.urgency, payer),
+    }
+}
+
 /// Offers for a need, building full offers only for the candidates that survive ranking.
 pub(crate) fn offers_fast(d: &Delivery, ctx: &Ctx, need: &CareNeed, payer: &PayerContext) -> SmallVec<[CareOffer; 8]> {
     let region = payer.region;
     let keys = payer.payer_keys();
     let units = need.base_units.max(0.0) as f64;
-    let policy = ctx.policy();
-    let posted_rule = policy.prices.posted_prices;
     let mut services: SmallVec<[ServiceLine; 4]> = SmallVec::new();
     services.push(need.service);
     services.extend(substitutes(need));
     let cash_key = keys.contains(&PayerKey::Cash);
 
     let holder = standing_holder(d, need);
-    // The full offer (queue, every payer's price, distance, charity) of one provider and service.
-    let make = |pv: &Provider, s: ServiceLine, from: RegionId| -> CareOffer {
-        let (_, wait) = d.queue_state(ctx, pv, s, units, need.urgency);
-        let wait = if holder == Some(pv.id) && s == need.service { wait.min(d.p.queue.standing_lag_days) } else { wait };
-        let mut prices = SmallVec::new();
-        let mut in_net = SmallVec::new();
-        for k in &keys {
-            let (p, n) = d.episode_price(ctx, pv, *k, s, units, need.urgency);
-            prices.push((*k, p));
-            if n {
-                in_net.push(*k);
-            }
-        }
-        CareOffer {
-            provider: pv.id,
-            service: s,
-            region: if pv.ptype.is_virtual() { from } else { pv.home },
-            prices,
-            price_posted: posted_rule || pv.posts_prices,
-            in_network_for: in_net,
-            expected_wait_days: wait.round().clamp(0.0, u16::MAX as f64) as u16,
-            distance_km: d.distance_km(pv, need.person, from),
-            reputation: pv.reputation,
-            ratings_count: pv.ratings_count.round() as u32,
-            warranty_days: pv.warranty_days,
-            treats_without_payment: d.treats_without_payment(ctx, pv, s, need.urgency, payer),
-        }
+    let make = |pv: &Provider, s: ServiceLine, from: RegionId| {
+        facility_offer(d, ctx, need, payer, pv, s, from, &keys, holder)
     };
     // Ranking score and cash price of an offer without building it. Offers are ranked and cut to
     // `max_offers`, so only the survivors need the full construction.
@@ -423,6 +426,7 @@ fn refused(billed_to: PayerKey, r: Refusal) -> Booking {
         delay_months: 0,
         quality: 0.0,
         billed: Money::ZERO,
+        diverted_offer: None,
         production_cost: Money::ZERO,
         charity_discount: Money::ZERO,
         billed_to,
@@ -469,6 +473,7 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
         }
     }
     let pv = d.provider(pid).expect("provider");
+    let diverted_offer = diverted.then(|| Box::new(facility_offer(d, ctx, need, payer, pv, s, payer.region, &payer.payer_keys(), standing_holder(d, need))));
     // Who pays: the first coverage that includes the line and (for public programs) is accepted.
     let mut billed_to = PayerKey::Cash;
     let mut self_pay = true;
@@ -608,6 +613,7 @@ pub(crate) fn book(d: &mut Delivery, ctx: &mut Ctx, need: &CareNeed, offer: &Car
         delay_months: (total_days / 30).min(u8::MAX as u32) as u8,
         quality,
         billed,
+        diverted_offer,
         production_cost: Money::from_dollars(cost_of_units),
         charity_discount: charity_given,
         billed_to,

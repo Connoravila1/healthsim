@@ -234,6 +234,19 @@ pub struct Stats {
 }
 
 impl Coverage {
+    /// Collect a bill with direct knowledge of the type of treating facility.
+    pub fn collect_at_facility(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, amount: Money, hospital: bool) -> Collection {
+        let col = self.collect_impl(ctx, people, ents, person, amount, hospital);
+        if amount > Money::ZERO {
+            let unins = people.active_holdings(person, ctx.month).next().is_none() as usize;
+            let b = fpl_band6(self.fpl_ratio(people, person));
+            let cell = &mut self.paid_acc[unins][b];
+            cell.0 += amount.dollars();
+            cell.1 += (col.paid + col.financed).dollars();
+        }
+        col
+    }
+
     /// Change the final policy year on an existing historical state eligibility path.
     pub fn set_state_medicaid_cutoff(&mut self, last: i32) {
         if let Some(history) = &mut self.history {
@@ -558,15 +571,7 @@ impl CoverageMarket for Coverage {
     }
 
     fn collect_patient_share(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises, person: PersonId, amount: Money) -> Collection {
-        let col = self.collect_impl(ctx, people, ents, person, amount);
-        if amount > Money::ZERO {
-            let unins = people.active_holdings(person, ctx.month).next().is_none() as usize;
-            let b = fpl_band6(self.fpl_ratio(people, person));
-            let cell = &mut self.paid_acc[unins][b];
-            cell.0 += amount.dollars();
-            cell.1 += (col.paid + col.financed).dollars();
-        }
-        col
+        self.collect_at_facility(ctx, people, ents, person, amount, true)
     }
 
     fn end_month(&mut self, ctx: &mut Ctx, people: &mut People, ents: &mut Enterprises) {
