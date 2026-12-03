@@ -8,6 +8,8 @@ HealthSim makes paired forecasts for Medicaid expansion, enhanced marketplace cr
 | [Reserve panel](reserve/README.md) | Arkansas–Mississippi and Ohio–North Carolina | Two of eight within tolerance. Zero differential change performed better for all three reforms. |
 | [Geographic confirmation](geography) | The remaining 40 states and DC, with 20 January expansion adopters relative to regional controls | Five of eight within tolerance. Expansion beat zero differential change. Enhanced credits and unwinding missed that benchmark. |
 
+A later frozen engine was also tested against independently reported December household survey data and local audited hospital filings in Fresno and Kern counties. One of its eight outcomes met the registered point tolerance. The new panel has its own population and weighting. [All forecasts, observations and benchmarks](local/README.md)
+
 The primary score requires all eight error limits and a lower normalized error than zero differential change for each reform. Separate state estimates, preperiod trends, simulation seed variation and ACS sampling margins help interpret that score. Illinois and Missouri were development states. After a panel is opened it can be used to diagnose errors. Its original held-back score remains on record. [Protocol and freeze history](PROTOCOL.md) · [Development comparisons](development/README.md)
 
 ## What this measures
