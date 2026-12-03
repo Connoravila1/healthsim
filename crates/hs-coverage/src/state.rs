@@ -401,6 +401,8 @@ pub struct EmployerRec {
     pub pass_estimate: f32,
     /// Group risk factor used in pricing (1.0 = average).
     pub risk_factor: f64,
+    /// Mean age rating factor of the sampled workforce relative to working-age lives.
+    pub workforce_age_factor: f64,
     /// Stop-loss attachment for self-funded plans (cents).
     pub attachment: Money,
     /// Months since the plan was started or last changed.

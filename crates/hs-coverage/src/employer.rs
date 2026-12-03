@@ -87,6 +87,7 @@ impl Coverage {
                 wage_adj_last: 0.0,
                 pass_estimate: self.p.esi_pass_through_share as f32,
                 risk_factor: 1.0,
+                workforce_age_factor: 1.0,
                 attachment: money(self.p.esi_stop_loss_attachment),
                 plan_age_months: 0,
                 offered_last: false,
@@ -202,9 +203,14 @@ impl Coverage {
             }
         }
         let cred = self.p.esi_workforce_credibility.max(0.0);
-        for (k, rec) in self.employers.iter_mut().enumerate() {
+        for k in 0..self.employers.len() {
             let ws = &self.workers[k];
             let n = ws.len() as u32;
+            let age_factor = if n == 0 { 1.0 } else {
+                ws.iter().map(|&w| self.age_factor(people.age_years(w, now))).sum::<f64>() / (f64::from(n) * self.age_norm)
+            };
+            let rec = &mut self.employers[k];
+            rec.workforce_age_factor = age_factor;
             let mut wages: Vec<i64> = ws.iter().map(|w| people.wage_annual[w.idx()].0).collect();
             wages.sort_unstable();
             let ft = ws.iter().filter(|w| people.hours_per_week[w.idx()] >= 30).count() as u32;
@@ -263,22 +269,36 @@ impl Coverage {
         };
         let rf = self.region_factor(rec.region);
         if matches!(prod.owner, Owner::SelfFunded) {
-            let mean = r.cost * prod.util_mult * prod.price_mult * self.price_level * rf;
-            let mut scratch = Vec::with_capacity(32);
-            let claims = self.grid.exposure(mean, r.sigma, &prod.terms, f64::INFINITY, &mut scratch).plan_paid;
-            let recovered = match rec.e.funding {
-                Funding::SelfFunded { stop_loss: Some(_), attachment_point, .. } =>
-                    crate::actuarial::lognormal_excess(mean, r.sigma, attachment_point.dollars())
-                        * (claims / mean.max(1.0)).clamp(0.0, 1.0),
-                _ => 0.0,
-            };
-            let own = (claims - recovered).max(0.0) * rec.retained_cost_factor;
-            let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * self.cpi_level;
-            let pbm = 1.0 - self.p.esi_pbm_saving * matches!(rec.e.funding, Funding::SelfFunded { pbm: Some(_), .. }) as u8 as f64;
-            let direct = if matches!(rec.e.funding, Funding::DirectContract { .. }) { 1.0 - self.p.esi_direct_contract_discount } else { 1.0 };
-            return own * pbm * direct + self.p.esi_stop_loss_load * recovered + tpa;
+            return self.funded_quote(prod, rec, &rec.e.funding, r.cost, r.sigma);
         }
         prod.manual * rec.risk_factor * rf * agerel * self.size_load(rec.e.size_band)
+    }
+
+    fn funded_quote(&self, prod: &Product, rec: &EmployerRec, funding: &Funding, cost: f64, sigma: f64) -> f64 {
+        let mean = cost * prod.util_mult * prod.price_mult * self.price_level * self.region_factor(rec.region);
+        let mut scratch = Vec::with_capacity(32);
+        let claims = self.grid.exposure(mean, sigma, &prod.terms, f64::INFINITY, &mut scratch).plan_paid;
+        let recovered = match funding {
+            Funding::SelfFunded { stop_loss: Some(_), attachment_point, .. } =>
+                crate::actuarial::lognormal_excess(mean, sigma, attachment_point.dollars())
+                    * (claims / mean.max(1.0)).clamp(0.0, 1.0),
+            _ => 0.0,
+        };
+        let own = (claims - recovered).max(0.0) * rec.retained_cost_factor;
+        let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * self.cpi_level;
+        let pbm = 1.0 - self.p.esi_pbm_saving * matches!(funding, Funding::SelfFunded { pbm: Some(_), .. }) as u8 as f64;
+        let direct = if matches!(funding, Funding::DirectContract { .. }) { 1.0 - self.p.esi_direct_contract_discount } else { 1.0 };
+        own * pbm * direct + self.p.esi_stop_loss_load * recovered + tpa
+    }
+
+    /// Annual single-life quote for this workforce and the proposed funding arrangement.
+    pub(crate) fn workforce_quote(&self, prod: &Product, rec: &EmployerRec, funding: &Funding) -> f64 {
+        if matches!(prod.owner, Owner::SelfFunded) {
+            // mean_risk_score is based on workers' expected costs, which already include age.
+            let cost = self.p.cost_mean_annual_dollars * f64::from(rec.e.workforce.mean_risk_score).max(0.1);
+            return self.funded_quote(prod, rec, funding, cost, self.p.cost_sigma_lognormal);
+        }
+        prod.manual * rec.risk_factor * self.region_factor(rec.region) * rec.workforce_age_factor * self.size_load(rec.e.size_band)
     }
 
     /// Annual quote for a worker's tier on a pooled employer plan. Its risk and unit cost
@@ -289,12 +309,7 @@ impl Coverage {
             return None;
         }
         let single = rec.rates.iter().find(|r| r.product == prod.id).map_or_else(
-            || {
-                // A plan can be offered before its first annual menu pricing.
-                let cost = self.p.cost_mean_annual_dollars * f64::from(rec.e.workforce.mean_risk_score).max(0.1);
-                let rating = Rating { age: 40, region: rec.region, cost, perceived: cost, sigma: self.p.cost_sigma_lognormal, class: 5 };
-                self.group_premium(prod, rec, &rating)
-            }, |r| r.per_life);
+            || self.workforce_quote(prod, rec, &rec.e.funding), |r| r.per_life);
         // MEPS-IC 2006 premiums for single, employee-plus-one, and family coverage.
         // Only the relative tier weights are carried forward from the historical survey.
         let factor = match lives { 0 => 0.0, 1 => 1.0, 2 => 7988.0 / 4118.0, _ => 11381.0 / 4118.0 };
@@ -340,27 +355,16 @@ impl Coverage {
     /// Recompute rates for every employer's menu (before decisions and enrollment).
     pub(crate) fn price_menus(&mut self, people: &People, now: Month) {
         let _ = people;
-        let norm = self.age_norm;
         for k in 0..self.employers.len() {
-            let (mix, risk) = {
-                let r = &self.employers[k];
-                (r.e.workforce.age_mix, r.e.workforce.mean_risk_score as f64)
-            };
-            // Mean age relativity of the group from its age mix (band midpoints).
-            let mids = [10.0, 22.0, 32.0, 45.0, 57.0, 70.0];
-            let age_rel: f64 = mix.iter().zip(mids).map(|(w, a)| *w as f64 * self.age_factor(a as u32) / norm).sum::<f64>().max(0.2);
+            let risk = f64::from(self.employers[k].e.workforce.mean_risk_score);
+            let age_rel = self.employers[k].workforce_age_factor;
             let rf = self.employer_risk_factor(&self.employers[k], risk.max(0.1), age_rel);
             self.employers[k].risk_factor = rf;
             let mut rates: SmallVec<[PlanRate; 4]> = SmallVec::new();
-            let region = self.employers[k].region;
             for plan in self.employers[k].e.plan_menu.iter() {
                 let prod = &self.products[plan.product.idx()];
-                let per_life = if matches!(prod.owner, Owner::SelfFunded) {
-                    let r = Rating { age: 40, region, cost: self.p.cost_mean_annual_dollars * risk, perceived: self.p.cost_mean_annual_dollars * risk, sigma: self.p.cost_sigma_lognormal, class: 5 };
-                    self.group_premium(prod, &self.employers[k], &r) * age_rel
-                } else {
-                    prod.manual * rf * self.region_factor(region) * age_rel * self.size_load(self.employers[k].e.size_band)
-                };
+                let rec = &self.employers[k];
+                let per_life = self.workforce_quote(prod, rec, &rec.e.funding);
                 rates.push(PlanRate { product: plan.product, per_life });
             }
             self.employers[k].rates = rates;
@@ -380,14 +384,13 @@ impl Coverage {
     /// actuarial value (a bronze-level plan is not "cheaper" than a gold one), and the employer draws among them with
     /// weights `exp(-gap / scale)` where `gap` is the relative distance from the cheapest, so that one underpriced
     /// carrier does not take every employer in a single January (brokers, networks and relationships spread groups
-    /// across carriers). Sticky to the current carrier. Returns the carrier and its first product's manual rate.
-    fn pick_carrier(&self, ctx: &Ctx, ents: &Enterprises, rec: &EmployerRec) -> Option<(EnterpriseId, f64)> {
+    /// across carriers). Sticky to the current carrier. Returns the carrier and its quoted product.
+    fn pick_carrier(&self, ctx: &Ctx, ents: &Enterprises, rec: &EmployerRec) -> Option<(EnterpriseId, ProductId)> {
         let current = match rec.e.funding {
             Funding::FullyInsured { carrier } if ents.get(carrier).is_active() => Some(carrier),
             _ => None,
         };
-        // (carrier, manual rate, price per unit of actuarial value)
-        let mut cands: Vec<(EnterpriseId, f64, f64)> = Vec::new();
+        let mut cands: Vec<(EnterpriseId, ProductId, f64)> = Vec::new();
         for b in self.bearers.keys() {
             if !ents.get(*b).is_active() {
                 continue;
@@ -397,14 +400,14 @@ impl Coverage {
             let prod = &self.products[first.idx()];
             // Brokers and relationships add noise to which carrier an employer ends up with.
             let tweak = 1.0 + 0.04 * (u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw() ^ b.raw() << 20, ctx.month.year().0, salt::DECIDE_EMPLOYER + 1) - 0.5);
-            cands.push((*b, prod.manual, prod.manual * tweak / prod.av.max(0.3)));
+            cands.push((*b, prod.id, prod.manual * tweak / prod.av.max(0.3)));
         }
         let cheapest = cands.iter().map(|c| c.2).fold(f64::INFINITY, f64::min);
         if !cheapest.is_finite() {
             return None;
         }
         let scale = self.p.esi_carrier_price_scale.max(1e-3);
-        let weight = |c: &(EnterpriseId, f64, f64)| (-(c.2 / cheapest - 1.0) / scale).exp();
+        let weight = |c: &(EnterpriseId, ProductId, f64)| (-(c.2 / cheapest - 1.0) / scale).exp();
         let mut pick = u01(&ctx.seeds, StreamKind::Decision, rec.e.id.raw(), ctx.month.year().0, salt::DECIDE_EMPLOYER + 7) * cands.iter().map(weight).sum::<f64>();
         let mut chosen = cands[0];
         for c in &cands {
@@ -445,10 +448,13 @@ impl Coverage {
         // Cost of insurance per covered life at the best carrier. With no carrier selling group coverage in the region a
         // large employer can still self-fund (ERISA plans need no insurer; administrators and stop-loss are separate
         // businesses); anyone else is left without an offer until a carrier returns.
-        let (carrier, base_manual) = match self.pick_carrier(ctx, ents, &rec) {
-            Some((c, m)) => (Some(c), m),
+        let (carrier, per_life) = match self.pick_carrier(ctx, ents, &rec) {
+            Some((c, pid)) => (Some(c), self.workforce_quote(&self.products[pid.idx()], &rec, &Funding::FullyInsured { carrier: c })),
             None => match self.self_funded_products().first() {
-                Some(first) if nf >= self.p.esi_selffund_min_headcount => (None, self.products[first.idx()].manual),
+                Some(first) if nf >= self.p.esi_selffund_min_headcount => {
+                    let funding = Funding::SelfFunded { tpa: None, pbm: None, stop_loss: self.reinsurers.first().copied(), attachment_point: rec.attachment };
+                    (None, self.workforce_quote(&self.products[first.idx()], &rec, &funding))
+                }
                 _ => {
                     self.employers[k].e.funding = Funding::None;
                     self.employers[k].e.plan_menu.clear();
@@ -456,8 +462,6 @@ impl Coverage {
                 }
             },
         };
-        let age_rel = 1.0;
-        let per_life = base_manual * rec.risk_factor * self.region_factor(rec.region) * age_rel * self.size_load(rec.e.size_band);
         let share = rec.e.contribution.single_share as f64;
         let take = 0.78 * (1.0 - 0.25 * (1.0 - share).max(0.0));
         let excl = if self.pol.tax.employer_exclusion { 1.0 / (1.0 - mtr) } else { 1.0 };

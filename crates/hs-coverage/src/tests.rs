@@ -2212,6 +2212,32 @@ fn funded_quotes_respond_to_retained_claims_and_sampled_exposure() {
     }
 }
 
+#[test]
+fn workforce_quotes_use_sampled_ages_once_and_agree_before_and_after_menu_pricing() {
+    let w = employer_world(0, 0, 2, 1, 7);
+    let rec = w.cov.employers.iter().find(|r| !r.rates.is_empty()).unwrap();
+    let workers = &w.cov.workers[rec.e.id.idx()];
+    assert!(!workers.is_empty());
+    let expected = workers.iter().map(|&id| w.cov.age_factor(w.people.age_years(id, w.ctx.month))).sum::<f64>()
+        / (workers.len() as f64 * w.cov.age_norm);
+    assert!((rec.workforce_age_factor - expected).abs() < 1e-12);
+
+    for rate in &rec.rates {
+        let plan = &w.cov.products[rate.product.idx()];
+        let mut uncached = rec.clone();
+        uncached.rates.clear();
+        assert_eq!(w.cov.pooled_tier(plan, &uncached, 1), Some(rate.per_life));
+    }
+    let funded = w.cov.products.iter().find(|p| matches!(p.owner, crate::product::Owner::SelfFunded)).unwrap();
+    let insured = w.cov.products.iter().find(|p| matches!(p.owner, crate::product::Owner::Bearer(_)) && p.segment == Segment::Group).unwrap();
+    let mut older = rec.clone();
+    older.workforce_age_factor *= 1.3;
+    let quote = |plan, firm: &crate::state::EmployerRec| w.cov.workforce_quote(plan, firm, &firm.e.funding);
+    assert_eq!(quote(funded, &older), quote(funded, rec));
+    assert!(quote(insured, &older) > quote(insured, rec));
+    older.e.workforce.mean_risk_score *= 1.3;
+    assert!(quote(funded, &older) > quote(funded, rec));
+}
 
 #[test]
 fn group_renewal_uses_independent_comparable_medical_experience() {
