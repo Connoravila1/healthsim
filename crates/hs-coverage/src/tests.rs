@@ -1938,3 +1938,18 @@ fn income_rise_does_not_end_an_enrolled_pregnancy_before_the_state_postpartum_de
         }
     }
 }
+
+#[test]
+fn prefiled_state_premium_applies_only_at_market_initialization() {
+    let mut people = People::new();
+    adult(&mut people, 27, 45_000, None, 1.0, 2, 10_000);
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 42);
+    w.ctx.historical_state = Some("OH".into());
+    w.ctx.state_medicaid_years = Some((2017, 2023));
+    w.cov.update_filed_benchmark(&w.ctx, &w.people);
+    assert!((w.cov.benchmark_premium_monthly(27) - 226.0).abs() < 1e-6);
+    for p in &mut w.cov.products { p.manual *= 1.25; }
+    w.ctx.month = Month(12);
+    w.cov.update_filed_benchmark(&w.ctx, &w.people);
+    assert!((w.cov.benchmark_premium_monthly(27) - 282.5).abs() < 1e-6);
+}

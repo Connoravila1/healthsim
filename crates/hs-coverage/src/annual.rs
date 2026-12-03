@@ -14,7 +14,7 @@ use hs_core::care::ServiceLine;
 use hs_core::ctx::Ctx;
 use hs_core::ids::{PersonId, RegionId};
 use hs_core::people::People;
-use hs_core::units::Money;
+use hs_core::units::{Money, Month};
 use hs_market_api::{DeliveryView, Enterprises, PayerKey};
 
 impl Coverage {
@@ -35,7 +35,7 @@ impl Coverage {
         self.reprice_all(ctx, ents);
         self.expand_into_unserved(ents);
         self.file_exchange_tiers(ctx, ents);
-        self.compute_benchmark();
+        self.update_filed_benchmark(ctx, people);
         let first = !self.started_employers;
         self.started_employers = true;
         self.employers_annual(ctx, people, ents, first && false);
@@ -44,7 +44,7 @@ impl Coverage {
         self.ma_annual(people, ents, ctx.month);
         // New exchange sellers also need their qualifying menu before enrollment.
         self.file_exchange_tiers(ctx, ents);
-        self.compute_benchmark();
+        self.update_filed_benchmark(ctx, people);
         self.open_enrollment(ctx, people, ents);
         self.stat_year = crate::Stats::default();
     }
@@ -200,6 +200,41 @@ impl Coverage {
                 v.get(1).or(v.first()).copied().unwrap_or(0.0)
             })
             .collect();
+    }
+
+    /// Initialize an existing state exchange from rates filed before the replay began.
+    /// Each subsequent plan year is priced using the simulated risk pool and competition.
+    pub(crate) fn update_filed_benchmark(&mut self, ctx: &Ctx, people: &People) {
+        self.compute_benchmark();
+        if ctx.month != Month::ZERO || !self.aca_on() { return; }
+        let (Some(state), Some((first, _))) = (ctx.historical_state.as_deref(), ctx.state_medicaid_years) else { return; };
+        let opening = include_str!("../../../data/states/marketplace_opening_premiums.csv").lines().skip(1)
+            .find_map(|line| {
+                let mut fields = line.split(',');
+                let postal = fields.next()?;
+                let year: i32 = fields.next()?.parse().ok()?;
+                if state != postal || first != year { return None; }
+                Some((fields.next()?.parse::<u32>().ok()?, fields.next()?.parse::<f64>().ok()?))
+            });
+        let Some((age, filed)) = opening else { return; };
+        let mut lives = 0;
+        let mut total = 0.0;
+        for id in people.alive_ids() {
+            let price = self.benchmark[self.region_of(people, id)];
+            if price > 0.0 {
+                lives += 1;
+                total += price;
+            }
+        }
+        if total == 0.0 { return; }
+        let monthly = total / f64::from(lives) * self.age_factor(age) / self.age_norm / 12.0;
+        let factor = filed / monthly;
+        for p in &mut self.products {
+            if p.active && p.segment == Segment::Individual && p.on_exchange && exchange_medical(p.kind) {
+                p.manual *= factor;
+            }
+        }
+        self.compute_benchmark();
     }
 
     /// Donors give a share of income to charity pools; gifts fall in recessions (outside inflow).

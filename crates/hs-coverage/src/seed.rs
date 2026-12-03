@@ -87,7 +87,7 @@ impl Coverage {
             self.pc.prev_employer[id.idx()] = people.employer(id);
         }
         self.file_exchange_tiers(ctx, ents);
-        self.compute_benchmark();
+        self.update_filed_benchmark(ctx, people);
         // Employers.
         if !self.seed_employers.is_empty() {
             let seeds = std::mem::take(&mut self.seed_employers);
