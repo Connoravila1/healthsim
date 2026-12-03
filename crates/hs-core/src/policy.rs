@@ -319,6 +319,9 @@ pub struct MarketplaceWindow {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct InsuranceRules {
+    /// Upper age, exclusive, for covering a child living outside the policyholder's home on a group plan.
+    /// Zero makes that option unavailable.
+    pub nonresident_child_age_limit: u8,
     /// A dated opportunity to enroll in a marketplace plan without a qualifying event.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub marketplace_window: Option<MarketplaceWindow>,
@@ -346,6 +349,7 @@ pub struct InsuranceRules {
 impl Default for InsuranceRules {
     fn default() -> Self {
         InsuranceRules {
+            nonresident_child_age_limit: 26,
             marketplace_window: None,
             community_rating: RatingRule::ModifiedCommunity,
             guaranteed_issue: true,
@@ -653,6 +657,7 @@ impl Policy {
                 flat_credit_refundable: false,
             },
             insurance: InsuranceRules {
+                nonresident_child_age_limit: 26,
                 marketplace_window: None,
                 community_rating: RatingRule::RiskRated,
                 guaranteed_issue: false,

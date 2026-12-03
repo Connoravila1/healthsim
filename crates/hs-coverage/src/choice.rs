@@ -54,6 +54,8 @@ pub enum Occasion {
 pub struct Opt {
     pub product: Option<ProductId>,
     pub source: Source,
+    /// Children at other addresses included in this group quote.
+    pub nonresident: SmallVec<[PersonId; 2]>,
     /// Gross annual premium of all covered lives (dollars).
     pub gross: f64,
     /// Paid by the household (dollars per year).
@@ -73,6 +75,7 @@ pub struct Opt {
 }
 
 /// Facts about a decision unit.
+#[derive(Clone)]
 #[allow(missing_docs)]
 pub struct Unit {
     pub head: PersonId,
@@ -137,6 +140,9 @@ impl Coverage {
     pub(crate) fn can_be_dependent(&self, people: &People, head: PersonId, m: PersonId, now: Month) -> bool {
         use hs_core::people::EmploymentStatus::Retired;
         let age = people.age_years(m, now);
+        if people.household[head.idx()] != people.household[m.idx()] {
+            return age < u32::from(self.pol.insurance.nonresident_child_age_limit) && people.children_of(head).contains(&m);
+        }
         if age < 19 {
             return !self.medicaid_only_child(people, m, now);
         }
@@ -412,6 +418,45 @@ impl Coverage {
         t
     }
 
+    /// A parent may purchase employer coverage for known children who live elsewhere.
+    /// Compare the incremental family premium and each child's avoided uninsured risk.
+    /// Separate households keep their own resources and marketplace tax units.
+    #[allow(clippy::too_many_arguments)]
+    fn nonresident_group_offer(&self, people: &People, unit: &Unit, prod: &Product, rec: &EmployerRec, now: Month,
+                               resident: &Opt, beta: f64, scratch: &mut Vec<f64>) -> Option<Opt> {
+        let home = people.household[unit.head.idx()];
+        let extra: SmallVec<[PersonId; 2]> = people.children_of(unit.head).iter().copied().filter(|&child| {
+            people.is_alive(child) && people.household[child.idx()] != home
+                && self.can_be_dependent(people, unit.head, child, now)
+                && (self.pc.source[child.idx()] == Source::Dependent(unit.head)
+                    || self.pc.source[child.idx()] == Source::None && !people.is_insured(child, now))
+        }).collect();
+        if extra.is_empty() { return None; }
+        let mut extended = unit.clone();
+        let mut risk_delta = 0.0;
+        for &child in &extra {
+            let individual = self.single(&self.unit_of(people, child, now));
+            extended.lives.push(child);
+            extended.ratings.push(individual.ratings[0]);
+            extended.public_mec.push(individual.public_mec[0]);
+            let terms = self.unit_terms(prod, &individual);
+            let insured = (prod, terms, prod.spec.cost_sharing.copay_primary.dollars());
+            let public = self.primary_program(people, child, now);
+            let base = public.as_ref().map(|(_, terms, mult)| (terms, *mult));
+            risk_delta += self.risk_cost(&individual, Some(insured), base, scratch) - self.risk_cost(&individual, None, base, scratch);
+        }
+        let gross = self.unit_premiums(prod, Some(rec), &extended, people, now)?.iter().sum::<f64>();
+        let employer = rec.e.contribution.employer_pays(money(gross), true).dollars().clamp(0.0, gross);
+        let person = gross - employer;
+        let after_tax = if self.pol.tax.employer_exclusion { 1.0 - unit.mtr } else { 1.0 };
+        let extra_hsa = if prod.kind == ProductKind::Hdhp && unit.lives.len() == 1 {
+            self.p.choice_hsa_use * (self.hsa_limit(true) - self.hsa_limit(false)) * unit.mtr
+        } else { 0.0 };
+        Some(Opt { gross, person, employer, nonresident: extra,
+            cost: resident.cost + after_tax * (person - resident.person) + beta * risk_delta - extra_hsa,
+            name: format!("{} including children living elsewhere", resident.name), ..resident.clone() })
+    }
+
     /// The employer's offer to this unit's head, if any: record and eligibility.
     fn employer_offer<'a>(&'a self, people: &People, unit: &Unit) -> Option<&'a EmployerRec> {
         let e = unit.employer?;
@@ -468,6 +513,7 @@ impl Coverage {
             out.push(Opt {
                 product: None,
                 source: Source::None,
+                nonresident: SmallVec::new(),
                 gross: 0.0,
                 person: 0.0,
                 employer: 0.0,
@@ -510,9 +556,10 @@ impl Coverage {
                     let rc = self.risk_cost(unit, Some((prod, terms, copay)), base_terms.as_ref().map(|t| (t, 1.0)), &mut scratch);
                     let hsa = if prod.kind == ProductKind::Hdhp { plan.hsa_contribution.dollars() + self.p.choice_hsa_use * self.hsa_limit(family) * unit.mtr } else { 0.0 };
                     let tax = if self.pol.tax.employer_exclusion { 1.0 - unit.mtr } else { 1.0 };
-                    out.push(Opt {
+                    let resident_offer = Opt {
                         product: Some(plan.product),
                         source: Source::Employer(rec.e.id),
+                        nonresident: SmallVec::new(),
                         gross,
                         person,
                         employer,
@@ -522,7 +569,10 @@ impl Coverage {
                         hsa_employer: plan.hsa_contribution.dollars(),
                         name: prod.spec.name.clone(),
                         option_source: OptionSource::Employer,
-                    });
+                    };
+                    let extended = self.nonresident_group_offer(people, unit, prod, rec, now, &resident_offer, beta, &mut scratch);
+                    out.push(resident_offer);
+                    out.extend(extended);
                 }
                 if unit.income > 0.0 && cheapest_single.is_finite() {
                     offer_affordable = self.pol.employer.mandate.as_ref().is_some_and(|m| cheapest_single <= m.affordability_pct as f64 * unit.income) || self.pol.employer.mandate.is_none() && cheapest_single <= 0.0996 * unit.income;
@@ -773,6 +823,7 @@ impl Coverage {
             out.push(Opt {
                 product: Some(prod.id),
                 source: if let Some(e) = via_ichra { Source::Employer(e) } else { Source::Individual },
+                nonresident: SmallVec::new(),
                 gross: gross_net_rebate,
                 person,
                 employer: allow,
@@ -813,6 +864,7 @@ impl Coverage {
         Some(Opt {
             product: Some(held),
             source: Source::Cobra(e),
+            nonresident: SmallVec::new(),
             gross,
             person: gross,
             employer: 0.0,
@@ -929,7 +981,13 @@ impl Coverage {
         });
         let src = self.pc.source[unit.head.idx()];
         match held {
-            Some(h) => opts.iter().position(|o| o.product == Some(h) && o.source == src),
+            Some(h) => {
+                let in_force = |o: &Opt| o.product == Some(h) && o.source == src;
+                let previous: SmallVec<[PersonId; 2]> = people.children_of(unit.head).iter().copied().filter(|&child|
+                    people.is_alive(child) && people.household[child.idx()] != people.household[unit.head.idx()]
+                        && self.pc.source[child.idx()] == Source::Dependent(unit.head) && self.renewable(people, child, h, now)).collect();
+                opts.iter().position(|o| in_force(o) && o.nonresident == previous).or_else(|| opts.iter().position(in_force))
+            }
             None => opts.iter().position(|o| o.product.is_none()).filter(|_| matches!(src, Source::None)),
         }
     }
@@ -1028,6 +1086,16 @@ impl Coverage {
         let head = unit.head;
         let old_product = self.pc.prem[head.idx()].product;
         let old_source = self.pc.source[head.idx()];
+        let outside: SmallVec<[PersonId; 2]> = people.children_of(head).iter().copied().filter(|&child|
+            people.is_alive(child) && people.household[child.idx()] != people.household[head.idx()]
+                && self.pc.source[child.idx()] == Source::Dependent(head)).collect();
+        for child in outside {
+            if let Some(old) = old_product && (opt.product != Some(old) || !opt.nonresident.contains(&child)) {
+                self.revoke(people, child, old, now);
+                self.pc.source[child.idx()] = Source::None;
+                self.pc.sep_until[child.idx()] = now + 2;
+            }
+        }
         // End the unit's current non-public coverage (add-ons and public holdings stay).
         for &l in unit.lives.iter() {
             if l != head {
@@ -1067,6 +1135,12 @@ impl Coverage {
                     self.pc.csr[l.idx()] = if self.is_exchange_silver(&self.products[pid.idx()]) && !unit.public_mec[k] { self.csr_target(unit.exchange_ratio) } else { 0 };
                     self.pc.uninsured_months[l.idx()] = 0;
                 }
+                for &child in &opt.nonresident {
+                    self.grant(people, child, pid, HolderRole::Dependent, now, next);
+                    self.pc.source[child.idx()] = Source::Dependent(head);
+                    self.pc.csr[child.idx()] = 0;
+                    self.pc.uninsured_months[child.idx()] = 0;
+                }
                 self.pc.source[head.idx()] = opt.source;
                 self.pc.prem[head.idx()] = PremFlow {
                     product: Some(pid),
@@ -1074,7 +1148,7 @@ impl Coverage {
                     person: money(opt.person / 12.0),
                     employer: money(opt.employer / 12.0),
                     subsidy: money(opt.subsidy / 12.0),
-                    lives: unit.lives.len() as u8,
+                    lives: (unit.lives.len() + opt.nonresident.len()).min(usize::from(u8::MAX)) as u8,
                 };
                 // Commission and fee to the advisor.
                 if !same {
@@ -1108,7 +1182,7 @@ impl Coverage {
         people.offered_esi[i] = offered && !self.in_waiting_period(people, unit.head);
         let status = match opt.source {
             Source::Employer(_) if opt.option_source == OptionSource::Employer && opt.product.is_some_and(|p| self.products[p.idx()].segment == Segment::Group) => {
-                if unit.lives.len() > 1 { EsiStatus::EnrolledFamily } else { EsiStatus::EnrolledSelf }
+                if unit.lives.len() + opt.nonresident.len() > 1 { EsiStatus::EnrolledFamily } else { EsiStatus::EnrolledSelf }
             }
             _ if !offered => EsiStatus::NotOffered,
             _ if self.in_waiting_period(people, unit.head) => EsiStatus::Declined { reason: DeclineReason::WaitingPeriod },

@@ -168,7 +168,7 @@ impl Coverage {
             }
             // 4. dependents whose policyholder is gone or who aged out
             if let Source::Dependent(h) = self.pc.source[i] {
-                let gone = !people.is_alive(h) || self.pc.prem[h.idx()].product.is_none() || !self.can_be_dependent(people, h, id, now);
+                let gone = !self.dependent_can_renew(people, h, id, now);
                 if gone {
                     for hld in people.coverage[i].iter_mut().filter(|x| x.holder_role == HolderRole::Dependent) {
                         if hld.paid_through > now {
@@ -252,7 +252,7 @@ impl Coverage {
         if matches!(self.pc.source[i], Source::Employer(_)) {
             return false;
         }
-        if matches!(self.pc.source[i], Source::Dependent(h) if people.is_alive(h) && self.pc.prem[h.idx()].product.is_some()) {
+        if matches!(self.pc.source[i], Source::Dependent(h) if self.dependent_can_renew(people, h, id, now)) {
             return false;
         }
         !(self.holds_public_primary(people, id, now) && self.primary_program(people, id, now).is_none())
@@ -301,16 +301,29 @@ impl Coverage {
         people.active_holdings(head, now).any(|h| self.products[h.product.idx()].segment != crate::product::Segment::Public)
     }
 
+    pub(crate) fn dependent_can_renew(&self, people: &People, head: PersonId, id: PersonId, now: Month) -> bool {
+        people.is_alive(head) && self.pc.prem[head.idx()].product.is_some_and(|pid| {
+            self.products[pid.idx()].active && self.renewable(people, id, pid, now)
+                && (people.household[head.idx()] == people.household[id.idx()] || self.products[pid.idx()].segment == Segment::Group)
+                && self.can_be_dependent(people, head, id, now)
+        })
+    }
+
+    /// People currently assigned to this private policy, across addresses.
+    fn policy_members(&self, people: &People, head: PersonId) -> smallvec::SmallVec<[PersonId; 6]> {
+        let home = people.household[head.idx()];
+        people.living_members(home).chain(people.children_of(head).iter().copied()
+            .filter(|&id| people.is_alive(id) && people.household[id.idx()] != home))
+            .filter(|&id| id == head || self.pc.source[id.idx()] == Source::Dependent(head)).collect()
+    }
+
     /// End a unit's private policy: the person and dependents lose it effective now.
     pub(crate) fn drop_unit(&mut self, people: &mut People, head: PersonId, pid: ProductId, now: Month) {
-        let h = people.household[head.idx()];
-        let members: Vec<PersonId> = people.living_members(h).collect();
-        for m in members {
-            if m == head || matches!(self.pc.source[m.idx()], Source::Dependent(x) if x == head) {
-                self.revoke(people, m, pid, now);
-                if m != head {
-                    self.pc.source[m.idx()] = Source::None;
-                }
+        for m in self.policy_members(people, head) {
+            self.revoke(people, m, pid, now);
+            if m != head {
+                self.pc.source[m.idx()] = Source::None;
+                self.pc.sep_until[m.idx()] = self.pc.sep_until[m.idx()].max(now + 2);
             }
         }
         self.pc.source[head.idx()] = Source::None;
@@ -337,12 +350,10 @@ impl Coverage {
                 return Money::ZERO;
             }
         }
+        let mut members = self.policy_members(people, head);
+        members.retain(|&mut id| id == head || self.dependent_can_renew(people, head, id, now));
         if matches!(self.pc.source[i], Source::Employer(_)) {
-            let lives = 1 + people.living_members(people.household[i]).filter(|&id| {
-                self.pc.source[id.idx()] == Source::Dependent(head)
-                    && self.renewable(people, id, pid, now) && self.can_be_dependent(people, head, id, now)
-            }).count();
-            self.refresh_group_tier(head, pid, lives);
+            self.refresh_group_tier(head, pid, members.len());
         }
         let pf = self.pc.prem[i];
         let person_pay = pf.person;
@@ -435,8 +446,6 @@ impl Coverage {
         prod.exp.premium += (pf.person + pf.employer + pf.subsidy).dollars();
         prod.exp.member_months += pf.lives as f64;
         // Renew every covered life's holding.
-        let h = people.household[i];
-        let members: smallvec::SmallVec<[PersonId; 6]> = people.living_members(h).collect();
         let mut risk = 0.0;
         let mut lives = 0;
         for m in members {

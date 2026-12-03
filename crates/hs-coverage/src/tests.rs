@@ -1986,3 +1986,42 @@ fn large_group_workers_face_the_same_single_quote_and_family_tier() {
     assert!(family > w.cov.pooled_tier(prod, rec, 2).unwrap());
     assert_eq!(Some(family), w.cov.pooled_tier(prod, rec, 5));
 }
+
+#[test]
+fn parent_can_price_renew_and_end_group_coverage_across_addresses() {
+    let mut w = employer_world(0, 0, 2, 1, 2);
+    let now = w.ctx.month;
+    let head = w.people.alive_ids().find(|&id| {
+        w.people.age_years(id, now) >= 45 && w.cov.has_current_offer(&w.people, id)
+    }).unwrap();
+    let child = PersonId(0);
+    assert_ne!(head, child);
+    if let Some(pid) = w.cov.pc.prem[child.idx()].product {
+        w.cov.drop_unit(&mut w.people, child, pid, now);
+    }
+    w.people.coverage[child.idx()].clear();
+    w.people.birth_month[child.idx()] = -24 * 12;
+    w.people.employment[child.idx()] = EmploymentStatus::Unemployed;
+    w.people.link_parent(head, child);
+    assert_ne!(w.people.household[head.idx()], w.people.household[child.idx()]);
+    let unit = w.cov.unit_of(&w.people, head, now);
+    assert!(!unit.lives.contains(&child));
+    let offers = w.cov.options_for(&w.ctx, &w.people, &unit, Occasion::Open);
+    let family = offers.iter().find(|o| o.nonresident.contains(&child)).unwrap();
+    let pid = family.product.unwrap();
+    let single = offers.iter().find(|o| o.product == Some(pid) && o.nonresident.is_empty()).unwrap();
+    assert!(family.gross > single.gross);
+    assert_eq!(family.subsidy, 0.0);
+    w.cov.apply_choice(&mut w.ctx, &mut w.people, &mut w.ents, &unit, family.clone(), None, Occasion::Open);
+    assert_eq!(w.cov.pc.prem[head.idx()].lives, 2);
+    w.ctx.month = now + 1;
+    w.refresh();
+    assert!(w.people.active_holdings(child, w.ctx.month).any(|h| h.product == pid));
+    assert_eq!(w.cov.pc.source[child.idx()], Source::Dependent(head));
+    assert_eq!(w.cov.pc.prem[head.idx()].lives, 2);
+    w.people.birth_month[child.idx()] = -26 * 12;
+    assert!(!w.cov.dependent_can_renew(&w.people, head, child, w.ctx.month));
+    w.cov.drop_unit(&mut w.people, head, pid, w.ctx.month);
+    assert!(!w.people.active_holdings(child, w.ctx.month).any(|h| h.product == pid));
+    assert_eq!(w.cov.pc.source[child.idx()], Source::None);
+}

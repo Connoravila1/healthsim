@@ -337,6 +337,9 @@ pub struct People {
     pub region: Vec<RegionId>,
     /// Household.
     pub household: Vec<HouseholdId>,
+    /// Known parent-child relationships persist when addresses change.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    children: std::collections::BTreeMap<PersonId, SmallVec<[PersonId; 3]>>,
     /// Alive flag. Write only through [`People::mark_dead`].
     pub alive: Vec<bool>,
     /// Month of death, if dead. Write only through [`People::mark_dead`].
@@ -431,6 +434,18 @@ pub struct People {
 }
 
 impl People {
+    /// Record a known parent without inferring kinship from a shared address.
+    pub fn link_parent(&mut self, parent: PersonId, child: PersonId) {
+        assert!(parent != child && parent.idx() < self.len() && child.idx() < self.len());
+        let children = self.children.entry(parent).or_default();
+        if !children.contains(&child) { children.push(child); }
+    }
+
+    /// Known children at any address. The caller determines the relevant age and vital status.
+    pub fn children_of(&self, parent: PersonId) -> &[PersonId] {
+        self.children.get(&parent).map_or(&[], SmallVec::as_slice)
+    }
+
     /// An empty store.
     pub fn new() -> Self {
         Self::default()

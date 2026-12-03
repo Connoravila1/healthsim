@@ -351,6 +351,7 @@ impl HealthSystem {
                 np.flags.insert(PersonFlags::CONGENITAL);
             }
             let id = people.add_person(np);
+            people.link_parent(req.mother, id);
             people.health_slot[id.idx()] = id.idx() as u32;
             let who = who_of(people, id.idx(), ctx.month);
             let mut ph = PersonHealth::default();

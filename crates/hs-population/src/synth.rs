@@ -211,6 +211,7 @@ struct Member {
     age_years: u32,
     sex: Sex,
     partner: Option<usize>,
+    child_of_head: bool,
 }
 
 fn draw_sex(rng: &mut StreamRng, cfg: &PopParams, age: u32) -> Sex {
@@ -251,7 +252,7 @@ fn draw_partner(rng: &mut StreamRng, cfg: &PopParams, head_age: u32, head_sex: S
         -1.0
     };
     let age = (head_age as f64 - sign * gap).round().clamp(18.0, 99.0) as u32;
-    Member { age_years: age, sex, partner: Some(0) }
+    Member { age_years: age, sex, partner: Some(0), child_of_head: false }
 }
 
 /// Children under 18 of a parent aged `pa`: the youngest uniformly within the feasible range, older siblings spaced above.
@@ -271,7 +272,7 @@ fn add_children(rng: &mut StreamRng, cfg: &PopParams, members: &mut Vec<Member>,
             break;
         }
         let sex = draw_sex(rng, cfg, age);
-        members.push(Member { age_years: age, sex, partner: None });
+        members.push(Member { age_years: age, sex, partner: None, child_of_head: true });
     }
 }
 
@@ -287,7 +288,7 @@ fn maybe_adult_child(rng: &mut StreamRng, cfg: &PopParams, members: &mut Vec<Mem
         if (18.0..=34.0).contains(&age) {
             let a = age.round() as u32;
             let sex = draw_sex(rng, cfg, a);
-            members.push(Member { age_years: a, sex, partner: None });
+            members.push(Member { age_years: a, sex, partner: None, child_of_head: true });
         }
         p_next *= h.adult_child_second;
         if !sample::bernoulli(rng, h.adult_child_second) {
@@ -306,17 +307,17 @@ fn build_members(rng: &mut StreamRng, cfg: &PopParams, t: &Tables, ty: Household
             let b = pick(rng, &t.elderly_weights);
             let age = age_in_band(rng, 13 + b).max(65);
             let sex = if sample::bernoulli(rng, h.elderly_alone_female_share) { Sex::Female } else { Sex::Male };
-            m.push(Member { age_years: age, sex, partner: None });
+            m.push(Member { age_years: age, sex, partner: None, child_of_head: false });
         }
         HouseholdType::Single => {
             let age = draw_head_age(rng, cfg, t, ha, skew);
             let sex = draw_sex(rng, cfg, age);
-            m.push(Member { age_years: age, sex, partner: None });
+            m.push(Member { age_years: age, sex, partner: None, child_of_head: false });
         }
         HouseholdType::Couple | HouseholdType::CoupleChildren | HouseholdType::Multigenerational => {
             let age = draw_head_age(rng, cfg, t, ha, skew);
             let sex = draw_sex(rng, cfg, age);
-            m.push(Member { age_years: age, sex, partner: None });
+            m.push(Member { age_years: age, sex, partner: None, child_of_head: false });
             let with_partner = match ty {
                 HouseholdType::Multigenerational => sample::bernoulli(rng, h.multigen_partner_prob),
                 _ => true,
@@ -352,11 +353,11 @@ fn build_members(rng: &mut StreamRng, cfg: &PopParams, t: &Tables, ty: Household
                         let s2 = if s1 == Sex::Female { Sex::Male } else { Sex::Female };
                         let a2 = (a1 as f64 + sample::normal(rng, h.partner_gap_mean, h.partner_gap_sd)).round().clamp(age as f64 + 18.0, 99.0) as u32;
                         let i = m.len();
-                        m.push(Member { age_years: a1, sex: s1, partner: Some(i + 1) });
-                        m.push(Member { age_years: a2, sex: s2, partner: Some(i) });
+                        m.push(Member { age_years: a1, sex: s1, partner: Some(i + 1), child_of_head: false });
+                        m.push(Member { age_years: a2, sex: s2, partner: Some(i), child_of_head: false });
                     } else {
                         let s = if sample::bernoulli(rng, h.multigen_gp_female_share) { Sex::Female } else { Sex::Male };
-                        m.push(Member { age_years: a1, sex: s, partner: None });
+                        m.push(Member { age_years: a1, sex: s, partner: None, child_of_head: false });
                     }
                 }
             }
@@ -364,7 +365,7 @@ fn build_members(rng: &mut StreamRng, cfg: &PopParams, t: &Tables, ty: Household
         HouseholdType::SingleParent => {
             let age = draw_head_age(rng, cfg, t, ha, skew);
             let sex = if sample::bernoulli(rng, h.single_parent_female_share) { Sex::Female } else { Sex::Male };
-            m.push(Member { age_years: age, sex, partner: None });
+            m.push(Member { age_years: age, sex, partner: None, child_of_head: false });
             let n = pick(rng, &h.children_single) + 1;
             add_children(rng, cfg, &mut m, age, n);
             maybe_adult_child(rng, cfg, &mut m, h.adult_child_prob[2], age);
@@ -373,11 +374,11 @@ fn build_members(rng: &mut StreamRng, cfg: &PopParams, t: &Tables, ty: Household
             let n = pick(rng, &h.shared_adults) + 2;
             let age = draw_head_age(rng, cfg, t, ha, skew);
             let sex = draw_sex(rng, cfg, age);
-            m.push(Member { age_years: age, sex, partner: None });
+            m.push(Member { age_years: age, sex, partner: None, child_of_head: false });
             for _ in 1..n {
                 let a = trunc_normal(rng, age as f64, h.shared_age_sd, 18.0, 90.0).round() as u32;
                 let s = draw_sex(rng, cfg, a);
-                m.push(Member { age_years: a, sex: s, partner: None });
+                m.push(Member { age_years: a, sex: s, partner: None, child_of_head: false });
             }
         }
     }
@@ -657,6 +658,12 @@ impl Builder {
                 marginal_tax_rate: 0.0,
             };
             let id = self.people.add_person(np);
+            if m.child_of_head {
+                self.people.link_parent(hs_core::ids::PersonId(base), id);
+                if let Some(partner) = members[0].partner {
+                    self.people.link_parent(hs_core::ids::PersonId(base + partner as u32), id);
+                }
+            }
             if hh.is_none() {
                 hh = Some(self.people.household[id.idx()]);
             }

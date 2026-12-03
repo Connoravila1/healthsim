@@ -290,7 +290,7 @@ impl Coverage {
         }
         for id in heads.into_iter().chain(others) {
             let i = id.idx();
-            if matches!(self.pc.source[i], Source::Dependent(h) if people.is_alive(h) && self.pc.prem[h.idx()].product.is_some()) {
+            if matches!(self.pc.source[i], Source::Dependent(h) if self.dependent_can_renew(people, h, id, now)) {
                 continue;
             }
             // Public enrollees (Medicaid, universal programs) are not shopping; Medicare holders buy supplements.

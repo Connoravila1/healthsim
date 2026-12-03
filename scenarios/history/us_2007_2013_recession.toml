@@ -31,6 +31,7 @@ universal_dental = false
 universal_long_term_care = false
 
 [policy.initial.insurance]
+nonresident_child_age_limit = 0
 community_rating = "risk_rated"
 guaranteed_issue = false
 essential_benefits = false
@@ -58,8 +59,9 @@ start = 0
 
 [[policy.changes]]
 month = 56
-label = "September 2010 federal rescission ban"
+label = "September 2010 rescission ban and nonresident dependent coverage"
 [policy.changes.patch.insurance]
+nonresident_child_age_limit = 26
 rescission_banned = true
 
 [[policy.changes]]

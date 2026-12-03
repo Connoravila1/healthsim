@@ -19,7 +19,7 @@
 # What is NOT expressible, and what each missing feature would need, is in calibration/aca/README.md (ranked) and
 # calibration/aca/timeline.md (provision by provision). The important ones for this window: synthetic provider markets independent of household state, no reinsurance / risk corridors / co-op
 # failures / CSR defunding and silver loading, no navigator or open-enrollment-length effect on take-up, no Medicaid
-# work requirement, no section 1332 waiver, no association health plans, and dependent coverage to age 26 is hard-coded
+# work requirement, no section 1332 waiver, no association health plans, and co-resident dependent coverage to age 26 is hard-coded
 # on for the whole window (it took effect in September 2010, inside the warm-up).
 #
 # Money: policy values are cents; param_* values are dollars.
@@ -59,6 +59,7 @@ universal_dental = false
 universal_long_term_care = false
 
 [policy.initial.insurance]
+nonresident_child_age_limit = 0
 community_rating = "risk_rated"
 guaranteed_issue = false
 essential_benefits = false
@@ -108,11 +109,12 @@ start = 0
 
 # 2010-09-23 (month 8): rescission of coverage banned (PHSA 2712). Lifetime limits and the under-19 pre-existing
 # condition exclusion also ended the same day; those are not separate switches. Dependent coverage to 26 began the
-# same day and is hard-coded on in the model (dependents_of uses age < 26), so it cannot be dated.
+# same day for new plan years. Nonresident group dependents are dated here. Co-resident rules are approximate.
 [[policy.changes]]
 month = 8
-label = "2010-09: rescissions banned (dependent coverage to 26 and free preventive care also start; not separately switchable)"
+label = "2010-09: rescissions banned and group coverage opened to nonresident children under 26"
 [policy.changes.patch.insurance]
+nonresident_child_age_limit = 26
 rescission_banned = true
 
 # 2011-01-01 (month 12): medical loss ratio floor of 80 percent (individual and small group), 85 percent (large group;
