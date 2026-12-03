@@ -1,0 +1,3624 @@
+{
+  "december_counts": {
+    "aca-0-history": {
+      "2012": {
+        "early": {
+          "direct": 359,
+          "medicaid": 1572,
+          "people": 5136,
+          "uninsured": 2324
+        },
+        "low": {
+          "direct": 759,
+          "medicaid": 2502,
+          "people": 10233,
+          "uninsured": 5098
+        },
+        "middle": {
+          "direct": 1841,
+          "medicaid": 418,
+          "people": 15051,
+          "uninsured": 3595
+        },
+        "non": {
+          "direct": 283,
+          "medicaid": 644,
+          "people": 3513,
+          "uninsured": 1894
+        },
+        "older": {
+          "direct": 349,
+          "medicaid": 54,
+          "people": 2352,
+          "uninsured": 327
+        },
+        "younger": {
+          "direct": 246,
+          "medicaid": 37,
+          "people": 2142,
+          "uninsured": 346
+        }
+      },
+      "2013": {
+        "early": {
+          "direct": 186,
+          "medicaid": 1796,
+          "people": 5357,
+          "uninsured": 2369
+        },
+        "low": {
+          "direct": 352,
+          "medicaid": 2876,
+          "people": 10615,
+          "uninsured": 5347
+        },
+        "middle": {
+          "direct": 906,
+          "medicaid": 496,
+          "people": 14935,
+          "uninsured": 4519
+        },
+        "non": {
+          "direct": 119,
+          "medicaid": 743,
+          "people": 3663,
+          "uninsured": 2073
+        },
+        "older": {
+          "direct": 216,
+          "medicaid": 72,
+          "people": 2430,
+          "uninsured": 556
+        },
+        "younger": {
+          "direct": 147,
+          "medicaid": 38,
+          "people": 2180,
+          "uninsured": 468
+        }
+      },
+      "2014": {
+        "early": {
+          "direct": 55,
+          "medicaid": 3055,
+          "people": 5453,
+          "uninsured": 1404
+        },
+        "low": {
+          "direct": 161,
+          "medicaid": 4370,
+          "people": 10751,
+          "uninsured": 4163
+        },
+        "middle": {
+          "direct": 289,
+          "medicaid": 622,
+          "people": 14970,
+          "uninsured": 5083
+        },
+        "non": {
+          "direct": 72,
+          "medicaid": 844,
+          "people": 3638,
+          "uninsured": 1967
+        },
+        "older": {
+          "direct": 45,
+          "medicaid": 75,
+          "people": 2442,
+          "uninsured": 729
+        },
+        "younger": {
+          "direct": 18,
+          "medicaid": 55,
+          "people": 2088,
+          "uninsured": 621
+        }
+      },
+      "2017": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3456,
+          "people": 5830,
+          "uninsured": 1322
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 5560,
+          "people": 11635,
+          "uninsured": 3733
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 735,
+          "people": 14614,
+          "uninsured": 4879
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1120,
+          "people": 3923,
+          "uninsured": 1874
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 92,
+          "people": 2328,
+          "uninsured": 674
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 50,
+          "people": 2128,
+          "uninsured": 657
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 62,
+          "medicaid": 3731,
+          "people": 6043,
+          "uninsured": 1139
+        },
+        "low": {
+          "direct": 164,
+          "medicaid": 5976,
+          "people": 12006,
+          "uninsured": 3332
+        },
+        "middle": {
+          "direct": 374,
+          "medicaid": 735,
+          "people": 14273,
+          "uninsured": 3875
+        },
+        "non": {
+          "direct": 78,
+          "medicaid": 1235,
+          "people": 4082,
+          "uninsured": 1741
+        },
+        "older": {
+          "direct": 41,
+          "medicaid": 100,
+          "people": 2430,
+          "uninsured": 649
+        },
+        "younger": {
+          "direct": 14,
+          "medicaid": 59,
+          "people": 2036,
+          "uninsured": 544
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 22,
+          "medicaid": 3886,
+          "people": 6282,
+          "uninsured": 1257
+        },
+        "low": {
+          "direct": 83,
+          "medicaid": 6349,
+          "people": 12378,
+          "uninsured": 3476
+        },
+        "middle": {
+          "direct": 221,
+          "medicaid": 804,
+          "people": 14129,
+          "uninsured": 4473
+        },
+        "non": {
+          "direct": 51,
+          "medicaid": 1327,
+          "people": 4185,
+          "uninsured": 1806
+        },
+        "older": {
+          "direct": 22,
+          "medicaid": 103,
+          "people": 2231,
+          "uninsured": 585
+        },
+        "younger": {
+          "direct": 7,
+          "medicaid": 79,
+          "people": 2019,
+          "uninsured": 600
+        }
+      }
+    },
+    "aca-0-without-expansion": {
+      "2012": {
+        "early": {
+          "direct": 359,
+          "medicaid": 1572,
+          "people": 5136,
+          "uninsured": 2324
+        },
+        "low": {
+          "direct": 759,
+          "medicaid": 2502,
+          "people": 10233,
+          "uninsured": 5098
+        },
+        "middle": {
+          "direct": 1841,
+          "medicaid": 418,
+          "people": 15051,
+          "uninsured": 3595
+        },
+        "non": {
+          "direct": 283,
+          "medicaid": 644,
+          "people": 3513,
+          "uninsured": 1894
+        },
+        "older": {
+          "direct": 349,
+          "medicaid": 54,
+          "people": 2352,
+          "uninsured": 327
+        },
+        "younger": {
+          "direct": 246,
+          "medicaid": 37,
+          "people": 2142,
+          "uninsured": 346
+        }
+      },
+      "2013": {
+        "early": {
+          "direct": 186,
+          "medicaid": 1796,
+          "people": 5357,
+          "uninsured": 2369
+        },
+        "low": {
+          "direct": 352,
+          "medicaid": 2876,
+          "people": 10615,
+          "uninsured": 5347
+        },
+        "middle": {
+          "direct": 906,
+          "medicaid": 496,
+          "people": 14935,
+          "uninsured": 4519
+        },
+        "non": {
+          "direct": 119,
+          "medicaid": 743,
+          "people": 3663,
+          "uninsured": 2073
+        },
+        "older": {
+          "direct": 216,
+          "medicaid": 72,
+          "people": 2430,
+          "uninsured": 556
+        },
+        "younger": {
+          "direct": 147,
+          "medicaid": 38,
+          "people": 2180,
+          "uninsured": 468
+        }
+      },
+      "2014": {
+        "early": {
+          "direct": 43,
+          "medicaid": 1908,
+          "people": 5455,
+          "uninsured": 2494
+        },
+        "low": {
+          "direct": 82,
+          "medicaid": 3117,
+          "people": 10734,
+          "uninsured": 5408
+        },
+        "middle": {
+          "direct": 145,
+          "medicaid": 588,
+          "people": 15001,
+          "uninsured": 5468
+        },
+        "non": {
+          "direct": 27,
+          "medicaid": 842,
+          "people": 3616,
+          "uninsured": 1994
+        },
+        "older": {
+          "direct": 15,
+          "medicaid": 70,
+          "people": 2429,
+          "uninsured": 770
+        },
+        "younger": {
+          "direct": 10,
+          "medicaid": 50,
+          "people": 2107,
+          "uninsured": 673
+        }
+      },
+      "2017": {
+        "early": {
+          "direct": 198,
+          "medicaid": 2242,
+          "people": 5826,
+          "uninsured": 2049
+        },
+        "low": {
+          "direct": 418,
+          "medicaid": 3878,
+          "people": 11660,
+          "uninsured": 4615
+        },
+        "middle": {
+          "direct": 642,
+          "medicaid": 710,
+          "people": 14780,
+          "uninsured": 4026
+        },
+        "non": {
+          "direct": 146,
+          "medicaid": 1110,
+          "people": 3919,
+          "uninsured": 1703
+        },
+        "older": {
+          "direct": 81,
+          "medicaid": 91,
+          "people": 2319,
+          "uninsured": 559
+        },
+        "younger": {
+          "direct": 57,
+          "medicaid": 59,
+          "people": 2062,
+          "uninsured": 532
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 82,
+          "medicaid": 2520,
+          "people": 6143,
+          "uninsured": 2244
+        },
+        "low": {
+          "direct": 178,
+          "medicaid": 4314,
+          "people": 12139,
+          "uninsured": 4876
+        },
+        "middle": {
+          "direct": 312,
+          "medicaid": 728,
+          "people": 14326,
+          "uninsured": 4116
+        },
+        "non": {
+          "direct": 66,
+          "medicaid": 1235,
+          "people": 4095,
+          "uninsured": 1787
+        },
+        "older": {
+          "direct": 40,
+          "medicaid": 118,
+          "people": 2418,
+          "uninsured": 653
+        },
+        "younger": {
+          "direct": 26,
+          "medicaid": 69,
+          "people": 1993,
+          "uninsured": 549
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 41,
+          "medicaid": 2601,
+          "people": 6370,
+          "uninsured": 2328
+        },
+        "low": {
+          "direct": 100,
+          "medicaid": 4492,
+          "people": 12500,
+          "uninsured": 5066
+        },
+        "middle": {
+          "direct": 129,
+          "medicaid": 758,
+          "people": 14056,
+          "uninsured": 4606
+        },
+        "non": {
+          "direct": 40,
+          "medicaid": 1292,
+          "people": 4159,
+          "uninsured": 1860
+        },
+        "older": {
+          "direct": 10,
+          "medicaid": 112,
+          "people": 2318,
+          "uninsured": 645
+        },
+        "younger": {
+          "direct": 11,
+          "medicaid": 64,
+          "people": 1928,
+          "uninsured": 582
+        }
+      }
+    },
+    "aca-1-history": {
+      "2012": {
+        "early": {
+          "direct": 323,
+          "medicaid": 1528,
+          "people": 5060,
+          "uninsured": 2281
+        },
+        "low": {
+          "direct": 673,
+          "medicaid": 2401,
+          "people": 9851,
+          "uninsured": 4951
+        },
+        "middle": {
+          "direct": 1696,
+          "medicaid": 456,
+          "people": 15125,
+          "uninsured": 3902
+        },
+        "non": {
+          "direct": 254,
+          "medicaid": 605,
+          "people": 3340,
+          "uninsured": 1846
+        },
+        "older": {
+          "direct": 334,
+          "medicaid": 55,
+          "people": 2368,
+          "uninsured": 356
+        },
+        "younger": {
+          "direct": 259,
+          "medicaid": 33,
+          "people": 2061,
+          "uninsured": 378
+        }
+      },
+      "2013": {
+        "early": {
+          "direct": 360,
+          "medicaid": 1747,
+          "people": 5241,
+          "uninsured": 2260
+        },
+        "low": {
+          "direct": 737,
+          "medicaid": 2767,
+          "people": 10151,
+          "uninsured": 4887
+        },
+        "middle": {
+          "direct": 1919,
+          "medicaid": 447,
+          "people": 15171,
+          "uninsured": 3942
+        },
+        "non": {
+          "direct": 264,
+          "medicaid": 705,
+          "people": 3435,
+          "uninsured": 1816
+        },
+        "older": {
+          "direct": 330,
+          "medicaid": 77,
+          "people": 2458,
+          "uninsured": 375
+        },
+        "younger": {
+          "direct": 333,
+          "medicaid": 43,
+          "people": 2039,
+          "uninsured": 399
+        }
+      },
+      "2014": {
+        "early": {
+          "direct": 561,
+          "medicaid": 2774,
+          "people": 5342,
+          "uninsured": 1197
+        },
+        "low": {
+          "direct": 1451,
+          "medicaid": 3945,
+          "people": 10371,
+          "uninsured": 3264
+        },
+        "middle": {
+          "direct": 3716,
+          "medicaid": 576,
+          "people": 15243,
+          "uninsured": 2996
+        },
+        "non": {
+          "direct": 623,
+          "medicaid": 756,
+          "people": 3540,
+          "uninsured": 1513
+        },
+        "older": {
+          "direct": 495,
+          "medicaid": 71,
+          "people": 2415,
+          "uninsured": 411
+        },
+        "younger": {
+          "direct": 545,
+          "medicaid": 44,
+          "people": 2046,
+          "uninsured": 369
+        }
+      },
+      "2017": {
+        "early": {
+          "direct": 1187,
+          "medicaid": 3173,
+          "people": 5631,
+          "uninsured": 688
+        },
+        "low": {
+          "direct": 2718,
+          "medicaid": 5040,
+          "people": 11247,
+          "uninsured": 2061
+        },
+        "middle": {
+          "direct": 7286,
+          "medicaid": 726,
+          "people": 14575,
+          "uninsured": 1275
+        },
+        "non": {
+          "direct": 1140,
+          "medicaid": 1068,
+          "people": 3949,
+          "uninsured": 1085
+        },
+        "older": {
+          "direct": 979,
+          "medicaid": 87,
+          "people": 2246,
+          "uninsured": 259
+        },
+        "younger": {
+          "direct": 1175,
+          "medicaid": 57,
+          "people": 2120,
+          "uninsured": 139
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 1260,
+          "medicaid": 3475,
+          "people": 5981,
+          "uninsured": 715
+        },
+        "low": {
+          "direct": 2910,
+          "medicaid": 5569,
+          "people": 11863,
+          "uninsured": 2040
+        },
+        "middle": {
+          "direct": 7338,
+          "medicaid": 788,
+          "people": 14302,
+          "uninsured": 1209
+        },
+        "non": {
+          "direct": 1207,
+          "medicaid": 1212,
+          "people": 4122,
+          "uninsured": 1041
+        },
+        "older": {
+          "direct": 1045,
+          "medicaid": 96,
+          "people": 2258,
+          "uninsured": 231
+        },
+        "younger": {
+          "direct": 1163,
+          "medicaid": 57,
+          "people": 2008,
+          "uninsured": 137
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 1442,
+          "medicaid": 3589,
+          "people": 6104,
+          "uninsured": 636
+        },
+        "low": {
+          "direct": 3348,
+          "medicaid": 5911,
+          "people": 12239,
+          "uninsured": 1849
+        },
+        "middle": {
+          "direct": 8334,
+          "medicaid": 745,
+          "people": 14337,
+          "uninsured": 1113
+        },
+        "non": {
+          "direct": 1382,
+          "medicaid": 1317,
+          "people": 4280,
+          "uninsured": 1016
+        },
+        "older": {
+          "direct": 1115,
+          "medicaid": 111,
+          "people": 2182,
+          "uninsured": 198
+        },
+        "younger": {
+          "direct": 1171,
+          "medicaid": 60,
+          "people": 1847,
+          "uninsured": 114
+        }
+      }
+    },
+    "aca-1-without-expansion": {
+      "2012": {
+        "early": {
+          "direct": 323,
+          "medicaid": 1528,
+          "people": 5060,
+          "uninsured": 2281
+        },
+        "low": {
+          "direct": 673,
+          "medicaid": 2401,
+          "people": 9851,
+          "uninsured": 4951
+        },
+        "middle": {
+          "direct": 1696,
+          "medicaid": 456,
+          "people": 15125,
+          "uninsured": 3902
+        },
+        "non": {
+          "direct": 254,
+          "medicaid": 605,
+          "people": 3340,
+          "uninsured": 1846
+        },
+        "older": {
+          "direct": 334,
+          "medicaid": 55,
+          "people": 2368,
+          "uninsured": 356
+        },
+        "younger": {
+          "direct": 259,
+          "medicaid": 33,
+          "people": 2061,
+          "uninsured": 378
+        }
+      },
+      "2013": {
+        "early": {
+          "direct": 360,
+          "medicaid": 1747,
+          "people": 5241,
+          "uninsured": 2260
+        },
+        "low": {
+          "direct": 737,
+          "medicaid": 2767,
+          "people": 10151,
+          "uninsured": 4887
+        },
+        "middle": {
+          "direct": 1919,
+          "medicaid": 447,
+          "people": 15171,
+          "uninsured": 3942
+        },
+        "non": {
+          "direct": 264,
+          "medicaid": 705,
+          "people": 3435,
+          "uninsured": 1816
+        },
+        "older": {
+          "direct": 330,
+          "medicaid": 77,
+          "people": 2458,
+          "uninsured": 375
+        },
+        "younger": {
+          "direct": 333,
+          "medicaid": 43,
+          "people": 2039,
+          "uninsured": 399
+        }
+      },
+      "2014": {
+        "early": {
+          "direct": 820,
+          "medicaid": 1789,
+          "people": 5372,
+          "uninsured": 1865
+        },
+        "low": {
+          "direct": 1695,
+          "medicaid": 2870,
+          "people": 10389,
+          "uninsured": 3996
+        },
+        "middle": {
+          "direct": 3690,
+          "medicaid": 530,
+          "people": 15214,
+          "uninsured": 3048
+        },
+        "non": {
+          "direct": 610,
+          "medicaid": 757,
+          "people": 3537,
+          "uninsured": 1513
+        },
+        "older": {
+          "direct": 496,
+          "medicaid": 67,
+          "people": 2448,
+          "uninsured": 420
+        },
+        "younger": {
+          "direct": 554,
+          "medicaid": 46,
+          "people": 2046,
+          "uninsured": 356
+        }
+      },
+      "2017": {
+        "early": {
+          "direct": 1448,
+          "medicaid": 2198,
+          "people": 5633,
+          "uninsured": 1275
+        },
+        "low": {
+          "direct": 3051,
+          "medicaid": 3707,
+          "people": 11282,
+          "uninsured": 2891
+        },
+        "middle": {
+          "direct": 7355,
+          "medicaid": 707,
+          "people": 14754,
+          "uninsured": 1315
+        },
+        "non": {
+          "direct": 1119,
+          "medicaid": 1053,
+          "people": 3949,
+          "uninsured": 1113
+        },
+        "older": {
+          "direct": 923,
+          "medicaid": 91,
+          "people": 2223,
+          "uninsured": 256
+        },
+        "younger": {
+          "direct": 1116,
+          "medicaid": 61,
+          "people": 1986,
+          "uninsured": 129
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 1619,
+          "medicaid": 2397,
+          "people": 6037,
+          "uninsured": 1285
+        },
+        "low": {
+          "direct": 3378,
+          "medicaid": 4093,
+          "people": 11867,
+          "uninsured": 2753
+        },
+        "middle": {
+          "direct": 7355,
+          "medicaid": 783,
+          "people": 14474,
+          "uninsured": 1299
+        },
+        "non": {
+          "direct": 1211,
+          "medicaid": 1198,
+          "people": 4071,
+          "uninsured": 1006
+        },
+        "older": {
+          "direct": 1039,
+          "medicaid": 105,
+          "people": 2277,
+          "uninsured": 241
+        },
+        "younger": {
+          "direct": 1190,
+          "medicaid": 57,
+          "people": 2030,
+          "uninsured": 128
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 1922,
+          "medicaid": 2438,
+          "people": 6174,
+          "uninsured": 1193
+        },
+        "low": {
+          "direct": 3946,
+          "medicaid": 4297,
+          "people": 12242,
+          "uninsured": 2662
+        },
+        "middle": {
+          "direct": 8131,
+          "medicaid": 775,
+          "people": 14125,
+          "uninsured": 1211
+        },
+        "non": {
+          "direct": 1415,
+          "medicaid": 1293,
+          "people": 4226,
+          "uninsured": 1020
+        },
+        "older": {
+          "direct": 1108,
+          "medicaid": 109,
+          "people": 2226,
+          "uninsured": 210
+        },
+        "younger": {
+          "direct": 1248,
+          "medicaid": 50,
+          "people": 1948,
+          "uninsured": 133
+        }
+      }
+    },
+    "aca-2-history": {
+      "2012": {
+        "early": {
+          "direct": 319,
+          "medicaid": 1560,
+          "people": 5154,
+          "uninsured": 2452
+        },
+        "low": {
+          "direct": 648,
+          "medicaid": 2507,
+          "people": 10255,
+          "uninsured": 5373
+        },
+        "middle": {
+          "direct": 1633,
+          "medicaid": 443,
+          "people": 14626,
+          "uninsured": 3664
+        },
+        "non": {
+          "direct": 230,
+          "medicaid": 651,
+          "people": 3544,
+          "uninsured": 2041
+        },
+        "older": {
+          "direct": 376,
+          "medicaid": 57,
+          "people": 2373,
+          "uninsured": 379
+        },
+        "younger": {
+          "direct": 249,
+          "medicaid": 44,
+          "people": 2077,
+          "uninsured": 350
+        }
+      },
+      "2013": {
+        "early": {
+          "direct": 293,
+          "medicaid": 1774,
+          "people": 5418,
+          "uninsured": 2374
+        },
+        "low": {
+          "direct": 622,
+          "medicaid": 2848,
+          "people": 10741,
+          "uninsured": 5343
+        },
+        "middle": {
+          "direct": 1397,
+          "medicaid": 553,
+          "people": 14584,
+          "uninsured": 3926
+        },
+        "non": {
+          "direct": 224,
+          "medicaid": 756,
+          "people": 3733,
+          "uninsured": 2111
+        },
+        "older": {
+          "direct": 323,
+          "medicaid": 68,
+          "people": 2310,
+          "uninsured": 398
+        },
+        "younger": {
+          "direct": 202,
+          "medicaid": 47,
+          "people": 2074,
+          "uninsured": 431
+        }
+      },
+      "2014": {
+        "early": {
+          "direct": 334,
+          "medicaid": 3013,
+          "people": 5649,
+          "uninsured": 1293
+        },
+        "low": {
+          "direct": 835,
+          "medicaid": 4292,
+          "people": 10995,
+          "uninsured": 3795
+        },
+        "middle": {
+          "direct": 1757,
+          "medicaid": 633,
+          "people": 14808,
+          "uninsured": 3612
+        },
+        "non": {
+          "direct": 353,
+          "medicaid": 820,
+          "people": 3764,
+          "uninsured": 1830
+        },
+        "older": {
+          "direct": 227,
+          "medicaid": 87,
+          "people": 2356,
+          "uninsured": 513
+        },
+        "younger": {
+          "direct": 102,
+          "medicaid": 55,
+          "people": 2091,
+          "uninsured": 470
+        }
+      },
+      "2017": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3636,
+          "people": 5965,
+          "uninsured": 1265
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 5689,
+          "people": 11842,
+          "uninsured": 3817
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 737,
+          "people": 14259,
+          "uninsured": 4748
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1118,
+          "people": 4101,
+          "uninsured": 2060
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 103,
+          "people": 2175,
+          "uninsured": 622
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 69,
+          "people": 1945,
+          "uninsured": 576
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 65,
+          "medicaid": 3853,
+          "people": 6198,
+          "uninsured": 1196
+        },
+        "low": {
+          "direct": 213,
+          "medicaid": 6080,
+          "people": 12221,
+          "uninsured": 3495
+        },
+        "middle": {
+          "direct": 483,
+          "medicaid": 792,
+          "people": 14160,
+          "uninsured": 3697
+        },
+        "non": {
+          "direct": 118,
+          "medicaid": 1244,
+          "people": 4226,
+          "uninsured": 1858
+        },
+        "older": {
+          "direct": 52,
+          "medicaid": 105,
+          "people": 2174,
+          "uninsured": 592
+        },
+        "younger": {
+          "direct": 29,
+          "medicaid": 65,
+          "people": 1965,
+          "uninsured": 537
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 0,
+          "medicaid": 4043,
+          "people": 6413,
+          "uninsured": 1301
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6563,
+          "people": 12732,
+          "uninsured": 3748
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 783,
+          "people": 13932,
+          "uninsured": 4767
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1343,
+          "people": 4443,
+          "uninsured": 2065
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 108,
+          "people": 2192,
+          "uninsured": 639
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 73,
+          "people": 1980,
+          "uninsured": 621
+        }
+      }
+    },
+    "aca-2-without-expansion": {
+      "2012": {
+        "early": {
+          "direct": 319,
+          "medicaid": 1560,
+          "people": 5154,
+          "uninsured": 2452
+        },
+        "low": {
+          "direct": 648,
+          "medicaid": 2507,
+          "people": 10255,
+          "uninsured": 5373
+        },
+        "middle": {
+          "direct": 1633,
+          "medicaid": 443,
+          "people": 14626,
+          "uninsured": 3664
+        },
+        "non": {
+          "direct": 230,
+          "medicaid": 651,
+          "people": 3544,
+          "uninsured": 2041
+        },
+        "older": {
+          "direct": 376,
+          "medicaid": 57,
+          "people": 2373,
+          "uninsured": 379
+        },
+        "younger": {
+          "direct": 249,
+          "medicaid": 44,
+          "people": 2077,
+          "uninsured": 350
+        }
+      },
+      "2013": {
+        "early": {
+          "direct": 293,
+          "medicaid": 1774,
+          "people": 5418,
+          "uninsured": 2374
+        },
+        "low": {
+          "direct": 622,
+          "medicaid": 2848,
+          "people": 10741,
+          "uninsured": 5343
+        },
+        "middle": {
+          "direct": 1397,
+          "medicaid": 553,
+          "people": 14584,
+          "uninsured": 3926
+        },
+        "non": {
+          "direct": 224,
+          "medicaid": 756,
+          "people": 3733,
+          "uninsured": 2111
+        },
+        "older": {
+          "direct": 323,
+          "medicaid": 68,
+          "people": 2310,
+          "uninsured": 398
+        },
+        "younger": {
+          "direct": 202,
+          "medicaid": 47,
+          "people": 2074,
+          "uninsured": 431
+        }
+      },
+      "2014": {
+        "early": {
+          "direct": 511,
+          "medicaid": 1879,
+          "people": 5639,
+          "uninsured": 2141
+        },
+        "low": {
+          "direct": 983,
+          "medicaid": 3052,
+          "people": 10989,
+          "uninsured": 4767
+        },
+        "middle": {
+          "direct": 1218,
+          "medicaid": 576,
+          "people": 14776,
+          "uninsured": 4065
+        },
+        "non": {
+          "direct": 334,
+          "medicaid": 821,
+          "people": 3768,
+          "uninsured": 1832
+        },
+        "older": {
+          "direct": 180,
+          "medicaid": 80,
+          "people": 2344,
+          "uninsured": 582
+        },
+        "younger": {
+          "direct": 73,
+          "medicaid": 49,
+          "people": 2074,
+          "uninsured": 504
+        }
+      },
+      "2017": {
+        "early": {
+          "direct": 89,
+          "medicaid": 2394,
+          "people": 6001,
+          "uninsured": 2202
+        },
+        "low": {
+          "direct": 188,
+          "medicaid": 4001,
+          "people": 11838,
+          "uninsured": 4915
+        },
+        "middle": {
+          "direct": 291,
+          "medicaid": 734,
+          "people": 14280,
+          "uninsured": 4297
+        },
+        "non": {
+          "direct": 78,
+          "medicaid": 1131,
+          "people": 4110,
+          "uninsured": 1923
+        },
+        "older": {
+          "direct": 37,
+          "medicaid": 106,
+          "people": 2249,
+          "uninsured": 600
+        },
+        "younger": {
+          "direct": 19,
+          "medicaid": 59,
+          "people": 1984,
+          "uninsured": 541
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 92,
+          "medicaid": 2573,
+          "people": 6247,
+          "uninsured": 2233
+        },
+        "low": {
+          "direct": 200,
+          "medicaid": 4325,
+          "people": 12312,
+          "uninsured": 5008
+        },
+        "middle": {
+          "direct": 408,
+          "medicaid": 743,
+          "people": 14248,
+          "uninsured": 4031
+        },
+        "non": {
+          "direct": 82,
+          "medicaid": 1222,
+          "people": 4250,
+          "uninsured": 1945
+        },
+        "older": {
+          "direct": 40,
+          "medicaid": 101,
+          "people": 2217,
+          "uninsured": 608
+        },
+        "younger": {
+          "direct": 30,
+          "medicaid": 63,
+          "people": 1920,
+          "uninsured": 511
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 52,
+          "medicaid": 2698,
+          "people": 6421,
+          "uninsured": 2273
+        },
+        "low": {
+          "direct": 77,
+          "medicaid": 4592,
+          "people": 12705,
+          "uninsured": 5089
+        },
+        "middle": {
+          "direct": 82,
+          "medicaid": 783,
+          "people": 13897,
+          "uninsured": 4426
+        },
+        "non": {
+          "direct": 12,
+          "medicaid": 1307,
+          "people": 4428,
+          "uninsured": 2013
+        },
+        "older": {
+          "direct": 5,
+          "medicaid": 101,
+          "people": 2134,
+          "uninsured": 615
+        },
+        "younger": {
+          "direct": 4,
+          "medicaid": 72,
+          "people": 1950,
+          "uninsured": 589
+        }
+      }
+    },
+    "recent-0-history": {
+      "2017": {
+        "early": {
+          "direct": 469,
+          "medicaid": 2337,
+          "people": 4512,
+          "uninsured": 1045
+        },
+        "low": {
+          "direct": 1337,
+          "medicaid": 3361,
+          "people": 9037,
+          "uninsured": 2804
+        },
+        "middle": {
+          "direct": 2488,
+          "medicaid": 301,
+          "people": 13313,
+          "uninsured": 2164
+        },
+        "non": {
+          "direct": 701,
+          "medicaid": 407,
+          "people": 3192,
+          "uninsured": 1427
+        },
+        "older": {
+          "direct": 450,
+          "medicaid": 60,
+          "people": 2238,
+          "uninsured": 364
+        },
+        "younger": {
+          "direct": 241,
+          "medicaid": 32,
+          "people": 2148,
+          "uninsured": 312
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 509,
+          "medicaid": 2285,
+          "people": 4270,
+          "uninsured": 867
+        },
+        "low": {
+          "direct": 1348,
+          "medicaid": 3333,
+          "people": 8439,
+          "uninsured": 2377
+        },
+        "middle": {
+          "direct": 3148,
+          "medicaid": 387,
+          "people": 13868,
+          "uninsured": 1501
+        },
+        "non": {
+          "direct": 667,
+          "medicaid": 471,
+          "people": 2951,
+          "uninsured": 1230
+        },
+        "older": {
+          "direct": 486,
+          "medicaid": 51,
+          "people": 2329,
+          "uninsured": 268
+        },
+        "younger": {
+          "direct": 323,
+          "medicaid": 36,
+          "people": 2213,
+          "uninsured": 234
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 458,
+          "medicaid": 2303,
+          "people": 4233,
+          "uninsured": 898
+        },
+        "low": {
+          "direct": 1212,
+          "medicaid": 3519,
+          "people": 8465,
+          "uninsured": 2453
+        },
+        "middle": {
+          "direct": 2595,
+          "medicaid": 454,
+          "people": 13784,
+          "uninsured": 2146
+        },
+        "non": {
+          "direct": 614,
+          "medicaid": 571,
+          "people": 3016,
+          "uninsured": 1283
+        },
+        "older": {
+          "direct": 382,
+          "medicaid": 48,
+          "people": 2244,
+          "uninsured": 360
+        },
+        "younger": {
+          "direct": 199,
+          "medicaid": 38,
+          "people": 2247,
+          "uninsured": 382
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 198,
+          "medicaid": 3600,
+          "people": 5260,
+          "uninsured": 895
+        },
+        "low": {
+          "direct": 606,
+          "medicaid": 6004,
+          "people": 10401,
+          "uninsured": 2442
+        },
+        "middle": {
+          "direct": 2109,
+          "medicaid": 1616,
+          "people": 13555,
+          "uninsured": 2283
+        },
+        "non": {
+          "direct": 350,
+          "medicaid": 1358,
+          "people": 3631,
+          "uninsured": 1310
+        },
+        "older": {
+          "direct": 334,
+          "medicaid": 137,
+          "people": 2104,
+          "uninsured": 320
+        },
+        "younger": {
+          "direct": 184,
+          "medicaid": 134,
+          "people": 2092,
+          "uninsured": 369
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 5,
+          "medicaid": 3728,
+          "people": 5213,
+          "uninsured": 880
+        },
+        "low": {
+          "direct": 39,
+          "medicaid": 6393,
+          "people": 10382,
+          "uninsured": 2526
+        },
+        "middle": {
+          "direct": 129,
+          "medicaid": 2289,
+          "people": 13511,
+          "uninsured": 3861
+        },
+        "non": {
+          "direct": 28,
+          "medicaid": 1538,
+          "people": 3629,
+          "uninsured": 1407
+        },
+        "older": {
+          "direct": 26,
+          "medicaid": 242,
+          "people": 2054,
+          "uninsured": 559
+        },
+        "younger": {
+          "direct": 8,
+          "medicaid": 217,
+          "people": 2028,
+          "uninsured": 573
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3490,
+          "people": 5270,
+          "uninsured": 1041
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6018,
+          "people": 10749,
+          "uninsured": 2996
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 1194,
+          "people": 13243,
+          "uninsured": 4372
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1410,
+          "people": 3810,
+          "uninsured": 1623
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 115,
+          "people": 2115,
+          "uninsured": 683
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 107,
+          "people": 1914,
+          "uninsured": 582
+        }
+      }
+    },
+    "recent-0-without-credits": {
+      "2017": {
+        "early": {
+          "direct": 469,
+          "medicaid": 2337,
+          "people": 4512,
+          "uninsured": 1045
+        },
+        "low": {
+          "direct": 1337,
+          "medicaid": 3361,
+          "people": 9037,
+          "uninsured": 2804
+        },
+        "middle": {
+          "direct": 2488,
+          "medicaid": 301,
+          "people": 13313,
+          "uninsured": 2164
+        },
+        "non": {
+          "direct": 701,
+          "medicaid": 407,
+          "people": 3192,
+          "uninsured": 1427
+        },
+        "older": {
+          "direct": 450,
+          "medicaid": 60,
+          "people": 2238,
+          "uninsured": 364
+        },
+        "younger": {
+          "direct": 241,
+          "medicaid": 32,
+          "people": 2148,
+          "uninsured": 312
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 509,
+          "medicaid": 2285,
+          "people": 4270,
+          "uninsured": 867
+        },
+        "low": {
+          "direct": 1348,
+          "medicaid": 3333,
+          "people": 8439,
+          "uninsured": 2377
+        },
+        "middle": {
+          "direct": 3148,
+          "medicaid": 387,
+          "people": 13868,
+          "uninsured": 1501
+        },
+        "non": {
+          "direct": 667,
+          "medicaid": 471,
+          "people": 2951,
+          "uninsured": 1230
+        },
+        "older": {
+          "direct": 486,
+          "medicaid": 51,
+          "people": 2329,
+          "uninsured": 268
+        },
+        "younger": {
+          "direct": 323,
+          "medicaid": 36,
+          "people": 2213,
+          "uninsured": 234
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 458,
+          "medicaid": 2303,
+          "people": 4233,
+          "uninsured": 898
+        },
+        "low": {
+          "direct": 1212,
+          "medicaid": 3519,
+          "people": 8465,
+          "uninsured": 2453
+        },
+        "middle": {
+          "direct": 2595,
+          "medicaid": 454,
+          "people": 13784,
+          "uninsured": 2146
+        },
+        "non": {
+          "direct": 614,
+          "medicaid": 571,
+          "people": 3016,
+          "uninsured": 1283
+        },
+        "older": {
+          "direct": 382,
+          "medicaid": 48,
+          "people": 2244,
+          "uninsured": 360
+        },
+        "younger": {
+          "direct": 199,
+          "medicaid": 38,
+          "people": 2247,
+          "uninsured": 382
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 174,
+          "medicaid": 3590,
+          "people": 5260,
+          "uninsured": 917
+        },
+        "low": {
+          "direct": 564,
+          "medicaid": 5993,
+          "people": 10412,
+          "uninsured": 2502
+        },
+        "middle": {
+          "direct": 1700,
+          "medicaid": 1612,
+          "people": 13503,
+          "uninsured": 2577
+        },
+        "non": {
+          "direct": 333,
+          "medicaid": 1357,
+          "people": 3641,
+          "uninsured": 1347
+        },
+        "older": {
+          "direct": 220,
+          "medicaid": 140,
+          "people": 2095,
+          "uninsured": 412
+        },
+        "younger": {
+          "direct": 109,
+          "medicaid": 140,
+          "people": 2100,
+          "uninsured": 427
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3697,
+          "people": 5192,
+          "uninsured": 894
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6381,
+          "people": 10394,
+          "uninsured": 2588
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 2287,
+          "people": 13557,
+          "uninsured": 3989
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1549,
+          "people": 3640,
+          "uninsured": 1438
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 231,
+          "people": 2052,
+          "uninsured": 592
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 225,
+          "people": 2037,
+          "uninsured": 570
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 43,
+          "medicaid": 3442,
+          "people": 5263,
+          "uninsured": 1007
+        },
+        "low": {
+          "direct": 105,
+          "medicaid": 5914,
+          "people": 10638,
+          "uninsured": 2844
+        },
+        "middle": {
+          "direct": 168,
+          "medicaid": 1164,
+          "people": 13169,
+          "uninsured": 3898
+        },
+        "non": {
+          "direct": 50,
+          "medicaid": 1391,
+          "people": 3759,
+          "uninsured": 1524
+        },
+        "older": {
+          "direct": 26,
+          "medicaid": 121,
+          "people": 2135,
+          "uninsured": 570
+        },
+        "younger": {
+          "direct": 11,
+          "medicaid": 109,
+          "people": 1961,
+          "uninsured": 559
+        }
+      }
+    },
+    "recent-0-without-unwinding": {
+      "2017": {
+        "early": {
+          "direct": 469,
+          "medicaid": 2337,
+          "people": 4512,
+          "uninsured": 1045
+        },
+        "low": {
+          "direct": 1337,
+          "medicaid": 3361,
+          "people": 9037,
+          "uninsured": 2804
+        },
+        "middle": {
+          "direct": 2488,
+          "medicaid": 301,
+          "people": 13313,
+          "uninsured": 2164
+        },
+        "non": {
+          "direct": 701,
+          "medicaid": 407,
+          "people": 3192,
+          "uninsured": 1427
+        },
+        "older": {
+          "direct": 450,
+          "medicaid": 60,
+          "people": 2238,
+          "uninsured": 364
+        },
+        "younger": {
+          "direct": 241,
+          "medicaid": 32,
+          "people": 2148,
+          "uninsured": 312
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 509,
+          "medicaid": 2285,
+          "people": 4270,
+          "uninsured": 867
+        },
+        "low": {
+          "direct": 1348,
+          "medicaid": 3333,
+          "people": 8439,
+          "uninsured": 2377
+        },
+        "middle": {
+          "direct": 3148,
+          "medicaid": 387,
+          "people": 13868,
+          "uninsured": 1501
+        },
+        "non": {
+          "direct": 667,
+          "medicaid": 471,
+          "people": 2951,
+          "uninsured": 1230
+        },
+        "older": {
+          "direct": 486,
+          "medicaid": 51,
+          "people": 2329,
+          "uninsured": 268
+        },
+        "younger": {
+          "direct": 323,
+          "medicaid": 36,
+          "people": 2213,
+          "uninsured": 234
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 458,
+          "medicaid": 2303,
+          "people": 4233,
+          "uninsured": 898
+        },
+        "low": {
+          "direct": 1212,
+          "medicaid": 3519,
+          "people": 8465,
+          "uninsured": 2453
+        },
+        "middle": {
+          "direct": 2595,
+          "medicaid": 454,
+          "people": 13784,
+          "uninsured": 2146
+        },
+        "non": {
+          "direct": 614,
+          "medicaid": 571,
+          "people": 3016,
+          "uninsured": 1283
+        },
+        "older": {
+          "direct": 382,
+          "medicaid": 48,
+          "people": 2244,
+          "uninsured": 360
+        },
+        "younger": {
+          "direct": 199,
+          "medicaid": 38,
+          "people": 2247,
+          "uninsured": 382
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 198,
+          "medicaid": 3600,
+          "people": 5260,
+          "uninsured": 895
+        },
+        "low": {
+          "direct": 606,
+          "medicaid": 6004,
+          "people": 10401,
+          "uninsured": 2442
+        },
+        "middle": {
+          "direct": 2109,
+          "medicaid": 1616,
+          "people": 13555,
+          "uninsured": 2283
+        },
+        "non": {
+          "direct": 350,
+          "medicaid": 1358,
+          "people": 3631,
+          "uninsured": 1310
+        },
+        "older": {
+          "direct": 334,
+          "medicaid": 137,
+          "people": 2104,
+          "uninsured": 320
+        },
+        "younger": {
+          "direct": 184,
+          "medicaid": 134,
+          "people": 2092,
+          "uninsured": 369
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 5,
+          "medicaid": 3728,
+          "people": 5213,
+          "uninsured": 880
+        },
+        "low": {
+          "direct": 39,
+          "medicaid": 6393,
+          "people": 10382,
+          "uninsured": 2526
+        },
+        "middle": {
+          "direct": 129,
+          "medicaid": 2289,
+          "people": 13511,
+          "uninsured": 3861
+        },
+        "non": {
+          "direct": 28,
+          "medicaid": 1538,
+          "people": 3629,
+          "uninsured": 1407
+        },
+        "older": {
+          "direct": 26,
+          "medicaid": 242,
+          "people": 2054,
+          "uninsured": 559
+        },
+        "younger": {
+          "direct": 8,
+          "medicaid": 217,
+          "people": 2028,
+          "uninsured": 573
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3920,
+          "people": 5265,
+          "uninsured": 802
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6975,
+          "people": 10738,
+          "uninsured": 2403
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 2903,
+          "people": 13286,
+          "uninsured": 3680
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1812,
+          "people": 3813,
+          "uninsured": 1357
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 285,
+          "people": 2111,
+          "uninsured": 614
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 278,
+          "people": 1929,
+          "uninsured": 513
+        }
+      }
+    },
+    "recent-1-history": {
+      "2017": {
+        "early": {
+          "direct": 500,
+          "medicaid": 2400,
+          "people": 4541,
+          "uninsured": 976
+        },
+        "low": {
+          "direct": 1276,
+          "medicaid": 3487,
+          "people": 9075,
+          "uninsured": 2731
+        },
+        "middle": {
+          "direct": 2414,
+          "medicaid": 336,
+          "people": 13233,
+          "uninsured": 2055
+        },
+        "non": {
+          "direct": 621,
+          "medicaid": 427,
+          "people": 3181,
+          "uninsured": 1412
+        },
+        "older": {
+          "direct": 475,
+          "medicaid": 47,
+          "people": 2387,
+          "uninsured": 401
+        },
+        "younger": {
+          "direct": 208,
+          "medicaid": 34,
+          "people": 2216,
+          "uninsured": 308
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 501,
+          "medicaid": 2260,
+          "people": 4211,
+          "uninsured": 845
+        },
+        "low": {
+          "direct": 1363,
+          "medicaid": 3334,
+          "people": 8450,
+          "uninsured": 2366
+        },
+        "middle": {
+          "direct": 3106,
+          "medicaid": 412,
+          "people": 13712,
+          "uninsured": 1393
+        },
+        "non": {
+          "direct": 658,
+          "medicaid": 478,
+          "people": 3000,
+          "uninsured": 1237
+        },
+        "older": {
+          "direct": 480,
+          "medicaid": 54,
+          "people": 2357,
+          "uninsured": 298
+        },
+        "younger": {
+          "direct": 334,
+          "medicaid": 39,
+          "people": 2300,
+          "uninsured": 255
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 468,
+          "medicaid": 2366,
+          "people": 4266,
+          "uninsured": 888
+        },
+        "low": {
+          "direct": 1170,
+          "medicaid": 3591,
+          "people": 8543,
+          "uninsured": 2466
+        },
+        "middle": {
+          "direct": 2741,
+          "medicaid": 454,
+          "people": 13735,
+          "uninsured": 2048
+        },
+        "non": {
+          "direct": 587,
+          "medicaid": 525,
+          "people": 3008,
+          "uninsured": 1308
+        },
+        "older": {
+          "direct": 337,
+          "medicaid": 61,
+          "people": 2314,
+          "uninsured": 349
+        },
+        "younger": {
+          "direct": 186,
+          "medicaid": 43,
+          "people": 2276,
+          "uninsured": 428
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 118,
+          "medicaid": 3609,
+          "people": 5245,
+          "uninsured": 901
+        },
+        "low": {
+          "direct": 370,
+          "medicaid": 5915,
+          "people": 10291,
+          "uninsured": 2546
+        },
+        "middle": {
+          "direct": 1160,
+          "medicaid": 1577,
+          "people": 13465,
+          "uninsured": 3034
+        },
+        "non": {
+          "direct": 212,
+          "medicaid": 1238,
+          "people": 3528,
+          "uninsured": 1407
+        },
+        "older": {
+          "direct": 186,
+          "medicaid": 149,
+          "people": 2101,
+          "uninsured": 436
+        },
+        "younger": {
+          "direct": 76,
+          "medicaid": 148,
+          "people": 2092,
+          "uninsured": 502
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3831,
+          "people": 5328,
+          "uninsured": 832
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6514,
+          "people": 10549,
+          "uninsured": 2507
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 2266,
+          "people": 13376,
+          "uninsured": 3847
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1547,
+          "people": 3656,
+          "uninsured": 1439
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 212,
+          "people": 2041,
+          "uninsured": 576
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 230,
+          "people": 2031,
+          "uninsured": 551
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 62,
+          "medicaid": 3588,
+          "people": 5408,
+          "uninsured": 949
+        },
+        "low": {
+          "direct": 177,
+          "medicaid": 6051,
+          "people": 10856,
+          "uninsured": 2749
+        },
+        "middle": {
+          "direct": 358,
+          "medicaid": 1167,
+          "people": 13137,
+          "uninsured": 3589
+        },
+        "non": {
+          "direct": 95,
+          "medicaid": 1395,
+          "people": 3821,
+          "uninsured": 1505
+        },
+        "older": {
+          "direct": 84,
+          "medicaid": 152,
+          "people": 2073,
+          "uninsured": 491
+        },
+        "younger": {
+          "direct": 30,
+          "medicaid": 117,
+          "people": 1920,
+          "uninsured": 488
+        }
+      }
+    },
+    "recent-1-without-credits": {
+      "2017": {
+        "early": {
+          "direct": 500,
+          "medicaid": 2400,
+          "people": 4541,
+          "uninsured": 976
+        },
+        "low": {
+          "direct": 1276,
+          "medicaid": 3487,
+          "people": 9075,
+          "uninsured": 2731
+        },
+        "middle": {
+          "direct": 2414,
+          "medicaid": 336,
+          "people": 13233,
+          "uninsured": 2055
+        },
+        "non": {
+          "direct": 621,
+          "medicaid": 427,
+          "people": 3181,
+          "uninsured": 1412
+        },
+        "older": {
+          "direct": 475,
+          "medicaid": 47,
+          "people": 2387,
+          "uninsured": 401
+        },
+        "younger": {
+          "direct": 208,
+          "medicaid": 34,
+          "people": 2216,
+          "uninsured": 308
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 501,
+          "medicaid": 2260,
+          "people": 4211,
+          "uninsured": 845
+        },
+        "low": {
+          "direct": 1363,
+          "medicaid": 3334,
+          "people": 8450,
+          "uninsured": 2366
+        },
+        "middle": {
+          "direct": 3106,
+          "medicaid": 412,
+          "people": 13712,
+          "uninsured": 1393
+        },
+        "non": {
+          "direct": 658,
+          "medicaid": 478,
+          "people": 3000,
+          "uninsured": 1237
+        },
+        "older": {
+          "direct": 480,
+          "medicaid": 54,
+          "people": 2357,
+          "uninsured": 298
+        },
+        "younger": {
+          "direct": 334,
+          "medicaid": 39,
+          "people": 2300,
+          "uninsured": 255
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 468,
+          "medicaid": 2366,
+          "people": 4266,
+          "uninsured": 888
+        },
+        "low": {
+          "direct": 1170,
+          "medicaid": 3591,
+          "people": 8543,
+          "uninsured": 2466
+        },
+        "middle": {
+          "direct": 2741,
+          "medicaid": 454,
+          "people": 13735,
+          "uninsured": 2048
+        },
+        "non": {
+          "direct": 587,
+          "medicaid": 525,
+          "people": 3008,
+          "uninsured": 1308
+        },
+        "older": {
+          "direct": 337,
+          "medicaid": 61,
+          "people": 2314,
+          "uninsured": 349
+        },
+        "younger": {
+          "direct": 186,
+          "medicaid": 43,
+          "people": 2276,
+          "uninsured": 428
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 92,
+          "medicaid": 3607,
+          "people": 5227,
+          "uninsured": 900
+        },
+        "low": {
+          "direct": 298,
+          "medicaid": 5932,
+          "people": 10298,
+          "uninsured": 2554
+        },
+        "middle": {
+          "direct": 845,
+          "medicaid": 1567,
+          "people": 13425,
+          "uninsured": 3274
+        },
+        "non": {
+          "direct": 178,
+          "medicaid": 1242,
+          "people": 3537,
+          "uninsured": 1401
+        },
+        "older": {
+          "direct": 115,
+          "medicaid": 151,
+          "people": 2109,
+          "uninsured": 498
+        },
+        "younger": {
+          "direct": 45,
+          "medicaid": 151,
+          "people": 2112,
+          "uninsured": 539
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3839,
+          "people": 5337,
+          "uninsured": 855
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6571,
+          "people": 10573,
+          "uninsured": 2512
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 2272,
+          "people": 13479,
+          "uninsured": 3882
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1555,
+          "people": 3650,
+          "uninsured": 1418
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 208,
+          "people": 2079,
+          "uninsured": 579
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 226,
+          "people": 2034,
+          "uninsured": 557
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 49,
+          "medicaid": 3559,
+          "people": 5306,
+          "uninsured": 914
+        },
+        "low": {
+          "direct": 133,
+          "medicaid": 6042,
+          "people": 10809,
+          "uninsured": 2741
+        },
+        "middle": {
+          "direct": 275,
+          "medicaid": 1157,
+          "people": 13264,
+          "uninsured": 3745
+        },
+        "non": {
+          "direct": 69,
+          "medicaid": 1378,
+          "people": 3811,
+          "uninsured": 1521
+        },
+        "older": {
+          "direct": 33,
+          "medicaid": 119,
+          "people": 2036,
+          "uninsured": 502
+        },
+        "younger": {
+          "direct": 20,
+          "medicaid": 117,
+          "people": 1932,
+          "uninsured": 486
+        }
+      }
+    },
+    "recent-1-without-unwinding": {
+      "2017": {
+        "early": {
+          "direct": 500,
+          "medicaid": 2400,
+          "people": 4541,
+          "uninsured": 976
+        },
+        "low": {
+          "direct": 1276,
+          "medicaid": 3487,
+          "people": 9075,
+          "uninsured": 2731
+        },
+        "middle": {
+          "direct": 2414,
+          "medicaid": 336,
+          "people": 13233,
+          "uninsured": 2055
+        },
+        "non": {
+          "direct": 621,
+          "medicaid": 427,
+          "people": 3181,
+          "uninsured": 1412
+        },
+        "older": {
+          "direct": 475,
+          "medicaid": 47,
+          "people": 2387,
+          "uninsured": 401
+        },
+        "younger": {
+          "direct": 208,
+          "medicaid": 34,
+          "people": 2216,
+          "uninsured": 308
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 501,
+          "medicaid": 2260,
+          "people": 4211,
+          "uninsured": 845
+        },
+        "low": {
+          "direct": 1363,
+          "medicaid": 3334,
+          "people": 8450,
+          "uninsured": 2366
+        },
+        "middle": {
+          "direct": 3106,
+          "medicaid": 412,
+          "people": 13712,
+          "uninsured": 1393
+        },
+        "non": {
+          "direct": 658,
+          "medicaid": 478,
+          "people": 3000,
+          "uninsured": 1237
+        },
+        "older": {
+          "direct": 480,
+          "medicaid": 54,
+          "people": 2357,
+          "uninsured": 298
+        },
+        "younger": {
+          "direct": 334,
+          "medicaid": 39,
+          "people": 2300,
+          "uninsured": 255
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 468,
+          "medicaid": 2366,
+          "people": 4266,
+          "uninsured": 888
+        },
+        "low": {
+          "direct": 1170,
+          "medicaid": 3591,
+          "people": 8543,
+          "uninsured": 2466
+        },
+        "middle": {
+          "direct": 2741,
+          "medicaid": 454,
+          "people": 13735,
+          "uninsured": 2048
+        },
+        "non": {
+          "direct": 587,
+          "medicaid": 525,
+          "people": 3008,
+          "uninsured": 1308
+        },
+        "older": {
+          "direct": 337,
+          "medicaid": 61,
+          "people": 2314,
+          "uninsured": 349
+        },
+        "younger": {
+          "direct": 186,
+          "medicaid": 43,
+          "people": 2276,
+          "uninsured": 428
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 118,
+          "medicaid": 3609,
+          "people": 5245,
+          "uninsured": 901
+        },
+        "low": {
+          "direct": 370,
+          "medicaid": 5915,
+          "people": 10291,
+          "uninsured": 2546
+        },
+        "middle": {
+          "direct": 1160,
+          "medicaid": 1577,
+          "people": 13465,
+          "uninsured": 3034
+        },
+        "non": {
+          "direct": 212,
+          "medicaid": 1238,
+          "people": 3528,
+          "uninsured": 1407
+        },
+        "older": {
+          "direct": 186,
+          "medicaid": 149,
+          "people": 2101,
+          "uninsured": 436
+        },
+        "younger": {
+          "direct": 76,
+          "medicaid": 148,
+          "people": 2092,
+          "uninsured": 502
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3831,
+          "people": 5328,
+          "uninsured": 832
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6514,
+          "people": 10549,
+          "uninsured": 2507
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 2266,
+          "people": 13376,
+          "uninsured": 3847
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1547,
+          "people": 3656,
+          "uninsured": 1439
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 212,
+          "people": 2041,
+          "uninsured": 576
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 230,
+          "people": 2031,
+          "uninsured": 551
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 23,
+          "medicaid": 3999,
+          "people": 5409,
+          "uninsured": 751
+        },
+        "low": {
+          "direct": 104,
+          "medicaid": 7008,
+          "people": 10853,
+          "uninsured": 2211
+        },
+        "middle": {
+          "direct": 268,
+          "medicaid": 2900,
+          "people": 13156,
+          "uninsured": 3012
+        },
+        "non": {
+          "direct": 71,
+          "medicaid": 1812,
+          "people": 3821,
+          "uninsured": 1236
+        },
+        "older": {
+          "direct": 63,
+          "medicaid": 307,
+          "people": 2063,
+          "uninsured": 420
+        },
+        "younger": {
+          "direct": 23,
+          "medicaid": 277,
+          "people": 1924,
+          "uninsured": 426
+        }
+      }
+    },
+    "recent-2-history": {
+      "2017": {
+        "early": {
+          "direct": 466,
+          "medicaid": 2616,
+          "people": 4776,
+          "uninsured": 998
+        },
+        "low": {
+          "direct": 1323,
+          "medicaid": 3695,
+          "people": 9528,
+          "uninsured": 2839
+        },
+        "middle": {
+          "direct": 2447,
+          "medicaid": 338,
+          "people": 13025,
+          "uninsured": 1958
+        },
+        "non": {
+          "direct": 689,
+          "medicaid": 443,
+          "people": 3359,
+          "uninsured": 1468
+        },
+        "older": {
+          "direct": 409,
+          "medicaid": 52,
+          "people": 2142,
+          "uninsured": 386
+        },
+        "younger": {
+          "direct": 198,
+          "medicaid": 43,
+          "people": 2201,
+          "uninsured": 300
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 475,
+          "medicaid": 2466,
+          "people": 4494,
+          "uninsured": 855
+        },
+        "low": {
+          "direct": 1320,
+          "medicaid": 3538,
+          "people": 8936,
+          "uninsured": 2511
+        },
+        "middle": {
+          "direct": 2990,
+          "medicaid": 398,
+          "people": 13555,
+          "uninsured": 1404
+        },
+        "non": {
+          "direct": 685,
+          "medicaid": 472,
+          "people": 3131,
+          "uninsured": 1311
+        },
+        "older": {
+          "direct": 534,
+          "medicaid": 52,
+          "people": 2218,
+          "uninsured": 262
+        },
+        "younger": {
+          "direct": 287,
+          "medicaid": 45,
+          "people": 2154,
+          "uninsured": 212
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 398,
+          "medicaid": 2574,
+          "people": 4588,
+          "uninsured": 948
+        },
+        "low": {
+          "direct": 1100,
+          "medicaid": 3845,
+          "people": 9047,
+          "uninsured": 2633
+        },
+        "middle": {
+          "direct": 2434,
+          "medicaid": 429,
+          "people": 13626,
+          "uninsured": 2308
+        },
+        "non": {
+          "direct": 596,
+          "medicaid": 542,
+          "people": 3153,
+          "uninsured": 1396
+        },
+        "older": {
+          "direct": 340,
+          "medicaid": 65,
+          "people": 2209,
+          "uninsured": 325
+        },
+        "younger": {
+          "direct": 165,
+          "medicaid": 43,
+          "people": 2177,
+          "uninsured": 407
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3890,
+          "people": 5528,
+          "uninsured": 1013
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6396,
+          "people": 11009,
+          "uninsured": 3034
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 1622,
+          "people": 13304,
+          "uninsured": 4136
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1307,
+          "people": 3814,
+          "uninsured": 1736
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 158,
+          "people": 2120,
+          "uninsured": 621
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 155,
+          "people": 2051,
+          "uninsured": 585
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 13,
+          "medicaid": 4030,
+          "people": 5520,
+          "uninsured": 836
+        },
+        "low": {
+          "direct": 60,
+          "medicaid": 6867,
+          "people": 11128,
+          "uninsured": 2620
+        },
+        "middle": {
+          "direct": 206,
+          "medicaid": 2319,
+          "people": 13496,
+          "uninsured": 3407
+        },
+        "non": {
+          "direct": 39,
+          "medicaid": 1552,
+          "people": 3845,
+          "uninsured": 1518
+        },
+        "older": {
+          "direct": 35,
+          "medicaid": 228,
+          "people": 2038,
+          "uninsured": 464
+        },
+        "younger": {
+          "direct": 4,
+          "medicaid": 237,
+          "people": 1967,
+          "uninsured": 487
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3764,
+          "people": 5590,
+          "uninsured": 996
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6324,
+          "people": 11285,
+          "uninsured": 2937
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 1259,
+          "people": 13114,
+          "uninsured": 4047
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1419,
+          "people": 3981,
+          "uninsured": 1634
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 146,
+          "people": 1981,
+          "uninsured": 570
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 117,
+          "people": 1909,
+          "uninsured": 533
+        }
+      }
+    },
+    "recent-2-without-credits": {
+      "2017": {
+        "early": {
+          "direct": 466,
+          "medicaid": 2616,
+          "people": 4776,
+          "uninsured": 998
+        },
+        "low": {
+          "direct": 1323,
+          "medicaid": 3695,
+          "people": 9528,
+          "uninsured": 2839
+        },
+        "middle": {
+          "direct": 2447,
+          "medicaid": 338,
+          "people": 13025,
+          "uninsured": 1958
+        },
+        "non": {
+          "direct": 689,
+          "medicaid": 443,
+          "people": 3359,
+          "uninsured": 1468
+        },
+        "older": {
+          "direct": 409,
+          "medicaid": 52,
+          "people": 2142,
+          "uninsured": 386
+        },
+        "younger": {
+          "direct": 198,
+          "medicaid": 43,
+          "people": 2201,
+          "uninsured": 300
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 475,
+          "medicaid": 2466,
+          "people": 4494,
+          "uninsured": 855
+        },
+        "low": {
+          "direct": 1320,
+          "medicaid": 3538,
+          "people": 8936,
+          "uninsured": 2511
+        },
+        "middle": {
+          "direct": 2990,
+          "medicaid": 398,
+          "people": 13555,
+          "uninsured": 1404
+        },
+        "non": {
+          "direct": 685,
+          "medicaid": 472,
+          "people": 3131,
+          "uninsured": 1311
+        },
+        "older": {
+          "direct": 534,
+          "medicaid": 52,
+          "people": 2218,
+          "uninsured": 262
+        },
+        "younger": {
+          "direct": 287,
+          "medicaid": 45,
+          "people": 2154,
+          "uninsured": 212
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 398,
+          "medicaid": 2574,
+          "people": 4588,
+          "uninsured": 948
+        },
+        "low": {
+          "direct": 1100,
+          "medicaid": 3845,
+          "people": 9047,
+          "uninsured": 2633
+        },
+        "middle": {
+          "direct": 2434,
+          "medicaid": 429,
+          "people": 13626,
+          "uninsured": 2308
+        },
+        "non": {
+          "direct": 596,
+          "medicaid": 542,
+          "people": 3153,
+          "uninsured": 1396
+        },
+        "older": {
+          "direct": 340,
+          "medicaid": 65,
+          "people": 2209,
+          "uninsured": 325
+        },
+        "younger": {
+          "direct": 165,
+          "medicaid": 43,
+          "people": 2177,
+          "uninsured": 407
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3896,
+          "people": 5521,
+          "uninsured": 1012
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6403,
+          "people": 11002,
+          "uninsured": 3029
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 1619,
+          "people": 13283,
+          "uninsured": 4065
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1304,
+          "people": 3808,
+          "uninsured": 1731
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 160,
+          "people": 2128,
+          "uninsured": 629
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 151,
+          "people": 2047,
+          "uninsured": 585
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 41,
+          "medicaid": 4072,
+          "people": 5562,
+          "uninsured": 805
+        },
+        "low": {
+          "direct": 151,
+          "medicaid": 6914,
+          "people": 11148,
+          "uninsured": 2476
+        },
+        "middle": {
+          "direct": 337,
+          "medicaid": 2323,
+          "people": 13429,
+          "uninsured": 3025
+        },
+        "non": {
+          "direct": 104,
+          "medicaid": 1543,
+          "people": 3821,
+          "uninsured": 1414
+        },
+        "older": {
+          "direct": 32,
+          "medicaid": 226,
+          "people": 2045,
+          "uninsured": 463
+        },
+        "younger": {
+          "direct": 26,
+          "medicaid": 226,
+          "people": 1908,
+          "uninsured": 428
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3825,
+          "people": 5606,
+          "uninsured": 963
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6419,
+          "people": 11296,
+          "uninsured": 2921
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 1284,
+          "people": 13156,
+          "uninsured": 4131
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1449,
+          "people": 3997,
+          "uninsured": 1659
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 155,
+          "people": 2012,
+          "uninsured": 605
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 129,
+          "people": 1914,
+          "uninsured": 573
+        }
+      }
+    },
+    "recent-2-without-unwinding": {
+      "2017": {
+        "early": {
+          "direct": 466,
+          "medicaid": 2616,
+          "people": 4776,
+          "uninsured": 998
+        },
+        "low": {
+          "direct": 1323,
+          "medicaid": 3695,
+          "people": 9528,
+          "uninsured": 2839
+        },
+        "middle": {
+          "direct": 2447,
+          "medicaid": 338,
+          "people": 13025,
+          "uninsured": 1958
+        },
+        "non": {
+          "direct": 689,
+          "medicaid": 443,
+          "people": 3359,
+          "uninsured": 1468
+        },
+        "older": {
+          "direct": 409,
+          "medicaid": 52,
+          "people": 2142,
+          "uninsured": 386
+        },
+        "younger": {
+          "direct": 198,
+          "medicaid": 43,
+          "people": 2201,
+          "uninsured": 300
+        }
+      },
+      "2018": {
+        "early": {
+          "direct": 475,
+          "medicaid": 2466,
+          "people": 4494,
+          "uninsured": 855
+        },
+        "low": {
+          "direct": 1320,
+          "medicaid": 3538,
+          "people": 8936,
+          "uninsured": 2511
+        },
+        "middle": {
+          "direct": 2990,
+          "medicaid": 398,
+          "people": 13555,
+          "uninsured": 1404
+        },
+        "non": {
+          "direct": 685,
+          "medicaid": 472,
+          "people": 3131,
+          "uninsured": 1311
+        },
+        "older": {
+          "direct": 534,
+          "medicaid": 52,
+          "people": 2218,
+          "uninsured": 262
+        },
+        "younger": {
+          "direct": 287,
+          "medicaid": 45,
+          "people": 2154,
+          "uninsured": 212
+        }
+      },
+      "2019": {
+        "early": {
+          "direct": 398,
+          "medicaid": 2574,
+          "people": 4588,
+          "uninsured": 948
+        },
+        "low": {
+          "direct": 1100,
+          "medicaid": 3845,
+          "people": 9047,
+          "uninsured": 2633
+        },
+        "middle": {
+          "direct": 2434,
+          "medicaid": 429,
+          "people": 13626,
+          "uninsured": 2308
+        },
+        "non": {
+          "direct": 596,
+          "medicaid": 542,
+          "people": 3153,
+          "uninsured": 1396
+        },
+        "older": {
+          "direct": 340,
+          "medicaid": 65,
+          "people": 2209,
+          "uninsured": 325
+        },
+        "younger": {
+          "direct": 165,
+          "medicaid": 43,
+          "people": 2177,
+          "uninsured": 407
+        }
+      },
+      "2021": {
+        "early": {
+          "direct": 0,
+          "medicaid": 3890,
+          "people": 5528,
+          "uninsured": 1013
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 6396,
+          "people": 11009,
+          "uninsured": 3034
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 1622,
+          "people": 13304,
+          "uninsured": 4136
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1307,
+          "people": 3814,
+          "uninsured": 1736
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 158,
+          "people": 2120,
+          "uninsured": 621
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 155,
+          "people": 2051,
+          "uninsured": 585
+        }
+      },
+      "2022": {
+        "early": {
+          "direct": 13,
+          "medicaid": 4030,
+          "people": 5520,
+          "uninsured": 836
+        },
+        "low": {
+          "direct": 60,
+          "medicaid": 6867,
+          "people": 11128,
+          "uninsured": 2620
+        },
+        "middle": {
+          "direct": 206,
+          "medicaid": 2319,
+          "people": 13496,
+          "uninsured": 3407
+        },
+        "non": {
+          "direct": 39,
+          "medicaid": 1552,
+          "people": 3845,
+          "uninsured": 1518
+        },
+        "older": {
+          "direct": 35,
+          "medicaid": 228,
+          "people": 2038,
+          "uninsured": 464
+        },
+        "younger": {
+          "direct": 4,
+          "medicaid": 237,
+          "people": 1967,
+          "uninsured": 487
+        }
+      },
+      "2023": {
+        "early": {
+          "direct": 0,
+          "medicaid": 4193,
+          "people": 5594,
+          "uninsured": 770
+        },
+        "low": {
+          "direct": 0,
+          "medicaid": 7298,
+          "people": 11286,
+          "uninsured": 2377
+        },
+        "middle": {
+          "direct": 0,
+          "medicaid": 2947,
+          "people": 13087,
+          "uninsured": 3370
+        },
+        "non": {
+          "direct": 0,
+          "medicaid": 1827,
+          "people": 3982,
+          "uninsured": 1367
+        },
+        "older": {
+          "direct": 0,
+          "medicaid": 294,
+          "people": 1979,
+          "uninsured": 509
+        },
+        "younger": {
+          "direct": 0,
+          "medicaid": 299,
+          "people": 1918,
+          "uninsured": 475
+        }
+      }
+    }
+  },
+  "engine": "90f103626aa1b1900ada9fd3d6ee4bcbfd3ff8fc",
+  "histories_sha256": {
+    "aca-0-history": "d504bde69df67813bcc04bfbee8d3804cf87b6f9c1e9897f0e4f3e4569f0d269",
+    "aca-0-without-expansion": "14a1aec49e021f0d5b0685ae7f563d86c58921b7a2968122c67993953629dad6",
+    "aca-1-history": "3eab955f426c87cb6fd0a18b47deda29207552812be2e9e64b98935c0c8b527c",
+    "aca-1-without-expansion": "f76fae5a66b3562b296c86325349e796abb1cce2c4bd2173f7d4ed1a73591ccf",
+    "aca-2-history": "23317202eca4fd69c2744feb0814cb1fa4fe1f8685d0b01288bfaea72ed27280",
+    "aca-2-without-expansion": "292cd1cd00bbf661d0825bde54b7af6ba4ff5311df78e4dfebe9598b3a6a0b9d",
+    "recent-0-history": "8821ccd6b88f3b520e7bc5b0af8eb02f16e78b7c95bcd61c1d68a509b4802bc3",
+    "recent-0-without-credits": "207be8ccf230d0dc166fccdeae5af9976b5d45ed71844c33f47a6b89f1576980",
+    "recent-0-without-unwinding": "cda5307eb0c8f84a78353a5bd50138f067df12e59d75bfcebd772bd758930590",
+    "recent-1-history": "ec4673147b9b11f2d2ded789d9c58d48f7c102db5ae7659625fab04983bd6dd8",
+    "recent-1-without-credits": "9997bf71e616af8ed38392edff1211278ced8ded278f17b41d9f2e961128777f",
+    "recent-1-without-unwinding": "2a26bf86d63f301a842d3e4c8727443cb4249955a924ea2b2baff672490c80cc",
+    "recent-2-history": "3c7d348c2f700fd011c52c296b09988f89fbeefb25d2111f043c604d37e6c763",
+    "recent-2-without-credits": "1b3c3477e10778a4a29f9cc26061f4b12e62bbae8526bbfe84d04f6063dab73a",
+    "recent-2-without-unwinding": "722b6df4ad8e3109ecca8fe23ce2ac3b87a427080dd77aec57b834f4b3407aeb"
+  },
+  "interview_revision": "80bbd0b4a845f52cfd7659a5379710850b62a8fe",
+  "predictions": [
+    {
+      "after": 2014,
+      "before": 2013,
+      "comparison": "non",
+      "exposed": "early",
+      "metric": "uninsured",
+      "off_seeds": [
+        2.9461620559383164,
+        1.6866855656980775,
+        2.080552565916882
+      ],
+      "policy_off": 2.2378000625177585,
+      "predicted": -13.177968526126666,
+      "pretrend_seeds": [],
+      "reform": "expansion",
+      "seeds": [
+        -15.95043026424808,
+        -10.586776580128177,
+        -12.99669873400374
+      ],
+      "tolerance": 2.0
+    },
+    {
+      "after": 2018,
+      "before": 2013,
+      "comparison": "non",
+      "exposed": "early",
+      "metric": "uninsured",
+      "off_seeds": [
+        5.261243391640718,
+        6.320031870535736,
+        2.7132371225071736
+      ],
+      "policy_off": 4.76483746156121,
+      "predicted": -8.97425520378242,
+      "pretrend_seeds": [],
+      "reform": "expansion",
+      "seeds": [
+        -11.431963269461562,
+        -3.554209719576594,
+        -11.936592622309103
+      ],
+      "tolerance": 2.0
+    },
+    {
+      "after": 2022,
+      "before": 2019,
+      "comparison": "younger",
+      "exposed": "older",
+      "metric": "uninsured",
+      "off_seeds": [
+        1.825239871879056,
+        4.1882757513504085,
+        4.1916338158005395
+      ],
+      "policy_off": 3.401716479676668,
+      "predicted": 2.2416706304993017,
+      "pretrend_seeds": [
+        -2.6970465189093478,
+        -6.623224746596868,
+        -8.373286291373448
+      ],
+      "reform": "credits",
+      "seeds": [
+        -0.08158370723965191,
+        4.814779219484441,
+        1.991816379253116
+      ],
+      "tolerance": 1.5
+    },
+    {
+      "after": 2022,
+      "before": 2019,
+      "comparison": "younger",
+      "exposed": "older",
+      "metric": "direct",
+      "off_seeds": [
+        -8.16692012403942,
+        -6.391294375338923,
+        -7.61023367974898
+      ],
+      "policy_off": -7.389482726375774,
+      "predicted": -6.66173228089792,
+      "pretrend_seeds": [
+        -0.7205791894937104,
+        -4.121879419539775,
+        -2.286051021220694
+      ],
+      "reform": "credits",
+      "seeds": [
+        -7.295574656783534,
+        -6.391294375338923,
+        -6.298327810571303
+      ],
+      "tolerance": 1.5
+    },
+    {
+      "after": 2023,
+      "before": 2022,
+      "comparison": "middle",
+      "exposed": "low",
+      "metric": "medicaid",
+      "off_seeds": [
+        -1.5298170520231409,
+        -2.2803059068211695,
+        -2.380677136672631
+      ],
+      "policy_off": -2.0636000318389804,
+      "predicted": 2.0976951795552736,
+      "pretrend_seeds": [
+        -1.1674391331829241,
+        -0.9564224884314569,
+        -1.3797648605943422
+      ],
+      "reform": "unwinding",
+      "seeds": [
+        2.334539914066738,
+        2.0463158543900164,
+        1.9122297702090663
+      ],
+      "tolerance": 2.0
+    },
+    {
+      "after": 2023,
+      "before": 2022,
+      "comparison": "middle",
+      "exposed": "low",
+      "metric": "uninsured",
+      "off_seeds": [
+        -1.073716954609111,
+        2.4729311954479734,
+        -2.9889488026672275
+      ],
+      "policy_off": -0.529911520609455,
+      "predicted": -0.34383751540365165,
+      "pretrend_seeds": [
+        -10.882161261696158,
+        -7.202753186799097,
+        1.828820682047251
+      ],
+      "reform": "unwinding",
+      "seeds": [
+        -0.8951642534764908,
+        2.9977992395376454,
+        -3.1341475322721095
+      ],
+      "tolerance": 2.0
+    }
+  ],
+  "run": 47198577900
+}
