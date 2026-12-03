@@ -28,6 +28,9 @@ struct Observation<'a> {
     csr_reimbursed: f64,
     employer_plus_one: u64,
     self_funded_plus_one: u64,
+    // Firm size (<50, 50–999, 1000+) by whether a carrier sells group coverage in the employer's region.
+    // The two counts are enrolled employees and employees on the employer's own risk.
+    employer_market: [[[u64; 2]; 2]; 3],
     low: SurveyCell,
     middle: SurveyCell,
     older: SurveyCell,
@@ -140,7 +143,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             admissions: world.market.hospital_admissions - prior_admissions,
             benchmark_premium_age_27: world.market.coverage.benchmark_premium_monthly(27),
             csr_reimbursed: (world.market.coverage.ledger().csr_reimbursements - prior_csr).dollars(),
-            employer_plus_one: 0, self_funded_plus_one: 0,
+            employer_plus_one: 0, self_funded_plus_one: 0, employer_market: Default::default(),
             low: Default::default(), middle: Default::default(),
             older: Default::default(), younger: Default::default(),
             low_income_cells: if Some(year) == baseline { vec![[0; 7]; 36] } else { Vec::new() },
@@ -154,19 +157,34 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
         let factor = inflation.get(&row.year).ok_or("missing survey poverty factor")?[now.month_of_year() as usize];
+        let coverage = &world.market.coverage;
+        let mut carrier_regions = std::collections::BTreeSet::new();
+        for p in coverage.products() {
+            if p.active && p.segment == hs_coverage::product::Segment::Group
+                && let hs_coverage::product::Owner::Bearer(carrier) = p.owner
+                && world.market.ents.get(carrier).is_active()
+            {
+                carrier_regions.extend(p.sold_in.iter().enumerate().filter_map(|(region, &sold)| sold.then_some(region)));
+            }
+        }
         for id in pop.alive_ids() {
-            let coverage = &world.market.coverage;
+            let flow = coverage.premium_flow(id);
             if let hs_coverage::state::Source::Employer(employer) = coverage.source_of(id)
                 && pop.employer(id) == Some(employer)
-                && world.market.employers.get(employer.idx()).is_some_and(|e| e.sector != hs_core::employer::Sector::Public)
-                && let flow = coverage.premium_flow(id)
-                && flow.lives == 2
+                && let Some(firm) = world.market.employers.get(employer.idx())
+                && firm.sector != hs_core::employer::Sector::Public && flow.lives == 2
                 && let Some(pid) = flow.product
                 && coverage.products()[pid.idx()].segment == hs_coverage::product::Segment::Group
                 && pop.active_holdings(id, now).any(|h| h.product == pid)
             {
                 row.employer_plus_one += 1;
-                row.self_funded_plus_one += u64::from(coverage.products()[pid.idx()].owner == hs_coverage::product::Owner::SelfFunded);
+                let funded = u64::from(coverage.products()[pid.idx()].owner == hs_coverage::product::Owner::SelfFunded);
+                row.self_funded_plus_one += funded;
+                let size = usize::from(firm.workforce.headcount >= 50) + usize::from(firm.workforce.headcount >= 1000);
+                let region = firm.regions.first().map_or(0, |r| r.idx());
+                let cell = &mut row.employer_market[size][usize::from(carrier_regions.contains(&region))];
+                cell[0] += 1;
+                cell[1] += funded;
             }
             let age = pop.age_years(id, now);
             if !(19..=64).contains(&age) { continue; }
