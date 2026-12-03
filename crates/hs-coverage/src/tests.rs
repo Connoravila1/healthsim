@@ -1132,10 +1132,25 @@ fn people_eligible_for_medicaid_get_no_marketplace_credit_or_cost_sharing_reduct
     let now = w.ctx.month;
     assert!(w.cov.medicaid_eligible(&w.people, id, now), "a childless adult under the expansion limit is eligible");
     let mut unit = w.cov.unit_of(&w.people, id, now);
-    assert!(unit.medicaid_eligible[0]);
+    assert!(unit.public_mec[0]);
     assert_eq!(w.cov.unit_benchmark(&unit), 0.0, "an eligible life is not in the credit");
-    unit.medicaid_eligible[0] = false;
+    unit.public_mec[0] = false;
     assert!(w.cov.unit_benchmark(&unit) > 0.0, "the same person without Medicaid eligibility is");
+}
+
+#[test]
+fn medicare_member_under_65_is_excluded_from_the_household_credit() {
+    let mut people = People::new();
+    let id = adult(&mut people, 53, 35_000, None, 1.0, 3, 8_000);
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 23);
+    let now = w.ctx.month;
+    w.cov.benchmark.fill(10_000.0);
+    assert!(w.cov.unit_benchmark(&w.cov.unit_of(&w.people, id, now)) > 0.0);
+    let medicare = w.cov.program_product(PublicProgram::Medicare);
+    w.cov.grant(&mut w.people, id, medicare, HolderRole::Primary, now, now + 12);
+    let unit = w.cov.unit_of(&w.people, id, now);
+    assert!(unit.public_mec[0]);
+    assert_eq!(w.cov.unit_benchmark(&unit), 0.0);
 }
 
 #[test]
@@ -1861,7 +1876,7 @@ fn continuous_medicaid_protects_incumbents_and_staggers_reviews() {
     for &id in &ids { w.cov.program_step(&w.ctx, &mut w.people, id, true); }
     let count = |w: &World| ids.iter().filter(|&&id| w.people.active_holdings(id, w.ctx.month).any(|h| h.product == mdp)).count();
     assert_eq!(count(&w), 40);
-    assert!(w.cov.unit_of(&w.people, ids[0], w.ctx.month).medicaid_eligible[0]);
+    assert!(w.cov.unit_of(&w.people, ids[0], w.ctx.month).public_mec[0]);
     w.ctx.advance();
     let mut revised = w.ctx.policy().clone();
     revised.benefits.medicaid_continuous_enrollment = false;

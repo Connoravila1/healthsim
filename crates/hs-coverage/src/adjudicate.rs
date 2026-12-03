@@ -147,7 +147,7 @@ impl Coverage {
         let scale = hh_income.max(0.0) / self.p.fin_median_income;
         let mut t = Terms::from_spec(&prod.spec.cost_sharing, scale);
         let csr = self.pc.csr[person.idx()];
-        if csr > 0 && (prod.av - self.p.aca_silver_av).abs() < 0.05 {
+        if csr > 0 && self.is_exchange_silver(prod) {
             let s = ((1.0 - csr as f64 / 100.0) / (1.0 - prod.av).max(0.01)).clamp(0.0, 1.0);
             t = t.scaled(s);
         }

@@ -73,7 +73,7 @@ impl Coverage {
             return 0.0;
         }
         let bench = self.benchmark.get(self.region_of(people, person)).copied().unwrap_or(0.0);
-        let net = match self.ptc_contribution(self.fpl_ratio(people, person)) {
+        let net = match self.ptc_contribution(self.exchange_fpl_ratio(people, person, now)) {
             Some(share) => (share * income).min(bench),
             None => bench,
         };
@@ -94,6 +94,14 @@ impl Coverage {
         let h = people.household[person.idx()];
         let size = people.living_members(h).count().max(1);
         people.household_income(h).dollars().max(0.0) / self.fpl(size)
+    }
+
+    pub(crate) fn exchange_fpl_ratio(&self, people: &People, person: PersonId, now: Month) -> f64 {
+        let h = people.household[person.idx()];
+        let size = people.living_members(h).count();
+        let cutoff = self.history.and_then(|history| history.exchange_guideline(h, now, size))
+            .unwrap_or_else(|| self.fpl(size));
+        people.household_income(h).dollars().max(0.0) / cutoff
     }
 
     /// The Medicare price of one resource unit (dollars) in a region.

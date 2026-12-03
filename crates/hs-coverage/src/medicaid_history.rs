@@ -134,6 +134,28 @@ impl History {
         self.state(household).postal
     }
 
+    /// Marketplace eligibility uses the guideline published before the annual enrollment
+    /// period. Respect the scenario's last known policy year when looking up historical law.
+    pub fn exchange_guideline(self, household: HouseholdId, now: Month, size: usize) -> Option<f64> {
+        let year = self.first + (now.0 / 12) as i32 - 1;
+        if year > self.last { return None; }
+        type Areas = BTreeMap<(i32, &'static str), [u32; 9]>;
+        static GUIDELINES: OnceLock<Areas> = OnceLock::new();
+        let areas = GUIDELINES.get_or_init(|| {
+            include_str!("../../../data/states/poverty_guidelines.csv").lines().skip(1).map(|line| {
+                let mut fields = line.split(',');
+                let year = fields.next().unwrap().parse().unwrap();
+                let area = fields.next().unwrap();
+                let amounts = std::array::from_fn(|_| fields.next().unwrap().parse().unwrap());
+                ((year, area), amounts)
+            }).collect()
+        });
+        let area = match self.postal(household) { "AK" => "ak", "HI" => "hi", _ => "us" };
+        let amounts = areas.get(&(year, area))?;
+        let base = amounts[size.clamp(1, 8) - 1];
+        Some(f64::from(base) + size.saturating_sub(8) as f64 * f64::from(amounts[8]))
+    }
+
     pub fn limits(self, h: HouseholdId, now: Month) -> (Limits, bool) {
         let state = self.state(h);
         let month = self.month(now);
@@ -193,6 +215,20 @@ mod tests {
             assert_eq!(withheld.childless, before.childless);
             assert_eq!(withheld.child, after.child);
         }
+    }
+
+    #[test]
+    fn marketplace_plan_year_uses_the_preceding_guideline_and_household_residence() {
+        let base = History::new(2017, 2018, RunSeeds::new(17, "market"));
+        let id = HouseholdId(0);
+        let us = base.with_market(Some("OH"), false);
+        assert_eq!(us.exchange_guideline(id, Month(11), 1), Some(11_880.0));
+        assert_eq!(us.exchange_guideline(id, Month(11), 8), Some(40_890.0));
+        assert_eq!(us.exchange_guideline(id, Month(11), 9), Some(45_050.0));
+        assert_eq!(us.exchange_guideline(id, Month(12), 1), Some(12_060.0));
+        assert_eq!(base.with_market(Some("AK"), false).exchange_guideline(id, Month(12), 1), Some(15_060.0));
+        assert_eq!(base.with_market(Some("HI"), false).exchange_guideline(id, Month(12), 1), Some(13_860.0));
+        assert_eq!(us.exchange_guideline(id, Month(36), 1), None);
     }
 
     #[test]
