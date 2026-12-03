@@ -368,6 +368,8 @@ pub struct PlanRate {
     pub product: ProductId,
     /// Gross annual premium of the average covered life (dollars).
     pub per_life: f64,
+    /// Annual specific stop-loss premium for one covered life on this plan.
+    pub stop_loss: f64,
 }
 
 /// Employer plus this crate's state about it.
@@ -409,8 +411,6 @@ pub struct EmployerRec {
     pub plan_age_months: u32,
     /// Offered coverage in the previous year.
     pub offered_last: bool,
-    /// Stop-loss premium per covered life-month (dollars) at this year's rates.
-    pub sl_prem_life_month: f64,
 }
 
 impl EmployerRec {

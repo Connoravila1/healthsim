@@ -91,7 +91,6 @@ impl Coverage {
                 attachment: money(self.p.esi_stop_loss_attachment),
                 plan_age_months: 0,
                 offered_last: false,
-                sl_prem_life_month: 0.0,
             });
             self.workers.push(Vec::new());
         }
@@ -269,36 +268,36 @@ impl Coverage {
         };
         let rf = self.region_factor(rec.region);
         if matches!(prod.owner, Owner::SelfFunded) {
-            return self.funded_quote(prod, rec, &rec.e.funding, r.cost, r.sigma);
+            return self.funded_quote(prod, rec, &rec.e.funding, r.cost, r.sigma).per_life;
         }
         prod.manual * rec.risk_factor * rf * agerel * self.size_load(rec.e.size_band)
     }
 
-    fn funded_quote(&self, prod: &Product, rec: &EmployerRec, funding: &Funding, cost: f64, sigma: f64) -> f64 {
+    fn funded_quote(&self, prod: &Product, rec: &EmployerRec, funding: &Funding, cost: f64, sigma: f64) -> PlanRate {
         let mean = cost * prod.util_mult * prod.price_mult * self.price_level * self.region_factor(rec.region);
-        let mut scratch = Vec::with_capacity(32);
-        let claims = self.grid.exposure(mean, sigma, &prod.terms, f64::INFINITY, &mut scratch).plan_paid;
+        let claims = prod.terms.excess_plan_paid(mean, sigma, 0.0);
         let recovered = match funding {
             Funding::SelfFunded { stop_loss: Some(_), attachment_point, .. } =>
-                crate::actuarial::lognormal_excess(mean, sigma, attachment_point.dollars())
-                    * (claims / mean.max(1.0)).clamp(0.0, 1.0),
+                prod.terms.excess_plan_paid(mean, sigma, attachment_point.dollars()),
             _ => 0.0,
         };
         let own = (claims - recovered).max(0.0) * rec.retained_cost_factor;
         let tpa = self.p.esi_tpa_fee_pmpm * 12.0 * self.cpi_level;
         let pbm = 1.0 - self.p.esi_pbm_saving * matches!(funding, Funding::SelfFunded { pbm: Some(_), .. }) as u8 as f64;
         let direct = if matches!(funding, Funding::DirectContract { .. }) { 1.0 - self.p.esi_direct_contract_discount } else { 1.0 };
-        own * pbm * direct + self.p.esi_stop_loss_load * recovered + tpa
+        let stop_loss = self.p.esi_stop_loss_load * recovered;
+        PlanRate { product: prod.id, per_life: own * pbm * direct + stop_loss + tpa, stop_loss }
     }
 
     /// Annual single-life quote for this workforce and the proposed funding arrangement.
-    pub(crate) fn workforce_quote(&self, prod: &Product, rec: &EmployerRec, funding: &Funding) -> f64 {
+    pub(crate) fn workforce_quote(&self, prod: &Product, rec: &EmployerRec, funding: &Funding) -> PlanRate {
         if matches!(prod.owner, Owner::SelfFunded) {
             // mean_risk_score is based on workers' expected costs, which already include age.
             let cost = self.p.cost_mean_annual_dollars * f64::from(rec.e.workforce.mean_risk_score).max(0.1);
             return self.funded_quote(prod, rec, funding, cost, self.p.cost_sigma_lognormal);
         }
-        prod.manual * rec.risk_factor * self.region_factor(rec.region) * rec.workforce_age_factor * self.size_load(rec.e.size_band)
+        let per_life = prod.manual * rec.risk_factor * self.region_factor(rec.region) * rec.workforce_age_factor * self.size_load(rec.e.size_band);
+        PlanRate { product: prod.id, per_life, stop_loss: 0.0 }
     }
 
     /// Annual quote for a worker's tier on a pooled employer plan. Its risk and unit cost
@@ -309,7 +308,7 @@ impl Coverage {
             return None;
         }
         let single = rec.rates.iter().find(|r| r.product == prod.id).map_or_else(
-            || self.workforce_quote(prod, rec, &rec.e.funding), |r| r.per_life);
+            || self.workforce_quote(prod, rec, &rec.e.funding).per_life, |r| r.per_life);
         // MEPS-IC 2006 premiums for single, employee-plus-one, and family coverage.
         // Only the relative tier weights are carried forward from the historical survey.
         let factor = match lives { 0 => 0.0, 1 => 1.0, 2 => 7988.0 / 4118.0, _ => 11381.0 / 4118.0 };
@@ -364,13 +363,9 @@ impl Coverage {
             for plan in self.employers[k].e.plan_menu.iter() {
                 let prod = &self.products[plan.product.idx()];
                 let rec = &self.employers[k];
-                let per_life = self.workforce_quote(prod, rec, &rec.e.funding);
-                rates.push(PlanRate { product: plan.product, per_life });
+                rates.push(self.workforce_quote(prod, rec, &rec.e.funding));
             }
             self.employers[k].rates = rates;
-            let mean = self.p.cost_mean_annual_dollars * risk.max(0.1) * self.price_level;
-            let attach = self.employers[k].attachment.dollars();
-            self.employers[k].sl_prem_life_month = self.p.esi_stop_loss_load * crate::actuarial::lognormal_excess(mean, self.p.cost_sigma_lognormal, attach) / 12.0;
         }
         let _ = now;
     }
@@ -449,11 +444,11 @@ impl Coverage {
         // large employer can still self-fund (ERISA plans need no insurer; administrators and stop-loss are separate
         // businesses); anyone else is left without an offer until a carrier returns.
         let (carrier, per_life) = match self.pick_carrier(ctx, ents, &rec) {
-            Some((c, pid)) => (Some(c), self.workforce_quote(&self.products[pid.idx()], &rec, &Funding::FullyInsured { carrier: c })),
+            Some((c, pid)) => (Some(c), self.workforce_quote(&self.products[pid.idx()], &rec, &Funding::FullyInsured { carrier: c }).per_life),
             None => match self.self_funded_products().first() {
                 Some(first) if nf >= self.p.esi_selffund_min_headcount => {
                     let funding = Funding::SelfFunded { tpa: None, pbm: None, stop_loss: self.reinsurers.first().copied(), attachment_point: rec.attachment };
-                    (None, self.workforce_quote(&self.products[first.idx()], &rec, &funding))
+                    (None, self.workforce_quote(&self.products[first.idx()], &rec, &funding).per_life)
                 }
                 _ => {
                     self.employers[k].e.funding = Funding::None;

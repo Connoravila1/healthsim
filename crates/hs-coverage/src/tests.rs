@@ -2232,7 +2232,7 @@ fn workforce_quotes_use_sampled_ages_once_and_agree_before_and_after_menu_pricin
     let insured = w.cov.products.iter().find(|p| matches!(p.owner, crate::product::Owner::Bearer(_)) && p.segment == Segment::Group).unwrap();
     let mut older = rec.clone();
     older.workforce_age_factor *= 1.3;
-    let quote = |plan, firm: &crate::state::EmployerRec| w.cov.workforce_quote(plan, firm, &firm.e.funding);
+    let quote = |plan, firm: &crate::state::EmployerRec| w.cov.workforce_quote(plan, firm, &firm.e.funding).per_life;
     assert_eq!(quote(funded, &older), quote(funded, rec));
     assert!(quote(insured, &older) > quote(insured, rec));
     older.e.workforce.mean_risk_score *= 1.3;

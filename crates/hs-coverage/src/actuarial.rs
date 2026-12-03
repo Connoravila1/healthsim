@@ -40,6 +40,27 @@ impl Terms {
         let m = spend.min(self.ded) + self.coins * (spend - self.ded).max(0.0);
         m.min(self.oop_max).min(spend)
     }
+
+    /// Expected annual plan payments above a per-person stop-loss attachment.
+    pub fn excess_plan_paid(&self, mean: f64, sigma: f64, attachment: f64) -> f64 {
+        let attachment = attachment.max(0.0);
+        let excess = |threshold| lognormal_excess(mean, sigma, threshold);
+        if self.coins == 0.0 {
+            return excess(self.ded.min(self.oop_max) + attachment);
+        }
+        if self.coins >= 1.0 || self.oop_max <= self.ded {
+            return excess(self.oop_max + attachment);
+        }
+        // Before the member reaches the OOP maximum, the plan pays a fraction of
+        // spending above the deductible. Beyond that point it pays every dollar.
+        let cap_spend = self.ded + (self.oop_max - self.ded) / self.coins;
+        let share = 1.0 - self.coins;
+        let first = self.ded + attachment / share;
+        if first >= cap_spend {
+            return excess(self.oop_max + attachment);
+        }
+        share * excess(first) + self.coins * excess(cap_spend)
+    }
 }
 
 /// Equally likely standard-normal quantiles for numerical integration over annual spending.
@@ -124,11 +145,14 @@ pub fn actuarial_value(grid: &SpendGrid, mean: f64, sigma: f64, terms: &Terms) -
 
 /// `E[(S - a)+]` for lognormal `S` with mean `mean` and log-sd `sigma`: expected claims above an attachment point.
 pub fn lognormal_excess(mean: f64, sigma: f64, attach: f64) -> f64 {
-    if mean <= 0.0 {
+    if mean <= 0.0 || attach == f64::INFINITY {
         return 0.0;
     }
     if attach <= 0.0 {
         return mean;
+    }
+    if sigma <= 0.0 {
+        return (mean - attach).max(0.0);
     }
     let mu = mean.ln() - sigma * sigma / 2.0;
     let d1 = (mu + sigma * sigma - attach.ln()) / sigma;
@@ -146,6 +170,26 @@ pub fn utilization_multiplier(slope: f64, av: f64, reference_av: f64) -> f64 {
 mod tests {
     use super::*;
     use hs_core::units::Money;
+
+    #[test]
+    fn stop_loss_attaches_to_plan_payments_after_member_cost_sharing() {
+        for oop_max in [0.0, 500.0, 5_000.0, f64::INFINITY] {
+            for coins in [0.0, 0.2, 1.0] {
+                let t = Terms { ded: 1_000.0, coins, oop_max };
+                for spend in [400.0, 3_000.0, 30_000.0] {
+                    for attachment in [0.0, 1_000.0, 19_000.0, 25_000.0] {
+                        let actual = (spend - t.member_pays(spend) - attachment).max(0.0);
+                        assert!((t.excess_plan_paid(spend, 0.0, attachment) - actual).abs() < 1e-8);
+                    }
+                }
+            }
+        }
+        let terms = Terms { ded: 1_000.0, coins: 0.2, oop_max: 5_000.0 };
+        let recovered = terms.excess_plan_paid(9_000.0, 1.6, 100_000.0);
+        assert!(recovered > 0.0);
+        assert_eq!(recovered, lognormal_excess(9_000.0, 1.6, 105_000.0));
+        assert!(recovered < Terms::FULL.excess_plan_paid(9_000.0, 1.6, 100_000.0));
+    }
 
     fn cs(d: i64, c: f32, o: i64) -> CostSharing {
         CostSharing {
