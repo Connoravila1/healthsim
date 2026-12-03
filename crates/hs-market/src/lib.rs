@@ -136,6 +136,10 @@ pub struct Market {
     n_regions: usize,
     llm: Option<Arc<LlmDecider>>,
     flows: YearFlows,
+    /// Cumulative hospital cost of charity and non-Medicare bad debt.
+    pub hospital_uncompensated_cost: Money,
+    /// Cumulative delivered inpatient hospital episodes.
+    pub hospital_admissions: u64,
     needs_y: Vec<u32>,
     unmet_y: Vec<u32>,
     /// Names of conditions for life-history text (set by the simulation crate).
@@ -175,6 +179,8 @@ impl Market {
             n_regions,
             llm: None,
             flows: YearFlows::default(),
+            hospital_uncompensated_cost: Money::ZERO,
+            hospital_admissions: 0,
             needs_y: vec![0; n_regions * ServiceLine::COUNT],
             unmet_y: vec![0; n_regions * ServiceLine::COUNT],
             condition_namer: None,
@@ -358,6 +364,16 @@ impl Market {
             &mut self.ents,
             &Settlement { provider: offer.provider, service: offer.service, split, provider_charity: Money::ZERO },
         );
+        if self.delivery.provider(offer.provider).is_some_and(|p| p.ptype.is_hospital()) {
+            self.hospital_admissions += u64::from(need.service.is_inpatient());
+            let medicare = booking.billed_to == hs_market_api::PayerKey::Public(hs_market_api::PublicProgram::Medicare);
+            let bad_debt = if medicare { Money::ZERO } else { split.uncompensated };
+            let charges = booking.billed + booking.charity_discount;
+            if charges > Money::ZERO {
+                let share = (booking.charity_discount + bad_debt).dollars() / charges.dollars();
+                self.hospital_uncompensated_cost += booking.production_cost.mul_f64(share.clamp(0.0, 1.0));
+            }
+        }
         self.flows.billed += booking.billed;
         self.flows.written_off += adj.written_off;
         self.flows.split += split;

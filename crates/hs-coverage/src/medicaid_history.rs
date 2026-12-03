@@ -1,5 +1,5 @@
-//! Historical Medicaid eligibility. Household residence is sampled independently of
-//! delivery markets and demographics, using 2010 Census resident weights. The policy
+//! Historical Medicaid eligibility. State-specific markets share residence across households
+//! and providers. National scenarios sample residence using 2010 Census weights. The policy
 //! clock changes eligibility; the household keeps its assignment as the law changes.
 
 use crate::util::{salt, u01};
@@ -90,11 +90,19 @@ pub(crate) struct History {
     first: i32,
     last: i32,
     seeds: RunSeeds,
+    fixed_state: Option<&'static State>,
+    without_expansion: bool,
     pub current: Month,
 }
 
 impl History {
-    pub fn new(first: i32, last: i32, seeds: RunSeeds) -> Self { Self { first, last, seeds, current: Month::ZERO } }
+    pub fn new(first: i32, last: i32, seeds: RunSeeds) -> Self { Self { first, last, seeds, fixed_state: None, without_expansion: false, current: Month::ZERO } }
+
+    pub fn with_market(mut self, postal: Option<&str>, without_expansion: bool) -> Self {
+        self.fixed_state = postal.map(|code| states().iter().find(|s| s.postal == code).expect("validated state"));
+        self.without_expansion = without_expansion;
+        self
+    }
 
     pub(crate) fn set_last_year(&mut self, last: i32) {
         self.last = last;
@@ -105,6 +113,7 @@ impl History {
     }
 
     fn state(self, h: HouseholdId) -> &'static State {
+        if let Some(state) = self.fixed_state { return state; }
         let states = states();
         let draw = u01(&self.seeds, StreamKind::Population, h.raw(), 0, salt::STATE_RESIDENCE);
         let resident = (draw * states.last().unwrap().cumulative as f64) as u32;
@@ -115,10 +124,19 @@ impl History {
         let state = self.state(h);
         let month = self.month(now);
         let end = state.limits.partition_point(|(date, _)| *date <= month);
-        (state.limits[end - 1].1, state.expansion.is_some_and(|d| d <= month))
+        let mut limits = state.limits[end - 1].1;
+        let expanded = state.expansion.is_some_and(|d| d <= month);
+        if self.without_expansion && expanded {
+            let before = state.limits.partition_point(|(date, _)| *date < state.expansion.unwrap());
+            let prior = state.limits[before - 1].1;
+            limits.parent = prior.parent;
+            limits.childless = prior.childless;
+        }
+        (limits, expanded && !self.without_expansion)
     }
 
     pub fn count(self, now: Month) -> usize {
+        if self.without_expansion { return 0; }
         states().iter().filter(|s| s.expansion.is_some_and(|d| d <= self.month(now))).count()
     }
 
@@ -138,6 +156,22 @@ mod tests {
 
     fn household(h: History, postal: &str) -> HouseholdId {
         (0..100_000).map(HouseholdId).find(|&id| h.state(id).postal == postal).unwrap()
+    }
+
+    #[test]
+    fn state_market_applies_the_same_law_to_residents_and_preserves_other_eligibility_rules() {
+        let base = History::new(2010, 2019, RunSeeds::new(17, "aca"));
+        let market = base.with_market(Some("KY"), false);
+        let control = base.with_market(Some("KY"), true);
+        for id in [HouseholdId(0), HouseholdId(901)] {
+            let (before, _) = market.limits(id, Month(47));
+            let (after, expanded) = market.limits(id, Month(48));
+            let (withheld, control_expanded) = control.limits(id, Month(48));
+            assert!(expanded && !control_expanded);
+            assert_eq!(after.childless, 1.38);
+            assert_eq!(withheld.childless, before.childless);
+            assert_eq!(withheld.child, after.child);
+        }
     }
 
     #[test]

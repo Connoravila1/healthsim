@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve]
         default: all
       people:
         description: People per run
@@ -25,6 +25,7 @@ permissions:
 
 jobs:
   cli:
+    if: "!startsWith(inputs.checks, 'policy-')"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -92,6 +93,76 @@ jobs:
         with:
           name: report-${{ matrix.id }}
           path: ${{ matrix.report }}
+
+  policy-binary:
+    if: startsWith(inputs.checks, 'policy-')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/rust
+        with:
+          key: release
+      - run: cargo build --locked --release -p hs-sim --example policy_holdout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: policy-runner
+          path: target/release/examples/policy_holdout
+
+  policy-states:
+    needs: policy-binary
+    runs-on: ubuntu-latest
+    outputs:
+      states: ${{ steps.select.outputs.states }}
+    steps:
+      - id: select
+        env:
+          PANEL: ${{ inputs.checks }}
+        run: |
+          case "$PANEL" in
+            policy-dev) states='["IL","MO"]' ;;
+            policy-panel) states='["KY","TN","WV","VA"]' ;;
+            policy-reserve) states='["AR","MS","OH","NC"]' ;;
+            *) exit 2 ;;
+          esac
+          echo "states=$states" >> "$GITHUB_OUTPUT"
+
+  policy-predict:
+    needs: policy-states
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        state: ${{ fromJSON(needs.policy-states.outputs.states) }}
+        period: [aca, recent]
+        seed: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: policy-runner
+          path: bin
+      - env:
+          STATE: ${{ matrix.state }}
+          PERIOD: ${{ matrix.period }}
+          SEED: ${{ matrix.seed }}
+          PEOPLE: ${{ inputs.people }}
+        run: |
+          chmod +x bin/policy_holdout
+          if [ "$PERIOD" = aca ]; then
+            scenario=scenarios/history/us_2012_2019_aca.toml
+            paths="history without-expansion"
+          else
+            scenario=scenarios/history/us_2019_2023.toml
+            paths="history without-credits without-unwinding"
+          fi
+          for policy in $paths; do
+            bin/policy_holdout "$scenario" "$STATE" "$policy" "$SEED" "$PEOPLE" > "$STATE-$PERIOD-$SEED-$policy.jsonl"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: policy-${{ matrix.state }}-${{ matrix.period }}-${{ matrix.seed }}
+          path: '*.jsonl'
 
   annual:
     if: inputs.checks == 'annual'

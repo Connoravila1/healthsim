@@ -116,6 +116,12 @@ pub struct Scenario {
     /// them fixed. Requires a calendar start; absent means use the scenario's national parameters.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub state_medicaid_through: Option<i32>,
+    /// Postal abbreviation when the whole simulated market is in one historical state.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub historical_state: Option<String>,
+    /// Withhold the ACA adult expansion, retaining pre-expansion adult limits in adopting states.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub without_medicaid_expansion: bool,
     /// Base seed. Scenarios with the same base seed share run seeds and therefore the same
     /// health events (see [`crate::rng`]).
     pub seed: u64,
@@ -151,6 +157,8 @@ impl Default for Scenario {
             description: "The current US system with default settings.".into(),
             start_year: None,
             state_medicaid_through: None,
+            historical_state: None,
+            without_medicaid_expansion: false,
             seed: 20_261_127,
             population_size: 100_000,
             years: 10,
@@ -197,6 +205,14 @@ impl Scenario {
             && (through < 2006 || through > 2026 || self.month0_year().is_none_or(|y| y < 2006))
         {
             errs.push("state_medicaid_through requires a dated scenario starting in 2006 or later and a policy cutoff in 2006..=2026".into());
+        }
+        if let Some(postal) = &self.historical_state {
+            let known = include_str!("../../../data/states/population_2010.csv").lines().skip(1)
+                .any(|row| row.split_once(',').is_some_and(|(state, _)| state == postal));
+            if !known { errs.push(format!("unknown historical state {postal}")); }
+        }
+        if (self.historical_state.is_some() || self.without_medicaid_expansion) && self.state_medicaid_through.is_none() {
+            errs.push("historical state or expansion override requires state_medicaid_through".into());
         }
         if self.name.trim().is_empty() {
             errs.push("name is empty".to_string());

@@ -61,6 +61,13 @@ struct Covers {
     exchange: bool,
 }
 
+/// Survey indicators for any insurance, direct purchase, and Medicaid, with overlapping sources.
+pub fn survey_coverage(market: &Market, people: &People, person: PersonId, now: Month) -> (bool, bool, bool) {
+    let cov = &market.coverage;
+    let c = Covers::at(cov.products(), people, person, now, cov.exchange_open());
+    (c.employer || c.direct || c.medicare || c.medicaid || c.other, c.direct, c.medicaid)
+}
+
 impl Covers {
     fn at(products: &[hs_coverage::product::Product], people: &People, person: PersonId, now: Month, exchange_open: bool) -> Self {
         let mut sources = Self::default();

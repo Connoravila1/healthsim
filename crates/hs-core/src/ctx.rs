@@ -32,6 +32,10 @@ pub struct Ctx {
     pub seeds: RunSeeds,
     /// Calendar year at month zero and final policy year for historical state Medicaid rules.
     pub state_medicaid_years: Option<(i32, i32)>,
+    /// State shared by all residents and providers in a state scenario.
+    pub historical_state: Option<String>,
+    /// Suppress the historical ACA adult eligibility expansion.
+    pub without_medicaid_expansion: bool,
     /// Current simulation month (month 0 = start of warm-up).
     pub month: Month,
     /// Months of warm-up before measurement starts.
@@ -86,6 +90,8 @@ impl Ctx {
             run_id: run_id(&scenario.name, seed),
             seeds: RunSeeds::new(seed, &scenario.name),
             state_medicaid_years: scenario.month0_year().zip(scenario.state_medicaid_through),
+            historical_state: scenario.historical_state.clone(),
+            without_medicaid_expansion: scenario.without_medicaid_expansion,
             month: Month::ZERO,
             warmup_months: scenario.warmup_months().0,
             total_months: scenario.total_months(),

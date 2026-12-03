@@ -238,6 +238,12 @@ pub struct Booking {
     /// Amount the provider bills the primary payer key (gross, before
     /// adjudication). Equals the quoted price unless the price was not posted.
     pub billed: Money,
+    /// Facility production cost of the delivered units.
+    #[serde(default)]
+    pub production_cost: Money,
+    /// Financial assistance applied before billing.
+    #[serde(default)]
+    pub charity_discount: Money,
     /// Payer key billed.
     pub billed_to: PayerKey,
     /// Provider-side billing and collections overhead for this episode.
