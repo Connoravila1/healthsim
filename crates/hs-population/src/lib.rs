@@ -15,6 +15,7 @@ mod finance;
 pub mod life;
 pub mod occupation;
 pub mod regions;
+mod state_profile;
 pub mod synth;
 pub mod tax;
 pub mod util;

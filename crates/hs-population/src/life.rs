@@ -222,7 +222,9 @@ fn u_to_z(u: f64) -> f64 {
 impl LifeCourse {
     /// Build from the parameters and a fresh synthesis.
     pub fn new(params: &ParamSet, synth: &Synthesized) -> LifeCourse {
-        LifeCourse::from_config(PopParams::from_params(params), synth)
+        let mut cfg = PopParams::from_params(params);
+        if let Some((profile, year)) = synth.starting_profile { profile.apply(&mut cfg, year); }
+        LifeCourse::from_config(cfg, synth)
     }
 
     /// Build from resolved parameters (see [`LifeCourse::new`]).

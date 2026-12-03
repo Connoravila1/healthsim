@@ -66,6 +66,7 @@ pub(crate) const PERIOD_FIN: u32 = 3;
 /// Everything the synthesizer produces.
 #[derive(Clone, Debug)]
 pub struct Synthesized {
+    pub(crate) starting_profile: Option<(&'static crate::state_profile::StateProfile, i32)>,
     /// The people, in the columnar store, with no coverage.
     pub people: People,
     /// Employers with workforce, finances, labour-market position and objectives, but
@@ -677,8 +678,13 @@ impl Builder {
 /// # Panics
 /// If a `population.*` parameter is missing.
 pub fn synthesize(scenario: &Scenario, params: &ParamSet, seeds: &RunSeeds) -> Synthesized {
-    let cfg = PopParams::from_params(params);
-    synthesize_with(&cfg, scenario.population_size as usize, scenario.regions as usize, start_unemployment(scenario), seeds)
+    let mut cfg = PopParams::from_params(params);
+    let starting_profile = scenario.historical_state.as_deref().zip(scenario.month0_year())
+        .and_then(|(state, year)| crate::state_profile::StateProfile::at(state, year).map(|p| (p, year)));
+    if let Some((profile, year)) = starting_profile { profile.apply(&mut cfg, year); }
+    let mut sample = synthesize_with(&cfg, scenario.population_size as usize, scenario.regions as usize, start_unemployment(scenario), seeds);
+    sample.starting_profile = starting_profile;
+    sample
 }
 
 /// As [`synthesize`] with resolved parameters and explicit counts (used by tests and calibration).
@@ -697,7 +703,7 @@ pub fn synthesize_with(cfg: &PopParams, population: usize, n_regions: usize, u0:
     crate::finance::finish_households(&mut b, cfg, &regions, seeds);
     let Builder { people, education, partner, home_equity, .. } = b;
     debug_assert!(people.is_consistent());
-    Synthesized { people, employers, regions, education, partner, home_equity, sole_proprietor: sole, sampled }
+    Synthesized { starting_profile: None, people, employers, regions, education, partner, home_equity, sole_proprietor: sole, sampled }
 }
 
 /// The members (as `2 * age + female` cell indices) of household draws `0..count` before the age-sex
