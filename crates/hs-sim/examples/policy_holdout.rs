@@ -15,7 +15,47 @@ struct SurveyCell {
 }
 
 #[derive(Serialize)]
+struct CarrierBooks {
+    id: u32,
+    name: String,
+    founded: u32,
+    status: hs_core::enterprise::EnterpriseStatus,
+    capital: f64,
+    premiums_ytd: f64,
+    claims_ytd: f64,
+    admin_ytd: f64,
+    transfers_ytd: f64,
+    reinsurance_net_ytd: f64,
+    group_plans: usize,
+    group_members: u32,
+    group_premiums_ytd: f64,
+    group_claims_ytd: f64,
+}
+
+fn carrier_books(world: &World, now: hs_core::units::Month) -> Vec<CarrierBooks> {
+    let coverage = &world.market.coverage;
+    coverage.bearers().iter().filter_map(|(&id, b)| {
+        let firm = world.market.ents.get(id);
+        if let hs_core::enterprise::EnterpriseStatus::Exited { month, .. } = firm.status && month < now {
+            return None;
+        }
+        let group: Vec<_> = b.products.iter().map(|pid| &coverage.products()[pid.idx()])
+            .filter(|p| p.segment == hs_coverage::product::Segment::Group).collect();
+        Some(CarrierBooks {
+            id: id.0, name: firm.model.name.clone(), founded: firm.founded.0, status: firm.status, capital: firm.capital.dollars(),
+            premiums_ytd: b.premium_ytd.dollars(), claims_ytd: b.claims_ytd.dollars(), admin_ytd: b.admin_ytd.dollars(),
+            transfers_ytd: (b.risk_transfer_ytd + b.csr_received_ytd).dollars(),
+            reinsurance_net_ytd: (b.reins_recovered_ytd - b.reins_paid_ytd).dollars(),
+            group_plans: group.iter().filter(|p| p.active).count(), group_members: group.iter().map(|p| p.members).sum(),
+            group_premiums_ytd: group.iter().map(|p| p.exp.premium).sum(), group_claims_ytd: group.iter().map(|p| p.exp.claims).sum(),
+        })
+    }).collect()
+}
+
+#[derive(Serialize)]
 struct Observation<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    carrier_books: Option<Vec<CarrierBooks>>,
     state: &'a str,
     path: &'a str,
     seed: u32,
@@ -113,6 +153,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     sc.validate()?;
     let first = sc.month0_year().ok_or("expected calendar years")?;
     let baseline = std::env::var("HEALTHSIM_BASELINE_YEAR").ok().map(|s| s.parse::<i32>()).transpose()?;
+    let audit_carriers = std::env::var_os("HEALTHSIM_CARRIER_BOOKS").is_some();
     let seed = seed.parse()?;
     let params = load_params(default_params_dir())?;
     let mut world = World::new(&sc, &params, seed, &SimOptions::default())?;
@@ -138,6 +179,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let prior_csr = world.market.coverage.ledger().csr_reimbursements;
         world.step_month();
         let mut row = Observation {
+            carrier_books: audit_carriers.then(|| carrier_books(&world, now)),
             state, path, seed, initial_people: sc.population_size, year, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
             admissions: world.market.hospital_admissions - prior_admissions,
