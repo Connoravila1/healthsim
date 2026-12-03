@@ -1,0 +1,32 @@
+# Geographic confirmation of three US policy changes
+
+The frozen model met **5 of 8** prespecified error limits. It beat zero differential change for Medicaid expansion. Zero change performed better for the enhanced credits and marginally better for Medicaid unwinding. The validation required all eight limits and a win on all three reforms. The first and reserve attempts each met 2 of 8. Each attempt tested a different model revision on previously unused state comparisons. [Protocol](../PROTOCOL.md) · [First panel](../panel/README.md) · [Reserve panel](../reserve/README.md)
+
+## Historical changes
+
+Each entry compares changes between the specified groups. Expansion uses 20 January 2014 adopters relative to regional nonexpansion states. The two federal reforms use within-state age or income comparisons across 40 states and DC. Coverage values are percentage points. Hospital costs are nominal dollars per inpatient discharge. The last column counts individual state comparisons inside the same absolute error limit as the primary aggregate. [State weights](design.json) · [All 244 local comparisons](local_results.csv)
+
+| Difference in change | Model | Observed | Error limit | Local comparisons within limit |
+| --- | ---: | ---: | ---: | ---: |
+| Expansion, 2013–14 low-income uninsured | −4.88 | −5.27 | 2.0 | 4/20 |
+| Expansion, 2013–14 hospital cost per discharge | −$18 | −$34 | $250 | 7/20 |
+| Expansion, 2013–18 low-income uninsured | −5.26 | −5.81 | 2.0 | 4/20 |
+| Expansion, 2013–18 hospital cost per discharge | −$241 | −$656 | $250 | 7/20 |
+| Enhanced credits, 2019–22 uninsured, older minus younger | −3.77 | +0.49 | 1.5 | 6/41 |
+| Enhanced credits, 2019–22 direct purchase, older minus younger | +3.06 | +0.14 | 1.5 | 4/41 |
+| Unwinding, 2022–23 Medicaid, lower minus middle income | −0.72 | +0.94 | 2.0 | 24/41 |
+| Unwinding, 2022–23 uninsured, lower minus middle income | −0.70 | −0.90 | 2.0 | 27/41 |
+
+The model met 83 of 244 local limits and predicted the direction in 74 of 127 local changes larger than the relevant limit. The state comparisons share controls and policy exposures. They are correlated. All eight aggregate preperiod movements were within their limits. In units of each row's error limit, the mean absolute errors for the model and zero-change forecast were 0.548 and 2.074 for expansion, 2.393 and 0.208 for enhanced credits, and 0.464 and 0.459 for unwinding. [Scores and survey margins](results.csv) · [Decision against the original criteria](score.json)
+
+## What the policy levers did
+
+Turning expansion on in the same simulated states reduced their low-income uninsured differential by 6.41 points in 2014 and 8.63 points by 2018. Other modeled changes partly offset this, leaving the forecast differentials of −4.88 and −5.26. The simulated expansion effect on hospital cost was −$74 and −$272 per discharge. By 2018 the historical path undershot the measured reduction by $415. Simply extending the aggregate 2012–13 hospital differential linearly for five years predicted −$698. The observed historical contrast includes other changes in the states. [Matched policy paths and seed ranges](predictions.csv) · [State trend comparisons](local_results.csv)
+
+Enhanced credits moved the simulated older-minus-younger uninsured and direct-purchase differentials by −3.83 and +4.74 points. The measured historical changes were small, with 90% survey margins of 0.91 and 0.96 points. Across the three simulation seeds the historical forecast for the uninsured differential ranged from −3.94 to −3.55 points. For unwinding the paired model paths attributed −0.01 point of the uninsured differential to ending continuous enrollment. The historical forecast fell within tolerance, while its near-zero modeled policy contribution leaves uncertainty about this lever. Direct-purchase survey responses can include supplemental policies. [Forecasts](predictions.csv) · [Observed effects and margins](results.csv)
+
+## Starting conditions and sources
+
+In 2013 the simulated low-income uninsured shares were 39.9% for expansion states and 49.3% for their weighted regional controls. ACS measured 30.8% and 35.9%. Simulated hospital costs at baseline were $3,754 and $4,183 per discharge, against $1,335 and $1,607 in CMS filings. Accurate average changes can coexist with large starting-level errors. The coverage survey uses Census families and the simulation approximates them with households. CMS reporting rules changed during the period. In 2013 the included facilities with reported costs represented 97.6% of eligible discharge volume, rising to 99.6% in 2014 and 99.7% in 2018. Neither sampling margins nor variation across simulation seeds capture all this uncertainty. [Simulated levels](model_levels.json) · [Survey counts, hospital coverage and source hashes](observations.json) · [Measurement definitions](../PROTOCOL.md)
+
+Engine 66e7fb7 generated all 615 state, seed and policy histories. Each started with 30,000 people. The comparison checked identical monthly histories before each intervention and froze four file hashes, including the design, fiscal schedule and forecasts. Commit f5548fc published the predictions before the historical extraction began. Local rescoring reproduced the GitHub aggregate score, state comparisons and results byte for byte. The separate insurer pricing diagnostic uses previously published CMS prices. The national one-year tests use the same engine and measure different forecast horizons. [Public prediction commit](https://github.com/Connoravila1/healthsim/commit/f5548fc) · [Simulation](https://github.com/Connoravila1/healthsim/actions/runs/47030324559) · [Historical extraction and registered scoring](https://github.com/Connoravila1/healthsim/actions/runs/47038269602) · [Manifest](freeze.json) · [National one-year tests](../../annual/frozen-66e7fb7/README.md)
