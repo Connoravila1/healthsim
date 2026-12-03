@@ -164,6 +164,7 @@ impl Coverage {
         let ref_cost = if n > 0.0 { sum / n } else { self.p.cost_mean_annual_dollars };
         for k in 0..self.ma_plans.len() {
             let pid = self.ma_plans[k].product;
+            if !self.products[pid.idx()].active { continue; }
             let (mut enrolled_cost, mut enrolled) = (0.0, 0.0);
             for id in people.alive_ids() {
                 if people.coverage[id.idx()].iter().any(|h| h.product == pid && h.covers(now)) {
@@ -195,6 +196,7 @@ impl Coverage {
         let model = self.expected.clone().expect("started");
         for k in 0..self.ma_plans.len() {
             let plan = self.ma_plans[k];
+            if !self.products[plan.product.idx()].active { continue; }
             let pay_year = plan.bid.min(self.ma_benchmark(0)) + plan.rebate;
             let (mut cap, mut rebate_cost, mut lives) = (0.0, 0.0, 0.0);
             for id in people.alive_ids() {
@@ -443,7 +445,7 @@ impl Coverage {
         plans.extend(self.part_d);
         for pid in plans {
             if self.renewable(people, id, pid, now) {
-                if entitled {
+                if entitled && self.products[pid.idx()].active {
                     self.grant(people, id, pid, HolderRole::Primary, now, next);
                 } else {
                     self.end_plan(people, id, pid);

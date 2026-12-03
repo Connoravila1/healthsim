@@ -327,13 +327,12 @@ impl Coverage {
         }
         ents.get_mut(id).status = EnterpriseStatus::Exited { month: now, reason };
         ctx.sink.enterprise_exited(now, id, reason, &desc);
-        let pids: Vec<ProductId> = self.bearers.get(&id).map(|b| b.products.to_vec()).unwrap_or_default();
+        // The commercial catalog excludes separately administered products such as Medicare Advantage.
+        // Every active contract with the failed payer must close, including a ministry's sharing pool.
+        let pids: Vec<ProductId> = self.products.iter().filter(|p| p.active && p.risk_bearer() == Some(id)).map(|p| p.id).collect();
         let mut lost: Vec<PersonId> = Vec::new();
         for pid in pids {
             lost.extend(self.retire_product(ctx, people, pid, now, &format!("{} closed with its insurer", self.products[pid.idx()].spec.name)));
-        }
-        if let Some(pool) = self.pools.get(&id).and_then(|p| p.product) {
-            lost.extend(self.retire_product(ctx, people, pool, now, "sharing ministry closed"));
         }
         self.pending_capital.remove(&id);
         self.rehome_employers(ctx, &*people, &*ents);
@@ -368,6 +367,9 @@ impl Coverage {
         };
         if !was_active {
             return Vec::new();
+        }
+        if self.retiree_plan == Some(pid) {
+            self.retiree_plan = None;
         }
         self.pc.ensure(people.len());
         let sep = self.p.choice_special_enrollment_days / 30.0;

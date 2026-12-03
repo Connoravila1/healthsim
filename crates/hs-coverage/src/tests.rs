@@ -1315,6 +1315,30 @@ fn advantage_claims_count_as_medicare_and_the_plan_is_paid_a_capitation() {
 }
 
 #[test]
+fn a_failed_insurer_cannot_cover_retirees_or_collect_medicare_payments() {
+    let mut w = senior_world(100, &[], 32);
+    let supplement = w.cov.retiree_plan.expect("a retiree supplement");
+    let issuer = w.cov.products[supplement.idx()].risk_bearer().unwrap();
+    let ma = w.cov.ma_plans.iter().find(|p| p.bearer == issuer).unwrap().product;
+    let now = w.ctx.month;
+    let person = w.people.alive_ids().find(|p| w.cov.holds_medicare(&w.people, *p, now)).unwrap();
+    w.cov.grant(&mut w.people, person, ma, HolderRole::Primary, now, now + 1);
+    w.cov.fail_bearer(&mut w.ctx, &mut w.ents, &mut w.people, issuer, hs_core::enterprise::ExitReason::Insolvent);
+
+    assert!(w.cov.products().iter().filter(|p| p.risk_bearer() == Some(issuer)).all(|p| !p.active));
+    assert!(w.cov.retiree_plan.is_none());
+    w.cov.renew_senior_holdings(&mut w.people, person, now, true);
+    assert!(!w.people.active_holdings(person, now).any(|h| h.product == ma));
+    assert!(w.cov.holds_medicare(&w.people, person, now));
+    let premium = w.cov.bearers[&issuer].premium_ytd;
+    w.cov.ma_month(&w.people, now);
+    assert_eq!(premium, w.cov.bearers[&issuer].premium_ytd);
+    w.cov.ensure_ma_plans(&w.ents, now);
+    let replacement = w.cov.retiree_plan.expect("a surviving issuer can offer the supplement");
+    assert_ne!(w.cov.products[replacement.idx()].risk_bearer(), Some(issuer));
+}
+
+#[test]
 fn only_a_public_program_pays_for_custodial_care() {
     let w = senior_world(60, &[], 33);
     let id = w.people.alive_ids().next().expect("a person");
