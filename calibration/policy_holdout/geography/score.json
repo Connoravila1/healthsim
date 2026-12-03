@@ -1,0 +1,33 @@
+{
+  "panel": "geography",
+  "model_commit": "66e7fb7f006c864ac86e2b0cce87df50c032ae9b",
+  "forecast_gate_passed": false,
+  "pretrends_within": true,
+  "observation_sha256": "08fab406ae53ea34c9b08687e23ec5dbfeca3075db0b39186c26ed91f25eef33",
+  "reforms": {
+    "expansion": {
+      "rows": 4,
+      "within": 3,
+      "normalized_mae": 0.5481237962186704,
+      "zero_normalized_mae": 2.074041428519367,
+      "beats_zero": true,
+      "pretrends_within": true
+    },
+    "credits": {
+      "rows": 2,
+      "within": 0,
+      "normalized_mae": 2.393226121163611,
+      "zero_normalized_mae": 0.20793472455641307,
+      "beats_zero": false,
+      "pretrends_within": true
+    },
+    "unwinding": {
+      "rows": 2,
+      "within": 2,
+      "normalized_mae": 0.4638360739269505,
+      "zero_normalized_mae": 0.45944028631595657,
+      "beats_zero": false,
+      "pretrends_within": true
+    }
+  }
+}
