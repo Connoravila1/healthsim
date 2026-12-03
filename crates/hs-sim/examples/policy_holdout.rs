@@ -3,6 +3,7 @@ use hs_core::policy::PolicyTimeline;
 use hs_core::scenario::Scenario;
 use hs_sim::{SimOptions, World, default_params_dir, load_params};
 use serde::Serialize;
+use std::collections::BTreeMap;
 use std::error::Error;
 use std::io::{self, Write};
 
@@ -12,6 +13,51 @@ struct SurveyCell {
     uninsured: u64,
     direct: u64,
     medicaid: u64,
+}
+
+impl SurveyCell {
+    fn record(&mut self, c: &hs_market::extras::Covers) {
+        self.people += 1;
+        self.uninsured += u64::from(!c.insured());
+        self.direct += u64::from(c.direct);
+        self.medicaid += u64::from(c.medicaid);
+    }
+}
+
+#[derive(Default, Serialize)]
+struct DecemberSurvey {
+    early: SurveyCell,
+    non: SurveyCell,
+    low: SurveyCell,
+    middle: SurveyCell,
+    older: SurveyCell,
+    younger: SurveyCell,
+}
+
+impl DecemberSurvey {
+    fn record(&mut self, age: u32, ratio: f64, early: Option<bool>, sources: &hs_market::extras::Covers) {
+        if ratio < 1.38 {
+            self.low.record(sources);
+            match early {
+                Some(true) => self.early.record(sources),
+                Some(false) => self.non.record(sources),
+                None => {}
+            }
+        } else if (2.50..4.00).contains(&ratio) {
+            self.middle.record(sources);
+        } else if (4.01..=5.00).contains(&ratio) {
+            if (50..=64).contains(&age) { self.older.record(sources); }
+            if (26..=39).contains(&age) { self.younger.record(sources); }
+        }
+    }
+}
+
+fn year_end_thresholds() -> BTreeMap<(i32, usize, bool), Vec<f64>> {
+    include_str!("../../../data/population/census_annual_thresholds.csv").lines().skip(1).map(|row| {
+        let mut fields = row.split(',');
+        let key = (fields.next().unwrap().parse().unwrap(), fields.next().unwrap().parse().unwrap(), fields.next() == Some("1"));
+        (key, fields.take_while(|v| !v.is_empty()).map(|v| v.parse().unwrap()).collect())
+    }).collect()
 }
 
 #[derive(Serialize)]
@@ -54,6 +100,8 @@ fn carrier_books(world: &World, now: hs_core::units::Month) -> Vec<CarrierBooks>
 
 #[derive(Serialize)]
 struct Observation<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    december_survey: Option<DecemberSurvey>,
     #[serde(skip_serializing_if = "Option::is_none")]
     carrier_books: Option<Vec<CarrierBooks>>,
     state: &'a str,
@@ -150,7 +198,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         ([file], hs_core::macroecon::MacroMode::Historical { path, .. }) => path.clone_from(file),
         _ => return Err("a single macro-path override requires historical mode".into()),
     }
-    sc.historical_state = Some(state.clone());
+    sc.historical_state = (state != "US").then(|| state.clone());
     sc.historical_county = std::env::var("HEALTHSIM_HISTORICAL_COUNTY").ok().or(sc.historical_county);
     sc.population_size = people.parse()?;
     sc.life_history_sample = 0;
@@ -159,6 +207,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let first = sc.month0_year().ok_or("expected calendar years")?;
     let baseline = std::env::var("HEALTHSIM_BASELINE_YEAR").ok().map(|s| s.parse::<i32>()).transpose()?;
     let audit_carriers = std::env::var_os("HEALTHSIM_CARRIER_BOOKS").is_some();
+    let thresholds = std::env::var_os("HEALTHSIM_DECEMBER_SURVEY").map(|_| year_end_thresholds());
     let seed = seed.parse()?;
     let params = load_params(default_params_dir())?;
     let mut world = World::new(&sc, &params, seed, &SimOptions::default())?;
@@ -185,6 +234,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         let prior_csr = world.market.coverage.ledger().csr_reimbursements;
         world.step_month();
         let mut row = Observation {
+            december_survey: (now.month_of_year() == 11 && thresholds.as_ref().is_some_and(|t| t.contains_key(&(year, 1, false))))
+                .then(DecemberSurvey::default),
             carrier_books: audit_carriers.then(|| carrier_books(&world, now)),
             state, path, seed, initial_people: sc.population_size, year, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
@@ -243,6 +294,19 @@ fn main() -> Result<(), Box<dyn Error>> {
             let last_year = pop.living_members(h).map(|id| income_sum[id.idx()] / 12.0).sum::<f64>();
             let children = pop.living_members(h).filter(|&m| pop.age_years(m, now) < 18).count();
             let head_age = pop.age_years(pop.household_head(h), now);
+            if let Some(interview) = row.december_survey.as_mut() {
+                // Include this December, replacing the preceding December in the rolling sum.
+                let calendar_income = pop.living_members(h).map(|member| {
+                    let i = member.idx();
+                    (income_sum[i] + pop.income[i].dollars() - income_history[i][11]) / 12.0
+                }).sum::<f64>();
+                let limits = &thresholds.as_ref().unwrap()[&(year, size.clamp(1, 9), size <= 2 && head_age >= 65)];
+                let annual = limits[children.min(limits.len() - 1)];
+                // Match the three-decimal precision of the published SIPP income ratio.
+                let ratio = (1000.0 * calendar_income.max(0.0) / annual).round() / 1000.0;
+                let sources = hs_market::extras::survey_sources(&world.market, pop, id, now);
+                interview.record(age, ratio, coverage.aca_expansion_cohort(h), &sources);
+            }
             let ratio = last_year.max(0.0) / (poverty_base(size, children, head_age) * factor).round();
             let pov = (100.0 * ratio).round() as u32;
             let cell = match (pov, age) {
@@ -253,10 +317,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 _ => continue,
             };
             let coverage = hs_market::extras::survey_sources(&world.market, pop, id, now);
-            cell.people += 1;
-            cell.uninsured += u64::from(!coverage.insured());
-            cell.direct += u64::from(coverage.direct);
-            cell.medicaid += u64::from(coverage.medicaid);
+            cell.record(&coverage);
             if pov < 138 && !row.low_income_cells.is_empty() {
                 let age_band = usize::from(age >= 26) + usize::from(age >= 50);
                 let poverty_band = usize::from(pov >= 50) + usize::from(pov >= 100);

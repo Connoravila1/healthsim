@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit, policy-baseline, policy-csr-dev, policy-carriers-dev, policy-geography, policy-geography-schedule, policy-data-geography, policy-geography-prices, policy-sipp-sample, policy-county-starts, policy-local-hospitals]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit, policy-baseline, policy-csr-dev, policy-carriers-dev, policy-geography, policy-geography-schedule, policy-data-geography, policy-geography-prices, policy-sipp-sample, policy-county-starts, policy-local-hospitals, policy-sipp-forecast]
         default: all
       people:
         description: People per run
@@ -257,6 +257,44 @@ jobs:
           name: county-${{ matrix.county }}-${{ matrix.seed }}
           path: '*.jsonl'
 
+  policy-sipp-forecast:
+    if: inputs.checks == 'policy-sipp-forecast'
+    needs: policy-binary
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        period: [aca, recent]
+        seed: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: policy-runner
+          path: bin
+      - env:
+          PERIOD: ${{ matrix.period }}
+          SEED: ${{ matrix.seed }}
+          PEOPLE: ${{ inputs.people }}
+          HEALTHSIM_DECEMBER_SURVEY: 1
+        run: |
+          chmod +x bin/policy_holdout
+          if [ "$PERIOD" = aca ]; then
+            scenario=scenarios/history/us_2012_2019_aca.toml
+            paths="history without-expansion"
+          else
+            scenario=scenarios/history/us_2019_2023.toml
+            paths="history without-credits without-unwinding"
+          fi
+          for policy in $paths; do
+            bin/policy_holdout "$scenario" US "$policy" "$SEED" "$PEOPLE" > "US-$PERIOD-$SEED-$policy.jsonl"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sipp-forecast-${{ matrix.period }}-${{ matrix.seed }}
+          path: '*.jsonl'
+
   policy-sipp-sample:
     if: inputs.checks == 'policy-sipp-sample'
     runs-on: ubuntu-latest
@@ -274,7 +312,7 @@ jobs:
           path: counts.csv
 
   policy-binary:
-    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-csr-dev","policy-carriers-dev","policy-geography","policy-local-hospitals"]'), inputs.checks)
+    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-csr-dev","policy-carriers-dev","policy-geography","policy-local-hospitals","policy-sipp-forecast"]'), inputs.checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
