@@ -3,7 +3,7 @@ use hs_core::policy::PolicyTimeline;
 use hs_core::scenario::Scenario;
 use hs_sim::{SimOptions, World, default_params_dir, load_params};
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::io::{self, Write};
 
@@ -99,6 +99,37 @@ fn carrier_books(world: &World, now: hs_core::units::Month) -> Vec<CarrierBooks>
 }
 
 #[derive(Serialize)]
+struct IndividualMarket {
+    medical_sellers: usize,
+    exchange_sellers_by_region: Vec<usize>,
+    exchange_members: u64,
+    off_exchange_members: u64,
+}
+
+fn individual_market(world: &World, regions: usize) -> IndividualMarket {
+    use hs_coverage::product::{Owner, ProductKind, Segment, exchange_medical};
+    let coverage = &world.market.coverage;
+    let mut sellers = BTreeSet::new();
+    let mut by_region = vec![BTreeSet::new(); regions];
+    let (mut exchange_members, mut off_exchange_members) = (0, 0);
+    for plan in coverage.products().iter().filter(|p| p.active && p.segment == Segment::Individual
+        && (exchange_medical(p.kind) || p.kind == ProductKind::Catastrophic)) {
+        let Owner::Bearer(b) = plan.owner else { continue; };
+        sellers.insert(b);
+        if coverage.exchange_open() && plan.on_exchange {
+            exchange_members += u64::from(plan.members);
+            for (region, active) in by_region.iter_mut().enumerate() {
+                if plan.sold_in_region(region) { active.insert(b); }
+            }
+        } else {
+            off_exchange_members += u64::from(plan.members);
+        }
+    }
+    IndividualMarket { medical_sellers: sellers.len(), exchange_sellers_by_region: by_region.iter().map(BTreeSet::len).collect(),
+        exchange_members, off_exchange_members }
+}
+
+#[derive(Serialize)]
 struct HospitalFiling {
     id: u32,
     gross_charges: i64,
@@ -122,6 +153,8 @@ struct Observation<'a> {
     december_survey: Option<DecemberSurvey>,
     #[serde(skip_serializing_if = "Option::is_none")]
     carrier_books: Option<Vec<CarrierBooks>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    individual_market: Option<IndividualMarket>,
     state: &'a str,
     path: &'a str,
     seed: u32,
@@ -230,6 +263,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let baseline = std::env::var("HEALTHSIM_BASELINE_YEAR").ok().map(|s| s.parse::<i32>()).transpose()?;
     let audit_carriers = std::env::var_os("HEALTHSIM_CARRIER_BOOKS").is_some();
     let thresholds = std::env::var_os("HEALTHSIM_DECEMBER_SURVEY").map(|_| year_end_thresholds());
+    let regions = usize::from(hs_sim::world::effective_regions(&sc));
     let seed = seed.parse()?;
     let params = load_params(default_params_dir())?;
     let mut world = World::new(&sc, &params, seed, &SimOptions::default())?;
@@ -260,6 +294,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             december_survey: (now.month_of_year() == 11 && thresholds.as_ref().is_some_and(|t| t.contains_key(&(year, 1, false))))
                 .then(DecemberSurvey::default),
             carrier_books: audit_carriers.then(|| carrier_books(&world, now)),
+            individual_market: thresholds.as_ref().map(|_| individual_market(&world, regions)),
             state, path, seed, initial_people: sc.population_size, year, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
             hospital_all_payer_cost: sc.historical_county.as_ref().map(|_| (world.market.hospital_all_payer_uncompensated_cost - prior_all_payer).dollars()),

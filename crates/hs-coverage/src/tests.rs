@@ -2107,9 +2107,34 @@ fn dated_individual_age_rating_uses_the_filed_state_and_year() {
         ("NY", 2018, 1.0, 1.0), ("VT", 2018, 1.0, 1.0)
     ] {
         w.cov.history = Some(crate::medicaid_history::History::new(year, year, w.ctx.seeds).with_market(Some(state), false));
-        let ratio = w.cov.individual_age_factor(27, 3.0) / w.cov.individual_age_factor(14, 3.0);
+        let market = w.cov.history.map(|h| h.resident_market(w.people.household[0]));
+        let ratio = w.cov.individual_age_factor(27, 3.0, market) / w.cov.individual_age_factor(14, 3.0, market);
         assert!((ratio - adult / child).abs() < 1e-8, "{state} {year}");
     }
+}
+
+#[test]
+fn national_household_receives_its_state_quote_and_credit_benchmark() {
+    let mut w = employer_world(0, 0, 1, 1, 2);
+    let national = crate::medicaid_history::History::new(2018, 2018, w.ctx.seeds);
+    let now = w.ctx.month;
+    let person = w.people.alive_ids().find(|&id| {
+        national.postal(w.people.household[id.idx()]) == "NY" && w.people.age_years(id, now) > 48
+    }).expect("national sample contains an older New York resident");
+    let plan = w.cov.products.iter().find(|p| w.cov.is_exchange_silver(p)).unwrap().id;
+    let quote = |w: &World| {
+        let mut unit = w.cov.unit_of(&w.people, person, now);
+        unit.public_mec.fill(false);
+        let premium = w.cov.unit_premiums(&w.cov.products[plan.idx()], None, &unit, &w.people, now).unwrap();
+        (premium.into_iter().sum::<f64>(), w.cov.unit_benchmark(&unit))
+    };
+    w.cov.history = Some(national);
+    let assigned = quote(&w);
+    w.cov.history = Some(national.with_market(Some("NY"), false));
+    assert_eq!(assigned, quote(&w));
+    w.cov.history = Some(national.with_market(Some("OH"), false));
+    let ohio = quote(&w);
+    assert!(ohio.0 > assigned.0 && ohio.1 > assigned.1);
 }
 
 #[test]

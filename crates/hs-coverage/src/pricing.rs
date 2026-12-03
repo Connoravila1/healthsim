@@ -22,6 +22,8 @@ pub struct Rating {
     pub age: u32,
     /// Region index.
     pub region: usize,
+    /// Filed individual-market rating schedule for this household, when supplied.
+    pub market: Option<(&'static str, i32)>,
     /// Expected annual cost (dollars, reference price level).
     pub cost: f64,
     /// Expected cost as the person perceives it (people cannot predict their own spending perfectly).
@@ -50,6 +52,7 @@ impl Coverage {
         let mean = self.age_mean_cost(people, person, now);
         Rating {
             age: people.age_years(person, now),
+            market: self.history.map(|h| h.resident_market(people.household[i])),
             region: (people.region[i].idx()).min(self.n_regions - 1),
             cost,
             perceived: mean + self.p.choice_risk_perception * (cost - mean),
@@ -83,12 +86,12 @@ impl Coverage {
 
     /// Filed individual-market age factors in a historical state. Anchor at age 40
     /// so changing the permitted age distribution does not itself reset the price level.
-    pub(crate) fn individual_age_factor(&self, age: u32, max_ratio: f64) -> f64 {
+    pub(crate) fn individual_age_factor(&self, age: u32, max_ratio: f64, market: Option<(&str, i32)>) -> f64 {
         let fallback = self.age_factor(age).min(max_ratio);
         if !matches!(self.pol.insurance.community_rating, hs_core::policy::RatingRule::ModifiedCommunity) {
             return fallback;
         }
-        let Some((state, year)) = self.history.and_then(|h| h.market_year()) else { return fallback; };
+        let Some((state, year)) = market else { return fallback; };
         if year < 2014 { return fallback; }
         if matches!(state, "NY" | "VT") { return self.age_factor(40); }
         static CURVES: std::sync::OnceLock<[[f64; 9]; 51]> = std::sync::OnceLock::new();
@@ -167,7 +170,7 @@ impl Coverage {
             // benchmark), so the age factor is taken relative to that average.
             Pricing::AgeBanded { max_ratio } if prod.segment == Segment::Individual
                 && (crate::product::exchange_medical(prod.kind) || prod.kind == ProductKind::Catastrophic) =>
-                self.individual_age_factor(r.age, f64::from(max_ratio)) / self.age_norm,
+                self.individual_age_factor(r.age, f64::from(max_ratio), r.market) / self.age_norm,
             Pricing::AgeBanded { max_ratio } => self.age_factor(r.age).min(max_ratio as f64) / self.age_norm,
             Pricing::RiskRated => (r.cost / self.p.cost_mean_annual_dollars).clamp(0.05, 25.0),
             Pricing::FrontLoaded { years } => {

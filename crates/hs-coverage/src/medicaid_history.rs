@@ -169,8 +169,15 @@ impl History {
         (self.first * 12 + now.0 as i32).min(self.last * 12 + 11)
     }
 
-    pub fn market_year(self) -> Option<(&'static str, i32)> {
-        Some((self.fixed_state?.postal, self.month(self.current) / 12))
+    pub fn resident_market(self, household: HouseholdId) -> (&'static str, i32) {
+        (self.postal(household), self.month(self.current) / 12)
+    }
+
+    /// Residence weights for a quote reported at a reference age without a named household.
+    pub fn rating_markets(self) -> impl Iterator<Item = ((&'static str, i32), u32)> {
+        let year = self.month(self.current) / 12;
+        states().iter().filter(move |s| self.fixed_state.is_none_or(|fixed| fixed.postal == s.postal))
+            .map(move |s| ((s.postal, year), s.population))
     }
 
     fn state(self, h: HouseholdId) -> &'static State {

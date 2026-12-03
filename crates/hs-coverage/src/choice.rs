@@ -291,7 +291,7 @@ impl Coverage {
             .iter()
             .zip(unit.public_mec.iter())
             .filter(|(_, e)| !(aca && **e))
-            .map(|(r, _)| b * self.individual_age_factor(r.age, f64::INFINITY) / self.age_norm)
+            .map(|(r, _)| b * self.individual_age_factor(r.age, f64::INFINITY, r.market) / self.age_norm)
             .collect();
         let cap = self.p.esi_family_cap.max(1.0) as usize;
         if v.len() > cap {
