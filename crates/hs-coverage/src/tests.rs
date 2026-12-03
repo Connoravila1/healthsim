@@ -1339,6 +1339,26 @@ fn advantage_claims_count_as_medicare_and_the_plan_is_paid_a_capitation() {
 }
 
 #[test]
+fn advantage_books_one_member_month_when_both_medicare_and_the_household_pay() {
+    let mut w = senior_world(100, &[], 32);
+    let id = w.people.alive_ids().find(|id| holds_kind(&w, *id, ProductKind::MedicareAdvantage)).unwrap();
+    let index = w.cov.ma_plans.iter().position(|p| w.people.active_holdings(id, w.ctx.month).any(|h| h.product == p.product)).unwrap();
+    let pid = w.cov.ma_plans[index].product;
+    for annual in [120.0, 240.0, 0.0, 120.0] {
+        w.cov.ma_plans[index].premium = annual;
+        w.cov.renew_senior_holdings(&mut w.people, id, w.ctx.month, true);
+        let billed = w.cov.pc.addons[id.idx()].iter().filter(|(p, _)| *p == pid).map(|(_, amount)| amount.dollars()).collect::<Vec<_>>();
+        if annual == 0.0 { assert!(billed.is_empty()); } else { assert_eq!(billed, vec![annual]); }
+    }
+    let before = w.cov.products[pid.idx()].exp.member_months;
+    w.cov.begin_month(&mut w.ctx, &mut w.people, &mut w.ents);
+    let lives = w.people.alive_ids().filter(|id| w.people.active_holdings(*id, w.ctx.month).any(|h| h.product == pid)).count();
+    assert!(lives > 0);
+    w.cov.end_month(&mut w.ctx, &mut w.people, &mut w.ents);
+    assert_eq!(w.cov.products[pid.idx()].exp.member_months - before, lives as f64);
+}
+
+#[test]
 fn a_failed_insurer_cannot_cover_retirees_or_collect_medicare_payments() {
     let mut w = senior_world(100, &[], 32);
     let supplement = w.cov.retiree_plan.expect("a retiree supplement");

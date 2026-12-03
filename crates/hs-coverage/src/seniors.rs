@@ -354,10 +354,7 @@ impl Coverage {
             Pick::Advantage(k) => {
                 let pid = self.ma_plans[k].product;
                 self.grant(people, id, pid, HolderRole::Primary, now, through);
-                if premium > 0.0 {
-                    self.pc.addons[i].retain(|(p, _)| *p != pid);
-                    self.pc.addons[i].push((pid, money(premium)));
-                }
+                self.update_advantage_premium(id, pid, premium);
             }
         }
         self.choose_part_d(ctx, people, id, pick, dual);
@@ -438,16 +435,32 @@ impl Coverage {
         }
     }
 
-    /// Keep the Advantage and drug-plan holdings alive each month while Medicare entitlement holds.
+    fn update_advantage_premium(&mut self, id: PersonId, pid: ProductId, annual: f64) {
+        let addons = &mut self.pc.addons[id.idx()];
+        if annual <= 0.0 {
+            addons.retain(|(p, _)| *p != pid);
+        } else if let Some((_, amount)) = addons.iter_mut().find(|(p, _)| *p == pid) {
+            *amount = money(annual);
+        } else {
+            addons.push((pid, money(annual)));
+        }
+    }
+
+    /// Renew Advantage at the current bid even when an enrollee passively keeps the plan.
+    /// Renew drug coverage for as long as Medicare entitlement holds.
     pub(crate) fn renew_senior_holdings(&mut self, people: &mut People, id: PersonId, now: Month, entitled: bool) {
         let next = now + 1;
-        let mut plans: smallvec::SmallVec<[ProductId; 8]> = self.ma_plans.iter().map(|m| m.product).collect();
-        plans.extend(self.part_d);
-        for pid in plans {
+        let mut plans: smallvec::SmallVec<[_; 8]> = self.ma_plans.iter().map(|m| (m.product, Some(m.premium))).collect();
+        plans.extend(self.part_d.map(|pid| (pid, None)));
+        for (pid, annual) in plans {
             if self.renewable(people, id, pid, now) {
                 if entitled && self.products[pid.idx()].active {
+                    if let Some(annual) = annual {
+                        self.update_advantage_premium(id, pid, annual);
+                    }
                     self.grant(people, id, pid, HolderRole::Primary, now, next);
                 } else {
+                    self.pc.addons[id.idx()].retain(|(p, _)| *p != pid);
                     self.end_plan(people, id, pid);
                 }
             }

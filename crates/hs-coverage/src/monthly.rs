@@ -532,7 +532,11 @@ impl Coverage {
             }
             let prod = &mut self.products[pid.idx()];
             prod.exp.premium += monthly.dollars();
-            prod.exp.member_months += 1.0;
+            // Medicare capitation counts all Advantage lives, including the same
+            // people paying an additional household premium on this contract.
+            if prod.kind != ProductKind::MedicareAdvantage {
+                prod.exp.member_months += 1.0;
+            }
             self.grant(people, id, pid, HolderRole::Primary, now, now + 1);
             keep.push((pid, annual));
         }
