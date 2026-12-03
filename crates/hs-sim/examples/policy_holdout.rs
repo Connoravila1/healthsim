@@ -26,6 +26,8 @@ struct Observation<'a> {
     admissions: u64,
     benchmark_premium_age_27: f64,
     csr_reimbursed: f64,
+    employer_plus_one: u64,
+    self_funded_plus_one: u64,
     low: SurveyCell,
     middle: SurveyCell,
     older: SurveyCell,
@@ -138,6 +140,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             admissions: world.market.hospital_admissions - prior_admissions,
             benchmark_premium_age_27: world.market.coverage.benchmark_premium_monthly(27),
             csr_reimbursed: (world.market.coverage.ledger().csr_reimbursements - prior_csr).dollars(),
+            employer_plus_one: 0, self_funded_plus_one: 0,
             low: Default::default(), middle: Default::default(),
             older: Default::default(), younger: Default::default(),
             low_income_cells: if Some(year) == baseline { vec![[0; 7]; 36] } else { Vec::new() },
@@ -152,6 +155,19 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         let factor = inflation.get(&row.year).ok_or("missing survey poverty factor")?[now.month_of_year() as usize];
         for id in pop.alive_ids() {
+            let coverage = &world.market.coverage;
+            if let hs_coverage::state::Source::Employer(employer) = coverage.source_of(id)
+                && pop.employer(id) == Some(employer)
+                && world.market.employers.get(employer.idx()).is_some_and(|e| e.sector != hs_core::employer::Sector::Public)
+                && let flow = coverage.premium_flow(id)
+                && flow.lives == 2
+                && let Some(pid) = flow.product
+                && coverage.products()[pid.idx()].segment == hs_coverage::product::Segment::Group
+                && pop.active_holdings(id, now).any(|h| h.product == pid)
+            {
+                row.employer_plus_one += 1;
+                row.self_funded_plus_one += u64::from(coverage.products()[pid.idx()].owner == hs_coverage::product::Owner::SelfFunded);
+            }
             let age = pop.age_years(id, now);
             if !(19..=64).contains(&age) { continue; }
             let h = pop.household[id.idx()];
