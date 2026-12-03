@@ -2211,3 +2211,31 @@ fn funded_quotes_respond_to_retained_claims_and_sampled_exposure() {
         assert_eq!(r.retained_base_per_life, 0.0);
     }
 }
+
+
+#[test]
+fn group_renewal_uses_independent_comparable_medical_experience() {
+    let w = employer_world(1, 0, 1, 0, 3);
+    let medical = |p: &crate::product::Product| p.active && matches!(p.owner, crate::product::Owner::Bearer(_)) && p.kind == ProductKind::MajorMedical;
+    let mut group = w.cov.products().iter().filter(|p| medical(p) && p.segment == Segment::Group);
+    let subject = group.next().unwrap().id;
+    let peer = group.next().unwrap().id;
+    let individual = w.cov.products().iter().find(|p| medical(p) && p.segment == Segment::Individual).unwrap().id;
+    let rate = |source: ProductId, paid: f64, own_premium: f64| {
+        let mut cov = w.cov.clone();
+        for p in &mut cov.products { p.exp = Default::default(); }
+        // Hold member-years and the subject's loss ratio fixed while varying its scale.
+        cov.products[subject.idx()].exp.premium = own_premium;
+        cov.products[subject.idx()].exp.claims = own_premium * 1.2;
+        cov.products[subject.idx()].exp.member_months = 120.0;
+        cov.products[source.idx()].exp.premium = 100_000.0;
+        cov.products[source.idx()].exp.claims = paid;
+        cov.products[source.idx()].exp.member_months = 240.0;
+        cov.reprice_all(&w.ctx, &w.ents);
+        cov.products[subject.idx()].manual
+    };
+    assert_eq!(rate(individual, 60_000.0, 50_000.0), rate(individual, 140_000.0, 50_000.0));
+    assert!(rate(peer, 140_000.0, 50_000.0) > rate(peer, 60_000.0, 50_000.0));
+    assert_eq!(rate(individual, 100_000.0, 50_000.0), rate(individual, 100_000.0, 100_000.0));
+    assert_eq!(rate(peer, 75_000.0, 50_000.0), rate(peer, 75_000.0, 100_000.0));
+}

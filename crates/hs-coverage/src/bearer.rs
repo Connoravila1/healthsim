@@ -14,6 +14,21 @@ use hs_core::people::People;
 use hs_core::policy::PublicCoverage;
 use hs_core::units::{Money, Month};
 use hs_market_api::Enterprises;
+use std::collections::HashMap;
+
+/// Similar medical books supply the complement to a plan's own claims experience.
+/// Primary fee-for-service designs can share experience within their group or individual market.
+fn experience_pool(product: &Product) -> Option<(Segment, ProductKind)> {
+    if !product.active || !matches!(product.owner, Owner::Bearer(_)) || product.segment == Segment::Public || !pays_bills(product.kind) {
+        return None;
+    }
+    let kind = match product.kind {
+        ProductKind::Hdhp | ProductKind::ReferencePriced => ProductKind::MajorMedical,
+        kind => kind,
+    };
+    Some((product.segment, kind))
+}
+
 
 impl Coverage {
     /// Add a product to the registry and return its id.
@@ -162,15 +177,22 @@ impl Coverage {
     pub(crate) fn reprice_all(&mut self, ctx: &Ctx, ents: &Enterprises) {
         let y10 = ctx.macro_state().yield_10y;
         let n = self.products.len();
-        // The industry's experience is the complement of an insurer's own: small books borrow it (credibility theory).
         let funded = self.pol.benefits.reimburse_exchange_cost_sharing;
-        let (mp, mc) = self.products.iter().filter(|p| p.active && matches!(p.owner, Owner::Bearer(_)) && p.segment != Segment::Public && pays_bills(p.kind)).fold((0.0, 0.0), |a, p| (a.0 + p.exp.premium + p.exp.risk_transfer, a.1 + p.exp.indicated_claims(funded)));
+        let mut pools = HashMap::new();
+        for p in &self.products {
+            let premium = p.exp.premium + p.exp.risk_transfer;
+            if premium > 0.0 && let Some(key) = experience_pool(p) {
+                let totals = pools.entry(key).or_insert((0.0, 0.0, 0usize));
+                totals.0 += premium;
+                totals.1 += p.exp.indicated_claims(funded);
+                totals.2 += 1;
+            }
+        }
         let mut anchor: Vec<(usize, f64)> = Vec::new();
-        let market_obs = if mp > 0.0 { mc / mp } else { f64::NAN };
         for i in 0..n {
-            let (kind, seg, active, owner) = {
+            let (seg, active, owner) = {
                 let p = &self.products[i];
-                (p.kind, p.segment, p.active, p.owner)
+                (p.segment, p.active, p.owner)
             };
             if !active || seg == Segment::Public || !matches!(owner, Owner::Bearer(_)) {
                 continue;
@@ -183,7 +205,15 @@ impl Coverage {
             let invest = y10.max(0.0) * self.p.rating_float_months_claims / 12.0 * target;
             let obs = if prem > 0.0 { claims / prem } else { target };
             let experience = obs / (target + invest);
-            let market = if market_obs.is_finite() && pays_bills(kind) { market_obs / (target + invest) } else { 1.0 };
+            let market = experience_pool(&self.products[i]).and_then(|key| {
+                let &(mut premiums, mut costs, count) = pools.get(&key)?;
+                if prem > 0.0 {
+                    if count == 1 { return None; }
+                    premiums -= prem;
+                    costs -= claims;
+                }
+                (premiums > 0.0).then(|| costs.max(0.0) / premiums / (target + invest))
+            }).unwrap_or(1.0);
             let mut factor = 1.0 + self.p.rating_adjust_speed * ((1.0 - z) * market + z * experience - 1.0);
             factor = (factor * self.trend).clamp(1.0 - self.p.rating_max_rate_change, 1.0 + self.p.rating_max_rate_change);
             // Insurers short of capital raise rates.

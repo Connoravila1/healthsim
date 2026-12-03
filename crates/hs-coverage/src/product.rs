@@ -30,7 +30,7 @@ pub enum Owner {
 }
 
 /// Where the product is sold.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Segment {
     /// Sold to individuals and families (marketplace and off-exchange).
     Individual,
