@@ -31,3 +31,5 @@ the first row is used, after the last row the last row is used.
 
 Extra columns (for example `date`) are ignored. Rates are fractions, never percents.
 Record the source and transformation of each file in a sibling `<name>.md`.
+
+State-level conditional replays use monthly seasonally adjusted BLS Local Area Unemployment Statistics. The bundled 2006–2024 table contains percentages for the fifty states and DC from FRED series formed from each postal code plus UR. To supply a historical scenario with a state path, run `python3 data/macro/state_path.py data/macro/us_2010_2024.csv KY kentucky.csv` and set its historical macro path to the generated file. The output uses the existing fractional macro format. Other national variables and scenario shocks retain their supplied paths. These are revised realized inputs, suitable for conditioning on the economy that occurred. An origin-date forecast requires an economic outlook available at that origin. [BLS state labor force data](https://www.bls.gov/lau/tables.htm) · [Kentucky source series](https://fred.stlouisfed.org/series/KYUR)

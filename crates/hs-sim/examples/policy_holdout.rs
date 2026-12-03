@@ -19,6 +19,7 @@ struct Observation<'a> {
     state: &'a str,
     path: &'a str,
     seed: u32,
+    initial_people: u32,
     year: i32,
     month: u32,
     hospital_cost: f64,
@@ -71,10 +72,15 @@ fn poverty_base(size: usize, children: usize, head_age: u32) -> f64 {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    let [scenario, state, path, seed, people] = args.as_slice() else {
-        return Err("expected scenario state policy-path seed initial-people".into());
+    let [scenario, state, path, seed, people, macro_path @ ..] = args.as_slice() else {
+        return Err("expected scenario state policy-path seed initial-people [macro-path]".into());
     };
     let mut sc = Scenario::load(scenario)?;
+    match (macro_path, &mut sc.macro_spec.mode) {
+        ([], _) => {}
+        ([file], hs_core::macroecon::MacroMode::Historical { path, .. }) => path.clone_from(file),
+        _ => return Err("a single macro-path override requires historical mode".into()),
+    }
     sc.historical_state = Some(state.clone());
     sc.population_size = people.parse()?;
     sc.life_history_sample = 0;
@@ -103,7 +109,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let prior_admissions = world.market.hospital_admissions;
         world.step_month();
         let mut row = Observation {
-            state, path, seed, year: first + (now.0 / 12) as i32, month: now.month_of_year() + 1,
+            state, path, seed, initial_people: sc.population_size, year: first + (now.0 / 12) as i32, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
             admissions: world.market.hospital_admissions - prior_admissions,
             low: Default::default(), middle: Default::default(),

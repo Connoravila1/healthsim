@@ -195,13 +195,16 @@ jobs:
           chmod +x bin/policy_holdout
           if [ "$PERIOD" = aca ]; then
             scenario=scenarios/history/us_2012_2019_aca.toml
+            national=data/macro/us_2010_2024.csv
             paths="history without-expansion"
           else
             scenario=scenarios/history/us_2019_2023.toml
+            national=data/macro/us_2017_2024.csv
             paths="history without-credits without-unwinding"
           fi
+          python3 data/macro/state_path.py "$national" "$STATE" "$RUNNER_TEMP/macro.csv"
           for policy in $paths; do
-            bin/policy_holdout "$scenario" "$STATE" "$policy" "$SEED" "$PEOPLE" > "$STATE-$PERIOD-$SEED-$policy.jsonl"
+            bin/policy_holdout "$scenario" "$STATE" "$policy" "$SEED" "$PEOPLE" "$RUNNER_TEMP/macro.csv" > "$STATE-$PERIOD-$SEED-$policy.jsonl"
           done
       - uses: actions/upload-artifact@v4
         with:
