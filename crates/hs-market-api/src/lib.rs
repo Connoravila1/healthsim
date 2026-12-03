@@ -429,7 +429,7 @@ mod settlement_tests {
     fn hospital_forgiveness_reduces_revenue_while_foundation_aid_is_collected() {
         let dollars = Money::from_whole_dollars;
         let adj = Adjudication {
-            private_paid: Money::ZERO, public_paid: Money::ZERO, medicaid_paid: Money::ZERO,
+            allowed: dollars(100), private_paid: Money::ZERO, public_paid: Money::ZERO, medicaid_paid: Money::ZERO,
             patient_owes: dollars(100), written_off: Money::ZERO, denied: false,
             product: None, payer_admin: Money::ZERO,
         };
