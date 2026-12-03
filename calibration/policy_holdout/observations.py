@@ -49,6 +49,7 @@ def source_digest(path):
 
 def acs(path):
     counts = {g: [0] * 4 for g in ("low", "middle", "older", "younger")}
+    replicates = {g: [[0]*4 for _ in range(80)] for g in counts}
     with zipfile.ZipFile(path) as archive:
         members = [n for n in archive.namelist() if n.lower().endswith(".csv")]
         if not members:
@@ -60,6 +61,7 @@ def acs(path):
                 relationship = "RELSHIPP" if "RELSHIPP" in columns else "RELP"
                 # Old layout uses RELP 16 for institutionalized GQ, new layout RELSHIPP 37.
                 ix = [columns.index(k) for k in ("AGEP", "POVPIP", relationship, "ESR", "PWGTP", "HICOV", "HINS2", "HINS4")]
+                replicate_ix = [columns.index(f"PWGTP{i}") for i in range(1, 81)]
                 for row in rd:
                     age, pov, rel, esr, wt, insured, direct, medicaid = [row[j].strip() for j in ix]
                     if not pov or not 19 <= int(age) <= 64 or esr in ("4", "5"):
@@ -84,7 +86,18 @@ def acs(path):
                     cell[1] += weight * (insured == "2")
                     cell[2] += weight * (direct == "1")
                     cell[3] += weight * (medicaid == "1")
-    return {g: dict(zip(("people", "uninsured", "direct", "medicaid"), cell)) for g, cell in counts.items()}
+                    outcomes = (insured == "2", direct == "1", medicaid == "1")
+                    for j, rep in zip(replicate_ix, replicates[group]):
+                        w = int(row[j])
+                        rep[0] += w
+                        for k, present in enumerate(outcomes, 1):
+                            if present:
+                                rep[k] += w
+    names = ("people", "uninsured", "direct", "medicaid")
+    result = {g: dict(zip(names, cell)) for g, cell in counts.items()}
+    for g, reps in replicates.items():
+        result[g]["replicate_rates"] = {key: [100*r[j]/r[0] for r in reps] for j,key in enumerate(names) if j}
+    return result
 
 
 def hospital_rows(files, states, years, schedule_only):

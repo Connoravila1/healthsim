@@ -91,6 +91,24 @@ def contrast(data, states, row, before, after):
     return [delta(s, row.exposed) - delta(s, row.control) for s in states]
 
 
+def margin(levels, states, row, before, after):
+    if row.exposed == "hospital" or "replicate_rates" not in levels[states[0]][before][row.exposed]:
+        return None
+    variance = 0.0
+    for year in (before, after):
+        def estimate(rep):
+            def rate(state, group):
+                if rep is None:
+                    return level(levels, state, year, group, row.metric)
+                return levels[state][year][group]["replicate_rates"][row.metric][rep]
+            if row.reform == "expansion":
+                return mean(rate(t, row.exposed)-rate(c, row.exposed) for t,c in zip(states[::2], states[1::2]))
+            return mean(rate(s, row.exposed)-rate(s, row.control) for s in states)
+        full = estimate(None)
+        variance += (4/80)*sum((estimate(r)-full)**2 for r in range(80))
+    return 1.645 * variance**0.5
+
+
 def save_csv(path, rows):
     with path.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -123,6 +141,8 @@ def freeze(args):
                 item[f"{label}_state_contrasts_{seed}"] = json.dumps(estimates)
             item[label] = mean(seeds)
             item[label+"_seeds"] = json.dumps(seeds)
+        placebo = [mean(contrast(model[row.period, "history", seed], states, row, *row.placebo)) for seed in range(3)]
+        item["predicted_placebo"] = mean(placebo)
         item["policy_contribution"] = item["predicted"] - item["without_policy"]
         forecasts.append(item)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -156,6 +176,8 @@ def score(args):
         placebo = mean(contrast(levels, states, row, *row.placebo))
         error = predicted - actual
         results.append(dict(reform=row.reform, metric=row.metric, year=row.after, actual=actual, predicted=predicted,
+                            sampling_moe90=margin(levels, states, row, row.before, row.after),
+                            placebo_moe90=margin(levels, states, row, *row.placebo),
                             error=error, tolerance=row.tolerance, within=abs(error)<=row.tolerance,
                             sign=(abs(actual)<=row.tolerance or predicted*actual>0),
                             placebo=placebo, pretrend_ok=abs(placebo)<=row.tolerance,
