@@ -1,5 +1,8 @@
 # US forecast validation, 2008–2024
 
+The latest 17-origin replay at `14fbb85` got 172 of 231 nonzero directions right with all inputs, compared with 181 for historical trend and 142 for the simulator's own year-over-year change. Dated policy information improved 64 forecasts and worsened 75. The combined forecast beat both simple baselines for one of 15 outcomes. [Results by outcome and year](frozen-14fbb85/README.md)
+
+
 ## One-year forecasts from 17 different starting years
 
 Each December from 2007 through 2023 begins a new forecast. Fifteen outcomes are evaluated under four information cases with three matched samples of 20,000 people. The scorer found 234 comparable outcome-years when observations were available through the origin, and 229 when publication was delayed by one year. The remaining rows include missing observations, such as the standard 2020 ACS coverage series. [Annual forecast errors and predictions](annual-report.md) · [One-year publication delay](annual-report-lagged.md) · [Simulation run](https://github.com/Connoravila1/healthsim/actions/runs/46991797563)
