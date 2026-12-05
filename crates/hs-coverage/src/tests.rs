@@ -1844,6 +1844,33 @@ fn risk_pool_settles_real_member_risk_and_balances_to_the_cent() {
 }
 
 #[test]
+fn retirement_access_tracks_the_offer_a_person_can_actually_buy() {
+    let mut people = People::new();
+    let id = adult(&mut people, 60, 100_000, None, 1.0, 2, 0);
+    let mut w = world(Policy::free_market(), params_with(&[]), people, Enterprises::default(), 24);
+    let plan = w.cov.products.iter().find(|p| p.segment == Segment::Individual && p.kind == ProductKind::MajorMedical).unwrap().id;
+    for p in &mut w.cov.products { p.active = false; }
+    let access = |w: &World| w.cov.pre65_access(&w.people, id, w.ctx.month, 0.1);
+    w.cov.benchmark.fill(0.0);
+    assert_eq!(access(&w), 0.0);
+    let p = &mut w.cov.products[plan.idx()];
+    p.active = true;
+    p.on_exchange = false;
+    p.manual = 100.0;
+    let affordable = access(&w);
+    assert!(affordable > 0.0 && affordable < 1.0);
+    w.cov.products[plan.idx()].manual = 5_000_000.0;
+    assert_eq!(access(&w), 0.0);
+    w.cov.products[plan.idx()].manual = 100.0;
+    w.people.risk_class[id.idx()] = 10;
+    assert_eq!(access(&w), 0.0);
+    w.cov.pol.insurance.guaranteed_issue = true;
+    assert!(access(&w) > 0.0);
+    w.cov.products[plan.idx()].sold_in.fill(false);
+    assert_eq!(access(&w), 0.0);
+}
+
+#[test]
 fn capitated_silver_quotes_use_dollars_and_obey_community_rating() {
     let mut w = world(Policy::default(), params_with(&[]), individual_market_people(3), Enterprises::default(), 12);
     let pid = w.cov.products.iter().find(|p| p.segment == Segment::Individual && p.kind == ProductKind::Capitated).unwrap().id;

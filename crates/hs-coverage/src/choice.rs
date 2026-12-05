@@ -787,6 +787,37 @@ impl Coverage {
         None
     }
 
+    /// Access to primary coverage without the person's own job, used by the pre-65 retirement decision.
+    /// A private offer uses the person's rating, their family's current income and the available tax credit.
+    pub fn pre65_access(&self, people: &People, person: PersonId, now: Month, unaffordable_share: f64) -> f32 {
+        match self.pol.coverage {
+            PublicCoverage::SinglePayer | PublicCoverage::UniversalBasic | PublicCoverage::MandateSubsidy => return 1.0,
+            PublicCoverage::UniversalCatastrophic { .. } => return 0.9,
+            _ => {}
+        }
+        if self.medicare_eligible(people, person, now) || self.medicaid_eligible(people, person, now)
+            || people.active_holdings(person, now).any(|h| matches!(self.products[h.product.idx()].program(),
+                Some(hs_market_api::PublicProgram::Medicare | hs_market_api::PublicProgram::Medicaid))) {
+            return 1.0;
+        }
+        // This worker is considering leaving their job. Rate one life and use family resources for the credit.
+        let unit = self.single(&self.unit_of(people, person, now));
+        let rating = &unit.ratings[0];
+        let credit = self.unit_ptc(&unit, false);
+        let cheapest = self.products.iter()
+            .filter(|p| p.active && (crate::product::exchange_medical(p.kind) || p.kind == ProductKind::Catastrophic))
+            .filter(|p| self.individual_sellable(p, &unit, None, f64::from(rating.class), false))
+            .filter_map(|p| {
+                let premium = self.premium_for(p, rating, people, person, now)? * (1.0 - p.rebate_rate);
+                Some(premium - self.exchange_credit(p, premium, credit))
+            })
+            .min_by(f64::total_cmp);
+        let Some(premium) = cheapest else { return 0.0 };
+        if premium <= 0.0 { return 1.0; }
+        if unit.income <= 0.0 { return 0.0; }
+        (1.0 - premium / (unaffordable_share.max(0.01) * unit.income)).clamp(0.0, 1.0) as f32
+    }
+
     /// May the product be offered to the unit in the individual market (kind, plan-design and age restrictions)?
     fn individual_sellable(&self, prod: &Product, unit: &Unit, base: Option<&Terms>, class: f64, affinity: bool) -> bool {
         if prod.segment != Segment::Individual || !prod.sold_in_region(unit.region) {

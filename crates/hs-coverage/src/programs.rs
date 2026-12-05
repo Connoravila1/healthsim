@@ -72,37 +72,6 @@ impl Coverage {
         self.aca_on() || matches!(self.pol.coverage, PublicCoverage::MandateSubsidy)
     }
 
-    /// How accessible coverage is to a person without a job, `0..=1`, for the population crate's retirement
-    /// hook (job lock before 65). Universal regimes give 1 (0.9 for a catastrophic-only tier); Medicaid-eligible
-    /// people get 1; otherwise it is the affordability of the regional benchmark individual premium after any
-    /// premium tax credit: `1 - premium / (unaffordable_share x household income)`, clamped, and halved
-    /// where insurers need not issue to everyone.
-    pub fn pre65_access(&self, people: &People, person: PersonId, now: Month, unaffordable_share: f64) -> f32 {
-        match self.pol.coverage {
-            PublicCoverage::SinglePayer | PublicCoverage::UniversalBasic | PublicCoverage::MandateSubsidy => return 1.0,
-            PublicCoverage::UniversalCatastrophic { .. } => return 0.9,
-            _ => {}
-        }
-        if self.medicaid_on() && self.medicaid_eligible(people, person, now) {
-            return 1.0;
-        }
-        let family = crate::family::resources(people, person, now, false);
-        let income = family.income.dollars();
-        if income <= 1.0 {
-            return 0.0;
-        }
-        let bench = self.benchmark.get(self.region_of(people, person)).copied().unwrap_or(0.0);
-        let net = match self.ptc_contribution(income / self.exchange_cutoff(people, person, now, family.size)) {
-            Some(share) => (share * income).min(bench),
-            None => bench,
-        };
-        let mut a = (1.0 - net / (unaffordable_share.max(0.01) * income)).clamp(0.0, 1.0);
-        if !self.pol.insurance.guaranteed_issue {
-            a *= 0.5;
-        }
-        a as f32
-    }
-
     /// Federal poverty level for a household of `size` (dollars), indexed with consumer prices.
     pub fn fpl(&self, size: usize) -> f64 {
         (self.p.fpl_single_dollars + self.p.fpl_per_additional_dollars * (size.max(1) - 1) as f64) * self.cpi_level
