@@ -133,6 +133,10 @@ fn states() -> &'static [State] {
     })
 }
 
+/// Continuous eligibility after a completed determination under a state demonstration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum RenewalWaiver { Oregon, Washington }
+
 #[derive(Clone, Copy)]
 pub(crate) struct History {
     first: i32,
@@ -190,10 +194,36 @@ impl History {
         self.state(household).postal
     }
 
+    pub fn renewal_waiver(self, residence: HouseholdId, now: Month) -> Option<RenewalWaiver> {
+        let effective = self.month(now);
+        if effective < 2023 * 12 + 5 { return None; }
+        match self.postal(residence) {
+            "OR" if effective >= 2023 * 12 + 6 => Some(RenewalWaiver::Oregon),
+            "WA" => Some(RenewalWaiver::Washington),
+            _ => None,
+        }
+    }
+
+    /// Temporary coverage for incumbents spans April 2023 through June 2024.
+    pub fn bridge_incumbent(self, residence: HouseholdId, enrolled: Month, now: Month) -> bool {
+        let first = 2023 * 12 + 3;
+        (first..2024 * 12 + 6).contains(&(self.first * 12 + now.0 as i32))
+            && self.month(now) >= first && self.first * 12 + (enrolled.0 as i32) < first && self.postal(residence) == "OR"
+    }
+
     /// Marketplace eligibility uses the guideline published before the annual enrollment
     /// period. Respect the scenario's last known policy year when looking up historical law.
     pub fn exchange_guideline(self, household: HouseholdId, now: Month, size: usize) -> Option<f64> {
-        let year = self.first + (now.0 / 12) as i32 - 1;
+        self.guideline(household, self.first + (now.0 / 12) as i32 - 1, size)
+    }
+
+    pub fn waiver_guideline(self, household: HouseholdId, now: Month, size: usize) -> Option<f64> {
+        let year = self.first + (now.0 / 12) as i32;
+        let effective_month = match self.postal(household) { "OR" => 2, "WA" => 3, _ => return None };
+        self.guideline(household, year - i32::from(now.month_of_year() < effective_month), size)
+    }
+
+    fn guideline(self, household: HouseholdId, year: i32, size: usize) -> Option<f64> {
         if year > self.last { return None; }
         type Areas = BTreeMap<(i32, &'static str), [u32; 9]>;
         static GUIDELINES: OnceLock<Areas> = OnceLock::new();
@@ -335,6 +365,26 @@ mod tests {
             assert_eq!(withheld.childless, before.childless);
             assert_eq!(withheld.child, after.child);
         }
+    }
+
+    #[test]
+    fn unwind_waivers_follow_residence_enrollment_date_and_the_known_policy_vintage() {
+        let id = HouseholdId(1);
+        let history = History::new(2023, 2024, RunSeeds::new(17, "waiver"));
+        let or = history.with_market(Some("OR"), false);
+        let wa = history.with_market(Some("WA"), false);
+        assert!(or.bridge_incumbent(id, Month(1), Month(3)));
+        assert!(!or.bridge_incumbent(id, Month(3), Month(3)));
+        assert!(!or.bridge_incumbent(id, Month(1), Month(18)));
+        assert!(!wa.bridge_incumbent(id, Month(1), Month(3)));
+        assert_eq!(or.renewal_waiver(id, Month(5)), None);
+        assert_eq!(wa.renewal_waiver(id, Month(5)), Some(RenewalWaiver::Washington));
+        assert_eq!(or.renewal_waiver(id, Month(6)), Some(RenewalWaiver::Oregon));
+        assert_eq!(or.waiver_guideline(id, Month(3), 1), Some(14_580.0));
+        let mut earlier = or;
+        earlier.set_last_year(2022);
+        assert!(!earlier.bridge_incumbent(id, Month(1), Month(3)));
+        assert_eq!(earlier.renewal_waiver(id, Month(6)), None);
     }
 
     #[test]

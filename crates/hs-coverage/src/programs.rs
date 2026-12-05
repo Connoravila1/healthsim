@@ -425,6 +425,51 @@ impl Coverage {
         (unwind.is_some() && now < first, now >= first && now.since(first).is_multiple_of(12))
     }
 
+    fn waiver_income_ratio(&self, people: &People, id: PersonId, now: Month) -> f64 {
+        let family = crate::family::resources(people, id, now, true);
+        let address = people.households.residence(people.household[id.idx()]);
+        let guideline = self.history.and_then(|h| h.waiver_guideline(address, now, family.size))
+            .unwrap_or_else(|| self.fpl(family.size));
+        family.income.dollars().max(0.0) / guideline
+    }
+
+    fn bridge_eligible(&self, people: &People, id: PersonId, now: Month, start: Month) -> bool {
+        let address = people.households.residence(people.household[id.idx()]);
+        if !self.history.is_some_and(|h| h.bridge_incumbent(address, start, now)) { return false; }
+        if !(19..65).contains(&people.age_years(id, now)) || self.pc.ssi[id.idx()] || self.medicare_eligible(people, id, now) {
+            return false;
+        }
+        let ratio = self.waiver_income_ratio(people, id, now);
+        if ratio <= 1.38 || ratio > 2.0 { return false; }
+        people.living_members(people.household[id.idx()]).filter(|&m|
+            people.age_years(m, now) < 19 && crate::family::parent_of(people, id, m)).all(|child|
+                people.coverage[child.idx()].iter().any(|h| {
+                    let p = &self.products[h.product.idx()];
+                    let comprehensive = p.program().is_some() || crate::product::exchange_medical(p.kind)
+                        || matches!(p.kind, crate::product::ProductKind::Catastrophic | crate::product::ProductKind::MedicareAdvantage);
+                    comprehensive && self.renewable(people, child, h.product, now)
+                }))
+    }
+
+    /// Start a protection only after an eligible determination. Washington also
+    /// moved already enrolled young children in its free program onto continuous coverage.
+    fn set_waiver_protection(&mut self, people: &People, id: PersonId, now: Month, determination: bool) {
+        use crate::medicaid_history::RenewalWaiver;
+        let residence = people.households.residence(people.household[id.idx()]);
+        let Some(history) = self.history else { return };
+        let Some(waiver) = history.renewal_waiver(residence, now) else { return };
+        let age = people.age_years(id, now);
+        let through = match waiver {
+            RenewalWaiver::Oregon if determination && !self.medicaid_ltc_eligible(people, id, now) => {
+                if age < 6 { Month((people.birth_month[id.idx()] + 73) as u32) } else { now + 24 }
+            }
+            RenewalWaiver::Washington if age < 6 && self.waiver_income_ratio(people, id, now) <= 2.15 =>
+                Month((people.birth_month[id.idx()] + 73) as u32),
+            _ => return,
+        };
+        self.pc.waiver_protection[id.idx()] = Some((through, history.postal(residence)));
+    }
+
     /// Enroll, renew or drop one person's public coverage for this month. Returns `true` if the person ends
     /// the step with public coverage that pays as primary or secondary.
     pub(crate) fn program_step(&mut self, ctx: &Ctx, people: &mut People, person: PersonId, annual: bool) -> bool {
@@ -470,9 +515,16 @@ impl Coverage {
             && h.paid_through >= now && h.paid_through > h.start).map(|h| h.start).max();
         if let Some(start) = enrollment_start.filter(|_| self.medicaid_on()) {
             let basis = self.medicaid_basis(people, person, now);
-            let eligible_now = basis.is_some();
+            let bridge = basis.is_none() && self.bridge_eligible(people, person, now, start);
+            let eligible_now = basis.is_some() || bridge;
             let (waiting_for_review, annual_review_due) = self.medicaid_review(ctx, people.household[i], people.households.residence(people.household[i]), start, eligible_now);
-            let magi_annual = self.pol.benefits.medicaid_magi_annual_renewal && basis == Some(MedicaidBasis::Income);
+            let magi_annual = self.pol.benefits.medicaid_magi_annual_renewal && (bridge || basis == Some(MedicaidBasis::Income));
+            let residence = people.households.residence(people.household[i]);
+            let protection = self.pc.waiver_protection[i].filter(|(_, postal)|
+                self.history.is_some_and(|h| h.postal(residence) == *postal));
+            let waiver_protected = protection.is_some_and(|(end, _)| now < end);
+            let annual_review_due = protection.map_or(annual_review_due, |(end, _)| now >= end);
+            if protection.is_some_and(|(end, _)| now >= end) { self.pc.waiver_protection[i] = None; }
             let monthly_loss = self.p.medicaid_procedural_loss_monthly;
             let procedural = start < now && (!magi_annual || annual_review_due) && {
                 let probability = if magi_annual { 1.0 - (1.0 - monthly_loss).powi(12) } else { monthly_loss };
@@ -490,8 +542,19 @@ impl Coverage {
                 let months = self.history.map_or(2, |h| h.limits(people.households.residence(people.household[i]), now).0.postpartum_months);
                 now.since(last) <= months
             });
-            if self.pol.benefits.medicaid_continuous_enrollment || waiting_for_review || continuous || maternity_protected
+            // A Washington child already in free coverage can enter the new certification
+            // period during implementation even when the annual review falls later.
+            if self.history.and_then(|h| h.renewal_waiver(residence, now)) == Some(crate::medicaid_history::RenewalWaiver::Washington)
+                && !waiver_protected && eligible_now {
+                self.set_waiver_protection(people, person, now, false);
+            }
+            let protected = self.pc.waiver_protection[i].is_some_and(|(end, state)| now < end
+                && self.history.is_some_and(|h| h.postal(residence) == state));
+            if self.pol.benefits.medicaid_continuous_enrollment || waiting_for_review || continuous || maternity_protected || protected
                 || eligible_now && !procedural {
+                if !protected && eligible_now && annual_review_due && !procedural && !waiting_for_review {
+                    self.set_waiver_protection(people, person, now, true);
+                }
                 self.grant(people, person, mdp, HolderRole::Primary, now, next);
                 covered = true;
             } else {
@@ -532,6 +595,12 @@ impl Coverage {
             }
         } else if self.renewable(people, person, mdp, now) {
             self.revoke(people, person, mdp, now);
+        }
+        if enrollment_start.is_none() {
+            self.pc.waiver_protection[i] = None;
+            if people.active_holdings(person, now).any(|h| h.product == mdp) {
+                self.set_waiver_protection(people, person, now, true);
+            }
         }
         // Involuntary loss of Medicaid or CHIP opens an individual enrollment window.
         // People keeping full coverage do not need to shop. A window never guarantees enrollment.
