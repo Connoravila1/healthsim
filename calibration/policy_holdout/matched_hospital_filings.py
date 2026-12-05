@@ -53,8 +53,8 @@ def county_level(reports):
     return {"eligible": eligible, "required": len(reports), "levels": levels}
 
 
-def replay(raw, revision, run):
-    validated = freeze(raw, revision, run)
+def replay(raw, revision, run, people_per_county=30_000):
+    validated = freeze(raw, revision, run, people_per_county)
     with (LOCAL / "reporting_periods.csv").open() as stream:
         periods = list(csv.DictReader(stream))
     with (LOCAL.parents[2] / "data/states/county_hospital_openings_2009.csv").open() as stream:
@@ -113,7 +113,7 @@ def replay(raw, revision, run):
         beats_zero = sum(abs(r["history"]["mean"]-r["observed"]) for r in post) < sum(abs(r["observed"]) for r in post)
         passes = beats_zero and all(r["history"]["within"] and (abs(r["observed"]) <= 250 or
                                      r["history"]["direction"]) for r in post)
-    return {"revision": revision, "run": run, "histories_sha256": validated["histories_sha256"],
+    return {"revision": revision, "run": run, "people_per_county": people_per_county, "histories_sha256": validated["histories_sha256"],
             "inventory_sha256": validated["inventory_sha256"], "opening_facility_first_last_month": inventory,
             "opening_2010_admissions_by_area": opening, "filings": reports, "counties": levels, "comparisons": comparisons, "beats_zero": beats_zero,
             "point_gate": passes, "observed_pretrend_within": abs(observed["2012-2013"]["observed"]) <= 250}
@@ -124,5 +124,6 @@ if __name__ == "__main__":
     p.add_argument("--raw", type=Path, required=True)
     p.add_argument("--revision", required=True)
     p.add_argument("--run", type=int, required=True)
+    p.add_argument("--people-per-county", type=int, choices=(30_000, 60_000), default=30_000)
     a = p.parse_args()
-    print(json.dumps(replay(a.raw, a.revision, a.run), sort_keys=True, indent=2, allow_nan=False))
+    print(json.dumps(replay(a.raw, a.revision, a.run, a.people_per_county), sort_keys=True, indent=2, allow_nan=False))

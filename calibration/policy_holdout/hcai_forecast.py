@@ -20,13 +20,13 @@ def ordinal_month(day):
     return 12 * day.year + day.month - 1
 
 
-def history(path, county, seed, policy):
+def history(path, county, seed, policy, people_per_county):
     raw = path.read_bytes()
     months = {}
     for line in raw.splitlines():
         row = json.loads(line)
         stamp = row["year"] * 12 + row["month"] - 1
-        if (row["county"], row["state"], row["path"], row["seed"], row["initial_people"]) != (county, "CA", policy, seed, 30_000):
+        if (row["county"], row["state"], row["path"], row["seed"], row["initial_people"]) != (county, "CA", policy, seed, people_per_county):
             raise ValueError(f"Wrong scenario in {path}")
         cost, admissions = row["hospital_all_payer_cost"], row["admissions"]
         if (not math.isfinite(cost) or cost < row["hospital_cost"] or row["hospital_cost"] < 0
@@ -50,7 +50,7 @@ def county_levels(months, periods):
     return {year: mean(values) for year, values in annual.items()}
 
 
-def freeze(raw, revision, run):
+def freeze(raw, revision, run, people_per_county=30_000):
     if not re.fullmatch(r"[0-9a-f]{40}", revision) or run <= 0:
         raise ValueError("Expected an immutable model revision and hosted run ID")
     inventory_file = LOCAL / "reporting_periods.csv"
@@ -65,7 +65,7 @@ def freeze(raw, revision, run):
             for policy in PATHS:
                 filename = f"{fips}-{seed}-{policy}.jsonl"
                 path, = raw.rglob(filename)
-                series[policy], hashes[filename] = history(path, fips, seed, policy)
+                series[policy], hashes[filename] = history(path, fips, seed, policy, people_per_county)
                 levels[seed].setdefault(policy, {})[name] = county_levels(series[policy], rows)
             if any(series[PATHS[0]][m] != series[PATHS[1]][m] for m in range(2010*12, 2014*12)):
                 raise ValueError(f"Policy paths diverged before statewide expansion in {name}, seed {seed}")
@@ -77,7 +77,7 @@ def freeze(raw, revision, run):
                 fresno, kern = (levels[seed][policy][county] for county in COUNTIES)
                 values.append((fresno[last] - fresno[first]) - (kern[last] - kern[first]))
             contrasts[policy][f"{first}-{last}"] = {"mean": mean(values), "seeds": values}
-    return {"revision": revision, "run": run, "people_per_county": 30_000,
+    return {"revision": revision, "run": run, "people_per_county": people_per_county,
             "inventory_sha256": hashlib.sha256(inventory_file.read_bytes()).hexdigest(),
             "histories_sha256": hashes, "county_levels": levels, "contrasts": contrasts}
 
