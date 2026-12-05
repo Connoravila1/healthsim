@@ -1944,6 +1944,18 @@ fn exchange_participants_file_silver_and_gold_only_where_they_sell() {
 }
 
 #[test]
+fn ordinary_medicaid_uses_the_income_table_effective_in_the_state_and_month() {
+    for (state, year, income, change) in [("CA", 2014, 16_000, 3), ("WA", 2023, 19_500, 3), ("OR", 2023, 19_500, 2)] {
+        let mut people = People::new();
+        let id = adult(&mut people, 35, income, None, 1.0, 2, 0);
+        let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 22);
+        w.cov.history = Some(crate::medicaid_history::History::new(year, year, w.ctx.seeds).with_market(Some(state), false));
+        assert!(!w.cov.medicaid_eligible(&w.people, id, Month(change - 1)), "{state} before new limits");
+        assert!(w.cov.medicaid_eligible(&w.people, id, Month(change)), "{state} after new limits");
+    }
+}
+
+#[test]
 fn income_based_medicaid_only_applies_procedural_loss_at_scheduled_renewal() {
     let mut people = People::new();
     let id = adult(&mut people, 34, 9_000, None, 1.0, 2, 0);

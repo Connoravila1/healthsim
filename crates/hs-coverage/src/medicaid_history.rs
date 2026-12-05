@@ -217,9 +217,16 @@ impl History {
         self.guideline(household, self.first + (now.0 / 12) as i32 - 1, size)
     }
 
-    pub fn waiver_guideline(self, household: HouseholdId, now: Month, size: usize) -> Option<f64> {
+    /// The benefit month selects the published poverty schedule for ordinary MAGI Medicaid.
+    pub fn magi_guideline(self, household: HouseholdId, now: Month, size: usize) -> Option<f64> {
         let year = self.first + (now.0 / 12) as i32;
-        let effective_month = match self.postal(household) { "OR" => 2, "WA" => 3, _ => return None };
+        let effective_month = match self.postal(household) {
+            "CA" if year == 2014 => 3,
+            "CA" if year >= 2015 => 0,
+            "OR" if year >= 2017 => 2,
+            "WA" if year >= 2014 => 3,
+            _ => return None,
+        };
         self.guideline(household, year - i32::from(now.month_of_year() < effective_month), size)
     }
 
@@ -391,7 +398,7 @@ mod tests {
         assert_eq!(or.renewal_waiver(id, Month(5)), None);
         assert_eq!(wa.renewal_waiver(id, Month(5)), Some(RenewalWaiver::Washington));
         assert_eq!(or.renewal_waiver(id, Month(6)), Some(RenewalWaiver::Oregon));
-        assert_eq!(or.waiver_guideline(id, Month(3), 1), Some(14_580.0));
+        assert_eq!(or.magi_guideline(id, Month(3), 1), Some(14_580.0));
         let mut earlier = or;
         earlier.set_last_year(2022);
         assert!(!earlier.bridge_incumbent(id, Month(1), Month(3)));

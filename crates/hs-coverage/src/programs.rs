@@ -241,10 +241,7 @@ impl Coverage {
         let historical = self.history.filter(|_| !self.medicaid_like_only()).map(|history| history.limits(people.households.residence(h), now));
         let non_magi_ratio = ratio;
         let use_magi = self.history.is_none_or(|history| history.magi_in_force(now));
-        let ratio = if use_magi && people.has_family_roster() {
-            let family = crate::family::resources(people, person, now, true);
-            family.income.dollars().max(0.0) / self.fpl(family.size)
-        } else { ratio };
+        let ratio = if use_magi { self.magi_income_ratio(people, person, now) } else { ratio };
         if age < 19 {
             return (ratio <= historical.map_or(self.p.medicaid_child_fpl * cut, |(rules, _)| rules.child)).then_some(MedicaidBasis::Income);
         }
@@ -466,10 +463,10 @@ impl Coverage {
         MedicaidReview { waiting: unwind.is_some() && now < first, due: now >= first && now.since(first).is_multiple_of(12), notice_months }
     }
 
-    fn waiver_income_ratio(&self, people: &People, id: PersonId, now: Month) -> f64 {
+    fn magi_income_ratio(&self, people: &People, id: PersonId, now: Month) -> f64 {
         let family = crate::family::resources(people, id, now, true);
         let address = people.households.residence(people.household[id.idx()]);
-        let guideline = self.history.and_then(|h| h.waiver_guideline(address, now, family.size))
+        let guideline = self.history.filter(|_| !self.medicaid_like_only()).and_then(|h| h.magi_guideline(address, now, family.size))
             .unwrap_or_else(|| self.fpl(family.size));
         family.income.dollars().max(0.0) / guideline
     }
@@ -480,7 +477,7 @@ impl Coverage {
         if !(19..65).contains(&people.age_years(id, now)) || self.pc.ssi[id.idx()] || self.medicare_eligible(people, id, now) {
             return false;
         }
-        let ratio = self.waiver_income_ratio(people, id, now);
+        let ratio = self.magi_income_ratio(people, id, now);
         if ratio <= 1.38 || ratio > 2.0 { return false; }
         people.living_members(people.household[id.idx()]).filter(|&m|
             people.age_years(m, now) < 19 && crate::family::parent_of(people, id, m)).all(|child|
@@ -504,7 +501,7 @@ impl Coverage {
             RenewalWaiver::Oregon if determination && !self.medicaid_ltc_eligible(people, id, now) => {
                 if age < 6 { Month((people.birth_month[id.idx()] + 73) as u32) } else { now + 24 }
             }
-            RenewalWaiver::Washington if age < 6 && self.waiver_income_ratio(people, id, now) <= 2.15 =>
+            RenewalWaiver::Washington if age < 6 && self.magi_income_ratio(people, id, now) <= 2.15 =>
                 Month((people.birth_month[id.idx()] + 73) as u32),
             _ => return,
         };
