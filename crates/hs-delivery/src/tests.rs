@@ -376,6 +376,13 @@ fn county_provider_regions_share_one_origin_vintage_population() {
     assert_eq!(fresno.ptype, ProviderType::AcademicHospital);
     assert_eq!(clovis.ptype, ProviderType::CommunityHospital);
     assert_eq!(fresno.home, clovis.home);
+    let emergency = ServiceLine::Emergency.index();
+    let expected = 92_719.0 / 35_301.0;
+    assert!((fresno.services[emergency].phys_cap / clovis.services[emergency].phys_cap - expected).abs() < 1e-5);
+    let specialty = hospitals[&106105029];
+    assert!(!specialty.services[emergency].offered);
+    assert!(!specialty.services[ServiceLine::Maternity.index()].offered);
+    assert!(specialty.services[ServiceLine::InpatientSurgical.index()].offered);
     assert_eq!(hospitals[&106100697].ownership, Ownership::Public);
     assert_eq!(fresno.system, clovis.system);
     assert_eq!(fresno.system, hospitals[&106105029].system);

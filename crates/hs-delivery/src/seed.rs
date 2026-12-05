@@ -518,7 +518,7 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
         }
     }
     // Draw each agent's attributes.
-    struct Draft {
+    struct Draft<'a> {
         t: ProviderType,
         own: Ownership,
         size: f64,
@@ -528,9 +528,9 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
         aggr: f32,
         vol_u: f64,
         home_system: Option<usize>,
-        opening_facility: Option<u32>,
+        hospital: Option<&'a OpeningHospital>,
     }
-    let mut drafts: Vec<Draft> = vec![];
+    let mut drafts: Vec<Draft<'_>> = vec![];
     let mean_beds = roster.iter().map(|h| f64::from(h.beds)).sum::<f64>() / roster.len().max(1) as f64;
     for t in ProviderType::ALL {
         let tp = &d.p.ty[t.index()];
@@ -550,7 +550,7 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
             let km = ((d.p.region.urban_km * urb + d.p.region.rural_km * (1.0 - urb)) * (0.7 + 0.6 * sample::uniform(&mut g))) as f32;
             let aggr = (0.2 + 0.6 * sample::uniform(&mut g) + if own.distributes() { 0.1 } else { 0.0 }).min(1.0) as f32;
             let vol_u = sample::uniform(&mut g);
-            drafts.push(Draft { t, own, size, quality, taste, km, aggr, vol_u, home_system: None, opening_facility: historical.map(|h| h.facility) });
+            drafts.push(Draft { t, own, size, quality, taste, km, aggr, vol_u, home_system: None, hospital: historical });
         }
     }
     // In unobserved markets, dominance controls how many of the largest hospitals share an owner.
@@ -592,7 +592,7 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
         }
     } else {
         for i in hospitals {
-            let facility = drafts[i].opening_facility.expect("rostered hospital");
+            let facility = drafts[i].hospital.expect("rostered hospital").facility;
             if let Some(&system) = affiliations.get(&facility) {
                 sys_index[i] = Some(system);
                 if !sys_local.contains(&system) { sys_local.push(system); }
@@ -647,6 +647,11 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
             }
         }
     }
+    // Use opening activity only to allocate the regional hospital capacity. With
+    // incomplete activity or no volume, retain the bed and type allocation.
+    let activity: [Option<f64>; N] = std::array::from_fn(|i| {
+        roster.iter().map(|h| h.service_per_day(ServiceLine::ALL[i])).sum::<Option<f64>>().filter(|v| *v > 0.0)
+    });
     let supply = d.regions[r].supply;
     for t in ProviderType::ALL.iter().copied().filter(|t| t.is_virtual() && !present[t.index()]) {
         for s in 0..N {
@@ -659,13 +664,17 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
         let mut caps = [0.0f32; N];
         for s in 0..N {
             let w = d.p.share[dr.t.index()][s];
-            if w > 0.0 && wsum[s] > 0.0 && supply[s] > 0.0 {
-                caps[s] = if dr.opening_facility.is_some() {
-                    (supply[s] * (hospital_share[s] / wsum[s]) * (w * dr.size / hospital_size_share[s])) as f32
-                } else {
-                    (supply[s] * (w / wsum[s]) * dr.size / size_sum[dr.t.index()]) as f32
-                };
-            }
+            if wsum[s] <= 0.0 || supply[s] <= 0.0 { continue; }
+            caps[s] = if let Some(hospital) = dr.hospital {
+                let fraction = if let Some(total) = activity[s] {
+                    hospital.service_per_day(ServiceLine::ALL[s]).expect("complete line activity") / total
+                } else if w > 0.0 {
+                    w * dr.size / hospital_size_share[s]
+                } else { 0.0 };
+                (supply[s] * (hospital_share[s] / wsum[s]) * fraction) as f32
+            } else {
+                (supply[s] * (w / wsum[s]) * dr.size / size_sum[dr.t.index()]) as f32
+            };
         }
         let np = NewProvider {
             ptype: dr.t,
@@ -683,7 +692,7 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
             extra: vec![],
         };
         let id = found_provider(d, ctx, ents, np, false);
-        d.provider_mut(id).expect("new provider").opening_facility = dr.opening_facility;
+        d.provider_mut(id).expect("new provider").opening_facility = dr.hospital.map(|h| h.facility);
     }
     pool
 }

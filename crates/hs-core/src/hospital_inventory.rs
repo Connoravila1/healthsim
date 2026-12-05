@@ -1,4 +1,5 @@
 //! General hospitals operating before a historical county simulation begins.
+use crate::care::ServiceLine;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
@@ -21,6 +22,25 @@ pub struct OpeningHospital {
     pub licensee: &'static str,
     /// Unrestricted dollars on deposit, if this facility filed operating financials.
     pub cash_usd: Option<i64>,
+    report_days: u32,
+    emergency_visits: Option<u32>,
+    inpatient_surgeries: Option<u32>,
+    outpatient_surgeries: Option<u32>,
+    births: Option<u32>,
+}
+
+impl OpeningHospital {
+    /// Reported activity per day for hospital services with a direct volume series.
+    pub fn service_per_day(&self, line: ServiceLine) -> Option<f64> {
+        let count = match line {
+            ServiceLine::Emergency => self.emergency_visits,
+            ServiceLine::InpatientSurgical => self.inpatient_surgeries,
+            ServiceLine::OutpatientSurgery => self.outpatient_surgeries,
+            ServiceLine::Maternity => self.births,
+            _ => None,
+        }?;
+        Some(f64::from(count) / f64::from(self.report_days))
+    }
 }
 
 /// The fiscal 2007–08 release was available in September 2009.
@@ -50,8 +70,17 @@ pub fn at_origin(county: Option<&str>, first_year: Option<i32>) -> &'static [Ope
             let licensee = f.next().expect("opening hospital licensee");
             let cash_usd = f.next().expect("opening cash column");
             let cash_usd = (!cash_usd.is_empty()).then(|| cash_usd.parse().expect("opening hospital cash"));
+            let report_days: u32 = f.next().expect("opening report days").parse().unwrap();
+            assert!(report_days > 0);
+            let mut volume = || {
+                let field = f.next().expect("opening service count");
+                (!field.is_empty()).then(|| field.parse::<u32>().unwrap())
+            };
+            let (emergency_visits, inpatient_surgeries, outpatient_surgeries, births) = (volume(), volume(), volume(), volume());
+            assert!(f.next().is_none());
             let area_residents = residents[&(county, area)];
-            counties.entry(county).or_default().push(OpeningHospital { facility, area, area_residents, kind, ownership, beds, licensee, cash_usd });
+            counties.entry(county).or_default().push(OpeningHospital { facility, area, area_residents, kind, ownership, beds, licensee, cash_usd,
+                report_days, emergency_visits, inpatient_surgeries, outpatient_surgeries, births });
         }
         counties
     });
