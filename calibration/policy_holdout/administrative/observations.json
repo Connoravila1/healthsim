@@ -1,0 +1,1021 @@
+{
+  "county": {
+    "2009": {
+      "06077": {
+        "eligible_people": 93108,
+        "uninsured": 40.0,
+        "uninsured_moe": 3.1,
+        "uninsured_people": 37266,
+        "version": ""
+      },
+      "06099": {
+        "eligible_people": 76653,
+        "uninsured": 40.4,
+        "uninsured_moe": 3.4,
+        "uninsured_people": 30981,
+        "version": ""
+      }
+    },
+    "2010": {
+      "06077": {
+        "eligible_people": 103190,
+        "uninsured": 40.3,
+        "uninsured_moe": 2.7,
+        "uninsured_people": 41626,
+        "version": ""
+      },
+      "06099": {
+        "eligible_people": 79001,
+        "uninsured": 39.4,
+        "uninsured_moe": 2.9,
+        "uninsured_people": 31097,
+        "version": ""
+      }
+    },
+    "2012": {
+      "06077": {
+        "eligible_people": 110463,
+        "hospital": 1614.4396481600763,
+        "uninsured": 41.4,
+        "uninsured_moe": 2.6,
+        "uninsured_people": 45683,
+        "version": ""
+      },
+      "06099": {
+        "eligible_people": 87474,
+        "hospital": 1283.7218728078528,
+        "uninsured": 39.3,
+        "uninsured_moe": 2.7,
+        "uninsured_people": 34401,
+        "version": ""
+      }
+    },
+    "2013": {
+      "06077": {
+        "eligible_people": 110486,
+        "hospital": 1453.8390069976554,
+        "uninsured": 38.4,
+        "uninsured_moe": 2.5,
+        "uninsured_people": 42442,
+        "version": "Updated"
+      },
+      "06099": {
+        "eligible_people": 87100,
+        "hospital": 1841.359195260717,
+        "uninsured": 40.0,
+        "uninsured_moe": 2.7,
+        "uninsured_people": 34835,
+        "version": "Updated"
+      }
+    },
+    "2014": {
+      "06077": {
+        "eligible_people": 110506,
+        "hospital": 674.3316077869698,
+        "uninsured": 27.3,
+        "uninsured_moe": 2.1,
+        "uninsured_people": 30201,
+        "version": ""
+      },
+      "06099": {
+        "eligible_people": 87541,
+        "hospital": 1906.4994616615738,
+        "uninsured": 24.7,
+        "uninsured_moe": 2.2,
+        "uninsured_people": 21620,
+        "version": ""
+      }
+    },
+    "2018": {
+      "06077": {
+        "eligible_people": 92189,
+        "hospital": 627.9516368472117,
+        "uninsured": 15.2,
+        "uninsured_moe": 1.7,
+        "uninsured_people": 14002,
+        "version": ""
+      },
+      "06099": {
+        "eligible_people": 70524,
+        "hospital": 940.8045421064672,
+        "uninsured": 12.4,
+        "uninsured_moe": 1.6,
+        "uninsured_people": 8750,
+        "version": ""
+      }
+    }
+  },
+  "hospital_financials": {
+    "levels": {
+      "2012": {
+        "San Joaquin": 1614.4396481600763,
+        "Stanislaus": 1283.7218728078528
+      },
+      "2013": {
+        "San Joaquin": 1453.8390069976554,
+        "Stanislaus": 1841.359195260717
+      },
+      "2014": {
+        "San Joaquin": 674.3316077869698,
+        "Stanislaus": 1906.4994616615738
+      },
+      "2018": {
+        "San Joaquin": 627.9516368472117,
+        "Stanislaus": 940.8045421064672
+      }
+    },
+    "reports": [
+      {
+        "amounts": {
+          "BAD_DEBT": 12264712,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 15345639,
+          "DIS_TOT": 7752,
+          "GR_PT_REV": 1056141181,
+          "OTH_OP_REV": 4782627,
+          "TOT_OP_EXP": 174925971
+        },
+        "cost_per_discharge": 573.7875898678839,
+        "county": "San Joaquin",
+        "end": "2012-12-31",
+        "facility": 106390846,
+        "start": "2012-01-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 6135002,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 3695753,
+          "DIS_TOT": 3900,
+          "GR_PT_REV": 635111297,
+          "OTH_OP_REV": 241355,
+          "TOT_OP_EXP": 71847137
+        },
+        "cost_per_discharge": 284.197674567302,
+        "county": "San Joaquin",
+        "end": "2012-12-31",
+        "facility": 106392287,
+        "start": "2012-01-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 36478432,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 109502538,
+          "DIS_TOT": 22824,
+          "GR_PT_REV": 3379087226,
+          "OTH_OP_REV": 1546979,
+          "TOT_OP_EXP": 423544040
+        },
+        "cost_per_discharge": 798.7566928788435,
+        "county": "Stanislaus",
+        "end": "2012-12-31",
+        "facility": 106500852,
+        "start": "2012-01-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 26405866,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 36923017,
+          "DIS_TOT": 10685,
+          "GR_PT_REV": 948479075,
+          "OTH_OP_REV": 26298556,
+          "TOT_OP_EXP": 178988887
+        },
+        "cost_per_discharge": 954.1377612174065,
+        "county": "Stanislaus",
+        "end": "2012-01-31",
+        "facility": 106500867,
+        "start": "2011-02-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 30427061,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 28075801,
+          "DIS_TOT": 6201,
+          "GR_PT_REV": 1066361033,
+          "OTH_OP_REV": 3318243,
+          "TOT_OP_EXP": 155739468
+        },
+        "cost_per_discharge": 1348.5174238951702,
+        "county": "San Joaquin",
+        "end": "2012-12-31",
+        "facility": 106390923,
+        "start": "2012-01-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 37464144,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 61669157,
+          "DIS_TOT": 18465,
+          "GR_PT_REV": 2213542606,
+          "OTH_OP_REV": 11383285,
+          "TOT_OP_EXP": 501771448
+        },
+        "cost_per_discharge": 1189.3847035324095,
+        "county": "Stanislaus",
+        "end": "2012-12-31",
+        "facility": 106500939,
+        "start": "2012-01-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 15146401,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 660031,
+          "DIS_TOT": 1828,
+          "GR_PT_REV": 193777351,
+          "OTH_OP_REV": 1229078,
+          "TOT_OP_EXP": 50365827
+        },
+        "cost_per_discharge": 2192.6083336027523,
+        "county": "Stanislaus",
+        "end": "2012-06-30",
+        "facility": 106500967,
+        "start": "2011-07-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 45836815,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 103764717,
+          "DIS_TOT": 8857,
+          "GR_PT_REV": 679069656,
+          "OTH_OP_REV": 18344304,
+          "TOT_OP_EXP": 214539898
+        },
+        "cost_per_discharge": 4880.050562850554,
+        "county": "San Joaquin",
+        "end": "2012-06-30",
+        "facility": 106391010,
+        "start": "2011-07-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 42983314,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 27153894,
+          "DIS_TOT": 15955,
+          "GR_PT_REV": 1819594046,
+          "OTH_OP_REV": 6566047,
+          "TOT_OP_EXP": 404053530
+        },
+        "cost_per_discharge": 960.2860394265089,
+        "county": "San Joaquin",
+        "end": "2012-06-30",
+        "facility": 106391042,
+        "start": "2011-07-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 17639317,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 10574504,
+          "DIS_TOT": 3777,
+          "GR_PT_REV": 431312637,
+          "OTH_OP_REV": 2826594,
+          "TOT_OP_EXP": 97508670
+        },
+        "cost_per_discharge": 1639.7985983530384,
+        "county": "San Joaquin",
+        "end": "2012-12-31",
+        "facility": 106391056,
+        "start": "2012-01-01",
+        "year": 2012
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 14215259,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 19593381,
+          "DIS_TOT": 7833,
+          "GR_PT_REV": 1024339170,
+          "OTH_OP_REV": 1718985,
+          "TOT_OP_EXP": 186457077
+        },
+        "cost_per_discharge": 778.416885603247,
+        "county": "San Joaquin",
+        "end": "2013-12-31",
+        "facility": 106390846,
+        "start": "2013-01-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 6260212,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 2973653,
+          "DIS_TOT": 3534,
+          "GR_PT_REV": 615601906,
+          "OTH_OP_REV": 478150,
+          "TOT_OP_EXP": 78110605
+        },
+        "cost_per_discharge": 329.5037337175373,
+        "county": "San Joaquin",
+        "end": "2013-12-31",
+        "facility": 106392287,
+        "start": "2013-01-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 40441476,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 219893770,
+          "DIS_TOT": 23478,
+          "GR_PT_REV": 3702633156,
+          "OTH_OP_REV": 4236620,
+          "TOT_OP_EXP": 464710891
+        },
+        "cost_per_discharge": 1379.0072671018893,
+        "county": "Stanislaus",
+        "end": "2013-12-31",
+        "facility": 106500852,
+        "start": "2013-01-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 38841231,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 40361399,
+          "DIS_TOT": 9906,
+          "GR_PT_REV": 1029696792,
+          "OTH_OP_REV": 19713208,
+          "TOT_OP_EXP": 198166756
+        },
+        "cost_per_discharge": 1385.6613601866206,
+        "county": "Stanislaus",
+        "end": "2013-01-31",
+        "facility": 106500867,
+        "start": "2012-02-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 39520535,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 24836705,
+          "DIS_TOT": 6600,
+          "GR_PT_REV": 1174974730,
+          "OTH_OP_REV": 1998366,
+          "TOT_OP_EXP": 168414117
+        },
+        "cost_per_discharge": 1381.0817235924258,
+        "county": "San Joaquin",
+        "end": "2013-12-31",
+        "facility": 106390923,
+        "start": "2013-01-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 56471903,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 75569313,
+          "DIS_TOT": 17307,
+          "GR_PT_REV": 2256527386,
+          "OTH_OP_REV": 12138740,
+          "TOT_OP_EXP": 496187963
+        },
+        "cost_per_discharge": 1636.5777415564096,
+        "county": "Stanislaus",
+        "end": "2013-12-31",
+        "facility": 106500939,
+        "start": "2013-01-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 16689442,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 1038604,
+          "DIS_TOT": 1480,
+          "GR_PT_REV": 215376269,
+          "OTH_OP_REV": 1808199,
+          "TOT_OP_EXP": 55105448
+        },
+        "cost_per_discharge": 2964.190412197948,
+        "county": "Stanislaus",
+        "end": "2013-06-30",
+        "facility": 106500967,
+        "start": "2012-07-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 53289997,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 54481971,
+          "DIS_TOT": 8506,
+          "GR_PT_REV": 770505012,
+          "OTH_OP_REV": 25196227,
+          "TOT_OP_EXP": 215601772
+        },
+        "cost_per_discharge": 3131.010750633527,
+        "county": "San Joaquin",
+        "end": "2013-06-30",
+        "facility": 106391010,
+        "start": "2012-07-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 46443802,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 30069694,
+          "DIS_TOT": 15232,
+          "GR_PT_REV": 1821742683,
+          "OTH_OP_REV": 7410886,
+          "TOT_OP_EXP": 421540227
+        },
+        "cost_per_discharge": 1141.9052831627948,
+        "county": "San Joaquin",
+        "end": "2013-06-30",
+        "facility": 106391042,
+        "start": "2012-07-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 17498292,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 13342313,
+          "DIS_TOT": 3606,
+          "GR_PT_REV": 423207130,
+          "OTH_OP_REV": 822032,
+          "TOT_OP_EXP": 97863871
+        },
+        "cost_per_discharge": 1961.1156652763998,
+        "county": "San Joaquin",
+        "end": "2013-12-31",
+        "facility": 106391056,
+        "start": "2013-01-01",
+        "year": 2013
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 5273024,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 7556592,
+          "DIS_TOT": 7986,
+          "GR_PT_REV": 1181895947,
+          "OTH_OP_REV": 1576045,
+          "TOT_OP_EXP": 179801186
+        },
+        "cost_per_discharge": 242.25573975731396,
+        "county": "San Joaquin",
+        "end": "2014-12-31",
+        "facility": 106390846,
+        "start": "2014-01-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 5132606,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 1015272,
+          "DIS_TOT": 3628,
+          "GR_PT_REV": 676921300,
+          "OTH_OP_REV": 1686143,
+          "TOT_OP_EXP": 82174170
+        },
+        "cost_per_discharge": 201.48887134392606,
+        "county": "San Joaquin",
+        "end": "2014-12-31",
+        "facility": 106392287,
+        "start": "2014-01-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 20177997,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 176950204,
+          "DIS_TOT": 24603,
+          "GR_PT_REV": 4133412853,
+          "OTH_OP_REV": 3602421,
+          "TOT_OP_EXP": 495580161
+        },
+        "cost_per_discharge": 953.668327625334,
+        "county": "Stanislaus",
+        "end": "2014-12-31",
+        "facility": 106500852,
+        "start": "2014-01-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 31416220,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 63376160,
+          "DIS_TOT": 9927,
+          "GR_PT_REV": 1199042889,
+          "OTH_OP_REV": 10324457,
+          "TOT_OP_EXP": 199421422
+        },
+        "cost_per_discharge": 1505.9315991760584,
+        "county": "Stanislaus",
+        "end": "2014-01-31",
+        "facility": 106500867,
+        "start": "2013-02-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 17238481,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 3800165,
+          "DIS_TOT": 7034,
+          "GR_PT_REV": 1137930026,
+          "OTH_OP_REV": 1703525,
+          "TOT_OP_EXP": 164425081
+        },
+        "cost_per_discharge": 427.7056167463077,
+        "county": "San Joaquin",
+        "end": "2014-12-31",
+        "facility": 106390923,
+        "start": "2014-01-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 2631508,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 28887578,
+          "DIS_TOT": 16682,
+          "GR_PT_REV": 2235649602,
+          "OTH_OP_REV": 19132687,
+          "TOT_OP_EXP": 502271965
+        },
+        "cost_per_discharge": 408.3138464210956,
+        "county": "Stanislaus",
+        "end": "2014-12-31",
+        "facility": 106500939,
+        "start": "2014-01-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 16445078,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 1473073,
+          "DIS_TOT": 1109,
+          "GR_PT_REV": 194927218,
+          "OTH_OP_REV": 1900424,
+          "TOT_OP_EXP": 59304529
+        },
+        "cost_per_discharge": 4758.084073423807,
+        "county": "Stanislaus",
+        "end": "2014-06-30",
+        "facility": 106500967,
+        "start": "2013-07-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 54893291,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 12486033,
+          "DIS_TOT": 9169,
+          "GR_PT_REV": 921966903,
+          "OTH_OP_REV": 29442288,
+          "TOT_OP_EXP": 229178097
+        },
+        "cost_per_discharge": 1592.0081210614235,
+        "county": "San Joaquin",
+        "end": "2014-06-30",
+        "facility": 106391010,
+        "start": "2013-07-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 48723611,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 15190300,
+          "DIS_TOT": 15045,
+          "GR_PT_REV": 1906959143,
+          "OTH_OP_REV": 5543026,
+          "TOT_OP_EXP": 375243191
+        },
+        "cost_per_discharge": 823.5907449274765,
+        "county": "San Joaquin",
+        "end": "2014-06-30",
+        "facility": 106391042,
+        "start": "2013-07-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 5976620,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 8656650,
+          "DIS_TOT": 3969,
+          "GR_PT_REV": 448789167,
+          "OTH_OP_REV": 3229862,
+          "TOT_OP_EXP": 95612389
+        },
+        "cost_per_discharge": 758.9405528853711,
+        "county": "San Joaquin",
+        "end": "2014-12-31",
+        "facility": 106391056,
+        "start": "2014-01-01",
+        "year": 2014
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 5588479,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 8494329,
+          "DIS_TOT": 9137,
+          "GR_PT_REV": 1458304115,
+          "OTH_OP_REV": 1121331,
+          "TOT_OP_EXP": 237669428
+        },
+        "cost_per_discharge": 250.00977581794254,
+        "county": "San Joaquin",
+        "end": "2018-12-31",
+        "facility": 106390923,
+        "start": "2018-01-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 10305767,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 1174140,
+          "DIS_TOT": 3521,
+          "GR_PT_REV": 969432050,
+          "OTH_OP_REV": 3660465,
+          "TOT_OP_EXP": 173044258
+        },
+        "cost_per_discharge": 569.6745590543882,
+        "county": "San Joaquin",
+        "end": "2018-12-31",
+        "facility": 106390846,
+        "start": "2018-01-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 8818573,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 755314,
+          "DIS_TOT": 3824,
+          "GR_PT_REV": 1067483562,
+          "OTH_OP_REV": 384810,
+          "TOT_OP_EXP": 112104062
+        },
+        "cost_per_discharge": 262.0216859794972,
+        "county": "San Joaquin",
+        "end": "2018-12-31",
+        "facility": 106392287,
+        "start": "2018-01-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 51037271,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 130864456,
+          "DIS_TOT": 26243,
+          "GR_PT_REV": 5822226051,
+          "OTH_OP_REV": 1836434,
+          "TOT_OP_EXP": 646536855
+        },
+        "cost_per_discharge": 767.5244737888497,
+        "county": "Stanislaus",
+        "end": "2018-12-31",
+        "facility": 106500852,
+        "start": "2018-01-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 18997382,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 16505006,
+          "DIS_TOT": 9059,
+          "GR_PT_REV": 2162360556,
+          "OTH_OP_REV": 1584270,
+          "TOT_OP_EXP": 239184465
+        },
+        "cost_per_discharge": 430.62177660934776,
+        "county": "Stanislaus",
+        "end": "2018-12-31",
+        "facility": 106500867,
+        "start": "2018-01-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 12302695,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 28737518,
+          "DIS_TOT": 16923,
+          "GR_PT_REV": 2333216191,
+          "OTH_OP_REV": 10675856,
+          "TOT_OP_EXP": 571489355
+        },
+        "cost_per_discharge": 582.9022462450288,
+        "county": "Stanislaus",
+        "end": "2018-12-31",
+        "facility": 106500939,
+        "start": "2018-01-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 4425610,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 1063901,
+          "DIS_TOT": 1012,
+          "GR_PT_REV": 189568691,
+          "OTH_OP_REV": 864082,
+          "TOT_OP_EXP": 70135534
+        },
+        "cost_per_discharge": 1982.1696717826426,
+        "county": "Stanislaus",
+        "end": "2018-06-30",
+        "facility": 106500967,
+        "start": "2017-07-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 33804697,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 5169495,
+          "DIS_TOT": 10189,
+          "GR_PT_REV": 1411532906,
+          "OTH_OP_REV": 20959514,
+          "TOT_OP_EXP": 366991168
+        },
+        "cost_per_discharge": 937.7139561443267,
+        "county": "San Joaquin",
+        "end": "2018-06-30",
+        "facility": 106391010,
+        "start": "2017-07-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 23187385,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 45056829,
+          "DIS_TOT": 19761,
+          "GR_PT_REV": 3157029206,
+          "OTH_OP_REV": 3756870,
+          "TOT_OP_EXP": 543605592
+        },
+        "cost_per_discharge": 590.5414634696544,
+        "county": "San Joaquin",
+        "end": "2018-06-30",
+        "facility": 106391042,
+        "start": "2017-07-01",
+        "year": 2018
+      },
+      {
+        "amounts": {
+          "BAD_DEBT": 5441055,
+          "CHAR_HB": "0.0",
+          "CHAR_OTH": 11109297,
+          "DIS_TOT": 3658,
+          "GR_PT_REV": 455077857,
+          "OTH_OP_REV": 993515,
+          "TOT_OP_EXP": 117442673
+        },
+        "cost_per_discharge": 1157.7483806174612,
+        "county": "San Joaquin",
+        "end": "2018-12-31",
+        "facility": 106391056,
+        "start": "2018-01-01",
+        "year": 2018
+      }
+    ],
+    "source_sha256": {
+      "2012": "dca05206590e24419ec77340371613f01b226cebd4c69f7b04260dfffad54815",
+      "2013": "3098ceba20b89802c8d02f22be8ee1e2340493d24b01062c56c0c5af0f6f6388",
+      "2014": "71b0189869f0104af1f1f52f714b1995f44d5c43be4f6f9cf60ecc340fc8daca",
+      "2018": "056f2ec39f5abb1d4adbba255c937b6eb0f6492043eb2085e3b2aba8de16995c"
+    },
+    "unavailable": []
+  },
+  "source_reports": {
+    "2018": {
+      "enrollment_page": 3,
+      "premium_page": 5,
+      "rows": {
+        "OR": {
+          "average_credit_cents": 42006,
+          "average_gross_cents": 52539,
+          "exchange_assisted_lives": 109977,
+          "exchange_lives": 143157,
+          "reported_assisted_percent": "77%"
+        },
+        "WA": {
+          "average_credit_cents": 37558,
+          "average_gross_cents": 51104,
+          "exchange_assisted_lives": 129039,
+          "exchange_lives": 203581,
+          "reported_assisted_percent": "63%"
+        }
+      },
+      "sha256": "986a88f33b4b71484c98df3d26684130d61c055af8bc76bd2c7311adfe92916b",
+      "url": "https://www.cms.gov/CCIIO/Programs-and-Initiatives/Health-Insurance-Marketplaces/Downloads/2018-07-02-Trends-Report-1.pdf"
+    },
+    "2020": {
+      "enrollment_page": 4,
+      "premium_page": 6,
+      "rows": {
+        "OR": {
+          "average_credit_cents": 45272,
+          "average_gross_cents": 55471,
+          "exchange_assisted_lives": 100366,
+          "exchange_lives": 135313,
+          "reported_assisted_percent": "74%"
+        },
+        "WA": {
+          "average_credit_cents": 39448,
+          "average_gross_cents": 50665,
+          "exchange_assisted_lives": 124052,
+          "exchange_lives": 202150,
+          "reported_assisted_percent": "61%"
+        }
+      },
+      "sha256": "05080e027dd2792c4eae7975567db1a61e78b74baf0b322b86d019cee81daac2",
+      "url": "https://www.cms.gov/cciio/resources/forms-reports-and-other-resources/downloads/early-2020-2019-effectuated-enrollment-report.pdf"
+    },
+    "2022": {
+      "enrollment_page": 3,
+      "premium_page": 5,
+      "rows": {
+        "OR": {
+          "average_credit_cents": 49148,
+          "average_gross_cents": 59168,
+          "average_net_cents": 20091,
+          "exchange_assisted_lives": 109031,
+          "exchange_lives": 137128,
+          "reported_assisted_percent": "80%"
+        },
+        "WA": {
+          "average_credit_cents": 42054,
+          "average_gross_cents": 51290,
+          "average_net_cents": 21830,
+          "exchange_assisted_lives": 147712,
+          "exchange_lives": 210862,
+          "reported_assisted_percent": "70%"
+        }
+      },
+      "sha256": "2ea06253338adf306b062fae99d5262f3063193b37a929531a3550d2f2fec4d7",
+      "url": "https://www.cms.gov/files/document/early-2022-and-full-year-2021-effectuated-enrollment-report.pdf"
+    }
+  },
+  "source_sha256": {
+    "https://download.medicaid.gov/data/pi-dataset-november-2026-release.csv": "620a06995cc0e786e12febbd38e8ef6bf91f3d9bcd7cd58dc1993d96edc61020",
+    "https://www.cms.gov/CCIIO/Programs-and-Initiatives/Health-Insurance-Marketplaces/Downloads/2018-07-02-Trends-Report-1.pdf": "986a88f33b4b71484c98df3d26684130d61c055af8bc76bd2c7311adfe92916b",
+    "https://www.cms.gov/cciio/resources/forms-reports-and-other-resources/downloads/early-2020-2019-effectuated-enrollment-report.pdf": "05080e027dd2792c4eae7975567db1a61e78b74baf0b322b86d019cee81daac2",
+    "https://www.cms.gov/files/document/early-2022-and-full-year-2021-effectuated-enrollment-report.pdf": "2ea06253338adf306b062fae99d5262f3063193b37a929531a3550d2f2fec4d7",
+    "https://www2.census.gov/programs-surveys/sahie/datasets/time-series/estimates-acs/sahie-2009-csv.zip": "a957d6be9b106b9183c9d4336020552f0cbfcdace5e3fe5878f12f72c77fae32",
+    "https://www2.census.gov/programs-surveys/sahie/datasets/time-series/estimates-acs/sahie-2010-csv.zip": "0bfca9d001ab092f1c09b1085b1917a264f3debe019ac41279f7d41721185fff",
+    "https://www2.census.gov/programs-surveys/sahie/datasets/time-series/estimates-acs/sahie-2012-csv.zip": "bc81902b05e1a777903b09cbb22568bb035b70b061dbf3ef1d540b2f4759c760",
+    "https://www2.census.gov/programs-surveys/sahie/datasets/time-series/estimates-acs/sahie-2013-csv.zip": "83f17ce5816b358a442966cfbf4d70f7f2b15453b6727f591ca2f0c1f1756158",
+    "https://www2.census.gov/programs-surveys/sahie/datasets/time-series/estimates-acs/sahie-2014-csv.zip": "1d8d171b7a006ebc06a9667fe546245edb75b23085626dda999a6dcce3817731",
+    "https://www2.census.gov/programs-surveys/sahie/datasets/time-series/estimates-acs/sahie-2018-csv.zip": "dbec1c9018d432acfdd4f86e6f0f31cd0c3d6818aebebd0283ffe53a8e9143be"
+  },
+  "states": {
+    "OR": {
+      "2018-02": {
+        "average_credit_cents": 42006,
+        "average_gross_cents": 52539,
+        "exchange_assisted_lives": 109977,
+        "exchange_credit_cents": 4619693862,
+        "exchange_gross_cents": 7521325623,
+        "exchange_lives": 143157,
+        "reported_assisted_percent": "77%"
+      },
+      "2020-02": {
+        "average_credit_cents": 45272,
+        "average_gross_cents": 55471,
+        "exchange_assisted_lives": 100366,
+        "exchange_credit_cents": 4543769552,
+        "exchange_gross_cents": 7505947423,
+        "exchange_lives": 135313,
+        "reported_assisted_percent": "74%"
+      },
+      "2022-02": {
+        "average_credit_cents": 49148,
+        "average_gross_cents": 59168,
+        "average_net_cents": 20091,
+        "exchange_assisted_lives": 109031,
+        "exchange_credit_cents": 5358655588,
+        "exchange_gross_cents": 8113589504,
+        "exchange_lives": 137128,
+        "reported_assisted_percent": "80%"
+      },
+      "2022-03": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 1295339
+      },
+      "2022-06": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 1310089
+      },
+      "2022-12": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 1380287
+      },
+      "2023-03": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 1404587
+      },
+      "2023-06": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 1423935
+      },
+      "2023-12": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 1461809
+      }
+    },
+    "WA": {
+      "2018-02": {
+        "average_credit_cents": 37558,
+        "average_gross_cents": 51104,
+        "exchange_assisted_lives": 129039,
+        "exchange_credit_cents": 4846446762,
+        "exchange_gross_cents": 10403803424,
+        "exchange_lives": 203581,
+        "reported_assisted_percent": "63%"
+      },
+      "2020-02": {
+        "average_credit_cents": 39448,
+        "average_gross_cents": 50665,
+        "exchange_assisted_lives": 124052,
+        "exchange_credit_cents": 4893603296,
+        "exchange_gross_cents": 10241929750,
+        "exchange_lives": 202150,
+        "reported_assisted_percent": "61%"
+      },
+      "2022-02": {
+        "average_credit_cents": 42054,
+        "average_gross_cents": 51290,
+        "average_net_cents": 21830,
+        "exchange_assisted_lives": 147712,
+        "exchange_credit_cents": 6211880448,
+        "exchange_gross_cents": 10815111980,
+        "exchange_lives": 210862,
+        "reported_assisted_percent": "70%"
+      },
+      "2022-03": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 2081905
+      },
+      "2022-06": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 2111135
+      },
+      "2022-12": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 2168482
+      },
+      "2023-03": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 2192395
+      },
+      "2023-06": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 2120379
+      },
+      "2023-12": {
+        "final_report": "Y",
+        "footnote": "",
+        "medicaid_lives": 1928423
+      }
+    }
+  }
+}

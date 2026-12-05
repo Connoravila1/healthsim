@@ -2,7 +2,7 @@
 import json
 from statistics import mean
 
-from administrative_forecast import COUNTIES, STUDY
+from administrative_forecast import COUNTIES, STATES, STUDY
 
 LABEL = {"uninsured": "Low-income uninsurance, pp", "hospital": "Hospital cost per discharge, $",
          "credits_per_life": "Federal credit per member, $/month", "assisted_share": "Members with credit, pp",
@@ -19,15 +19,18 @@ def span(values):
     return "Unavailable" if None in values else f"{fmt(min(values))} to {fmt(max(values))}"
 
 
-def report(forecast, score):
+def report(forecast, score, observations):
     reforms = score["reforms"]
     passed = sum(r["passed"] for r in reforms.values())
     points = sum(r["points_passing"] for r in reforms.values())
     missing = sum(r["unavailable"] for r in reforms.values())
+    measurable = [r for r in score["rows"] if r["error"] is not None and r["observed"] != 0]
+    directions = sum(r["history"]["mean"] * r["observed"] > 0 for r in measurable)
     md = ["# Three US health policy changes in four local markets", "",
           f"Engine `{forecast['engine'][:7]}` met the full registered criteria for **{passed} of 3 reforms**. "
           f"{points} of 12 comparisons were within their point tolerances and had the required direction. "
-          f"{missing} comparisons lacked a complete prediction or observation. "
+          f"{missing} comparisons lacked complete forecasts for the named hospitals. Of the {len(measurable)} measurable changes, "
+          f"{directions} had the observed sign. "
           "Each policy-off comparison uses the same opening market, realized economy and simulation seed. "
           "[Registration](PROTOCOL.md) · [Frozen predictions and denominators](forecast.json) · "
           "[Source cells and hospital accounts](observations.json) · [Full score](score.json) · "
@@ -88,14 +91,35 @@ def report(forecast, score):
             diffs.append(deltas[0]-deltas[1])
         original = next(r["history"]["mean"] for r in score["rows"] if r["metric"] == "uninsured" and r["after"] == end)
         md.append(f"| {end} | {fmt(original)} | {fmt(mean(diffs))} |")
-    md += ["", "The enhanced-credit forecast extrapolates the February 2018–2020 pretrend for comparison. "
+    md += ["", "## State enrollment and premiums", "",
+           "The model counts people in 100,000-person starting simulations. The model columns report means across three seeds. "
+           "CMS counts people in the entire state. Gross premiums and advance credits here are monthly dollars per covered member, including members with zero credit.", "",
+           "| State | February | CMS members | Model members | CMS gross | Model gross | CMS credit | Model credit |",
+           "|---|---|---:|---:|---:|---:|---:|---:|"]
+    for market in STATES:
+        for year in ("2018","2020","2022"):
+            stamp = year + "-02"
+            real = observations["states"][market][stamp]
+            cells = [p["history"][market][stamp] for p in forecast["source_levels"].values()]
+            values = [f"{real['exchange_lives']:,}", f"{mean(c['exchange_lives'] for c in cells):,.0f}"]
+            for field in ("exchange_gross_cents","exchange_credit_cents"):
+                values += [fmt(real[field] / real["exchange_lives"] / 100),
+                           fmt(mean(c[field] / c["exchange_lives"] / 100 for c in cells))]
+            md.append("| " + " | ".join((LABEL[market],year,*values)) + " |")
+    md += ["", "Hospital spending and uninsurance both showed county differences before statewide expansion. "
+           "The state credit and enrollment series are before-and-after comparisons with concurrent changes in premiums, employment, eligibility and administrative operations. "
+           "The records establish the point errors. They do not identify how much of each error is attributable to a single rule.", "",
+           "CMS marked every selected Medicaid state-month as updated and final. "
+           + ("The source lists state reporting notes in the observation file." if any(c.get("footnote") for m in STATES for c in observations["states"][m].values())
+              else "The source supplied no footnotes for these twelve total-enrollment cells."), "",
+           "The enhanced-credit pretrend benchmark extrapolates the February 2018–2020 pretrend for comparison. "
            "The enrollment benchmark uses the same months in 2022. State-level comparisons include other contemporaneous changes. "
            "The three-seed range measures simulation variability. Only the Census series includes survey-estimation margins. "
            "The national and state targets previously used in modeling overlap these markets. "
-           "[Annual national forecast performance](../../annual/frozen-14fbb85/README.md)"]
+           "[Annual national forecast performance](../../annual/frozen-ec139cb/README.md)"]
     return "\n".join(md) + "\n"
 
 
 if __name__ == "__main__":
-    forecast, score = (json.loads((STUDY / name).read_text()) for name in ("forecast.json", "score.json"))
-    print(report(forecast, score), end="")
+    forecast, score, observations = (json.loads((STUDY / name).read_text()) for name in ("forecast.json", "score.json", "observations.json"))
+    print(report(forecast, score, observations), end="")

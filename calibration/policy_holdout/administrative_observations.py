@@ -5,6 +5,8 @@ import io
 import json
 import re
 import zipfile
+import subprocess
+from decimal import Decimal
 from pathlib import Path
 
 from administrative_forecast import COUNTIES, STATES, STUDY
@@ -80,7 +82,36 @@ def medicaid(path):
     return result
 
 
-def assemble(cache, exchange):
+def cms_report(path, year):
+    pages = subprocess.check_output(["pdftotext", "-layout", str(path), "-"]).decode().split("\f")
+    count_page, price_page = (4, 6) if year == 2020 else (3, 5)
+    counts, prices = pages[count_page-1], pages[price_page-1]
+    if not all(f"February {year}" in " ".join(page.split()) for page in (counts, prices)):
+        raise ValueError(f"Wrong reporting period in {path}")
+
+    def tokens(page, state):
+        line, = [line for line in page.splitlines() if line.split()[:1] == [state]]
+        return line.split()[1:]
+
+    rows = {}
+    for state in STATES:
+        n, assisted, share, _, _ = tokens(counts, state)
+        n, assisted = int(n.replace(",", "")), int(assisted.replace(",", ""))
+        if abs(float(share.strip("%"))-100*assisted/n) > 0.51:
+            raise ValueError(f"CMS rounded assistance share disagrees in {state}, {year}")
+        costs = tokens(prices, state)
+        if len(costs) != (3 if year == 2022 else 2) or any(not c.startswith("$") for c in costs):
+            raise ValueError(f"Unexpected CMS premium columns in {state}, {year}")
+        cents = [int(100 * Decimal(c.strip("$").replace(",", ""))) for c in costs]
+        rows[state] = {"exchange_lives": n, "exchange_assisted_lives": assisted, "reported_assisted_percent": share,
+                       "average_gross_cents": cents[0], "average_credit_cents": cents[1]}
+        if len(cents) == 3:
+            rows[state]["average_net_cents"] = cents[2]
+    return {"url":CMS_REPORTS[year], "sha256":source_digest(path), "enrollment_page":count_page,
+            "premium_page":price_page, "rows":rows}
+
+
+def assemble(cache):
     forecast = json.loads((STUDY / "forecast.json").read_text())
     inventory = STUDY / "reporting_periods.csv"
     if source_digest(inventory) != forecast["inventory_sha256"] or len(forecast["history_sha256"]) != 30:
@@ -98,11 +129,11 @@ def assemble(cache, exchange):
     file = fetch(MEDICAID, cache)
     sources[MEDICAID] = source_digest(file)
     states = medicaid(file)
-    reports = json.loads(exchange.read_text())
+    reports = {}
     for year, url in CMS_REPORTS.items():
         file = fetch(url, cache)
         sources[url] = source_digest(file)
-        report = reports[str(year)]
+        report = reports[str(year)] = cms_report(file, year)
         if report["url"] != url or report["sha256"] != sources[url] or set(report["rows"]) != set(STATES):
             raise ValueError(f"CMS source mismatch in {year}")
         for state, cells in report["rows"].items():
@@ -118,7 +149,6 @@ def assemble(cache, exchange):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", required=True, type=Path)
-    p.add_argument("--exchange", type=Path, default=STUDY / "effectuated_tables.json")
     a = p.parse_args()
     a.cache.mkdir(parents=True, exist_ok=True)
-    print(json.dumps(assemble(a.cache, a.exchange), indent=2, sort_keys=True, allow_nan=False))
+    print(json.dumps(assemble(a.cache), indent=2, sort_keys=True, allow_nan=False))
