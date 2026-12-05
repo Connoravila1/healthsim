@@ -9,6 +9,8 @@ pub struct OpeningHospital {
     pub facility: u32,
     /// State hospital facility planning area.
     pub area: u16,
+    /// Residents assigned to this planning area from the last decennial census.
+    pub area_residents: u32,
     /// General, teaching or Medicare-certified critical-access hospital.
     pub kind: &'static str,
     /// Nonprofit, for-profit or public control.
@@ -24,6 +26,14 @@ pub fn at_origin(county: Option<&str>, first_year: Option<i32>) -> &'static [Ope
     let Some(county) = county else { return &[]; };
     static INVENTORY: OnceLock<BTreeMap<&str, Vec<OpeningHospital>>> = OnceLock::new();
     let counties = INVENTORY.get_or_init(|| {
+        let mut residents = BTreeMap::new();
+        for row in include_str!("../../../data/states/county_hospital_catchments_2000.csv").lines().skip(1) {
+            let mut fields = row.split(',');
+            let county = fields.next().unwrap();
+            let area: u16 = fields.next().unwrap().parse().unwrap();
+            let count: u32 = fields.next().unwrap().parse().unwrap();
+            assert!(count > 0 && residents.insert((county, area), count).is_none());
+        }
         let mut counties = BTreeMap::<_, Vec<_>>::new();
         for line in include_str!("../../../data/states/county_hospital_openings_2009.csv").lines().skip(1) {
             let mut f = line.split(',');
@@ -33,9 +43,42 @@ pub fn at_origin(county: Option<&str>, first_year: Option<i32>) -> &'static [Ope
             let kind = f.next().unwrap();
             let ownership = f.next().unwrap();
             let beds = f.next().unwrap().parse().unwrap();
-            counties.entry(county).or_default().push(OpeningHospital { facility, area, kind, ownership, beds });
+            let area_residents = residents[&(county, area)];
+            counties.entry(county).or_default().push(OpeningHospital { facility, area, area_residents, kind, ownership, beds });
         }
         counties
     });
     counties.get(county).map_or(&[], Vec::as_slice)
+}
+
+/// A hospital market at the origin, possibly combining planning areas at small sample sizes.
+#[derive(Default)]
+pub struct Catchment<'a> {
+    /// Census population assigned to all constituent areas.
+    pub residents: u32,
+    /// Every opening hospital in the constituent areas.
+    pub hospitals: Vec<&'a OpeningHospital>,
+}
+
+/// Assign whole areas to available regions in descending resident count. Both population
+/// synthesis and hospital seeding use this ordering, independently of realized patient volume.
+pub fn catchments(opening: &[OpeningHospital], slots: usize) -> Vec<Catchment<'_>> {
+    if slots == 0 { return vec![]; }
+    let mut by_area = BTreeMap::<u16, Vec<_>>::new();
+    for hospital in opening { by_area.entry(hospital.area).or_default().push(hospital); }
+    let mut areas: Vec<_> = by_area.into_values().collect();
+    areas.sort_by_key(|a| std::cmp::Reverse(a[0].area_residents));
+    let mut groups = Vec::<Catchment>::new();
+    for area in areas {
+        let group = if groups.len() < slots {
+            groups.push(Catchment::default());
+            groups.last_mut().unwrap()
+        } else {
+            groups.iter_mut().min_by_key(|g| g.residents).unwrap()
+        };
+        group.residents += area[0].area_residents;
+        group.hospitals.extend(area);
+    }
+    groups.sort_by_key(|g| std::cmp::Reverse(g.residents));
+    groups
 }

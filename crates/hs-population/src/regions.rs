@@ -65,7 +65,14 @@ fn class_of(i: usize) -> RegionClass {
 
 /// Build `n` regions (at least 1).
 pub fn build_regions(n: usize, cfg: &PopParams, seeds: &RunSeeds) -> Vec<RegionProfile> {
-    let n = n.max(1);
+    build_regions_for_market(n, cfg, seeds, &[])
+}
+
+pub(crate) fn build_regions_for_market(
+    n: usize, cfg: &PopParams, seeds: &RunSeeds, hospitals: &[hs_core::hospital_inventory::OpeningHospital],
+) -> Vec<RegionProfile> {
+    let catchments = hs_core::hospital_inventory::catchments(hospitals, n.max(1));
+    let n = if catchments.is_empty() { n.max(1) } else { catchments.len() };
     let rp: &RegionParams = &cfg.region;
     // Class counts by largest remainder; every class present when there are 3+ regions.
     let shares: Vec<f64> = rp.classes.iter().map(|c| c.share).collect();
@@ -135,6 +142,19 @@ pub fn build_regions(n: usize, cfg: &PopParams, seeds: &RunSeeds) -> Vec<RegionP
         let c = class_of_region[i];
         regions[i].population_share = shares[c] / present_share * weight[i] / class_weight[c];
     }
+    if !catchments.is_empty() {
+        // Place the dense regional profiles in the populous catchments, then use
+        // the empirical resident shares for all household and migration draws.
+        regions.sort_by(|a, b| b.density_per_sq_mile.total_cmp(&a.density_per_sq_mile));
+        let total = f64::from(catchments.iter().map(|c| c.residents).sum::<u32>());
+        for (i, (region, catchment)) in regions.iter_mut().zip(&catchments).enumerate() {
+            region.id = RegionId(i as u8);
+            region.population_share = f64::from(catchment.residents) / total;
+            let areas: std::collections::BTreeSet<_> = catchment.hospitals.iter().map(|h| h.area).collect();
+            let numbers: Vec<_> = areas.iter().map(u16::to_string).collect();
+            region.name = format!("Hospital planning area {}", numbers.join("/"));
+        }
+    }
     // Cost of living from income and density, then normalise the weighted means.
     for r in &mut regions {
         r.cost_index = (1.0 + rp.cost_income_elasticity * (r.income_index - 1.0) + rp.cost_density_slope * (r.density_per_sq_mile / 1000.0).ln()).max(0.7);
@@ -188,6 +208,28 @@ mod tests {
         let avg = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
         assert!(avg(&rural_conc) > avg(&urban_conc));
         assert!(rs.iter().any(|r| r.state_tax_rate == 0.0) || rs.iter().all(|r| r.state_tax_rate > 0.0));
+    }
+
+    #[test]
+    fn named_county_uses_the_same_catchments_for_residents_and_hospitals() {
+        let hospitals = hs_core::hospital_inventory::at_origin(Some("06029"), Some(2010));
+        let parameters = cfg();
+        let seeds = RunSeeds::new(5, "baseline");
+        for slots in [1, 2, 4, 6] {
+            let regions = build_regions_for_market(slots, &parameters, &seeds, hospitals);
+            let groups = hs_core::hospital_inventory::catchments(hospitals, slots);
+            assert_eq!(regions.len(), slots.min(4));
+            assert_eq!(groups.iter().map(|g| g.hospitals.len()).sum::<usize>(), 9);
+            assert_eq!(groups.iter().map(|g| g.residents).sum::<u32>(), 661645);
+            for (i, (region, group)) in regions.iter().zip(groups).enumerate() {
+                assert_eq!(region.id.idx(), i);
+                assert_eq!(region.population_share, f64::from(group.residents)/661645.0);
+                assert!(group.hospitals.iter().all(|h| region.name.contains(&h.area.to_string())));
+            }
+            if slots >= 4 { assert_eq!(regions[0].population_share, 548055.0 / 661645.0); }
+            let mean = regions.iter().map(|r| r.population_share*r.income_index).sum::<f64>();
+            assert!((mean-1.0).abs() < 1e-9);
+        }
     }
 
     #[test]

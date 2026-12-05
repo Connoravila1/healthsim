@@ -378,6 +378,11 @@ fn county_provider_regions_share_one_origin_vintage_population() {
     assert_eq!(fresno.home, clovis.home);
     assert_eq!(hospitals[&106100697].ownership, Ownership::Public);
     assert_eq!(fresno.represents, 1.0);
+    let region = &d.regions[fresno.home.idx()];
+    assert!(region.abs_scale > region.ratio);
+    assert_eq!(fresno.facility_scale(region), region.ratio);
+    let synthetic = d.providers_iter().find(|p| !p.ptype.is_hospital() && p.home == fresno.home).unwrap();
+    assert_eq!(synthetic.facility_scale(region), region.abs_scale);
     assert!((fresno.size / clovis.size - 500.0 / 109.0).abs() < 1e-5);
     let service = ServiceLine::InpatientMedical.index();
     let st_agnes = hospitals[&106100899];

@@ -222,6 +222,11 @@ pub struct Provider {
 }
 
 impl Provider {
+    /// A named hospital represents one facility. Synthetic providers can represent several.
+    pub(crate) fn facility_scale(&self, region: &crate::RegionState) -> f64 {
+        if self.opening_facility.is_some() { region.ratio } else { region.abs_scale }
+    }
+
     /// Fresh provider with empty books.
     pub fn new(id: EnterpriseId, ptype: ProviderType, ownership: Ownership, home: RegionId, started: Month) -> Provider {
         Provider {

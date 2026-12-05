@@ -691,14 +691,19 @@ pub fn synthesize(scenario: &Scenario, params: &ParamSet, seeds: &RunSeeds) -> S
             .and_then(|county| crate::state_profile::StateProfile::at(county, year))
             .or_else(|| crate::state_profile::StateProfile::at(state, year)).map(|p| (p, year)));
     if let Some((profile, year)) = starting_profile { profile.apply(&mut cfg, year); }
-    let mut sample = synthesize_with(&cfg, scenario.population_size as usize, scenario.regions as usize, start_unemployment(scenario), seeds);
+    let opening = hs_core::hospital_inventory::at_origin(scenario.historical_county.as_deref(), scenario.month0_year());
+    let regions = crate::regions::build_regions_for_market(scenario.regions as usize, &cfg, seeds, opening);
+    let mut sample = synthesize_in_regions(&cfg, scenario.population_size as usize, regions, start_unemployment(scenario), seeds);
     sample.starting_profile = starting_profile;
     sample
 }
 
 /// As [`synthesize`] with resolved parameters and explicit counts (used by tests and calibration).
 pub fn synthesize_with(cfg: &PopParams, population: usize, n_regions: usize, u0: f64, seeds: &RunSeeds) -> Synthesized {
-    let regions = build_regions(n_regions, cfg, seeds);
+    synthesize_in_regions(cfg, population, build_regions(n_regions, cfg, seeds), u0, seeds)
+}
+
+fn synthesize_in_regions(cfg: &PopParams, population: usize, regions: Vec<RegionProfile>, u0: f64, seeds: &RunSeeds) -> Synthesized {
     let tables = Tables::new(cfg, &regions);
     let mut b = Builder::with_capacity(population + 8);
     let mut k = 0u64;

@@ -80,6 +80,7 @@ pub(crate) fn staff(p: &DeliveryParams, reg: &RegionState, cost_index: f64, wage
     let w = &reg.work.wage;
     let dep = p.finance.depreciation_rate;
     let dta = p.ty[pv.ptype.index()].debt_to_assets;
+    let facility_scale = pv.facility_scale(reg);
     let ed_floor = pv.ptype.is_hospital() && pv.services[ServiceLine::Emergency.index()].offered;
     let (mut fte, mut labor, mut capital, mut assets) = ([0.0f64; 5], 0.0, 0.0, 0.0);
     for s in ServiceLine::ALL.iter().copied() {
@@ -96,8 +97,8 @@ pub(crate) fn staff(p: &DeliveryParams, reg: &RegionState, cost_index: f64, wage
         let np = base * np_share * p.work.np_per_physician_fte;
         let mut nurse = sp.fte_nurse * c / 1000.0;
         if s == ServiceLine::Emergency && ed_floor {
-            phys = phys.max(p.work.ed_min_fte_phys * reg.abs_scale);
-            nurse = nurse.max(p.work.ed_min_fte_nurse * reg.abs_scale);
+            phys = phys.max(p.work.ed_min_fte_phys * facility_scale);
+            nurse = nurse.max(p.work.ed_min_fte_nurse * facility_scale);
         }
         let cat = physician_category(s).index();
         fte[cat] += phys;
@@ -399,22 +400,12 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
     d.started = true;
 }
 
-/// Match observed planning areas to synthetic catchments by size. Smaller samples
-/// combine whole areas, so a facility is always seeded exactly once.
+/// Recombine the smallest catchments if a very small simulation has an empty region.
 fn county_hospitals_by_region<'a>(opening: &'a [OpeningHospital], regions: &[RegionState]) -> Vec<Vec<&'a OpeningHospital>> {
     let mut matched = vec![Vec::new(); regions.len()];
-    if opening.is_empty() { return matched; }
-    let mut areas = BTreeMap::<u16, Vec<_>>::new();
-    for h in opening { areas.entry(h.area).or_default().push(h); }
-    let mut areas: Vec<_> = areas.into_values().collect();
-    let beds = |area: &[&OpeningHospital]| area.iter().map(|h| h.beds).sum::<u32>();
-    areas.sort_by_key(|a| std::cmp::Reverse(beds(a)));
-    let mut inhabited: Vec<_> = (0..regions.len()).filter(|&r| regions[r].sim_pop > 0).collect();
-    inhabited.sort_by_key(|&r| std::cmp::Reverse(regions[r].sim_pop));
-    if inhabited.is_empty() { return matched; }
-    for (i, area) in areas.into_iter().enumerate() {
-        let r = inhabited.get(i).copied().unwrap_or_else(|| *inhabited.iter().min_by_key(|&&r| beds(&matched[r])).unwrap());
-        matched[r].extend(area);
+    let inhabited: Vec<_> = (0..regions.len()).filter(|&r| regions[r].sim_pop > 0).collect();
+    for (region, group) in inhabited.iter().zip(hs_core::hospital_inventory::catchments(opening, inhabited.len())) {
+        matched[*region] = group.hospitals;
     }
     matched
 }
