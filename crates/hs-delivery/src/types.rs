@@ -57,6 +57,11 @@ impl ProviderType {
     pub const fn is_hospital(self) -> bool {
         matches!(self, ProviderType::CommunityHospital | ProviderType::AcademicHospital | ProviderType::CriticalAccessHospital)
     }
+    /// Cost-based Medicare facility payment for the acute inpatient, emergency and outpatient surgery lines.
+    pub(crate) fn medicare_cost_based(self, service: ServiceLine) -> bool {
+        self == Self::CriticalAccessHospital
+            && (service.is_inpatient() || matches!(service, ServiceLine::Emergency | ServiceLine::OutpatientSurgery))
+    }
     /// Serves patients of every region remotely (telehealth, AI clinics).
     #[inline]
     pub const fn is_virtual(self) -> bool {

@@ -307,6 +307,7 @@ mod tests {
             service: ServiceLine::PrimaryCare,
             region: RegionId(0),
             prices: smallvec::smallvec![(PayerKey::Cash, Money::from_whole_dollars(price))],
+            medicare_cost_based: false,
             price_posted: true,
             in_network_for: smallvec::SmallVec::new(),
             expected_wait_days: wait,

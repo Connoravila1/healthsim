@@ -171,6 +171,7 @@ fn offer_for(service: ServiceLine, key: PayerKey, price: Money) -> CareOffer {
         service,
         region: RegionId(0),
         prices: smallvec::smallvec![(key, price)],
+        medicare_cost_based: false,
         price_posted: true,
         in_network_for: smallvec::smallvec![key],
         expected_wait_days: 5,
@@ -1332,6 +1333,34 @@ fn seniors_choose_among_traditional_medigap_retiree_and_advantage() {
         assert!(!(m && (g || r)), "Advantage replaces supplements for {id:?}");
         let dual = w.people.active_holdings(id, w.ctx.month).any(|h| w.cov.products()[h.product.idx()].kind == ProductKind::Public(PublicProgram::Medicaid));
         assert!(!(dual && g), "dual eligibles do not hold Medigap");
+    }
+}
+
+#[test]
+fn medicare_honors_the_participating_critical_access_hospitals_episode_rate() {
+    let mut people = People::new();
+    let id = adult(&mut people, 72, 75_000, None, 1.0, 2, 40_000);
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 3);
+    let program = PublicProgram::Medicare;
+    let pid = w.cov.program_product(program);
+    w.people.coverage[id.idx()].clear();
+    w.cov.grant(&mut w.people, id, pid, HolderRole::Primary, Month(0), Month(1));
+    let service = ServiceLine::InpatientMedical;
+    let key = PayerKey::Public(program);
+    let n = need(id, service, Urgency::Scheduled, 1);
+    let schedule = money(w.cov.admin_price(program, service, 0).unwrap());
+    let billed = schedule.mul_f64(3.0);
+    for (cost_based, participating, quoted, expected) in [
+        (false, true, 2.0, 1.0), (true, false, 2.0, 1.0), (true, true, 2.0, 2.0),
+        (true, true, 0.5, 0.5), (true, true, 4.0, 3.0),
+    ] {
+        let mut offer = offer_for(service, key, schedule.mul_f64(quoted));
+        offer.medicare_cost_based = cost_based;
+        if !participating { offer.in_network_for.clear(); }
+        let claim = w.cov.adjudicate(&mut w.ctx, &w.people, &w.ents, &n, &offer, &booking(billed));
+        assert_eq!(claim.allowed, schedule.mul_f64(expected));
+        assert_eq!(claim.public_paid + claim.patient_owes, claim.allowed);
+        assert_eq!(claim.allowed + claim.written_off, billed);
     }
 }
 

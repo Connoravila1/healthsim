@@ -184,8 +184,8 @@ pub(crate) fn refresh_public_rates(d: &mut Delivery, ctx: &Ctx, coverage: Option
                 let fallback = d.regions[r].bench[s.index()] * medicaid_factor;
                 let admin = coverage.and_then(|c| c.administered_unit_price(*prog, s, rid)).filter(|m| *m > Money::ZERO);
                 let mut price = admin.map_or(fallback, |m| m.dollars());
-                if *prog == PublicProgram::Medicare && pv.ptype == ProviderType::CriticalAccessHospital {
-                    price = price.max(d.p.price.critical_access_cost_multiple * st.ac);
+                if *prog == PublicProgram::Medicare && pv.ptype.medicare_cost_based(s) && st.ac > 0.0 {
+                    price = d.p.price.critical_access_cost_multiple * st.ac;
                 }
                 pv.public_rate[i][s.index()] = Money::from_dollars(price);
                 if st.ac > 0.0 {

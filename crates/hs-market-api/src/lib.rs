@@ -197,6 +197,9 @@ pub struct CareOffer {
     pub region: RegionId,
     /// Price for each payer key that was asked for, total for the episode.
     pub prices: SmallVec<[(PayerKey, Money); 4]>,
+    /// Medicare facility services reimbursed on the critical-access hospital's cost basis.
+    #[serde(default)]
+    pub medicare_cost_based: bool,
     /// Is the price posted publicly and binding (vs. revealed after care)?
     pub price_posted: bool,
     /// Which payer keys treat this provider as in-network.

@@ -208,7 +208,11 @@ impl Coverage {
 
     fn allowed_amount(&self, prod: &Product, key: PayerKey, need: &CareNeed, offer: &CareOffer, billed: Money, region: usize) -> Allowed {
         if let Some(program) = effective_program(prod) {
-            let cap = self.admin_price(program, need.service, region).map(|u| money(u * need.base_units as f64));
+            // A participating critical-access facility quotes its own cost-based Medicare amount.
+            let facility_rate = if program == PublicProgram::Medicare && offer.medicare_cost_based
+                && offer.in_network_for.contains(&key) { offer.price_for(key) } else { None };
+            let cap = facility_rate.or_else(|| self.admin_price(program, need.service, region)
+                .map(|u| money(u * need.base_units as f64)));
             let amount = cap.map_or(billed, |c| c.min(billed));
             return Allowed { amount, written_off: billed - amount, extra: Money::ZERO, oon: false };
         }
