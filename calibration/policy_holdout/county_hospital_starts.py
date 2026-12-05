@@ -1,32 +1,27 @@
 """Build starting general-hospital inventories from HCAI's September 2009 release."""
 import argparse
 import csv
-import json
 import sys
-import urllib.parse
 from pathlib import Path
 
 from observations import fetch, source_digest
 
 RESOURCE = "43d9e2f2-a283-425d-8954-6f9cfc6d694b"
 COUNTIES = {"FRESNO": "06019", "KERN": "06029", "SAN JOAQUIN": "06077", "STANISLAUS": "06099"}
-FIELDS = ("FAC_NO", "COUNTY", "END_DATE", "TYPE_CNTRL", "TYPE_CARE", "TEACH_RURL", "MCAR_PRO#", "HFPA", "BED_ACUTE",
-          "OWNER", "CASH", "TOT_OP_EXP", "DAY_PER", "VIS_ER", "SURG_IP", "SURG_OP", "NAT_BIRTHS", "C_SECTIONS", "TOT_LTDEBT")
+NUMERIC = ("FAC_NO", "HFPA", "BED_ACUTE", "DAY_PER", "VIS_ER", "SURG_IP", "SURG_OP", "NAT_BIRTHS", "C_SECTIONS",
+           "CASH", "TOT_OP_EXP", "TOT_LTDEBT", "EXP_DEPRE", "EXP_LEASES", "EXP_GEN")
 
 
 def inventory(cache):
-    query = urllib.parse.urlencode(dict(resource_id=RESOURCE, fields=",".join(FIELDS),
-                                        filters=json.dumps({"COUNTY": list(COUNTIES)}), sort="_id", limit=1000))
-    path = fetch("https://data.chhs.ca.gov/api/3/action/datastore_search?" + query, cache)
-    response = json.loads(path.read_bytes())
-    data = response["result"]
-    if not response["success"] or len(data["records"]) != data["total"]:
-        raise ValueError("Incomplete opening hospital archive")
+    path = fetch("https://data.chhs.ca.gov/datastore/dump/" + RESOURCE, cache)
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = [r for r in csv.DictReader(stream) if r["TYPE_CARE"] == "GENERAL" and r["COUNTY"] in COUNTIES]
     records = []
-    for row in data["records"]:
-        if row["TYPE_CARE"] != "GENERAL":
-            continue
-        if row["COUNTY"] not in COUNTIES or str(row["END_DATE"])[:4] not in ("2007", "2008"):
+    for row in rows:
+        for key in NUMERIC:
+            raw = row[key].strip()
+            row[key] = int(raw) if raw else None
+        if str(row["END_DATE"])[:4] not in ("2007", "2008"):
             raise ValueError("Unexpected county or fiscal-year inventory")
         number = str(row["MCAR_PRO#"]).strip().replace("-", "")
         if not number.isdigit() or len(number) != 6 or int(row["BED_ACUTE"]) <= 0:
@@ -51,8 +46,15 @@ def inventory(cache):
         if any(v is not None and (int(v) != v or v < 0) for v in volumes):
             raise ValueError(f"Invalid opening service tally at {row['FAC_NO']}")
         births = None if None in volumes[-2:] else sum(volumes[-2:])
+        plant = [row[k] for k in ("EXP_DEPRE", "EXP_LEASES", "EXP_GEN")]
+        if cash is None or any(v is None for v in plant):
+            plant = [None, None, None]
+        elif any(v != int(v) or v < 0 for v in plant):
+            raise ValueError(f"Invalid reported opening plant expenses at {row['FAC_NO']}")
+        else:
+            plant = list(map(int, plant))
         records.append((COUNTIES[row["COUNTY"]], int(row["HFPA"]), int(row["FAC_NO"]), kind, ownership, int(row["BED_ACUTE"]), owner, cash,
-                        days, *volumes[:3], births, debt))
+                        days, *volumes[:3], births, debt, *plant))
     if len({r[2] for r in records}) != len(records) or {r[0] for r in records} != set(COUNTIES.values()):
         raise ValueError("Duplicate or missing county inventory")
     print(f"Source SHA-256 {source_digest(path)}", file=sys.stderr)
@@ -66,5 +68,6 @@ if __name__ == "__main__":
     a.cache.mkdir(parents=True, exist_ok=True)
     out = csv.writer(sys.stdout, lineterminator="\n")
     out.writerow(("county", "planning_area", "facility", "type", "ownership", "acute_beds", "licensee", "cash_usd",
-                  "report_days", "emergency_visits", "inpatient_surgeries", "outpatient_surgeries", "births", "long_term_debt_usd"))
+                  "report_days", "emergency_visits", "inpatient_surgeries", "outpatient_surgeries", "births", "long_term_debt_usd",
+                  "depreciation_usd", "leases_usd", "general_services_usd"))
     out.writerows(inventory(a.cache))

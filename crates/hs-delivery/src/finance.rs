@@ -311,7 +311,7 @@ fn distressed_sale(d: &mut Delivery, ctx: &mut Ctx, pv: &mut Provider, ents: &mu
     // The acquirer right-sizes the provider to the volume it actually draws before recapitalising it.
     for st in pv.services.iter_mut().filter(|s| s.offered) {
         let f = (st.util as f64 / 0.8).clamp(0.4, 1.0) as f32;
-        st.phys_cap *= f;
+        st.retire_capacity(st.phys_cap * f);
         st.cap *= f;
     }
     let m = *ctx.macro_state();

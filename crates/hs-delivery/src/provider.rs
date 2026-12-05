@@ -18,6 +18,8 @@ pub struct ServiceState {
     pub offered: bool,
     /// Physical capacity (beds, OR hours, rooms) in resource units per month.
     pub phys_cap: f32,
+    /// Remaining capacity from an incumbent plant with opening expense records.
+    pub(crate) opening_capacity: f32,
     /// Effective capacity this month after staffing, surge and suspension.
     pub cap: f32,
     /// Units booked this month.
@@ -44,11 +46,23 @@ pub struct ServiceState {
     pub standing_used: f32,
 }
 
+impl ServiceState {
+    /// Retire the same fraction of old and newly installed capacity.
+    pub(crate) fn retire_capacity(&mut self, remaining: f32) {
+        debug_assert!(remaining >= 0.0 && remaining <= self.phys_cap);
+        self.opening_capacity = if self.phys_cap > 0.0 {
+            (self.opening_capacity * (remaining / self.phys_cap)).min(remaining)
+        } else { 0.0 };
+        self.phys_cap = remaining;
+    }
+}
+
 impl Default for ServiceState {
     fn default() -> Self {
         ServiceState {
             offered: false,
             phys_cap: 0.0,
+            opening_capacity: 0.0,
             cap: 0.0,
             used: 0.0,
             backlog: 0.0,
@@ -187,6 +201,8 @@ pub struct Provider {
     pub labor_month: f64,
     /// Capital cost per month (USD).
     pub capital_month: f64,
+    /// Operating expense of recorded opening capacity relative to replacement capacity.
+    pub(crate) opening_plant_factor: f64,
     /// Capital stock value (USD).
     pub assets: f64,
     /// Unit cost multiplier (mergers lower it).
@@ -264,6 +280,7 @@ impl Provider {
             fte_demand: [0.0; 5],
             labor_month: 0.0,
             capital_month: 0.0,
+            opening_plant_factor: 1.0,
             assets: 0.0,
             cost_factor: 1.0,
             cost_anchor: 1.0,

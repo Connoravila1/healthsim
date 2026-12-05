@@ -393,6 +393,12 @@ fn county_provider_regions_share_one_origin_vintage_population() {
     assert_eq!(fresno.debt, Money::from_whole_dollars(259_652_995).mul_f64(region.ratio));
     assert_eq!(clovis.debt, Money::from_whole_dollars(58_792_625).mul_f64(region.ratio));
     assert!(fresno.filed_debt && clovis.filed_debt);
+    let filing = ctx.opening_hospitals.iter().find(|h| Some(h.facility) == fresno.opening_facility).unwrap();
+    let (low, high) = filing.monthly_plant_range().unwrap();
+    assert!(fresno.capital_month >= low * region.ratio - 1e-6);
+    assert!(fresno.capital_month <= high * region.ratio + 1e-6);
+    assert!(fresno.services.iter().all(|st| st.opening_capacity == st.phys_cap));
+    assert_eq!(hospitals[&106104062].opening_plant_factor, 1.0);
     let mut without_debt = (*fresno).clone();
     without_debt.debt = Money::ZERO;
     let m = ctx.macro_state();
@@ -401,6 +407,20 @@ fn county_provider_regions_share_one_origin_vintage_population() {
     let interest: f64 = fresno.services.iter().zip(&without_debt.services).filter(|(s, _)| s.offered)
         .map(|(s, z)| (s.ac - z.ac) * f64::from(s.phys_cap) * d.p.ty[fresno.ptype.index()].target_util).sum();
     assert!((interest - fresno.debt.dollars() * rate / 12.0).abs() < 1e-6);
+    // New capacity is purchased at the current cost for that line.
+    let mut expanded = (*fresno).clone();
+    let si = ServiceLine::Emergency.index();
+    expanded.services[si].phys_cap += 1.0;
+    let extra = f64::from(expanded.services[si].phys_cap - fresno.services[si].phys_cap);
+    crate::seed::staff(&d.p, region, d.cost_index, d.wage_index, rate, &mut expanded);
+    let unit = d.p.svc[si].capital * d.cost_index * f64::from(fresno.cost_factor)
+        * f64::from(fresno.cost_anchor) * d.p.ty[fresno.ptype.index()].cost_level;
+    assert!((expanded.capital_month - fresno.capital_month - extra * unit).abs() < 1e-6);
+    let line = &mut expanded.services[si];
+    let old = line.opening_capacity;
+    line.retire_capacity(line.phys_cap / 2.0);
+    line.phys_cap *= 2.0;
+    assert_eq!(line.opening_capacity, old / 2.0);
     assert!(region.abs_scale > region.ratio);
     assert_eq!(fresno.facility_scale(region), region.ratio);
     for (hospital, deposit) in [(fresno, 20_551_921), (clovis, 3_930), (hospitals[&106100797], 0)] {

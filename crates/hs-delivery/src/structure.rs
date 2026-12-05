@@ -339,7 +339,8 @@ fn resize_capacity(d: &mut Delivery, ctx: &mut Ctx, ents: &Enterprises) {
             } else if util < d.p.invest.shrink_util && !profitable && pv.services[si].phys_cap > 0.0 {
                 let cut = pv.services[si].phys_cap * d.p.invest.shrink_step as f32;
                 let proceeds = 0.7 * 12.0 * d.p.svc[si].capital * d.cost_index / dep * cut as f64;
-                pv.services[si].phys_cap -= cut;
+                let st = &mut pv.services[si];
+                st.retire_capacity(st.phys_cap - cut);
                 pv.debt = (pv.debt - Money::from_dollars(proceeds)).non_negative();
             }
         }

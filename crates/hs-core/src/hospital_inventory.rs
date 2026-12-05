@@ -24,6 +24,8 @@ pub struct OpeningHospital {
     pub cash_usd: Option<i64>,
     /// Gross long-term debt including current maturities on the opening balance sheet.
     pub long_term_debt_usd: Option<i64>,
+    /// Depreciation and rent, with the entire general-services budget added for the upper estimate.
+    plant_expense_range_usd: Option<(i64, i64)>,
     report_days: u32,
     emergency_visits: Option<u32>,
     inpatient_surgeries: Option<u32>,
@@ -32,6 +34,13 @@ pub struct OpeningHospital {
 }
 
 impl OpeningHospital {
+    /// Monthly filing estimates for the full facility, using its actual reporting period.
+    pub fn monthly_plant_range(&self) -> Option<(f64, f64)> {
+        let (lower, upper) = self.plant_expense_range_usd?;
+        let factor = 365.25 / (12.0 * f64::from(self.report_days));
+        Some((lower as f64 * factor, upper as f64 * factor))
+    }
+
     /// Reported activity per day for hospital services with a direct volume series.
     pub fn service_per_day(&self, line: ServiceLine) -> Option<f64> {
         let count = match line {
@@ -81,10 +90,22 @@ pub fn at_origin(county: Option<&str>, first_year: Option<i32>) -> &'static [Ope
             let (emergency_visits, inpatient_surgeries, outpatient_surgeries, births) = (volume(), volume(), volume(), volume());
             let debt = f.next().expect("opening long-term debt column");
             let long_term_debt_usd = (!debt.is_empty()).then(|| debt.parse::<i64>().expect("opening long-term debt"));
+            let mut expense = || {
+                let v = f.next().expect("opening plant expense column");
+                (!v.is_empty()).then(|| v.parse::<i64>().expect("opening plant expense"))
+            };
+            let plant_expense_range_usd = match (expense(), expense(), expense()) {
+                (Some(depreciation), Some(leases), Some(general)) => {
+                    assert!(depreciation >= 0 && leases >= 0 && general >= 0);
+                    Some((depreciation + leases, depreciation + leases + general))
+                }
+                (None, None, None) => None,
+                _ => panic!("incomplete opening plant accounts"),
+            };
             assert!(f.next().is_none());
             let area_residents = residents[&(county, area)];
             counties.entry(county).or_default().push(OpeningHospital { facility, area, area_residents, kind, ownership, beds, licensee, cash_usd, long_term_debt_usd,
-                report_days, emergency_visits, inpatient_surgeries, outpatient_surgeries, births });
+                plant_expense_range_usd, report_days, emergency_visits, inpatient_surgeries, outpatient_surgeries, births });
         }
         counties
     });

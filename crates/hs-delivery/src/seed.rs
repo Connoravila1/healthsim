@@ -118,11 +118,15 @@ pub(crate) fn staff(p: &DeliveryParams, reg: &RegionState, cost_index: f64, wage
         let labor_s = (phys * w[cat] + np * w[Clinician::NpPa.index()] + nurse * w[Clinician::Nurse.index()]) / 12.0
             + c * sp.support * wage_index
             + ai_cost;
-        let cap_s = c * sp.capital * cost_index;
+        let replacement = c * sp.capital * cost_index;
+        let opening_adjustment = f64::from(st.opening_capacity) * sp.capital * cost_index * (pv.opening_plant_factor - 1.0);
+        let cap_s = replacement + opening_adjustment;
         labor += labor_s;
         capital += cap_s;
-        assets += 12.0 * cap_s / dep;
-        let fixed_per_unit = if c > 1e-9 { (labor_s + cap_s * (1.0 + financing)) / c } else { 0.0 };
+        assets += 12.0 * replacement / dep;
+        // Financing follows physical replacement value, independently of occupancy expense.
+        let occupancy_and_finance = replacement * (1.0 + financing) + opening_adjustment;
+        let fixed_per_unit = if c > 1e-9 { (labor_s + occupancy_and_finance) / c } else { 0.0 };
         st.ac = fixed_per_unit * level / p.ty[pv.ptype.index()].target_util + sp.nonlabor * cost_index * level;
         st.mc = sp.nonlabor * cost_index * level;
     }
@@ -260,6 +264,14 @@ pub(crate) fn finalize_provider(d: &mut Delivery, ctx: &Ctx, ents: &mut Enterpri
         pv.filed_debt = true;
     }
     staff(&d.p, &d.regions[r], d.cost_index, d.wage_index, rate, &mut pv);
+    if let Some((lower, upper)) = filing.and_then(|h| h.monthly_plant_range())
+        && pv.capital_month > 0.0 {
+        let scale = d.regions[r].ratio;
+        let filed = pv.capital_month.clamp(lower * scale, upper * scale);
+        pv.opening_plant_factor = filed / pv.capital_month;
+        for service in &mut pv.services { service.opening_capacity = service.phys_cap; }
+        staff(&d.p, &d.regions[r], d.cost_index, d.wage_index, rate, &mut pv);
+    }
     if !pv.filed_debt {
         let dta = d.p.ty[pv.ptype.index()].debt_to_assets;
         let lbo = if pv.ownership == Ownership::PrivateEquity { 0.15 } else { 0.0 };
