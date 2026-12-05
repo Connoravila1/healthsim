@@ -1,0 +1,1569 @@
+{
+  "engine": "dbdcf507af492034baeb9bed3d51a42739e4d25e",
+  "facilities": {
+    "106100005": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-08-31",
+        "name": "CLOVIS COMMUNITY MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 9586,
+          "NET_FRM_OP": 23352337,
+          "NET_PT_REV": 166166263,
+          "OTH_OP_REV": 1359236,
+          "TOT_OP_EXP": 144173162,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 14465514,
+            "EXP_DEPRE": 5902462,
+            "EXP_INSUR": 1568059,
+            "EXP_INTRST": 1854606,
+            "EXP_LEASES": 1173357,
+            "EXP_OTH": 7687476,
+            "EXP_OTHPRO": 1031497,
+            "EXP_PHYS": 7262101,
+            "EXP_PURCH": 20067663,
+            "EXP_SAL": 57035278,
+            "EXP_SUPP": 26125149
+          },
+          "measures": {
+            "expense_per_discharge": 15039.970999374087,
+            "net_patient_revenue_less_cost_pct_of_cost": 15.254642885615555,
+            "net_patient_revenue_per_discharge": 17334.26486542875
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 313,
+            "expense_components": {
+              "admin": 780311.83,
+              "capital": 306443.96,
+              "contracting": 55682.8,
+              "interest": 60538.86,
+              "labor": 3453261.24,
+              "nonlabor": 1843096.27
+            },
+            "expenses": 6499334.96,
+            "measures": {
+              "expense_per_discharge": 20764.648434504794,
+              "net_patient_revenue_less_cost_pct_of_cost": 7.0735797251477495,
+              "net_patient_revenue_per_discharge": 22233.452396166133
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 6959070.6
+          },
+          {
+            "admissions": 589,
+            "expense_components": {
+              "admin": 1648621.23,
+              "capital": 577203.28,
+              "contracting": 67209.04,
+              "interest": 76712.13,
+              "labor": 6837009.48,
+              "nonlabor": 4056035.21
+            },
+            "expenses": 13262790.37,
+            "measures": {
+              "expense_per_discharge": 22517.470916808146,
+              "net_patient_revenue_less_cost_pct_of_cost": 14.410680910128871,
+              "net_patient_revenue_per_discharge": 25762.39179966044
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 15174048.77
+          },
+          {
+            "admissions": 492,
+            "expense_components": {
+              "admin": 1152631.46,
+              "capital": 438208.78,
+              "contracting": 54815.15,
+              "interest": 57826.38,
+              "labor": 4881047.06,
+              "nonlabor": 2739094.59
+            },
+            "expenses": 9323623.42,
+            "measures": {
+              "expense_per_discharge": 18950.454105691057,
+              "net_patient_revenue_less_cost_pct_of_cost": 3.909402316894517,
+              "net_patient_revenue_per_discharge": 19691.303597560975
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 9688121.37
+          }
+        ],
+        "start": "2010-09-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106100697": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "COALINGA REGIONAL MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 966,
+          "NET_FRM_OP": -3416829,
+          "NET_PT_REV": 20852665,
+          "OTH_OP_REV": 63629,
+          "TOT_OP_EXP": 24333123,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 2866519,
+            "EXP_DEPRE": 2056480,
+            "EXP_INSUR": 202585,
+            "EXP_INTRST": 1253292,
+            "EXP_LEASES": 209179,
+            "EXP_OTH": 1112381,
+            "EXP_OTHPRO": 3219995,
+            "EXP_PHYS": 458596,
+            "EXP_PURCH": 1449569,
+            "EXP_SAL": 9241329,
+            "EXP_SUPP": 2263198
+          },
+          "measures": {
+            "expense_per_discharge": 25189.568322981366,
+            "net_patient_revenue_less_cost_pct_of_cost": -14.303375690822751,
+            "net_patient_revenue_per_discharge": 21586.60973084886
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 129,
+            "expense_components": {
+              "admin": 558611.29,
+              "capital": 230632.26,
+              "contracting": 55419.6,
+              "interest": 24882.37,
+              "labor": 2314627.62,
+              "nonlabor": 1061590.94
+            },
+            "expenses": 4245764.08,
+            "measures": {
+              "expense_per_discharge": 32912.89984496124,
+              "net_patient_revenue_less_cost_pct_of_cost": 0.13359856772825474,
+              "net_patient_revenue_per_discharge": 32956.87100775194
+            },
+            "operating_support": 76357.8,
+            "patient_revenue": 4251436.36
+          },
+          {
+            "admissions": 151,
+            "expense_components": {
+              "admin": 579309.22,
+              "capital": 230632.26,
+              "contracting": 43848.29,
+              "interest": 24882.37,
+              "labor": 2573197.68,
+              "nonlabor": 1111829.07
+            },
+            "expenses": 4563698.89,
+            "measures": {
+              "expense_per_discharge": 30223.17145695364,
+              "net_patient_revenue_less_cost_pct_of_cost": 0.32294133235422073,
+              "net_patient_revenue_per_discharge": 30320.774569536425
+            },
+            "operating_support": 84114.9,
+            "patient_revenue": 4578436.96
+          },
+          {
+            "admissions": 138,
+            "expense_components": {
+              "admin": 550262.48,
+              "capital": 230655.36,
+              "contracting": 57485.64,
+              "interest": 24884.86,
+              "labor": 2553001.14,
+              "nonlabor": 1134768.05
+            },
+            "expenses": 4551057.53,
+            "measures": {
+              "expense_per_discharge": 32978.67775362319,
+              "net_patient_revenue_less_cost_pct_of_cost": -2.525124968042336,
+              "net_patient_revenue_per_discharge": 32145.92492753623
+            },
+            "operating_support": 83509.68,
+            "patient_revenue": 4436137.64
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106100717": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-08-31",
+        "name": "COMMUNITY REGIONAL MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 37453,
+          "NET_FRM_OP": 78258099,
+          "NET_PT_REV": 828174472,
+          "OTH_OP_REV": 13028158,
+          "TOT_OP_EXP": 762944531,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 68175743,
+            "EXP_DEPRE": 24052851,
+            "EXP_INSUR": 4762298,
+            "EXP_INTRST": 11763521,
+            "EXP_LEASES": 8114081,
+            "EXP_OTH": 70008934,
+            "EXP_OTHPRO": 9190540,
+            "EXP_PHYS": 52910594,
+            "EXP_PURCH": 118814381,
+            "EXP_SAL": 267680871,
+            "EXP_SUPP": 127470717
+          },
+          "measures": {
+            "expense_per_discharge": 20370.71879422209,
+            "net_patient_revenue_less_cost_pct_of_cost": 8.549761922338227,
+            "net_patient_revenue_per_discharge": 22112.366752997088
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 406,
+            "expense_components": {
+              "admin": 1195840.92,
+              "capital": 1315631.88,
+              "contracting": 133638.72,
+              "interest": 278537.95,
+              "labor": 6221874.44,
+              "nonlabor": 2471271.13
+            },
+            "expenses": 11616795.04,
+            "measures": {
+              "expense_per_discharge": 28612.795665024627,
+              "net_patient_revenue_less_cost_pct_of_cost": -11.922638604115365,
+              "net_patient_revenue_per_discharge": 25201.395443349757
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 10231766.55
+          },
+          {
+            "admissions": 371,
+            "expense_components": {
+              "admin": 1030428.96,
+              "capital": 1344538.44,
+              "contracting": 161301.7,
+              "interest": 292917.07,
+              "labor": 6329978.44,
+              "nonlabor": 2840800.0
+            },
+            "expenses": 11999964.61,
+            "measures": {
+              "expense_per_discharge": 32344.91808625337,
+              "net_patient_revenue_less_cost_pct_of_cost": -23.483079922183205,
+              "net_patient_revenue_per_discharge": 24749.3351212938
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 9182003.33
+          },
+          {
+            "admissions": 690,
+            "expense_components": {
+              "admin": 2153055.62,
+              "capital": 1725439.64,
+              "contracting": 131556.35,
+              "interest": 292740.05,
+              "labor": 7640258.96,
+              "nonlabor": 4440421.07
+            },
+            "expenses": 16383471.69,
+            "measures": {
+              "expense_per_discharge": 23744.161869565218,
+              "net_patient_revenue_less_cost_pct_of_cost": 2.7046340261964508,
+              "net_patient_revenue_per_discharge": 24386.354550724638
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 16826584.64
+          }
+        ],
+        "start": "2010-09-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106100745": [],
+    "106100797": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "SIERRA KINGS DISTRICT HOSPITAL",
+        "observed": {
+          "DIS_TOT": 2057,
+          "NET_FRM_OP": 121818,
+          "NET_PT_REV": 27810945,
+          "OTH_OP_REV": 111310,
+          "TOT_OP_EXP": 27800437,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 2864638,
+            "EXP_DEPRE": 1290773,
+            "EXP_INSUR": 385576,
+            "EXP_INTRST": 515239,
+            "EXP_LEASES": 604422,
+            "EXP_OTH": 1005265,
+            "EXP_OTHPRO": 2967184,
+            "EXP_PHYS": 4033966,
+            "EXP_PURCH": 1504865,
+            "EXP_SAL": 10331114,
+            "EXP_SUPP": 2297395
+          },
+          "measures": {
+            "expense_per_discharge": 13515.039863879436,
+            "net_patient_revenue_less_cost_pct_of_cost": 0.03779796698879512,
+            "net_patient_revenue_per_discharge": 13520.148274185707
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 197,
+            "expense_components": {
+              "admin": 745765.62,
+              "capital": 85589.21,
+              "contracting": 44044.76,
+              "interest": 28764.17,
+              "labor": 3563017.44,
+              "nonlabor": 1057892.67
+            },
+            "expenses": 5525073.87,
+            "measures": {
+              "expense_per_discharge": 28046.060253807107,
+              "net_patient_revenue_less_cost_pct_of_cost": -22.93560665099307,
+              "net_patient_revenue_per_discharge": 21613.5261928934
+            },
+            "operating_support": 109458.23,
+            "patient_revenue": 4257864.66
+          },
+          {
+            "admissions": 324,
+            "expense_components": {
+              "admin": 1394259.42,
+              "capital": 154135.02,
+              "contracting": 46491.8,
+              "interest": 21654.7,
+              "labor": 6410699.46,
+              "nonlabor": 2085577.3
+            },
+            "expenses": 10112817.7,
+            "measures": {
+              "expense_per_discharge": 31212.400308641973,
+              "net_patient_revenue_less_cost_pct_of_cost": -0.5733484150515222,
+              "net_patient_revenue_per_discharge": 31033.444506172837
+            },
+            "operating_support": 196945.02,
+            "patient_revenue": 10054836.02
+          },
+          {
+            "admissions": 372,
+            "expense_components": {
+              "admin": 1478148.73,
+              "capital": 163847.58,
+              "contracting": 44996.73,
+              "interest": 41025.02,
+              "labor": 6747053.94,
+              "nonlabor": 2464701.32
+            },
+            "expenses": 10939773.32,
+            "measures": {
+              "expense_per_discharge": 29407.992795698927,
+              "net_patient_revenue_less_cost_pct_of_cost": -1.0968507892264112,
+              "net_patient_revenue_per_discharge": 29085.430994623657
+            },
+            "operating_support": 207327.06,
+            "patient_revenue": 10819780.33
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      },
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "SIERRA KINGS DISTRICT HOSPITAL",
+        "observed": {
+          "DIS_TOT": 996,
+          "NET_FRM_OP": -3115753,
+          "NET_PT_REV": 11995612,
+          "OTH_OP_REV": 302171,
+          "TOT_OP_EXP": 15413536,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 1767818,
+            "EXP_DEPRE": 675255,
+            "EXP_INSUR": 968174,
+            "EXP_INTRST": 258545,
+            "EXP_LEASES": 224521,
+            "EXP_OTH": 669191,
+            "EXP_OTHPRO": 1581183,
+            "EXP_PHYS": 1866238,
+            "EXP_PURCH": 991837,
+            "EXP_SAL": 5488937,
+            "EXP_SUPP": 921837
+          }
+        },
+        "simulated": [
+          {
+            "measures": null,
+            "missing_months": []
+          },
+          {
+            "measures": null,
+            "missing_months": []
+          },
+          {
+            "measures": null,
+            "missing_months": []
+          }
+        ],
+        "start": "2011-07-01",
+        "twelve_complete_months": false
+      }
+    ],
+    "106100899": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "ST. AGNES MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 25454,
+          "NET_FRM_OP": -10365429,
+          "NET_PT_REV": 446525872,
+          "OTH_OP_REV": 7350058,
+          "TOT_OP_EXP": 464241359,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 69495295,
+            "EXP_DEPRE": 26936658,
+            "EXP_INSUR": 1360798,
+            "EXP_INTRST": 4062493,
+            "EXP_LEASES": 2669654,
+            "EXP_OTH": 58288071,
+            "EXP_OTHPRO": 32005372,
+            "EXP_PHYS": 15336916,
+            "EXP_PURCH": 25417733,
+            "EXP_SAL": 154227278,
+            "EXP_SUPP": 74441091
+          },
+          "measures": {
+            "expense_per_discharge": 18238.44421309028,
+            "net_patient_revenue_less_cost_pct_of_cost": -3.8160079141074554,
+            "net_patient_revenue_per_discharge": 17542.463738508683
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 946,
+            "expense_components": {
+              "admin": 3054897.8,
+              "capital": 2696589.45,
+              "contracting": 55682.8,
+              "interest": 119253.54,
+              "labor": 13784088.69,
+              "nonlabor": 6419836.68
+            },
+            "expenses": 26130348.96,
+            "measures": {
+              "expense_per_discharge": 27621.9333615222,
+              "net_patient_revenue_less_cost_pct_of_cost": -2.710914313024926,
+              "net_patient_revenue_per_discharge": 26873.126416490486
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 25421977.59
+          },
+          {
+            "admissions": 662,
+            "expense_components": {
+              "admin": 1904973.51,
+              "capital": 1990699.34,
+              "contracting": 67209.04,
+              "interest": 120990.46,
+              "labor": 10239194.17,
+              "nonlabor": 4499074.54
+            },
+            "expenses": 18822141.06,
+            "measures": {
+              "expense_per_discharge": 28432.237250755286,
+              "net_patient_revenue_less_cost_pct_of_cost": -20.395348530025302,
+              "net_patient_revenue_per_discharge": 22633.38336858006
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 14983299.79
+          },
+          {
+            "admissions": 724,
+            "expense_components": {
+              "admin": 1693869.67,
+              "capital": 1937601.17,
+              "contracting": 54815.15,
+              "interest": 120219.67,
+              "labor": 9618030.22,
+              "nonlabor": 3979621.77
+            },
+            "expenses": 17404157.65,
+            "measures": {
+              "expense_per_discharge": 24038.891781767954,
+              "net_patient_revenue_less_cost_pct_of_cost": -14.235292450364579,
+              "net_patient_revenue_per_discharge": 20616.88523480663
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 14926624.91
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106104062": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "KAISER FOUNDATION HOSPITAL - FRESNO",
+        "observed": {
+          "DIS_TOT": 7586,
+          "NET_FRM_OP": 0,
+          "NET_PT_REV": 0,
+          "OTH_OP_REV": 0,
+          "TOT_OP_EXP": 0,
+          "expense_component_residual": -978997,
+          "expense_components": {
+            "EXP_BEN": 0,
+            "EXP_DEPRE": 0,
+            "EXP_INSUR": 469459,
+            "EXP_INTRST": 0,
+            "EXP_LEASES": 0,
+            "EXP_OTH": 0,
+            "EXP_OTHPRO": 0,
+            "EXP_PHYS": 509538,
+            "EXP_PURCH": 0,
+            "EXP_SAL": 0,
+            "EXP_SUPP": 0
+          },
+          "measures": null
+        },
+        "simulated": [
+          {
+            "admissions": 414,
+            "expense_components": {
+              "admin": 1251786.92,
+              "capital": 2395572.24,
+              "contracting": 55682.8,
+              "interest": 587336.48,
+              "labor": 4958824.44,
+              "nonlabor": 2432390.75
+            },
+            "expenses": 11681593.63,
+            "measures": {
+              "expense_per_discharge": 28216.40973429952,
+              "net_patient_revenue_less_cost_pct_of_cost": -3.9815779826951725,
+              "net_patient_revenue_per_discharge": 27092.951376811594
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 11216481.87
+          },
+          {
+            "admissions": 387,
+            "expense_components": {
+              "admin": 1291197.3,
+              "capital": 2466677.52,
+              "contracting": 67209.04,
+              "interest": 593113.51,
+              "labor": 5131567.08,
+              "nonlabor": 2720162.02
+            },
+            "expenses": 12269926.47,
+            "measures": {
+              "expense_per_discharge": 31705.23635658915,
+              "net_patient_revenue_less_cost_pct_of_cost": 2.603704193184142,
+              "net_patient_revenue_per_discharge": 32530.7469250646
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12589399.06
+          },
+          {
+            "measures": null,
+            "missing_months": [
+              "2011-01",
+              "2011-02",
+              "2011-03",
+              "2011-04",
+              "2011-05",
+              "2011-06",
+              "2011-07",
+              "2011-08",
+              "2011-09",
+              "2011-10",
+              "2011-11",
+              "2011-12"
+            ]
+          }
+        ],
+        "start": "2011-01-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106105029": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-08-31",
+        "name": "FRESNO HEART & SURGICAL HOSPITAL",
+        "observed": {
+          "DIS_TOT": 3423,
+          "NET_FRM_OP": 3924167,
+          "NET_PT_REV": 75987599,
+          "OTH_OP_REV": 1086495,
+          "TOT_OP_EXP": 73149927,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 6685815,
+            "EXP_DEPRE": 3683228,
+            "EXP_INSUR": 533678,
+            "EXP_INTRST": 1752306,
+            "EXP_LEASES": 508254,
+            "EXP_OTH": 4929925,
+            "EXP_OTHPRO": 2286752,
+            "EXP_PHYS": 2192624,
+            "EXP_PURCH": 9097578,
+            "EXP_SAL": 21681497,
+            "EXP_SUPP": 19798270
+          },
+          "measures": {
+            "expense_per_discharge": 21370.121822962315,
+            "net_patient_revenue_less_cost_pct_of_cost": 3.8792547257087584,
+            "net_patient_revenue_per_discharge": 22199.123283669294
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 285,
+            "expense_components": {
+              "admin": 598896.08,
+              "capital": 592637.64,
+              "contracting": 55682.8,
+              "interest": 38481.96,
+              "labor": 2800045.96,
+              "nonlabor": 2387137.34
+            },
+            "expenses": 6472881.78,
+            "measures": {
+              "expense_per_discharge": 22711.865894736842,
+              "net_patient_revenue_less_cost_pct_of_cost": 46.088917292106025,
+              "net_patient_revenue_per_discharge": 33179.51898245614
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 9456162.91
+          },
+          {
+            "admissions": 254,
+            "expense_components": {
+              "admin": 404139.91,
+              "capital": 557076.44,
+              "contracting": 67209.04,
+              "interest": 18897.3,
+              "labor": 2740205.76,
+              "nonlabor": 1913753.67
+            },
+            "expenses": 5701282.12,
+            "measures": {
+              "expense_per_discharge": 22445.992598425197,
+              "net_patient_revenue_less_cost_pct_of_cost": 19.381616393331534,
+              "net_patient_revenue_per_discharge": 26796.38877952756
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 6806282.75
+          },
+          {
+            "admissions": 246,
+            "expense_components": {
+              "admin": 383524.0,
+              "capital": 557132.16,
+              "contracting": 54815.15,
+              "interest": 18899.2,
+              "labor": 2728823.12,
+              "nonlabor": 1658326.78
+            },
+            "expenses": 5401520.41,
+            "measures": {
+              "expense_per_discharge": 21957.400040650406,
+              "net_patient_revenue_less_cost_pct_of_cost": 11.65592429928446,
+              "net_patient_revenue_per_discharge": 24516.737967479676
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 6031117.54
+          }
+        ],
+        "start": "2010-09-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150706": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "DELANO REGIONAL MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 3157,
+          "NET_FRM_OP": 3646683,
+          "NET_PT_REV": 66523032,
+          "OTH_OP_REV": 864140,
+          "TOT_OP_EXP": 63740489,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 7945299,
+            "EXP_DEPRE": 6110162,
+            "EXP_INSUR": 289620,
+            "EXP_INTRST": 2033342,
+            "EXP_LEASES": 655580,
+            "EXP_OTH": 3962000,
+            "EXP_OTHPRO": 2009848,
+            "EXP_PHYS": 2896635,
+            "EXP_PURCH": 4089923,
+            "EXP_SAL": 26201566,
+            "EXP_SUPP": 7546514
+          },
+          "measures": {
+            "expense_per_discharge": 20190.208742477036,
+            "net_patient_revenue_less_cost_pct_of_cost": 4.365424620448088,
+            "net_patient_revenue_per_discharge": 21071.59708584099
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 205,
+            "expense_components": {
+              "admin": 928131.46,
+              "capital": 244652.28,
+              "contracting": 52913.71,
+              "interest": 11016.08,
+              "labor": 3581623.32,
+              "nonlabor": 1635970.77
+            },
+            "expenses": 6454307.62,
+            "measures": {
+              "expense_per_discharge": 31484.42741463415,
+              "net_patient_revenue_less_cost_pct_of_cost": 9.813719569814982,
+              "net_patient_revenue_per_discharge": 34574.22082926829
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 7087715.27
+          },
+          {
+            "admissions": 489,
+            "expense_components": {
+              "admin": 1295806.91,
+              "capital": 332636.76,
+              "contracting": 62284.5,
+              "interest": 7054.16,
+              "labor": 5464375.2,
+              "nonlabor": 3873284.16
+            },
+            "expenses": 11035441.69,
+            "measures": {
+              "expense_per_discharge": 22567.365419222904,
+              "net_patient_revenue_less_cost_pct_of_cost": 10.263277191943555,
+              "net_patient_revenue_per_discharge": 24883.516687116564
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12168039.66
+          },
+          {
+            "admissions": 426,
+            "expense_components": {
+              "admin": 1259715.92,
+              "capital": 298700.04,
+              "contracting": 65128.76,
+              "interest": 2168.03,
+              "labor": 4674606.48,
+              "nonlabor": 2644910.7
+            },
+            "expenses": 8945229.93,
+            "measures": {
+              "expense_per_discharge": 20998.192323943662,
+              "net_patient_revenue_less_cost_pct_of_cost": 21.572884264585923,
+              "net_patient_revenue_per_discharge": 25528.10805164319
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 10874974.03
+          }
+        ],
+        "start": "2011-01-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150722": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "BAKERSFIELD MEMORIAL HOSPITAL",
+        "observed": {
+          "DIS_TOT": 17894,
+          "NET_FRM_OP": 30049241,
+          "NET_PT_REV": 294031980,
+          "OTH_OP_REV": 2018235,
+          "TOT_OP_EXP": 266000974,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 45633041,
+            "EXP_DEPRE": 8683425,
+            "EXP_INSUR": 1743222,
+            "EXP_INTRST": 5339410,
+            "EXP_LEASES": 2145900,
+            "EXP_OTH": 26836181,
+            "EXP_OTHPRO": 2879129,
+            "EXP_PHYS": 3463606,
+            "EXP_PURCH": 42658197,
+            "EXP_SAL": 81345548,
+            "EXP_SUPP": 45273315
+          },
+          "measures": {
+            "expense_per_discharge": 14865.372415334748,
+            "net_patient_revenue_less_cost_pct_of_cost": 10.537933594183002,
+            "net_patient_revenue_per_discharge": 16431.87548899072
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 761,
+            "expense_components": {
+              "admin": 2569100.68,
+              "capital": 1886623.5,
+              "contracting": 52913.71,
+              "interest": 91107.87,
+              "labor": 11896979.82,
+              "nonlabor": 6319435.95
+            },
+            "expenses": 22816161.53,
+            "measures": {
+              "expense_per_discharge": 29981.815413929042,
+              "net_patient_revenue_less_cost_pct_of_cost": -1.8034320955300553,
+              "net_patient_revenue_per_discharge": 29441.11373193167
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 22404687.55
+          },
+          {
+            "admissions": 553,
+            "expense_components": {
+              "admin": 1293809.07,
+              "capital": 1335039.4,
+              "contracting": 62284.5,
+              "interest": 117483.62,
+              "labor": 9443193.22,
+              "nonlabor": 4269813.22
+            },
+            "expenses": 16521623.03,
+            "measures": {
+              "expense_per_discharge": 29876.35267631103,
+              "net_patient_revenue_less_cost_pct_of_cost": -22.607433562778724,
+              "net_patient_revenue_per_discharge": 23122.07609403255
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12786508.08
+          },
+          {
+            "admissions": 915,
+            "expense_components": {
+              "admin": 2109732.77,
+              "capital": 1590954.92,
+              "contracting": 65128.76,
+              "interest": 146373.15,
+              "labor": 10453106.36,
+              "nonlabor": 4474510.78
+            },
+            "expenses": 18839806.74,
+            "measures": {
+              "expense_per_discharge": 20589.952721311474,
+              "net_patient_revenue_less_cost_pct_of_cost": -7.1587876065442035,
+              "net_patient_revenue_per_discharge": 19115.961737704918
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 17491104.99
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150736": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "KERN MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 11350,
+          "NET_FRM_OP": -33214171,
+          "NET_PT_REV": 227627920,
+          "OTH_OP_REV": 2043347,
+          "TOT_OP_EXP": 262885438,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 56212154,
+            "EXP_DEPRE": 4976109,
+            "EXP_INSUR": 244657,
+            "EXP_INTRST": 4531720,
+            "EXP_LEASES": 1856574,
+            "EXP_OTH": 8507568,
+            "EXP_OTHPRO": 10621045,
+            "EXP_PHYS": 12906119,
+            "EXP_PURCH": 19096146,
+            "EXP_SAL": 114312334,
+            "EXP_SUPP": 29621012
+          },
+          "measures": {
+            "expense_per_discharge": 23161.712599118942,
+            "net_patient_revenue_less_cost_pct_of_cost": -13.411742494462553,
+            "net_patient_revenue_per_discharge": 20055.32334801762
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 242,
+            "expense_components": {
+              "admin": 732493.7,
+              "capital": 1110495.72,
+              "contracting": 126992.92,
+              "interest": 111882.83,
+              "labor": 2854193.7,
+              "nonlabor": 1786817.41
+            },
+            "expenses": 6722876.28,
+            "measures": {
+              "expense_per_discharge": 27780.48049586777,
+              "net_patient_revenue_less_cost_pct_of_cost": 0.9658788485097602,
+              "net_patient_revenue_per_discharge": 28048.806280991736
+            },
+            "operating_support": 118940.7,
+            "patient_revenue": 6787811.12
+          },
+          {
+            "admissions": 255,
+            "expense_components": {
+              "admin": 651416.93,
+              "capital": 1159364.4,
+              "contracting": 149482.81,
+              "interest": 108230.8,
+              "labor": 3242401.32,
+              "nonlabor": 1726262.98
+            },
+            "expenses": 7037159.24,
+            "measures": {
+              "expense_per_discharge": 27596.702901960783,
+              "net_patient_revenue_less_cost_pct_of_cost": -19.608422844215767,
+              "net_patient_revenue_per_discharge": 22185.424705882353
+            },
+            "operating_support": 132052.98,
+            "patient_revenue": 5657283.3
+          },
+          {
+            "admissions": 373,
+            "expense_components": {
+              "admin": 1396695.54,
+              "capital": 1682922.54,
+              "contracting": 156309.03,
+              "interest": 113692.52,
+              "labor": 4699504.5,
+              "nonlabor": 3375905.8
+            },
+            "expenses": 11425029.93,
+            "measures": {
+              "expense_per_discharge": 30630.107050938335,
+              "net_patient_revenue_less_cost_pct_of_cost": -0.3360191634963927,
+              "net_patient_revenue_per_discharge": 30527.184021447723
+            },
+            "operating_support": 191472.84,
+            "patient_revenue": 11386639.64
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150737": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "KERN VALLEY HEALTHCARE DISTRICT",
+        "observed": {
+          "DIS_TOT": 963,
+          "NET_FRM_OP": -191908,
+          "NET_PT_REV": 19092440,
+          "OTH_OP_REV": 149827,
+          "TOT_OP_EXP": 19434175,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 2368475,
+            "EXP_DEPRE": 503640,
+            "EXP_INSUR": 301548,
+            "EXP_INTRST": 113026,
+            "EXP_LEASES": 164320,
+            "EXP_OTH": 1726284,
+            "EXP_OTHPRO": 1000117,
+            "EXP_PHYS": 1690029,
+            "EXP_PURCH": 957415,
+            "EXP_SAL": 8402590,
+            "EXP_SUPP": 2206731
+          },
+          "measures": {
+            "expense_per_discharge": 20180.867082035307,
+            "net_patient_revenue_less_cost_pct_of_cost": -1.7584229842532495,
+            "net_patient_revenue_per_discharge": 19826.002076843197
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 66,
+            "expense_components": {
+              "admin": 215964.32,
+              "capital": 228619.56,
+              "contracting": 15600.23,
+              "interest": 22721.96,
+              "labor": 986395.56,
+              "nonlabor": 230815.26
+            },
+            "expenses": 1700116.89,
+            "measures": {
+              "expense_per_discharge": 25759.346818181817,
+              "net_patient_revenue_less_cost_pct_of_cost": -10.232360552573528,
+              "net_patient_revenue_per_discharge": 23123.557575757575
+            },
+            "operating_support": 36450.48,
+            "patient_revenue": 1526154.8
+          },
+          {
+            "admissions": 49,
+            "expense_components": {
+              "admin": 248917.18,
+              "capital": 228611.94,
+              "contracting": 15494.23,
+              "interest": 22721.2,
+              "labor": 966020.88,
+              "nonlabor": 257543.72
+            },
+            "expenses": 1739309.15,
+            "measures": {
+              "expense_per_discharge": 35496.10510204081,
+              "net_patient_revenue_less_cost_pct_of_cost": 0.5694048122497408,
+              "net_patient_revenue_per_discharge": 35698.22163265306
+            },
+            "operating_support": 35839.02,
+            "patient_revenue": 1749212.86
+          },
+          {
+            "admissions": 72,
+            "expense_components": {
+              "admin": 291106.21,
+              "capital": 228611.94,
+              "contracting": 15637.75,
+              "interest": 22721.2,
+              "labor": 1001604.24,
+              "nonlabor": 287125.99
+            },
+            "expenses": 1846807.33,
+            "measures": {
+              "expense_per_discharge": 25650.101805555558,
+              "net_patient_revenue_less_cost_pct_of_cost": 19.017484081569023,
+              "net_patient_revenue_per_discharge": 30528.105833333335
+            },
+            "operating_support": 36906.48,
+            "patient_revenue": 2198023.62
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150761": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "MERCY HOSPITAL - BAKERSFIELD",
+        "observed": {
+          "DIS_TOT": 12669,
+          "NET_FRM_OP": 16571096,
+          "NET_PT_REV": 255850751,
+          "OTH_OP_REV": 2831280,
+          "TOT_OP_EXP": 242110935,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 45446235,
+            "EXP_DEPRE": 7152881,
+            "EXP_INSUR": 1393206,
+            "EXP_INTRST": 2422270,
+            "EXP_LEASES": 2168492,
+            "EXP_OTH": 20551588,
+            "EXP_OTHPRO": 4913185,
+            "EXP_PHYS": 1290224,
+            "EXP_PURCH": 38895333,
+            "EXP_SAL": 81071174,
+            "EXP_SUPP": 36806347
+          },
+          "measures": {
+            "expense_per_discharge": 19110.500828794695,
+            "net_patient_revenue_less_cost_pct_of_cost": 5.675008441894613,
+            "net_patient_revenue_per_discharge": 20195.023364117136
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 306,
+            "expense_components": {
+              "admin": 922351.05,
+              "capital": 1108950.44,
+              "contracting": 52913.71,
+              "interest": 64700.15,
+              "labor": 5822231.62,
+              "nonlabor": 2642578.59
+            },
+            "expenses": 10613725.56,
+            "measures": {
+              "expense_per_discharge": 34685.37764705883,
+              "net_patient_revenue_less_cost_pct_of_cost": -16.672982545065928,
+              "net_patient_revenue_per_discharge": 28902.290686274508
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 8844100.95
+          },
+          {
+            "admissions": 358,
+            "expense_components": {
+              "admin": 1041445.87,
+              "capital": 1162177.24,
+              "contracting": 62284.5,
+              "interest": 78114.28,
+              "labor": 6687019.1,
+              "nonlabor": 3479976.38
+            },
+            "expenses": 12511017.37,
+            "measures": {
+              "expense_per_discharge": 34946.975893854746,
+              "net_patient_revenue_less_cost_pct_of_cost": -23.009760796135804,
+              "net_patient_revenue_per_discharge": 26905.76033519553
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 9632262.2
+          },
+          {
+            "measures": null,
+            "missing_months": [
+              "2010-08",
+              "2010-09",
+              "2010-10",
+              "2010-11",
+              "2010-12",
+              "2011-01",
+              "2011-02",
+              "2011-03",
+              "2011-04",
+              "2011-05",
+              "2011-06"
+            ]
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150775": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "GOOD SAMARITAN HOSPITAL",
+        "observed": {
+          "DIS_TOT": 3147,
+          "NET_FRM_OP": -2618253,
+          "NET_PT_REV": 33120678,
+          "OTH_OP_REV": 96807,
+          "TOT_OP_EXP": 35835738,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 3191522,
+            "EXP_DEPRE": 416192,
+            "EXP_INSUR": 258590,
+            "EXP_INTRST": 627577,
+            "EXP_LEASES": 1830939,
+            "EXP_OTH": 10560649,
+            "EXP_OTHPRO": 1062085,
+            "EXP_PHYS": 1342551,
+            "EXP_PURCH": 2590012,
+            "EXP_SAL": 11906907,
+            "EXP_SUPP": 2048714
+          },
+          "measures": {
+            "expense_per_discharge": 11387.269780743565,
+            "net_patient_revenue_less_cost_pct_of_cost": -7.5764031983937326,
+            "net_patient_revenue_per_discharge": 10524.524308865586
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 367,
+            "expense_components": {
+              "admin": 699843.66,
+              "capital": 276866.16,
+              "contracting": 52913.71,
+              "interest": 9651.85,
+              "labor": 4007085.48,
+              "nonlabor": 3456213.15
+            },
+            "expenses": 8502574.01,
+            "measures": {
+              "expense_per_discharge": 23167.77659400545,
+              "net_patient_revenue_less_cost_pct_of_cost": 12.854100284391423,
+              "net_patient_revenue_per_discharge": 26145.785831062673
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 9595503.4
+          },
+          {
+            "admissions": 229,
+            "expense_components": {
+              "admin": 385923.25,
+              "capital": 153926.64,
+              "contracting": 62284.5,
+              "interest": 0.0,
+              "labor": 2562613.56,
+              "nonlabor": 2011395.38
+            },
+            "expenses": 5176143.33,
+            "measures": {
+              "expense_per_discharge": 22603.24598253275,
+              "net_patient_revenue_less_cost_pct_of_cost": 20.438344778215402,
+              "net_patient_revenue_per_discharge": 27222.975327510914
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 6234061.35
+          },
+          {
+            "measures": null,
+            "missing_months": [
+              "2011-01",
+              "2011-02",
+              "2011-03",
+              "2011-04",
+              "2011-05",
+              "2011-06",
+              "2011-07",
+              "2011-08",
+              "2011-09",
+              "2011-10",
+              "2011-11",
+              "2011-12"
+            ]
+          }
+        ],
+        "start": "2011-01-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150782": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-01-31",
+        "name": "RIDGECREST REGIONAL HOSPITAL",
+        "observed": {
+          "DIS_TOT": 2881,
+          "NET_FRM_OP": 1954537,
+          "NET_PT_REV": 61191727,
+          "OTH_OP_REV": 272377,
+          "TOT_OP_EXP": 59509567,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 9744606,
+            "EXP_DEPRE": 3576984,
+            "EXP_INSUR": 662092,
+            "EXP_INTRST": 938737,
+            "EXP_LEASES": 248003,
+            "EXP_OTH": 3336614,
+            "EXP_OTHPRO": 3624202,
+            "EXP_PHYS": 3667310,
+            "EXP_PURCH": 5057080,
+            "EXP_SAL": 20578024,
+            "EXP_SUPP": 8075915
+          },
+          "measures": {
+            "expense_per_discharge": 20655.871919472407,
+            "net_patient_revenue_less_cost_pct_of_cost": 2.826705158180709,
+            "net_patient_revenue_per_discharge": 21239.75251648733
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 125,
+            "expense_components": {
+              "admin": 636507.3,
+              "capital": 460441.35,
+              "contracting": 62208.07,
+              "interest": 108782.0,
+              "labor": 2755312.97,
+              "nonlabor": 1271647.69
+            },
+            "expenses": 5294899.38,
+            "measures": {
+              "expense_per_discharge": 42359.19504,
+              "net_patient_revenue_less_cost_pct_of_cost": 0.7724522614063423,
+              "net_patient_revenue_per_discharge": 42686.399600000004
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 5335799.95
+          },
+          {
+            "admissions": 130,
+            "expense_components": {
+              "admin": 772888.85,
+              "capital": 456195.5,
+              "contracting": 49899.47,
+              "interest": 104474.88,
+              "labor": 2888714.76,
+              "nonlabor": 1262008.45
+            },
+            "expenses": 5534181.91,
+            "measures": {
+              "expense_per_discharge": 42570.63007692308,
+              "net_patient_revenue_less_cost_pct_of_cost": -0.47619540572710894,
+              "net_patient_revenue_per_discharge": 42367.91069230769
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 5507828.39
+          },
+          {
+            "admissions": 144,
+            "expense_components": {
+              "admin": 619996.91,
+              "capital": 390366.75,
+              "contracting": 63165.03,
+              "interest": 106481.44,
+              "labor": 2487208.39,
+              "nonlabor": 1102010.45
+            },
+            "expenses": 4769228.97,
+            "measures": {
+              "expense_per_discharge": 33119.645625,
+              "net_patient_revenue_less_cost_pct_of_cost": -4.054510513467746,
+              "net_patient_revenue_per_discharge": 31776.806111111113
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 4575860.08
+          }
+        ],
+        "start": "2010-02-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150788": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "SAN JOAQUIN COMMUNITY HOSPITAL",
+        "observed": {
+          "DIS_TOT": 20597,
+          "NET_FRM_OP": 27275501,
+          "NET_PT_REV": 308706982,
+          "OTH_OP_REV": 4100960,
+          "TOT_OP_EXP": 285532441,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 35713296,
+            "EXP_DEPRE": 9873395,
+            "EXP_INSUR": 1747572,
+            "EXP_INTRST": 3790280,
+            "EXP_LEASES": 2076221,
+            "EXP_OTH": 20424776,
+            "EXP_OTHPRO": 8877812,
+            "EXP_PHYS": 10143452,
+            "EXP_PURCH": 27394665,
+            "EXP_SAL": 113328520,
+            "EXP_SUPP": 52162452
+          },
+          "measures": {
+            "expense_per_discharge": 13862.816963635481,
+            "net_patient_revenue_less_cost_pct_of_cost": 8.116254993246109,
+            "net_patient_revenue_per_discharge": 14987.958537651115
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 216,
+            "expense_components": {
+              "admin": 710072.02,
+              "capital": 507793.08,
+              "contracting": 52913.71,
+              "interest": 61415.1,
+              "labor": 3172724.88,
+              "nonlabor": 1255127.43
+            },
+            "expenses": 5760046.22,
+            "measures": {
+              "expense_per_discharge": 26666.880648148148,
+              "net_patient_revenue_less_cost_pct_of_cost": 4.8824040512647215,
+              "net_patient_revenue_per_discharge": 27968.86550925926
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 6041274.95
+          },
+          {
+            "admissions": 402,
+            "expense_components": {
+              "admin": 936931.25,
+              "capital": 661248.12,
+              "contracting": 62284.5,
+              "interest": 86977.6,
+              "labor": 4666923.24,
+              "nonlabor": 2672978.27
+            },
+            "expenses": 9087342.98,
+            "measures": {
+              "expense_per_discharge": 22605.3307960199,
+              "net_patient_revenue_less_cost_pct_of_cost": 1.3488011872090588,
+              "net_patient_revenue_per_discharge": 22910.231766169152
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 9209913.17
+          },
+          {
+            "admissions": 457,
+            "expense_components": {
+              "admin": 1191152.24,
+              "capital": 653442.36,
+              "contracting": 65128.76,
+              "interest": 91925.77,
+              "labor": 4303762.08,
+              "nonlabor": 2216948.4
+            },
+            "expenses": 8522359.61,
+            "measures": {
+              "expense_per_discharge": 18648.48929978118,
+              "net_patient_revenue_less_cost_pct_of_cost": 23.806145748876716,
+              "net_patient_revenue_per_discharge": 23087.975842450767
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 10551204.96
+          }
+        ],
+        "start": "2011-01-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150808": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "TEHACHAPI HOSPITAL",
+        "observed": {
+          "DIS_TOT": 216,
+          "NET_FRM_OP": 2251104,
+          "NET_PT_REV": 19755801,
+          "OTH_OP_REV": 65353,
+          "TOT_OP_EXP": 17570050,
+          "expense_component_residual": 0,
+          "expense_components": {
+            "EXP_BEN": 3004110,
+            "EXP_DEPRE": 361010,
+            "EXP_INSUR": 253551,
+            "EXP_INTRST": 24086,
+            "EXP_LEASES": 155658,
+            "EXP_OTH": 1261005,
+            "EXP_OTHPRO": 709030,
+            "EXP_PHYS": 840785,
+            "EXP_PURCH": 1434186,
+            "EXP_SAL": 7751090,
+            "EXP_SUPP": 1775539
+          },
+          "measures": {
+            "expense_per_discharge": 81342.82407407407,
+            "net_patient_revenue_less_cost_pct_of_cost": 12.4402093334965,
+            "net_patient_revenue_per_discharge": 91462.04166666667
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 278,
+            "expense_components": {
+              "admin": 1201308.03,
+              "capital": 112111.29,
+              "contracting": 48171.98,
+              "interest": 9693.55,
+              "labor": 5561523.87,
+              "nonlabor": 2211828.21
+            },
+            "expenses": 9144636.93,
+            "measures": {
+              "expense_per_discharge": 32894.37744604317,
+              "net_patient_revenue_less_cost_pct_of_cost": -6.432134971595871,
+              "net_patient_revenue_per_discharge": 30778.56669064748
+            },
+            "operating_support": 170209.07,
+            "patient_revenue": 8556441.54
+          },
+          {
+            "admissions": 281,
+            "expense_components": {
+              "admin": 1464914.46,
+              "capital": 121539.78,
+              "contracting": 49954.56,
+              "interest": 18362.08,
+              "labor": 5192983.32,
+              "nonlabor": 2167863.94
+            },
+            "expenses": 9015618.14,
+            "measures": {
+              "expense_per_discharge": 32084.0503202847,
+              "net_patient_revenue_less_cost_pct_of_cost": 22.78790913830784,
+              "net_patient_revenue_per_discharge": 39395.334555160145
+            },
+            "operating_support": 159435.72,
+            "patient_revenue": 11070089.01
+          },
+          {
+            "admissions": 244,
+            "expense_components": {
+              "admin": 1216705.32,
+              "capital": 121539.78,
+              "contracting": 52058.47,
+              "interest": 18362.08,
+              "labor": 5185088.7,
+              "nonlabor": 1423408.08
+            },
+            "expenses": 8017162.43,
+            "measures": {
+              "expense_per_discharge": 32857.22307377049,
+              "net_patient_revenue_less_cost_pct_of_cost": -7.193947796814182,
+              "net_patient_revenue_per_discharge": 30493.491598360655
+            },
+            "operating_support": 159198.84,
+            "patient_revenue": 7440411.95
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ]
+  },
+  "run": 47558947112,
+  "source_sha256": "f69740a1361e46560202bad5f5c8dad510523784df392ee28642325084f40bba",
+  "source_url": "https://data.chhs.ca.gov/api/3/action/datastore_search?resource_id=f71cccc9-5927-4b1c-b9b5-ed4057014299&fields=FAC_NO%2CFAC_NAME%2CBEG_DATE%2CEND_DATE%2CDAY_PER%2CDATA_IND%2CDIS_TOT%2CNET_PT_REV%2CTOT_OP_EXP%2COTH_OP_REV%2CNET_FRM_OP%2CEXP_SAL%2CEXP_BEN%2CEXP_PHYS%2CEXP_OTHPRO%2CEXP_SUPP%2CEXP_PURCH%2CEXP_DEPRE%2CEXP_LEASES%2CEXP_INSUR%2CEXP_INTRST%2CEXP_OTH&filters=%7B%22FAC_NO%22%3A+%5B106100005%2C+106100697%2C+106100717%2C+106100745%2C+106100797%2C+106100899%2C+106104062%2C+106105029%2C+106150706%2C+106150722%2C+106150736%2C+106150737%2C+106150761%2C+106150775%2C+106150782%2C+106150788%2C+106150808%5D%7D&sort=_id&limit=1000",
+  "trajectory_sha256": {
+    "06019-0-history.jsonl": "75355bd2cfc6be19e928ccee159dd31f037926e7003dbd6aa0c473dd5e7a7dcd",
+    "06019-1-history.jsonl": "ba2b42751e9a097aa1393fd07ac7ce3187ec3c88b5608d958811b1bc28f034bf",
+    "06019-2-history.jsonl": "869f133f02b7c4523c3bee8454e34c78279d96682cb4b96e76e23296476e60b4",
+    "06029-0-history.jsonl": "aab6b04f66d68a89936023fdbb5105860e03a2d7ba4e1d7ed44fed386c7a8e0f",
+    "06029-1-history.jsonl": "c0554407d4232b037b38191968c5e97fa37ac19d251db238e51cb4a8b7a02966",
+    "06029-2-history.jsonl": "00b7008028db056d3b533137899329a361e5f99adf321c1dc4281e4bc94cd0e4"
+  }
+}

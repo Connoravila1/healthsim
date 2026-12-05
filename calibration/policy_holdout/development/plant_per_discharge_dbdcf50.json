@@ -1,0 +1,378 @@
+{
+  "engine": "dbdcf507af492034baeb9bed3d51a42739e4d25e",
+  "filings_sha256": "b84dc26ad090732b79212dba22429cedd84c69a06dccfd37097a5fc64d03b708",
+  "matched": [
+    [
+      {
+        "depreciation_and_leases": 738.1409346964323,
+        "end": "2011-08-31",
+        "facility": "106100005",
+        "including_plant_payroll": 1018.5572710202379,
+        "modeled": 979.0541853035145,
+        "plus_nonpayroll_plant": 942.1029626538702
+      },
+      {
+        "depreciation_and_leases": 2345.4026915113873,
+        "end": "2011-06-30",
+        "facility": "106100697",
+        "including_plant_payroll": 3552.073498964803,
+        "modeled": 1787.8469767441861,
+        "plus_nonpayroll_plant": 3285.9068322981366
+      },
+      {
+        "depreciation_and_leases": 858.8612928203348,
+        "end": "2011-08-31",
+        "facility": "106100717",
+        "including_plant_payroll": 1255.2365898592902,
+        "modeled": 3240.472610837438,
+        "plus_nonpayroll_plant": 1159.2900168210824
+      },
+      {
+        "depreciation_and_leases": 921.3393291200778,
+        "end": "2011-06-30",
+        "facility": "106100797",
+        "including_plant_payroll": 1445.0831307729704,
+        "modeled": 434.4629949238579,
+        "plus_nonpayroll_plant": 1269.1482741857074
+      },
+      {
+        "depreciation_and_leases": 1163.130038500825,
+        "end": "2011-06-30",
+        "facility": "106100899",
+        "including_plant_payroll": 1729.9718315392472,
+        "modeled": 2850.517389006343,
+        "plus_nonpayroll_plant": 1575.5920484010371
+      },
+      {
+        "depreciation_and_leases": 1224.505404615834,
+        "end": "2011-08-31",
+        "facility": "106105029",
+        "including_plant_payroll": 1763.4779433245692,
+        "modeled": 2079.4303157894738,
+        "plus_nonpayroll_plant": 1672.597137014315
+      },
+      {
+        "depreciation_and_leases": 2143.0921761165664,
+        "end": "2011-12-31",
+        "facility": "106150706",
+        "including_plant_payroll": 2714.1118150142543,
+        "modeled": 1193.425756097561,
+        "plus_nonpayroll_plant": 2541.083940449794
+      },
+      {
+        "depreciation_and_leases": 605.1930814798257,
+        "end": "2011-06-30",
+        "facility": "106150722",
+        "including_plant_payroll": 1142.6128311165753,
+        "modeled": 2479.1373193166887,
+        "plus_nonpayroll_plant": 1039.1849782049849
+      },
+      {
+        "depreciation_and_leases": 601.9985022026432,
+        "end": "2011-06-30",
+        "facility": "106150736",
+        "including_plant_payroll": 1162.6477533039647,
+        "modeled": 4588.825289256199,
+        "plus_nonpayroll_plant": 972.2883700440528
+      },
+      {
+        "depreciation_and_leases": 693.6240913811007,
+        "end": "2011-06-30",
+        "facility": "106150737",
+        "including_plant_payroll": 1905.872274143302,
+        "modeled": 3463.9327272727273,
+        "plus_nonpayroll_plant": 1636.2450674974039
+      },
+      {
+        "depreciation_and_leases": 735.7623332544005,
+        "end": "2011-06-30",
+        "facility": "106150761",
+        "including_plant_payroll": 1331.2179335385588,
+        "modeled": 3624.0210457516337,
+        "plus_nonpayroll_plant": 1173.2768174283685
+      },
+      {
+        "depreciation_and_leases": 714.0549729901494,
+        "end": "2011-12-31",
+        "facility": "106150775",
+        "including_plant_payroll": 1076.9285033365109,
+        "modeled": 754.4037057220708,
+        "plus_nonpayroll_plant": 974.5675246266285
+      },
+      {
+        "depreciation_and_leases": 1327.6594932315168,
+        "end": "2011-01-31",
+        "facility": "106150782",
+        "including_plant_payroll": 2034.3044081916003,
+        "modeled": 3683.5308,
+        "plus_nonpayroll_plant": 1852.3904894133982
+      },
+      {
+        "depreciation_and_leases": 580.1629363499538,
+        "end": "2011-12-31",
+        "facility": "106150788",
+        "including_plant_payroll": 891.501626450454,
+        "modeled": 2350.893888888889,
+        "plus_nonpayroll_plant": 815.7539447492353
+      },
+      {
+        "depreciation_and_leases": 2391.9814814814813,
+        "end": "2011-06-30",
+        "facility": "106150808",
+        "including_plant_payroll": 6060.24537037037,
+        "modeled": 403.2780215827338,
+        "plus_nonpayroll_plant": 4709.763888888889
+      }
+    ],
+    [
+      {
+        "depreciation_and_leases": 738.1409346964323,
+        "end": "2011-08-31",
+        "facility": "106100005",
+        "including_plant_payroll": 1018.5572710202379,
+        "modeled": 979.9716129032258,
+        "plus_nonpayroll_plant": 942.1029626538702
+      },
+      {
+        "depreciation_and_leases": 2345.4026915113873,
+        "end": "2011-06-30",
+        "facility": "106100697",
+        "including_plant_payroll": 3552.073498964803,
+        "modeled": 1527.3659602649007,
+        "plus_nonpayroll_plant": 3285.9068322981366
+      },
+      {
+        "depreciation_and_leases": 858.8612928203348,
+        "end": "2011-08-31",
+        "facility": "106100717",
+        "including_plant_payroll": 1255.2365898592902,
+        "modeled": 3624.0928301886793,
+        "plus_nonpayroll_plant": 1159.2900168210824
+      },
+      {
+        "depreciation_and_leases": 921.3393291200778,
+        "end": "2011-06-30",
+        "facility": "106100797",
+        "including_plant_payroll": 1445.0831307729704,
+        "modeled": 475.72537037037034,
+        "plus_nonpayroll_plant": 1269.1482741857074
+      },
+      {
+        "depreciation_and_leases": 1163.130038500825,
+        "end": "2011-06-30",
+        "facility": "106100899",
+        "including_plant_payroll": 1729.9718315392472,
+        "modeled": 3007.0987009063447,
+        "plus_nonpayroll_plant": 1575.5920484010371
+      },
+      {
+        "depreciation_and_leases": 1224.505404615834,
+        "end": "2011-08-31",
+        "facility": "106105029",
+        "including_plant_payroll": 1763.4779433245692,
+        "modeled": 2193.2143307086612,
+        "plus_nonpayroll_plant": 1672.597137014315
+      },
+      {
+        "depreciation_and_leases": 2143.0921761165664,
+        "end": "2011-12-31",
+        "facility": "106150706",
+        "including_plant_payroll": 2714.1118150142543,
+        "modeled": 680.238773006135,
+        "plus_nonpayroll_plant": 2541.083940449794
+      },
+      {
+        "depreciation_and_leases": 605.1930814798257,
+        "end": "2011-06-30",
+        "facility": "106150722",
+        "including_plant_payroll": 1142.6128311165753,
+        "modeled": 2414.176130198915,
+        "plus_nonpayroll_plant": 1039.1849782049849
+      },
+      {
+        "depreciation_and_leases": 601.9985022026432,
+        "end": "2011-06-30",
+        "facility": "106150736",
+        "including_plant_payroll": 1162.6477533039647,
+        "modeled": 4546.527058823529,
+        "plus_nonpayroll_plant": 972.2883700440528
+      },
+      {
+        "depreciation_and_leases": 693.6240913811007,
+        "end": "2011-06-30",
+        "facility": "106150737",
+        "including_plant_payroll": 1905.872274143302,
+        "modeled": 4665.549795918368,
+        "plus_nonpayroll_plant": 1636.2450674974039
+      },
+      {
+        "depreciation_and_leases": 735.7623332544005,
+        "end": "2011-06-30",
+        "facility": "106150761",
+        "including_plant_payroll": 1331.2179335385588,
+        "modeled": 3246.3051396648043,
+        "plus_nonpayroll_plant": 1173.2768174283685
+      },
+      {
+        "depreciation_and_leases": 714.0549729901494,
+        "end": "2011-12-31",
+        "facility": "106150775",
+        "including_plant_payroll": 1076.9285033365109,
+        "modeled": 672.1687336244543,
+        "plus_nonpayroll_plant": 974.5675246266285
+      },
+      {
+        "depreciation_and_leases": 1327.6594932315168,
+        "end": "2011-01-31",
+        "facility": "106150782",
+        "including_plant_payroll": 2034.3044081916003,
+        "modeled": 3509.1961538461537,
+        "plus_nonpayroll_plant": 1852.3904894133982
+      },
+      {
+        "depreciation_and_leases": 580.1629363499538,
+        "end": "2011-12-31",
+        "facility": "106150788",
+        "including_plant_payroll": 891.501626450454,
+        "modeled": 1644.8958208955223,
+        "plus_nonpayroll_plant": 815.7539447492353
+      },
+      {
+        "depreciation_and_leases": 2391.9814814814813,
+        "end": "2011-06-30",
+        "facility": "106150808",
+        "including_plant_payroll": 6060.24537037037,
+        "modeled": 432.5259074733096,
+        "plus_nonpayroll_plant": 4709.763888888889
+      }
+    ],
+    [
+      {
+        "depreciation_and_leases": 738.1409346964323,
+        "end": "2011-08-31",
+        "facility": "106100005",
+        "including_plant_payroll": 1018.5572710202379,
+        "modeled": 890.6682520325204,
+        "plus_nonpayroll_plant": 942.1029626538702
+      },
+      {
+        "depreciation_and_leases": 2345.4026915113873,
+        "end": "2011-06-30",
+        "facility": "106100697",
+        "including_plant_payroll": 3552.073498964803,
+        "modeled": 1671.415652173913,
+        "plus_nonpayroll_plant": 3285.9068322981366
+      },
+      {
+        "depreciation_and_leases": 858.8612928203348,
+        "end": "2011-08-31",
+        "facility": "106100717",
+        "including_plant_payroll": 1255.2365898592902,
+        "modeled": 2500.6371594202897,
+        "plus_nonpayroll_plant": 1159.2900168210824
+      },
+      {
+        "depreciation_and_leases": 921.3393291200778,
+        "end": "2011-06-30",
+        "facility": "106100797",
+        "including_plant_payroll": 1445.0831307729704,
+        "modeled": 440.45048387096773,
+        "plus_nonpayroll_plant": 1269.1482741857074
+      },
+      {
+        "depreciation_and_leases": 1163.130038500825,
+        "end": "2011-06-30",
+        "facility": "106100899",
+        "including_plant_payroll": 1729.9718315392472,
+        "modeled": 2676.2447099447513,
+        "plus_nonpayroll_plant": 1575.5920484010371
+      },
+      {
+        "depreciation_and_leases": 1224.505404615834,
+        "end": "2011-08-31",
+        "facility": "106105029",
+        "including_plant_payroll": 1763.4779433245692,
+        "modeled": 2264.7648780487807,
+        "plus_nonpayroll_plant": 1672.597137014315
+      },
+      {
+        "depreciation_and_leases": 2143.0921761165664,
+        "end": "2011-12-31",
+        "facility": "106150706",
+        "including_plant_payroll": 2714.1118150142543,
+        "modeled": 701.1738028169013,
+        "plus_nonpayroll_plant": 2541.083940449794
+      },
+      {
+        "depreciation_and_leases": 605.1930814798257,
+        "end": "2011-06-30",
+        "facility": "106150722",
+        "including_plant_payroll": 1142.6128311165753,
+        "modeled": 1738.7485464480874,
+        "plus_nonpayroll_plant": 1039.1849782049849
+      },
+      {
+        "depreciation_and_leases": 601.9985022026432,
+        "end": "2011-06-30",
+        "facility": "106150736",
+        "including_plant_payroll": 1162.6477533039647,
+        "modeled": 4511.856675603217,
+        "plus_nonpayroll_plant": 972.2883700440528
+      },
+      {
+        "depreciation_and_leases": 693.6240913811007,
+        "end": "2011-06-30",
+        "facility": "106150737",
+        "including_plant_payroll": 1905.872274143302,
+        "modeled": 3175.1658333333335,
+        "plus_nonpayroll_plant": 1636.2450674974039
+      },
+      {
+        "depreciation_and_leases": 1327.6594932315168,
+        "end": "2011-01-31",
+        "facility": "106150782",
+        "including_plant_payroll": 2034.3044081916003,
+        "modeled": 2710.8802083333335,
+        "plus_nonpayroll_plant": 1852.3904894133982
+      },
+      {
+        "depreciation_and_leases": 580.1629363499538,
+        "end": "2011-12-31",
+        "facility": "106150788",
+        "including_plant_payroll": 891.501626450454,
+        "modeled": 1429.8519912472648,
+        "plus_nonpayroll_plant": 815.7539447492353
+      },
+      {
+        "depreciation_and_leases": 2391.9814814814813,
+        "end": "2011-06-30",
+        "facility": "106150808",
+        "including_plant_payroll": 6060.24537037037,
+        "modeled": 498.1138524590164,
+        "plus_nonpayroll_plant": 4709.763888888889
+      }
+    ]
+  ],
+  "medians_per_discharge": [
+    {
+      "depreciation_and_leases": 858.8612928203348,
+      "including_plant_payroll": 1445.0831307729704,
+      "modeled": 2350.893888888889,
+      "plus_nonpayroll_plant": 1269.1482741857074
+    },
+    {
+      "depreciation_and_leases": 858.8612928203348,
+      "including_plant_payroll": 1445.0831307729704,
+      "modeled": 2193.2143307086612,
+      "plus_nonpayroll_plant": 1269.1482741857074
+    },
+    {
+      "depreciation_and_leases": 921.3393291200778,
+      "including_plant_payroll": 1729.9718315392472,
+      "modeled": 1738.7485464480874,
+      "plus_nonpayroll_plant": 1575.5920484010371
+    }
+  ],
+  "model_sha256": "84017a54c7a63ac4385f61a8ba2553808135ab724af972b24f82b66c71272e2c",
+  "run": 47558947112
+}
