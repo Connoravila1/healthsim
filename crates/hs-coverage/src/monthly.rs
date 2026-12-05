@@ -699,7 +699,7 @@ impl Coverage {
         ctx.sink.add_money(keys::ADMIN_INSURER, self.gov.admin_month + self.private_admin_month);
         self.private_admin_month = Money::ZERO;
         ctx.sink.add("coverage.ssi_outlays", self.gov.ssi_month.dollars());
-        ctx.sink.add_money(keys::GOVERNMENT_SPEND, self.gov.claims_month + self.gov.admin_month + self.gov.subsidy_month + self.gov.deposit_month);
+        ctx.sink.add_money(keys::GOVERNMENT_SPEND, self.gov.health_outlays());
         ctx.sink.set_gauge(keys::PRODUCTS, self.products.iter().filter(|p| p.active && p.segment != Segment::Public).count() as f64);
         self.refresh_counts(people, now);
         self.solvency_check(ctx, people, ents, ctx.is_annual_month());
@@ -753,7 +753,7 @@ impl Coverage {
     /// `public_deficit_share` of net spending is borrowed. `health_taxes` reports everything the taxes finance, the
     /// embedded part included, so scenarios can be compared on their full financing.
     pub(crate) fn collect_taxes(&mut self, ctx: &mut Ctx, people: &mut People) {
-        let net = self.gov.claims_month + self.gov.admin_month + self.gov.subsidy_month + self.gov.deposit_month - self.gov.premium_rev_month - self.gov.fines_month;
+        let net = self.gov.health_outlays() - self.gov.premium_rev_month - self.gov.fines_month;
         self.gov.spend_ytd += net.non_negative();
         ctx.sink.add_money("coverage.gov_net_spending", net);
         for t in people.health_tax.iter_mut() {

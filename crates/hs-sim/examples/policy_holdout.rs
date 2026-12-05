@@ -146,12 +146,12 @@ struct HospitalFiling {
     admissions: u64,
 }
 
-fn hospital_filings(world: &World, annual_close: bool) -> Vec<HospitalFiling> {
+fn hospital_filings(world: &World) -> Vec<HospitalFiling> {
     world.market.delivery.providers_iter().filter(|p| p.ptype.is_hospital()).map(|p| {
         let b = &p.books;
         HospitalFiling { id: p.id.0, opening_facility: p.opening_facility,
             system_id: p.system.map(|s| s.0), ownership: p.ownership, cash: world.market.ents.get(p.id).capital.cents(),
-            patient_revenue: b.revenue.cents(), subsidy_received: if annual_close { p.last_books.subsidy.cents() } else { 0 },
+            patient_revenue: b.revenue.cents(), subsidy_received: p.operating_support_month.cents(),
             gross_charges: b.gross_charges.cents(), operating_expense: b.costs().cents(),
             charity: b.charity.cents(), bad_debt: b.bad_debt.cents(), admissions: b.admissions }
     }).collect()
@@ -308,7 +308,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             state, path, seed, initial_people: sc.population_size, year, month: now.month_of_year() + 1,
             hospital_cost: (world.market.hospital_uncompensated_cost - prior_cost).dollars(),
             hospital_all_payer_cost: sc.historical_county.as_ref().map(|_| (world.market.hospital_all_payer_uncompensated_cost - prior_all_payer).dollars()),
-            hospital_filings: hospital_books_reset.map(|closed| hospital_filings(&world, closed)),
+            hospital_filings: sc.historical_county.as_ref().map(|_| hospital_filings(&world)),
             hospital_books_reset,
             county: sc.historical_county.as_deref(),
             admissions: world.market.hospital_admissions - prior_admissions,

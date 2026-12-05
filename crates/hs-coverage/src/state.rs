@@ -441,6 +441,8 @@ pub struct Gov {
     pub admin_month: Money,
     /// Premium subsidies paid this month (cents).
     pub subsidy_month: Money,
+    /// Public operating grants paid to providers this month, outside claim settlements.
+    pub provider_support_month: Money,
     /// Program premiums received this month (cents).
     pub premium_rev_month: Money,
     /// Backstop deposits this month (cents).
@@ -455,6 +457,13 @@ pub struct Gov {
     pub spend_ytd: Money,
     /// Taxes this year (cents).
     pub taxes_ytd: Money,
+}
+
+impl Gov {
+    /// Gross health outlays before premium and fine receipts.
+    pub fn health_outlays(&self) -> Money {
+        self.claims_month + self.admin_month + self.subsidy_month + self.deposit_month + self.provider_support_month
+    }
 }
 
 /// Cumulative money flows, for conservation checks and diagnostics. All in cents.

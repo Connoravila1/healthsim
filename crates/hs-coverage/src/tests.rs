@@ -1689,6 +1689,21 @@ fn levy_for(w: &mut World, claims: Money) -> (Money, Money) {
 }
 
 #[test]
+fn provider_grants_enter_the_health_budget_and_its_financing_once() {
+    let ps = params_with(&[("coverage.public.deficit_share", 0.3), ("coverage.public.baseline_general_revenue", 0.0)]);
+    let mut w = world(single_payer_policy(), ps, tax_people(100), Enterprises::default(), 3);
+    w.cov.gov = Default::default();
+    let support = Money::from_whole_dollars(10_000);
+    w.cov.record_provider_support(support);
+    w.cov.collect_taxes(&mut w.ctx, &mut w.people);
+    assert_eq!(w.cov.gov.health_outlays(), support);
+    assert_eq!(w.cov.gov.claims_month, Money::ZERO);
+    assert_eq!(w.cov.gov.subsidy_month, Money::ZERO);
+    assert_eq!(w.cov.gov.spend_ytd, support);
+    assert_eq!(w.cov.gov.taxes_ytd + w.cov.gov.debt, support);
+}
+
+#[test]
 fn a_public_programs_cost_is_fully_charged_to_someone() {
     // With no reference spending the whole net cost is charged: taxes plus borrowing equal it, to the cent.
     for (deficit, baseline) in [(0.0, 0.0), (0.3, 0.0), (0.0, 3_700.0)] {

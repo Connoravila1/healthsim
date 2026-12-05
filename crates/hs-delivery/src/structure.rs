@@ -197,7 +197,7 @@ fn flush_all(d: &mut Delivery, ents: &mut Enterprises) {
     }
 }
 
-/// Subsidies, payouts, sweeps, loss counters, quality investment; then reset the books.
+/// Payouts, sweeps, loss counters and quality investment, followed by resetting the books.
 fn provider_books(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises) {
     let ids = d.active.clone();
     let fin = d.p.finance.clone();
@@ -205,11 +205,6 @@ fn provider_books(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises) {
     for id in ids {
         let mut pv = d.providers[id.idx()].take().expect("provider");
         let months_cost = pv.labor_month + pv.capital_month;
-        if pv.ownership == Ownership::Public {
-            let sub = d.accrued_subsidy(&pv);
-            pv.receive(sub);
-            pv.books.subsidy += sub;
-        }
         let profit = pv.books.profit();
         if let Some(e) = ents.items.get_mut(id.idx()) {
             e.capital += pv.pending;

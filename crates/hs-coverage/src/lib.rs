@@ -391,6 +391,11 @@ impl Coverage {
         &self.ledger
     }
 
+    /// Book operating grants paid by the delivery market before the month's tax and borrowing decision.
+    pub fn record_provider_support(&mut self, paid: Money) {
+        self.gov.provider_support_month += paid;
+    }
+
     /// Government accounts.
     pub fn government(&self) -> &Gov {
         &self.gov

@@ -167,6 +167,7 @@ pub(crate) fn end_month(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises)
     let a = d.p.queue.utilization_ewma;
     let mix_a = d.p.admin.mix_ewma;
     let rep = d.p.rep.clone();
+    d.operating_support_month = Money::ZERO;
     let mut exits: Vec<EnterpriseIdExit> = vec![];
     let ids = d.active.clone();
     for id in ids {
@@ -183,6 +184,12 @@ pub(crate) fn end_month(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises)
         pv.books.capital += cap;
         pv.books.interest += interest;
         pv.books.nonlabor += quality;
+        pv.operating_support_month = if pv.ownership == Ownership::Public {
+            (labor + cap).mul_f64(d.p.finance.public_subsidy_share)
+        } else { Money::ZERO };
+        pv.receive(pv.operating_support_month);
+        pv.books.subsidy += pv.operating_support_month;
+        d.operating_support_month += pv.operating_support_month;
         // queue
         for s in 0..crate::N {
             let st = &mut pv.services[s];

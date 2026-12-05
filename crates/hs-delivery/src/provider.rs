@@ -173,6 +173,8 @@ pub struct Provider {
     pub debt: Money,
     /// Cash flows not yet applied to the enterprise's capital.
     pub pending: Money,
+    /// Grant received for operating this month, separate from patient receipts.
+    pub operating_support_month: Money,
     /// Lifetime cash received (for audits).
     pub ledger_in: Money,
     /// Lifetime cash paid out (for audits).
@@ -254,6 +256,7 @@ impl Provider {
             debt: Money::ZERO,
             pending: Money::ZERO,
             ledger_in: Money::ZERO,
+            operating_support_month: Money::ZERO,
             ledger_out: Money::ZERO,
             fte_demand: [0.0; 5],
             labor_month: 0.0,

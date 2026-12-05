@@ -1117,7 +1117,7 @@ key = "delivery.finance.public_subsidy_share"
 value = 0.03
 low = 0.0
 high = 0.15
-unit = "government support to public providers as a share of fixed costs, paid annually"
+unit = "government operating support as a share of each month's public-provider fixed costs"
 source = "none; guess"
 evidence = "assumption"
 

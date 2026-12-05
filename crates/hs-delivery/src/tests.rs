@@ -812,7 +812,30 @@ fn affiliation_total_and_regional_dominance_are_distinct_at_initialization() {
 }
 
 #[test]
-fn hospital_operating_losses_weight_facilities_and_accrue_public_support() {
+fn public_operating_support_credits_each_month_of_service_once() {
+    let mut w = world(Policy::current_us());
+    let hospital = w.d.providers_iter().find(|p| p.ptype.is_hospital()).unwrap().id;
+    for p in w.d.providers.iter_mut().flatten() {
+        p.ownership = if p.id == hospital { Ownership::Public } else { Ownership::Nonprofit };
+    }
+    let rate = w.d.p.finance.public_subsidy_share;
+    let mut sum = Money::ZERO;
+    for _ in 0..2 {
+        let before = w.d.provider(hospital).unwrap().ledger_in;
+        w.month();
+        let p = w.d.provider(hospital).unwrap();
+        let expected = (Money::from_dollars(p.labor_month) + Money::from_dollars(p.capital_month)).mul_f64(rate);
+        sum += expected;
+        assert!(expected > Money::ZERO);
+        assert_eq!(p.books.subsidy, sum);
+        assert_eq!(p.ledger_in - before, expected);
+        assert_eq!(w.d.take_operating_support(), expected);
+        assert_eq!(w.d.take_operating_support(), Money::ZERO);
+    }
+}
+
+#[test]
+fn hospital_operating_losses_weight_facilities_and_include_earned_support() {
     let mut w = world(Policy::current_us());
     let mut hospitals = 0;
     for p in w.d.providers.iter_mut().flatten().filter(|p| p.ptype.is_hospital()) {
@@ -826,7 +849,7 @@ fn hospital_operating_losses_weight_facilities_and_accrue_public_support() {
                 p.represents = 4.0;
             } else {
                 p.ownership = types::Ownership::Public;
-                p.labor_month = 1000.0;
+                p.books.subsidy = Money::from_whole_dollars(30);
             }
         }
         hospitals += 1;

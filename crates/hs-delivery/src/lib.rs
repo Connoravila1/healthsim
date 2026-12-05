@@ -182,6 +182,7 @@ pub struct Delivery {
     pub(crate) started: bool,
     pub(crate) admin_sum: f64,
     pub(crate) admin_episodes: f64,
+    pub(crate) operating_support_month: Money,
     pub(crate) price_levels: [f64; N],
     /// Per provider slot, the private rate by service line at the previous refresh (0 = none), for the chained price index.
     pub(crate) price_prev: Vec<[f64; N]>,
@@ -216,6 +217,7 @@ impl Delivery {
             started: false,
             admin_sum: 0.0,
             admin_episodes: 0.0,
+            operating_support_month: Money::ZERO,
             price_levels: [0.0; N],
             price_prev: Vec::new(),
         }
@@ -247,25 +249,19 @@ impl Delivery {
         self.active.iter().filter_map(|id| self.provider(*id))
     }
 
-    /// Operating support accrued on the current books, paid at the annual close.
-    pub(crate) fn accrued_subsidy(&self, p: &Provider) -> Money {
-        if p.ownership == types::Ownership::Public {
-            Money::from_dollars(self.p.finance.public_subsidy_share * (p.labor_month + p.capital_month) * 12.0)
-        } else {
-            Money::ZERO
-        }
+    /// Public operating grants paid this month, including to a provider that later closed.
+    pub fn take_operating_support(&mut self) -> Money {
+        std::mem::take(&mut self.operating_support_month)
     }
 
-    /// Facility-weighted share of operating community hospitals with negative annual operating income.
-    /// The books at the end of the fiscal year include expenses and earned support for the year about to close.
+    /// Facility-weighted share of operating community hospitals with losses after earned support.
     pub fn hospital_operating_loss_share(&self) -> Option<f64> {
         let mut reporting = 0.0;
         let mut losing = 0.0;
         for p in self.providers_iter().filter(|p| p.ptype.is_hospital()) {
-            let support = self.accrued_subsidy(p);
-            if p.books.revenue + p.books.subsidy + support > Money::ZERO {
+            if p.books.revenue + p.books.subsidy > Money::ZERO {
                 reporting += f64::from(p.represents);
-                if p.books.profit() + support < Money::ZERO {
+                if p.books.profit() < Money::ZERO {
                     losing += f64::from(p.represents);
                 }
             }

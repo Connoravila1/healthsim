@@ -566,6 +566,7 @@ impl CareSystem for Market {
             self.timings.delivery_monthly += t.elapsed();
         }
         let t = self.t();
+        self.coverage.record_provider_support(self.delivery.take_operating_support());
         self.coverage.end_month(ctx, people, &mut self.ents);
         if let Some(t) = t {
             self.timings.coverage_monthly += t.elapsed();
