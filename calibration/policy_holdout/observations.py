@@ -25,6 +25,8 @@ DISCHARGES = "Total Discharges (V + XVIII + XIX + Unknown)"
 
 def fetch(url, directory):
     target = directory / url.split("/")[-1]
+    if len(target.name.encode()) > 200:
+        target = directory / hashlib.sha256(url.encode()).hexdigest()
     # ACS names repeat across years.
     if url.endswith(".zip"):
         target = directory / (url.split("/")[-3] + "-" + target.name)
