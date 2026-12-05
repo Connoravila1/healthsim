@@ -10,7 +10,8 @@ from observations import fetch, source_digest
 
 RESOURCE = "43d9e2f2-a283-425d-8954-6f9cfc6d694b"
 COUNTIES = {"FRESNO": "06019", "KERN": "06029"}
-FIELDS = ("FAC_NO", "COUNTY", "END_DATE", "TYPE_CNTRL", "TYPE_CARE", "TEACH_RURL", "MCAR_PRO#", "HFPA", "BED_ACUTE")
+FIELDS = ("FAC_NO", "COUNTY", "END_DATE", "TYPE_CNTRL", "TYPE_CARE", "TEACH_RURL", "MCAR_PRO#", "HFPA", "BED_ACUTE",
+          "OWNER", "CASH", "TOT_OP_EXP")
 
 
 def inventory(cache):
@@ -33,7 +34,13 @@ def inventory(cache):
         kind = ("critical_access" if 1300 <= int(number[-4:]) <= 1399 else
                 "academic" if row["TEACH_RURL"] == "TEACHING" else "community")
         ownership = {"DISTRICT": "public", "CITY/COUNTY": "public", "INVESTOR": "for_profit", "NON-PROFIT": "nonprofit"}[row["TYPE_CNTRL"]]
-        records.append((COUNTIES[row["COUNTY"]], int(row["HFPA"]), int(row["FAC_NO"]), kind, ownership, int(row["BED_ACUTE"])))
+        owner = row["OWNER"].strip()
+        # Zero expenses indicate the hospital did not file facility-level financials.
+        # A reported zero cash balance at a hospital with expenses is meaningful.
+        cash = int(row["CASH"]) if row["TOT_OP_EXP"] and row["TOT_OP_EXP"] > 0 else None
+        if not owner or "," in owner or cash is not None and cash < 0:
+            raise ValueError(f"Invalid licensee or cash at {row['FAC_NO']}")
+        records.append((COUNTIES[row["COUNTY"]], int(row["HFPA"]), int(row["FAC_NO"]), kind, ownership, int(row["BED_ACUTE"]), owner, cash))
     if len({r[2] for r in records}) != len(records) or {r[0] for r in records} != set(COUNTIES.values()):
         raise ValueError("Duplicate or missing county inventory")
     print(f"Source SHA-256 {source_digest(path)}", file=sys.stderr)
@@ -46,5 +53,5 @@ if __name__ == "__main__":
     a = p.parse_args()
     a.cache.mkdir(parents=True, exist_ok=True)
     out = csv.writer(sys.stdout, lineterminator="\n")
-    out.writerow(("county", "planning_area", "facility", "type", "ownership", "acute_beds"))
+    out.writerow(("county", "planning_area", "facility", "type", "ownership", "acute_beds", "licensee", "cash_usd"))
     out.writerows(inventory(a.cache))

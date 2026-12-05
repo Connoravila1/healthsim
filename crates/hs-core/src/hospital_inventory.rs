@@ -17,6 +17,10 @@ pub struct OpeningHospital {
     pub ownership: &'static str,
     /// Licensed acute beds.
     pub beds: u32,
+    /// Licensed owner in the opening state return.
+    pub licensee: &'static str,
+    /// Unrestricted dollars on deposit, if this facility filed operating financials.
+    pub cash_usd: Option<i64>,
 }
 
 /// The fiscal 2007–08 release was available in September 2009.
@@ -43,8 +47,11 @@ pub fn at_origin(county: Option<&str>, first_year: Option<i32>) -> &'static [Ope
             let kind = f.next().unwrap();
             let ownership = f.next().unwrap();
             let beds = f.next().unwrap().parse().unwrap();
+            let licensee = f.next().expect("opening hospital licensee");
+            let cash_usd = f.next().expect("opening cash column");
+            let cash_usd = (!cash_usd.is_empty()).then(|| cash_usd.parse().expect("opening hospital cash"));
             let area_residents = residents[&(county, area)];
-            counties.entry(county).or_default().push(OpeningHospital { facility, area, area_residents, kind, ownership, beds });
+            counties.entry(county).or_default().push(OpeningHospital { facility, area, area_residents, kind, ownership, beds, licensee, cash_usd });
         }
         counties
     });

@@ -346,8 +346,9 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
 
     let mut pool = [[0.0f64; N]; ProviderType::COUNT];
     let roster = county_hospitals_by_region(ctx.opening_hospitals, &d.regions);
+    let affiliations = county_hospital_systems(d, &roster);
     for (r, hospitals) in roster.iter().enumerate() {
-        let p = seed_region(d, ctx, ents, r, hospitals);
+        let p = seed_region(d, ctx, ents, r, hospitals, &affiliations);
         for (a, b) in pool.iter_mut().zip(p.iter()) {
             for s in 0..N {
                 a[s] += b[s];
@@ -381,7 +382,12 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
     }
     let ids: Vec<EnterpriseId> = d.active.clone();
     for id in ids {
-        finalize_provider(d, ctx, ents, id, None);
+        let provider = d.provider(id).expect("active opening provider");
+        let cash = provider.opening_facility
+            .and_then(|facility| ctx.opening_hospitals.iter().find(|h| h.facility == facility))
+            .and_then(|h| h.cash_usd)
+            .map(|usd| Money::from_whole_dollars(usd).mul_f64(d.regions[provider.home.idx()].ratio));
+        finalize_provider(d, ctx, ents, id, cash);
     }
     for r in 0..nreg {
         crate::pricing::update_list_prices_region(d, ctx, r, false);
@@ -389,6 +395,10 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
     crate::pricing::refresh_public_rates(d, ctx, None, None);
     crate::pricing::set_default_rates(d);
     for sys in d.systems.iter_mut() {
+        // The observed members' individual deposits already supply this group's opening liquidity.
+        if sys.members.iter().any(|m| d.providers[m.idx()].as_ref().is_some_and(|p| p.opening_facility.is_some())) {
+            continue;
+        }
         let mut reserve = 0.0;
         for m in &sys.members {
             if let Some(pv) = d.providers[m.idx()].as_ref() {
@@ -419,10 +429,33 @@ fn hospital_kind(h: &OpeningHospital) -> ProviderType {
     }
 }
 
+fn new_system(d: &mut Delivery, region: RegionId) -> SystemId {
+    let id = SystemId(d.systems.len() as u32);
+    d.systems.push(System { id, region, members: vec![], reserve: Money::ZERO, private_equity: false });
+    id
+}
+
+/// Common licensed ownership pools bargaining and rescue capacity across all local member hospitals.
+fn county_hospital_systems(d: &mut Delivery, roster: &[Vec<&OpeningHospital>]) -> BTreeMap<u32, SystemId> {
+    let mut owners = BTreeMap::<_, Vec<_>>::new();
+    for (region, hospitals) in roster.iter().enumerate() {
+        for &h in hospitals {
+            owners.entry(h.licensee).or_default().push((h, RegionId::from_idx(region)));
+        }
+    }
+    let mut affiliations = BTreeMap::new();
+    for members in owners.values().filter(|group| group.len() > 1) {
+        let (_, home) = members.iter().max_by_key(|(h, _)| (h.beds, h.facility)).unwrap();
+        let id = new_system(d, *home);
+        for (h, _) in members { affiliations.insert(h.facility, id); }
+    }
+    affiliations
+}
+
 /// Create the providers of one region and assign systems.
 /// Returns the capacity (per virtual type and line) that the region's share of virtual care adds to the pooled
 /// virtual providers elsewhere, when it has none of its own.
-fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize, roster: &[&OpeningHospital]) -> [[f64; N]; ProviderType::COUNT] {
+fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize, roster: &[&OpeningHospital], affiliations: &BTreeMap<u32, SystemId>) -> [[f64; N]; ProviderType::COUNT] {
     let mut pool = [[0.0f64; N]; ProviderType::COUNT];
     let rid = RegionId::from_idx(r);
     let (urb, dom, sim_pop, market_pop, ratio) = {
@@ -520,45 +553,50 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
             drafts.push(Draft { t, own, size, quality, taste, km, aggr, vol_u, home_system: None, opening_facility: historical.map(|h| h.facility) });
         }
     }
-    // Systems: dominant system takes the largest hospitals, others group at random.
+    // In unobserved markets, dominance controls how many of the largest hospitals share an owner.
     let mut hospitals: Vec<usize> = (0..drafts.len()).filter(|i| drafts[*i].t.is_hospital()).collect();
     hospitals.sort_by(|a, b| drafts[*b].size.partial_cmp(&drafts[*a].size).unwrap().then(a.cmp(b)));
     let mut sys_local: Vec<SystemId> = vec![];
-    let new_system = |d: &mut Delivery, rid: RegionId| -> SystemId {
-        let id = SystemId(d.systems.len() as u32);
-        d.systems.push(System { id, region: rid, members: vec![], reserve: Money::ZERO, private_equity: false });
-        id
-    };
     let mut sys_index: Vec<Option<SystemId>> = vec![None; drafts.len()];
-    let n_h = hospitals.len();
-    // Bound regional rounding error to one hospital. Dominance controls the
-    // largest system's size within the affiliated total, preserving the tendency
-    // of dominant systems to own the largest hospitals in the local market.
-    let n_affiliated = stoch_round(d.p.merger.hospital_system_share * n_h as f64, sample::uniform(&mut rng));
-    let n_dom = (dom * d.p.merger.max_dominant_share * n_h as f64).round() as usize;
-    let (largest, candidates) = hospitals.split_at(n_dom.min(n_affiliated));
-    let mut remaining = Vec::new();
-    let mut needed = n_affiliated - largest.len();
-    for (index, &hospital) in candidates.iter().enumerate() {
-        if sample::uniform(&mut rng) < needed as f64 / (candidates.len() - index) as f64 {
-            remaining.push(hospital);
-            needed -= 1;
-        }
-    }
     let mut dominant = None;
-    if !largest.is_empty() {
-        let system = new_system(d, rid);
-        sys_local.push(system);
-        dominant = Some(system);
-        for &hospital in largest {
-            sys_index[hospital] = Some(system);
+    if roster.is_empty() {
+        let n_h = hospitals.len();
+        // Bound regional rounding error to one hospital. Dominance controls the
+        // largest system's size within the affiliated total, preserving the tendency
+        // of dominant systems to own the largest hospitals in the local market.
+        let n_affiliated = stoch_round(d.p.merger.hospital_system_share * n_h as f64, sample::uniform(&mut rng));
+        let n_dom = (dom * d.p.merger.max_dominant_share * n_h as f64).round() as usize;
+        let (largest, candidates) = hospitals.split_at(n_dom.min(n_affiliated));
+        let mut remaining = Vec::new();
+        let mut needed = n_affiliated - largest.len();
+        for (index, &hospital) in candidates.iter().enumerate() {
+            if sample::uniform(&mut rng) < needed as f64 / (candidates.len() - index) as f64 {
+                remaining.push(hospital);
+                needed -= 1;
+            }
         }
-    }
-    for group in remaining.chunks(3) {
-        let system = new_system(d, rid);
-        sys_local.push(system);
-        for &hospital in group {
-            sys_index[hospital] = Some(system);
+        if !largest.is_empty() {
+            let system = new_system(d, rid);
+            sys_local.push(system);
+            dominant = Some(system);
+            for &hospital in largest {
+                sys_index[hospital] = Some(system);
+            }
+        }
+        for group in remaining.chunks(3) {
+            let system = new_system(d, rid);
+            sys_local.push(system);
+            for &hospital in group {
+                sys_index[hospital] = Some(system);
+            }
+        }
+    } else {
+        for i in hospitals {
+            let facility = drafts[i].opening_facility.expect("rostered hospital");
+            if let Some(&system) = affiliations.get(&facility) {
+                sys_index[i] = Some(system);
+                if !sys_local.contains(&system) { sys_local.push(system); }
+            }
         }
     }
     for i in 0..drafts.len() {
