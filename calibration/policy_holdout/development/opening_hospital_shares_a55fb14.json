@@ -1,0 +1,476 @@
+{
+  "counties": {
+    "06019": {
+      "observed": {
+        "106100005": {
+          "acute": 8985,
+          "acute_share_pct": 11.36925756571055,
+          "days": 365,
+          "name": "COMMUNITY MEDICAL CENTER - CLOVIS",
+          "report_end": "2007-08-31T00:00:00",
+          "total": 8985,
+          "total_share_pct": 10.887371551505488
+        },
+        "106100697": {
+          "acute": 1019,
+          "acute_share_pct": 1.2858786540720728,
+          "days": 366,
+          "name": "COALINGA REGIONAL MEDICAL CENTER",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 1113,
+          "total_share_pct": 1.3449678595903147
+        },
+        "106100717": {
+          "acute": 29802,
+          "acute_share_pct": 37.710251972543766,
+          "days": 365,
+          "name": "COMMUNITY REGIONAL MED CTR-FRESNO",
+          "report_end": "2007-08-31T00:00:00",
+          "total": 32898,
+          "total_share_pct": 39.863411163208404
+        },
+        "106100745": {
+          "acute": 206,
+          "acute_share_pct": 0.25995191632860354,
+          "days": 366,
+          "name": "KINGSBURG MEDICAL HOSPITAL",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 515,
+          "total_share_pct": 0.6223346340422391
+        },
+        "106100797": {
+          "acute": 2742,
+          "acute_share_pct": 3.4601366726846163,
+          "days": 366,
+          "name": "SIERRA KINGS DISTRICT HOSPITAL",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 2742,
+          "total_share_pct": 3.3134787699879995
+        },
+        "106100899": {
+          "acute": 24615,
+          "acute_share_pct": 31.061730196255226,
+          "days": 366,
+          "name": "ST. AGNES MEDICAL CENTER",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 24615,
+          "total_share_pct": 29.74517867368877
+        },
+        "106104062": {
+          "acute": 8572,
+          "acute_share_pct": 10.846663979217677,
+          "days": 365,
+          "name": "KAISER FDN HOSP - FRESNO",
+          "report_end": "2007-12-31T00:00:00",
+          "total": 8572,
+          "total_share_pct": 10.386928095659993
+        },
+        "106105029": {
+          "acute": 3166,
+          "acute_share_pct": 4.00612904318749,
+          "days": 365,
+          "name": "FRESNO HEART & SURGICAL HOSPITAL",
+          "report_end": "2007-08-31T00:00:00",
+          "total": 3166,
+          "total_share_pct": 3.8363292523167916
+        }
+      },
+      "simulated": [
+        {
+          "facilities": {
+            "106100005": {
+              "admissions": 287,
+              "months_reporting": 12,
+              "share_pct": 10.594315245478036
+            },
+            "106100697": {
+              "admissions": 135,
+              "months_reporting": 12,
+              "share_pct": 4.983388704318937
+            },
+            "106100717": {
+              "admissions": 322,
+              "months_reporting": 12,
+              "share_pct": 11.886304909560723
+            },
+            "106100745": {
+              "admissions": 145,
+              "months_reporting": 12,
+              "share_pct": 5.352528608342562
+            },
+            "106100797": {
+              "admissions": 302,
+              "months_reporting": 12,
+              "share_pct": 11.148025101513474
+            },
+            "106100899": {
+              "admissions": 859,
+              "months_reporting": 12,
+              "share_pct": 31.709117755629382
+            },
+            "106104062": {
+              "admissions": 374,
+              "months_reporting": 12,
+              "share_pct": 13.805832410483573
+            },
+            "106105029": {
+              "admissions": 285,
+              "months_reporting": 12,
+              "share_pct": 10.520487264673312
+            }
+          },
+          "opening_admissions": 2709,
+          "other_admissions": 0,
+          "seed": 0,
+          "sha256": "a807417be56f9cb3508f47a0e5c2801a4893975cfb610c32d485aa4e1571d906"
+        },
+        {
+          "facilities": {
+            "106100005": {
+              "admissions": 558,
+              "months_reporting": 12,
+              "share_pct": 20.469552457813645
+            },
+            "106100697": {
+              "admissions": 136,
+              "months_reporting": 12,
+              "share_pct": 4.988994864269992
+            },
+            "106100717": {
+              "admissions": 366,
+              "months_reporting": 12,
+              "share_pct": 13.426265590608951
+            },
+            "106100745": {
+              "admissions": 147,
+              "months_reporting": 12,
+              "share_pct": 5.392516507703595
+            },
+            "106100797": {
+              "admissions": 305,
+              "months_reporting": 12,
+              "share_pct": 11.188554658840792
+            },
+            "106100899": {
+              "admissions": 590,
+              "months_reporting": 12,
+              "share_pct": 21.643433602347763
+            },
+            "106104062": {
+              "admissions": 376,
+              "months_reporting": 12,
+              "share_pct": 13.793103448275861
+            },
+            "106105029": {
+              "admissions": 248,
+              "months_reporting": 12,
+              "share_pct": 9.0975788701394
+            }
+          },
+          "opening_admissions": 2726,
+          "other_admissions": 0,
+          "seed": 1,
+          "sha256": "3812427d3ef8d6d6a1aa454aa197238fe6ed2eb8a7f6317961d3c8bc43f443db"
+        },
+        {
+          "facilities": {
+            "106100005": {
+              "admissions": 423,
+              "months_reporting": 12,
+              "share_pct": 15.660866345797853
+            },
+            "106100697": {
+              "admissions": 138,
+              "months_reporting": 12,
+              "share_pct": 5.109218807848944
+            },
+            "106100717": {
+              "admissions": 651,
+              "months_reporting": 12,
+              "share_pct": 24.10218437615698
+            },
+            "106100745": {
+              "admissions": 76,
+              "months_reporting": 12,
+              "share_pct": 2.8137726767863755
+            },
+            "106100797": {
+              "admissions": 355,
+              "months_reporting": 12,
+              "share_pct": 13.143280266567938
+            },
+            "106100899": {
+              "admissions": 602,
+              "months_reporting": 12,
+              "share_pct": 22.28804146612366
+            },
+            "106104062": {
+              "admissions": 226,
+              "months_reporting": 9,
+              "share_pct": 8.367271380970012
+            },
+            "106105029": {
+              "admissions": 230,
+              "months_reporting": 12,
+              "share_pct": 8.515364679748242
+            }
+          },
+          "opening_admissions": 2701,
+          "other_admissions": 0,
+          "seed": 2,
+          "sha256": "f52299c0aa626d81ef28b75ee31496fb0c78271b8f8f2f4a364d4b9557e78345"
+        }
+      ]
+    },
+    "06029": {
+      "observed": {
+        "106150706": {
+          "acute": 4830,
+          "acute_share_pct": 7.524433082801241,
+          "days": 365,
+          "name": "DELANO REGIONAL MEDICAL CENTER",
+          "report_end": "2007-12-31T00:00:00",
+          "total": 4851,
+          "total_share_pct": 7.140170156066881
+        },
+        "106150722": {
+          "acute": 15544,
+          "acute_share_pct": 24.149115026336876,
+          "days": 366,
+          "name": "BAKERSFIELD MEMORIAL HOSPITAL",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 15832,
+          "total_share_pct": 23.239396573891337
+        },
+        "106150736": {
+          "acute": 11588,
+          "acute_share_pct": 18.00308446507924,
+          "days": 366,
+          "name": "KERN MEDICAL CENTER",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 12508,
+          "total_share_pct": 18.36018016335478
+        },
+        "106150737": {
+          "acute": 947,
+          "acute_share_pct": 1.4712565575103593,
+          "days": 366,
+          "name": "KERN VALLEY HEALTHCARE DISTRICT",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 1099,
+          "total_share_pct": 1.6131945954210827
+        },
+        "106150761": {
+          "acute": 15703,
+          "acute_share_pct": 24.396136982666494,
+          "days": 366,
+          "name": "MERCY HOSPITAL - BAKERSFIELD",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 16269,
+          "total_share_pct": 23.880857937129747
+        },
+        "106150775": {
+          "acute": 1758,
+          "acute_share_pct": 2.738706699702812,
+          "days": 365,
+          "name": "GOOD SAMARITAN HOSPITAL-BAKERSFIELD",
+          "report_end": "2007-12-31T00:00:00",
+          "total": 3542,
+          "total_share_pct": 5.213457574271055
+        },
+        "106150782": {
+          "acute": 2598,
+          "acute_share_pct": 4.047303757581289,
+          "days": 365,
+          "name": "RIDGECREST REGIONAL HOSPITAL",
+          "report_end": "2008-01-31T00:00:00",
+          "total": 2598,
+          "total_share_pct": 3.823987232624563
+        },
+        "106150788": {
+          "acute": 11162,
+          "acute_share_pct": 17.388762333380424,
+          "days": 365,
+          "name": "SAN JOAQUIN COMMUNITY HOSPITAL",
+          "report_end": "2007-12-31T00:00:00",
+          "total": 11162,
+          "total_share_pct": 16.42930927273109
+        },
+        "106150808": {
+          "acute": 181,
+          "acute_share_pct": 0.2812010949412619,
+          "days": 366,
+          "name": "TEHACHAPI HOSPITAL",
+          "report_end": "2008-06-30T00:00:00",
+          "total": 204,
+          "total_share_pct": 0.2994464945094639
+        }
+      },
+      "simulated": [
+        {
+          "facilities": {
+            "106150706": {
+              "admissions": 215,
+              "months_reporting": 12,
+              "share_pct": 9.014675052410901
+            },
+            "106150722": {
+              "admissions": 663,
+              "months_reporting": 12,
+              "share_pct": 27.79874213836478
+            },
+            "106150736": {
+              "admissions": 250,
+              "months_reporting": 12,
+              "share_pct": 10.482180293501049
+            },
+            "106150737": {
+              "admissions": 60,
+              "months_reporting": 12,
+              "share_pct": 2.5157232704402515
+            },
+            "106150761": {
+              "admissions": 297,
+              "months_reporting": 12,
+              "share_pct": 12.452830188679245
+            },
+            "106150775": {
+              "admissions": 349,
+              "months_reporting": 12,
+              "share_pct": 14.633123689727464
+            },
+            "106150782": {
+              "admissions": 129,
+              "months_reporting": 12,
+              "share_pct": 5.408805031446541
+            },
+            "106150788": {
+              "admissions": 177,
+              "months_reporting": 12,
+              "share_pct": 7.421383647798742
+            },
+            "106150808": {
+              "admissions": 245,
+              "months_reporting": 12,
+              "share_pct": 10.272536687631026
+            }
+          },
+          "opening_admissions": 2385,
+          "other_admissions": 0,
+          "seed": 0,
+          "sha256": "37c3d67ae538eea3ce97fec088f0bf8d10dd58f67a84f3250ed48df7891a21f0"
+        },
+        {
+          "facilities": {
+            "106150706": {
+              "admissions": 478,
+              "months_reporting": 12,
+              "share_pct": 18.43424604704975
+            },
+            "106150722": {
+              "admissions": 482,
+              "months_reporting": 12,
+              "share_pct": 18.588507520246818
+            },
+            "106150736": {
+              "admissions": 245,
+              "months_reporting": 12,
+              "share_pct": 9.448515233320478
+            },
+            "106150737": {
+              "admissions": 56,
+              "months_reporting": 12,
+              "share_pct": 2.1596606247589665
+            },
+            "106150761": {
+              "admissions": 363,
+              "months_reporting": 12,
+              "share_pct": 13.999228692634015
+            },
+            "106150775": {
+              "admissions": 229,
+              "months_reporting": 12,
+              "share_pct": 8.831469340532202
+            },
+            "106150782": {
+              "admissions": 122,
+              "months_reporting": 12,
+              "share_pct": 4.704974932510606
+            },
+            "106150788": {
+              "admissions": 345,
+              "months_reporting": 12,
+              "share_pct": 13.305052063247205
+            },
+            "106150808": {
+              "admissions": 273,
+              "months_reporting": 12,
+              "share_pct": 10.528345545699962
+            }
+          },
+          "opening_admissions": 2593,
+          "other_admissions": 0,
+          "seed": 1,
+          "sha256": "930a03f6e69d601bc61adf10fa2c35d6cb8e7fd34ed1ee7deb470e2942d41352"
+        },
+        {
+          "facilities": {
+            "106150706": {
+              "admissions": 386,
+              "months_reporting": 12,
+              "share_pct": 14.886232163517162
+            },
+            "106150722": {
+              "admissions": 656,
+              "months_reporting": 12,
+              "share_pct": 25.29888160431932
+            },
+            "106150736": {
+              "admissions": 377,
+              "months_reporting": 12,
+              "share_pct": 14.539143848823755
+            },
+            "106150737": {
+              "admissions": 56,
+              "months_reporting": 12,
+              "share_pct": 2.1596606247589665
+            },
+            "106150761": {
+              "admissions": 230,
+              "months_reporting": 7,
+              "share_pct": 8.870034708831469
+            },
+            "106150775": {
+              "admissions": 56,
+              "months_reporting": 4,
+              "share_pct": 2.1596606247589665
+            },
+            "106150782": {
+              "admissions": 148,
+              "months_reporting": 12,
+              "share_pct": 5.7076745082915545
+            },
+            "106150788": {
+              "admissions": 431,
+              "months_reporting": 12,
+              "share_pct": 16.62167373698419
+            },
+            "106150808": {
+              "admissions": 253,
+              "months_reporting": 12,
+              "share_pct": 9.757038179714616
+            }
+          },
+          "opening_admissions": 2593,
+          "other_admissions": 0,
+          "seed": 2,
+          "sha256": "afb40eb07808def75003a902ae74a1b2c6f8d0c5268a2541058e4a4428b99159"
+        }
+      ]
+    }
+  },
+  "revision": "a55fb143f2f33738cc3b959feedb189667843adc",
+  "run": 47564527413,
+  "source": "https://data.chhs.ca.gov/datastore/dump/43d9e2f2-a283-425d-8954-6f9cfc6d694b",
+  "source_sha256": "3394082cdfd2d477bbdbeaf55a6e6c03a36419fe798b4b44f5850e75e87522bc"
+}
