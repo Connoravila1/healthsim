@@ -1,0 +1,564 @@
+{
+  "files": {
+    "https://download.medicaid.gov/data/pi-dataset-november-2026-release.csv": "620a06995cc0e786e12febbd38e8ef6bf91f3d9bcd7cd58dc1993d96edc61020",
+    "https://download.medicaid.gov/data/renewal-dataset-november-2026-release.csv": "4acd91f8ce8f4228a1bc1180e0dd504593f49eff1e869107c86082a17f5b30f0"
+  },
+  "months": {
+    "OR": {
+      "202303": {
+        "original_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_roll": {
+          "children": 495391,
+          "chip_application_eligible": 16129,
+          "enrolled": 1404587,
+          "footnotes": {},
+          "medicaid_application_eligible": 206033
+        }
+      },
+      "202304": {
+        "original_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_roll": {
+          "children": 495986,
+          "chip_application_eligible": 20377,
+          "enrolled": 1411181,
+          "footnotes": {},
+          "medicaid_application_eligible": 206215
+        }
+      },
+      "202305": {
+        "original_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_roll": {
+          "children": 496629,
+          "chip_application_eligible": 23722,
+          "enrolled": 1417860,
+          "footnotes": {},
+          "medicaid_application_eligible": 229302
+        }
+      },
+      "202306": {
+        "original_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_roll": {
+          "children": 497448,
+          "chip_application_eligible": 25698,
+          "enrolled": 1423935,
+          "footnotes": {},
+          "medicaid_application_eligible": 272892
+        }
+      },
+      "202307": {
+        "original_decisions": {
+          "due": 105583,
+          "footnotes": {},
+          "ineligible": 5813,
+          "pending": 581,
+          "procedural": 459,
+          "renewed": 98730,
+          "terminations": 6272
+        },
+        "updated_decisions": {
+          "due": 118570,
+          "footnotes": {},
+          "ineligible": 5307,
+          "pending": 12,
+          "procedural": 350,
+          "renewed": 112901,
+          "terminations": 5657
+        },
+        "updated_roll": {
+          "children": 497637,
+          "chip_application_eligible": 21366,
+          "enrolled": 1462700,
+          "footnotes": {},
+          "medicaid_application_eligible": 213804
+        }
+      },
+      "202308": {
+        "original_decisions": {
+          "due": 109033,
+          "footnotes": {},
+          "ineligible": 5755,
+          "pending": 179,
+          "procedural": 350,
+          "renewed": 102749,
+          "terminations": 6105
+        },
+        "updated_decisions": {
+          "due": 115559,
+          "footnotes": {},
+          "ineligible": 5274,
+          "pending": 21,
+          "procedural": 380,
+          "renewed": 109884,
+          "terminations": 5654
+        },
+        "updated_roll": {
+          "children": 498813,
+          "chip_application_eligible": 20066,
+          "enrolled": 1462907,
+          "footnotes": {},
+          "medicaid_application_eligible": 229404
+        }
+      },
+      "202309": {
+        "original_decisions": {
+          "due": 134060,
+          "footnotes": {
+            "procedural": "State Held Some or All Procedural and/or Other Terminations for the Report Month",
+            "terminations": "State Held Some or All Procedural and/or Other Terminations for the Report Month"
+          },
+          "ineligible": 12632,
+          "pending": 9671,
+          "procedural": 11194,
+          "renewed": 100563,
+          "terminations": 23826
+        },
+        "updated_decisions": {
+          "due": 121958,
+          "footnotes": {},
+          "ineligible": 11956,
+          "pending": 411,
+          "procedural": 8572,
+          "renewed": 101019,
+          "terminations": 20528
+        },
+        "updated_roll": {
+          "children": 499589,
+          "chip_application_eligible": 20269,
+          "enrolled": 1467556,
+          "footnotes": {},
+          "medicaid_application_eligible": 224305
+        }
+      },
+      "202310": {
+        "original_decisions": {
+          "due": 113665,
+          "footnotes": {
+            "procedural": "State Held Some or All Procedural and/or Other Terminations for the Report Month",
+            "terminations": "State Held Some or All Procedural and/or Other Terminations for the Report Month"
+          },
+          "ineligible": 11146,
+          "pending": 1201,
+          "procedural": 11595,
+          "renewed": 89723,
+          "terminations": 22741
+        },
+        "updated_decisions": {
+          "due": 108693,
+          "footnotes": {},
+          "ineligible": 10761,
+          "pending": 486,
+          "procedural": 2586,
+          "renewed": 94860,
+          "terminations": 13347
+        },
+        "updated_roll": {
+          "children": 498987,
+          "chip_application_eligible": 20120,
+          "enrolled": 1459217,
+          "footnotes": {},
+          "medicaid_application_eligible": 242699
+        }
+      },
+      "202311": {
+        "original_decisions": {
+          "due": 109883,
+          "footnotes": {
+            "procedural": "State Held Some or All Procedural and/or Other Terminations for the Report Month",
+            "terminations": "State Held Some or All Procedural and/or Other Terminations for the Report Month"
+          },
+          "ineligible": 8984,
+          "pending": 856,
+          "procedural": 7246,
+          "renewed": 92797,
+          "terminations": 16230
+        },
+        "updated_decisions": {
+          "due": 105734,
+          "footnotes": {},
+          "ineligible": 10783,
+          "pending": 500,
+          "procedural": 5037,
+          "renewed": 89414,
+          "terminations": 15820
+        },
+        "updated_roll": {
+          "children": 500177,
+          "chip_application_eligible": 18524,
+          "enrolled": 1463655,
+          "footnotes": {},
+          "medicaid_application_eligible": 211228
+        }
+      },
+      "202312": {
+        "original_decisions": {
+          "due": 132886,
+          "footnotes": {
+            "procedural": "State Held Some or All Procedural and/or Other Terminations for the Report Month",
+            "terminations": "State Held Some or All Procedural and/or Other Terminations for the Report Month"
+          },
+          "ineligible": 10532,
+          "pending": 1564,
+          "procedural": 6495,
+          "renewed": 114295,
+          "terminations": 17027
+        },
+        "updated_decisions": {
+          "due": 127315,
+          "footnotes": {},
+          "ineligible": 11489,
+          "pending": 541,
+          "procedural": 4385,
+          "renewed": 110900,
+          "terminations": 15874
+        },
+        "updated_roll": {
+          "children": 498708,
+          "chip_application_eligible": 32205,
+          "enrolled": 1461809,
+          "footnotes": {},
+          "medicaid_application_eligible": 432207
+        }
+      }
+    },
+    "WA": {
+      "202303": {
+        "original_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_roll": {
+          "children": 912603,
+          "chip_application_eligible": 611,
+          "enrolled": 2192395,
+          "footnotes": {},
+          "medicaid_application_eligible": 33136
+        }
+      },
+      "202304": {
+        "original_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_decisions": {
+          "due": null,
+          "footnotes": {},
+          "ineligible": null,
+          "pending": null,
+          "procedural": null,
+          "renewed": null,
+          "terminations": null
+        },
+        "updated_roll": {
+          "children": 911748,
+          "chip_application_eligible": 480,
+          "enrolled": 2197036,
+          "footnotes": {},
+          "medicaid_application_eligible": 25744
+        }
+      },
+      "202305": {
+        "original_decisions": {
+          "due": 192611,
+          "footnotes": {},
+          "ineligible": 7840,
+          "pending": 1032,
+          "procedural": 83676,
+          "renewed": 100063,
+          "terminations": 91516
+        },
+        "updated_decisions": {
+          "due": 192611,
+          "footnotes": {},
+          "ineligible": 9411,
+          "pending": 14,
+          "procedural": 82234,
+          "renewed": 100952,
+          "terminations": 91645
+        },
+        "updated_roll": {
+          "children": 912828,
+          "chip_application_eligible": 506,
+          "enrolled": 2197395,
+          "footnotes": {},
+          "medicaid_application_eligible": 29112
+        }
+      },
+      "202306": {
+        "original_decisions": {
+          "due": 199496,
+          "footnotes": {},
+          "ineligible": 9219,
+          "pending": 1124,
+          "procedural": 85561,
+          "renewed": 103592,
+          "terminations": 94780
+        },
+        "updated_decisions": {
+          "due": 199496,
+          "footnotes": {},
+          "ineligible": 9219,
+          "pending": 31,
+          "procedural": 85837,
+          "renewed": 104409,
+          "terminations": 95056
+        },
+        "updated_roll": {
+          "children": 899612,
+          "chip_application_eligible": 733,
+          "enrolled": 2120379,
+          "footnotes": {},
+          "medicaid_application_eligible": 32418
+        }
+      },
+      "202307": {
+        "original_decisions": {
+          "due": 195074,
+          "footnotes": {},
+          "ineligible": 8174,
+          "pending": 868,
+          "procedural": 80732,
+          "renewed": 105300,
+          "terminations": 88906
+        },
+        "updated_decisions": {
+          "due": 195074,
+          "footnotes": {},
+          "ineligible": 8174,
+          "pending": 39,
+          "procedural": 80893,
+          "renewed": 105968,
+          "terminations": 89067
+        },
+        "updated_roll": {
+          "children": 890269,
+          "chip_application_eligible": 760,
+          "enrolled": 2048891,
+          "footnotes": {},
+          "medicaid_application_eligible": 34461
+        }
+      },
+      "202308": {
+        "original_decisions": {
+          "due": 119931,
+          "footnotes": {},
+          "ineligible": 5373,
+          "pending": 536,
+          "procedural": 17390,
+          "renewed": 96632,
+          "terminations": 22763
+        },
+        "updated_decisions": {
+          "due": 119931,
+          "footnotes": {},
+          "ineligible": 5373,
+          "pending": 46,
+          "procedural": 17465,
+          "renewed": 97047,
+          "terminations": 22838
+        },
+        "updated_roll": {
+          "children": 881079,
+          "chip_application_eligible": 1021,
+          "enrolled": 1981947,
+          "footnotes": {},
+          "medicaid_application_eligible": 40507
+        }
+      },
+      "202309": {
+        "original_decisions": {
+          "due": 115401,
+          "footnotes": {},
+          "ineligible": 4585,
+          "pending": 547,
+          "procedural": 15253,
+          "renewed": 95016,
+          "terminations": 19838
+        },
+        "updated_decisions": {
+          "due": 115401,
+          "footnotes": {},
+          "ineligible": 4585,
+          "pending": 35,
+          "procedural": 15323,
+          "renewed": 95458,
+          "terminations": 19908
+        },
+        "updated_roll": {
+          "children": 877388,
+          "chip_application_eligible": 1051,
+          "enrolled": 1965131,
+          "footnotes": {},
+          "medicaid_application_eligible": 38590
+        }
+      },
+      "202310": {
+        "original_decisions": {
+          "due": 124481,
+          "footnotes": {},
+          "ineligible": 5792,
+          "pending": 621,
+          "procedural": 16588,
+          "renewed": 101480,
+          "terminations": 22380
+        },
+        "updated_decisions": {
+          "due": 124481,
+          "footnotes": {},
+          "ineligible": 5792,
+          "pending": 44,
+          "procedural": 16762,
+          "renewed": 101883,
+          "terminations": 22554
+        },
+        "updated_roll": {
+          "children": 870345,
+          "chip_application_eligible": 1058,
+          "enrolled": 1950163,
+          "footnotes": {},
+          "medicaid_application_eligible": 39058
+        }
+      },
+      "202311": {
+        "original_decisions": {
+          "due": 142381,
+          "footnotes": {},
+          "ineligible": 5446,
+          "pending": 550,
+          "procedural": 18998,
+          "renewed": 117387,
+          "terminations": 24444
+        },
+        "updated_decisions": {
+          "due": 142381,
+          "footnotes": {},
+          "ineligible": 5446,
+          "pending": 20,
+          "procedural": 19076,
+          "renewed": 117839,
+          "terminations": 24522
+        },
+        "updated_roll": {
+          "children": 869401,
+          "chip_application_eligible": 1618,
+          "enrolled": 1943274,
+          "footnotes": {},
+          "medicaid_application_eligible": 42797
+        }
+      },
+      "202312": {
+        "original_decisions": {
+          "due": 150978,
+          "footnotes": {},
+          "ineligible": 5890,
+          "pending": 684,
+          "procedural": 20104,
+          "renewed": 124300,
+          "terminations": 25994
+        },
+        "updated_decisions": {
+          "due": 150978,
+          "footnotes": {},
+          "ineligible": 5890,
+          "pending": 21,
+          "procedural": 20263,
+          "renewed": 124804,
+          "terminations": 26153
+        },
+        "updated_roll": {
+          "children": 865799,
+          "chip_application_eligible": 1769,
+          "enrolled": 1928423,
+          "footnotes": {},
+          "medicaid_application_eligible": 44057
+        }
+      }
+    }
+  }
+}

@@ -102,7 +102,7 @@ def extract(cache):
     ids = {int(r["facility"]) for r in csv.DictReader(roster.open())}
     audit = json.loads((ROOT / "development/hospital_components_14886ae.json").read_text())
     published = {(int(f), r["end"]):r["observed"] for f, reports in audit["facilities"].items() for r in reports}
-    result, hashes = {}, {}
+    result, hashes, vintage = {}, {}, {}
     for batch, suffix in FILES.items():
         file = cache / Path(suffix).name
         if not file.exists():
@@ -113,6 +113,9 @@ def extract(cache):
         hashes[BASE + suffix] = source_digest(file)
         rows = []
         with ZipFile(file) as archive:
+            properties = ET.fromstring(archive.read("docProps/core.xml"))
+            vintage[batch] = {e.tag.split("}")[-1]: e.text for e in properties
+                              if e.tag.split("}")[-1] in ("created", "modified", "description")}
             strings = ["".join(e.itertext()) for e in ET.fromstring(archive.read("xl/sharedStrings.xml"))]
             for sheet in sorted(n for n in archive.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)):
                 with archive.open(sheet) as stream:
@@ -124,7 +127,7 @@ def extract(cache):
         raise ValueError(f"Opening coverage mismatch: {opening_ids}")
     if len(later) != len(published) or set(later) != set(published):
         raise ValueError(f"Matched 2011 filing mismatch: {later}")
-    return {"resources_sha256":hashes, "filings":result}
+    return {"resources_sha256": hashes, "archive_metadata": vintage, "filings": result}
 
 
 if __name__ == "__main__":
