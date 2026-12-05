@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-hospital-audit, policy-baseline, policy-csr-dev, policy-carriers-dev, policy-geography, policy-geography-schedule, policy-data-geography, policy-geography-prices, policy-sipp-sample, policy-county-starts, policy-local-hospitals, policy-sipp-forecast, policy-sipp-observations]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-household-starts, policy-hospital-audit, policy-baseline, policy-csr-dev, policy-carriers-dev, policy-geography, policy-geography-schedule, policy-data-geography, policy-geography-prices, policy-sipp-sample, policy-county-starts, policy-local-hospitals, policy-sipp-forecast, policy-sipp-observations]
         default: all
       people:
         description: People per run
@@ -115,6 +115,21 @@ jobs:
         with:
           name: state-starts-${{ matrix.shard }}
           path: state-starts-*.json
+
+  policy-household-starts:
+    if: inputs.checks == 'policy-household-starts'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 calibration/policy_holdout/opening_households.py --shard ${{ matrix.shard }} --cache "$RUNNER_TEMP/acs" --out rosters
+      - uses: actions/upload-artifact@v4
+        with:
+          name: household-starts-${{ matrix.shard }}
+          path: rosters/
 
   policy-observations:
     if: (startsWith(inputs.checks, 'policy-data-') && inputs.checks != 'policy-data-geography') || inputs.checks == 'policy-schedules' || inputs.checks == 'policy-hospital-audit' || inputs.checks == 'policy-geography-schedule'
