@@ -141,6 +141,12 @@ struct HospitalFiling {
     subsidy_received: i64,
     gross_charges: i64,
     operating_expense: i64,
+    labor: i64,
+    nonlabor: i64,
+    capital: i64,
+    interest: i64,
+    admin: i64,
+    contracting: i64,
     charity: i64,
     bad_debt: i64,
     admissions: u64,
@@ -153,6 +159,8 @@ fn hospital_filings(world: &World) -> Vec<HospitalFiling> {
             system_id: p.system.map(|s| s.0), ownership: p.ownership, cash: world.market.ents.get(p.id).capital.cents(),
             patient_revenue: b.revenue.cents(), subsidy_received: p.operating_support_month.cents(),
             gross_charges: b.gross_charges.cents(), operating_expense: b.costs().cents(),
+            labor: b.labor.cents(), nonlabor: b.nonlabor.cents(), capital: b.capital.cents(),
+            interest: b.interest.cents(), admin: b.admin.cents(), contracting: b.contracting.cents(),
             charity: b.charity.cents(), bad_debt: b.bad_debt.cents(), admissions: b.admissions }
     }).collect()
 }
