@@ -327,6 +327,14 @@ impl Provider {
         self.ledger_out += m;
     }
 
+    /// Pay down principal from an asset sale. Any surplus stays available to the operator.
+    pub(crate) fn settle_asset_sale(&mut self, proceeds: Money) {
+        let repayment = proceeds.min(self.debt);
+        self.receive(proceeds);
+        self.pay(repayment);
+        self.debt -= repayment;
+    }
+
     /// Add `units` to this month's payer-mix tally.
     pub fn note_mix(&mut self, payer: PayerKey, units: f32) {
         if let Some(e) = self.month_mix.iter_mut().find(|(k, _)| *k == payer) {

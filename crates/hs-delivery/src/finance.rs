@@ -26,7 +26,7 @@ use hs_core::sink::keys;
 use hs_core::units::Money;
 use hs_market_api::{Enterprises, Settlement};
 
-fn flush(pv: &mut Provider, ents: &mut Enterprises) {
+pub(super) fn flush(pv: &mut Provider, ents: &mut Enterprises) {
     if pv.pending != Money::ZERO {
         let e = ents.get_mut(pv.id);
         e.capital += pv.pending;

@@ -297,7 +297,7 @@ fn roc(pv: &crate::Provider) -> f64 {
 }
 
 /// Expansion of busy profitable providers and contraction of idle losing ones.
-fn resize_capacity(d: &mut Delivery, ctx: &mut Ctx, ents: &Enterprises) {
+fn resize_capacity(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises) {
     let m = *ctx.macro_state();
     let hurdle = m.policy_rate + m.credit_spread + d.p.invest.hurdle_premium;
     let ids = d.active.clone();
@@ -309,7 +309,6 @@ fn resize_capacity(d: &mut Delivery, ctx: &mut Ctx, ents: &Enterprises) {
             continue;
         }
         let r = pv.home.idx();
-        let rid = pv.home;
         let con_region = ctx.policy().supply.certificate_of_need as f64 > d.regions[r].con_u;
         let return_ok = roc(&pv) > hurdle;
         let profitable = pv.last_books.profit() > Money::ZERO;
@@ -341,10 +340,10 @@ fn resize_capacity(d: &mut Delivery, ctx: &mut Ctx, ents: &Enterprises) {
                 let proceeds = 0.7 * 12.0 * d.p.svc[si].capital * d.cost_index / dep * cut as f64;
                 let st = &mut pv.services[si];
                 st.retire_capacity(st.phys_cap - cut);
-                pv.debt = (pv.debt - Money::from_dollars(proceeds)).non_negative();
+                pv.settle_asset_sale(Money::from_dollars(proceeds));
             }
         }
-        let _ = rid;
+        crate::finance::flush(&mut pv, ents);
         d.providers[id.idx()] = Some(pv);
     }
 }

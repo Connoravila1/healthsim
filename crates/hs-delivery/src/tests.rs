@@ -541,6 +541,21 @@ fn distressed_sale_transfers_hospital_membership_once() {
 }
 
 #[test]
+fn selling_idle_capacity_settles_debt_then_supplies_cash_without_patient_revenue() {
+    let usd = Money::from_whole_dollars;
+    let mut p = Provider::new(EnterpriseId(0), ProviderType::CommunityHospital, Ownership::Nonprofit, RegionId(0), Month(0));
+    p.debt = usd(100);
+    p.settle_asset_sale(usd(70));
+    assert_eq!((p.debt, p.pending), (usd(30), Money::ZERO));
+    p.settle_asset_sale(usd(80));
+    assert_eq!((p.debt, p.pending), (Money::ZERO, usd(50)));
+    p.settle_asset_sale(usd(10));
+    assert_eq!((p.ledger_in, p.ledger_out, p.pending), (usd(160), usd(100), usd(60)));
+    assert_eq!(p.books.revenue, Money::ZERO);
+    assert_eq!(p.books.profit(), Money::ZERO);
+}
+
+#[test]
 fn insolvent_provider_exits() {
     let mut w = world(Policy::default());
     w.annual();
