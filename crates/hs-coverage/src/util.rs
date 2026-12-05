@@ -91,7 +91,6 @@ pub mod salt {
     pub const MEDICAID_INITIAL_REVIEW: u32 = 0x11b;
     pub const MEDICAID_DUAL: u32 = 0x115;
     pub const EXPANSION: u32 = 0x113;
-    pub const STATE_RESIDENCE: u32 = 0x119;
     pub const COUNTY_RESIDENCE: u32 = 0x11a;
     pub const GEO: u32 = 0x114;
     pub const EMPLOYER_TASTE: u32 = 0x120;

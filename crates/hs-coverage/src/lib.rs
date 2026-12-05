@@ -479,7 +479,7 @@ impl Coverage {
         let (mut n, mut e) = (0u64, 0u64);
         for id in people.alive_ids() {
             n += 1;
-            e += self.household_in_expansion_state(people.household[id.idx()]) as u64;
+            e += self.household_in_expansion_state(people.households.residence(people.household[id.idx()])) as u64;
         }
         if n == 0 { 0.0 } else { e as f64 / n as f64 }
     }

@@ -66,6 +66,7 @@ pub(crate) const PERIOD_FIN: u32 = 3;
 /// Everything the synthesizer produces.
 #[derive(Clone, Debug)]
 pub struct Synthesized {
+    pub(crate) state_economies: Option<std::sync::Arc<crate::state_profile::StateEconomies>>,
     pub(crate) starting_profile: Option<(&'static crate::state_profile::StateProfile, i32)>,
     /// The people, in the columnar store, with no coverage.
     pub people: People,
@@ -585,7 +586,8 @@ impl Builder {
     }
 
     /// Pass 1: add household `k`.
-    fn add_household(&mut self, k: u64, cfg: &PopParams, t: &Tables, regions: &[RegionProfile], seeds: &RunSeeds, u0: f64) {
+    fn add_household(&mut self, k: u64, cfg: &PopParams, t: &Tables, regions: &[RegionProfile], seeds: &RunSeeds, u0: f64,
+                     economies: Option<&crate::state_profile::StateEconomies>) {
         let mut rng = seeds.stream(hs_core::rng::StreamKind::Population, k, PERIOD_HH, 1);
         let ri = pick_region(&mut rng, t);
         let region = &regions[ri];
@@ -617,6 +619,9 @@ impl Builder {
         }
         self.kept += members.len() as f64;
 
+        // Rejected draws never create an address. The next accepted household is
+        // assigned the same state key that coverage will later see on its people.
+        let cfg = economies.map_or(cfg, |e| e.for_residence(HouseholdId::from_idx(self.people.households.len())));
         // Education: adults first, then children conditioned on the head's level.
         let mut edu = vec![0u8; members.len()];
         for (i, m) in members.iter().enumerate() {
@@ -693,22 +698,25 @@ pub fn synthesize(scenario: &Scenario, params: &ParamSet, seeds: &RunSeeds) -> S
     if let Some((profile, year)) = starting_profile { profile.apply(&mut cfg, year); }
     let opening = hs_core::hospital_inventory::at_origin(scenario.historical_county.as_deref(), scenario.month0_year());
     let regions = crate::regions::build_regions_for_market(scenario.regions as usize, &cfg, seeds, opening);
-    let mut sample = synthesize_in_regions(&cfg, scenario.population_size as usize, regions, start_unemployment(scenario), seeds);
+    let state_economies = scenario.month0_year().filter(|_| scenario.state_medicaid_through.is_some() && scenario.historical_state.is_none())
+        .and_then(|year| crate::state_profile::StateEconomies::at(year, *seeds, &cfg)).map(std::sync::Arc::new);
+    let mut sample = synthesize_in_regions(&cfg, scenario.population_size as usize, regions, start_unemployment(scenario), seeds, state_economies);
     sample.starting_profile = starting_profile;
     sample
 }
 
 /// As [`synthesize`] with resolved parameters and explicit counts (used by tests and calibration).
 pub fn synthesize_with(cfg: &PopParams, population: usize, n_regions: usize, u0: f64, seeds: &RunSeeds) -> Synthesized {
-    synthesize_in_regions(cfg, population, build_regions(n_regions, cfg, seeds), u0, seeds)
+    synthesize_in_regions(cfg, population, build_regions(n_regions, cfg, seeds), u0, seeds, None)
 }
 
-fn synthesize_in_regions(cfg: &PopParams, population: usize, regions: Vec<RegionProfile>, u0: f64, seeds: &RunSeeds) -> Synthesized {
+fn synthesize_in_regions(cfg: &PopParams, population: usize, regions: Vec<RegionProfile>, u0: f64, seeds: &RunSeeds,
+                         state_economies: Option<std::sync::Arc<crate::state_profile::StateEconomies>>) -> Synthesized {
     let tables = Tables::new(cfg, &regions);
     let mut b = Builder::with_capacity(population + 8);
     let mut k = 0u64;
     while b.people.len() < population {
-        b.add_household(k, cfg, &tables, &regions, seeds, u0);
+        b.add_household(k, cfg, &tables, &regions, seeds, u0, state_economies.as_deref());
         k += 1;
     }
     let (mut employers, sole) = crate::employers::assign_employers(&mut b, cfg, &regions, seeds);
@@ -717,7 +725,7 @@ fn synthesize_in_regions(cfg: &PopParams, population: usize, regions: Vec<Region
     crate::finance::finish_households(&mut b, cfg, &regions, seeds);
     let Builder { people, education, partner, home_equity, .. } = b;
     debug_assert!(people.is_consistent());
-    Synthesized { starting_profile: None, people, employers, regions, education, partner, home_equity, sole_proprietor: sole, sampled }
+    Synthesized { state_economies, starting_profile: None, people, employers, regions, education, partner, home_equity, sole_proprietor: sole, sampled }
 }
 
 /// The members (as `2 * age + female` cell indices) of household draws `0..count` before the age-sex

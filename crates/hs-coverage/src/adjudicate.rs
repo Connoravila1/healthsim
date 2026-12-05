@@ -480,7 +480,7 @@ impl Coverage {
             let medicaid = self.program_product(PublicProgram::Medicaid);
             let household = people.household[person.idx()];
             let limit = self.history.map_or(self.p.medicaid_pregnancy_fpl * (1.0 - self.squeeze),
-                |h| h.limits(household, now).0.maternity);
+                |h| h.limits(people.households.residence(household), now).0.maternity);
             let family_size = people.living_members(household).count() + usize::from(need.service == ServiceLine::Maternity);
             let qualifies = people.household_income(household).dollars() <= limit * self.fpl(family_size);
             if qualifies && !held.iter().any(|h| h.product == medicaid)

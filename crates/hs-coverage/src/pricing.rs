@@ -52,7 +52,7 @@ impl Coverage {
         let mean = self.age_mean_cost(people, person, now);
         Rating {
             age: people.age_years(person, now),
-            market: self.history.map(|h| h.resident_market(people.household[i])),
+            market: self.history.map(|h| h.resident_market(people.households.residence(people.household[i]))),
             region: (people.region[i].idx()).min(self.n_regions - 1),
             cost,
             perceived: mean + self.p.choice_risk_perception * (cost - mean),

@@ -856,7 +856,7 @@ impl Coverage {
             return false;
         }
         let household = people.household[id.idx()];
-        if !window.states.is_empty() && !self.history.is_some_and(|h| window.states.iter().any(|s| s == h.postal(household))) {
+        if !window.states.is_empty() && !self.history.is_some_and(|h| window.states.iter().any(|s| s == h.postal(people.households.residence(household)))) {
             return false;
         }
         let draw = crate::util::u01(&ctx.seeds, hs_core::rng::StreamKind::Decision, household.raw(),

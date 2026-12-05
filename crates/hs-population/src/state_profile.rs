@@ -47,6 +47,10 @@ impl StateProfile {
         }
         cfg.age_share = self.age_share;
         cfg.male_share = self.male_share;
+        self.apply_economy(cfg, first_year);
+    }
+
+    fn apply_economy(&self, cfg: &mut PopParams, first_year: i32) {
         cfg.labor.lfpr_male = self.labor[0];
         cfg.labor.lfpr_female = self.labor[1];
         cfg.money.education = self.schooling;
@@ -66,9 +70,58 @@ impl StateProfile {
     }
 }
 
+/// Origin-vintage economic conditions by state in a national simulation. A household's
+/// residence uses the same population draw as its Medicaid and individual-market rules.
+#[derive(Clone, Debug)]
+pub(crate) struct StateEconomies {
+    first_year: i32,
+    seeds: hs_core::rng::RunSeeds,
+    parameters: Vec<PopParams>,
+}
+
+impl StateEconomies {
+    pub fn at(first_year: i32, seeds: hs_core::rng::RunSeeds, base: &PopParams) -> Option<Self> {
+        let mut parameters = Vec::new();
+        for state in hs_core::residence::states() {
+            let profile = StateProfile::at(state.postal, first_year)?;
+            let mut cfg = base.clone();
+            profile.apply_economy(&mut cfg, first_year);
+            parameters.push(cfg);
+        }
+        Some(Self { first_year, seeds, parameters })
+    }
+
+    pub fn for_residence(&self, home: hs_core::ids::HouseholdId) -> &PopParams {
+        &self.parameters[hs_core::residence::state_index(&self.seeds, home, self.first_year)]
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn nationally_assigned_workers_use_their_own_states_origin_profile() {
+        use hs_core::{ids::HouseholdId, params::ParamSet, rng::RunSeeds};
+        let base = PopParams::from_params(&ParamSet::load_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../params/population")).unwrap());
+        let seeds = RunSeeds::new(7, "historical");
+        assert!(StateEconomies::at(2009, seeds, &base).is_none());
+        for year in [2010, 2017] {
+            let economies = StateEconomies::at(year, seeds, &base).unwrap();
+            for postal in ["CA", "MS"] {
+                let home = (0..10000).map(HouseholdId).find(|&h|
+                    hs_core::residence::states()[hs_core::residence::state_index(&seeds, h, year)].postal == postal).unwrap();
+                let person = economies.for_residence(home);
+                let mut fixed = base.clone();
+                StateProfile::at(postal, year).unwrap().apply(&mut fixed, year);
+                assert_eq!(person.money.education, fixed.money.education);
+                assert_eq!(person.money.median_ft, fixed.money.median_ft);
+                assert_eq!(person.labor.lfpr_female, fixed.labor.lfpr_female);
+                assert_eq!(person.labor.lfpr_male, fixed.labor.lfpr_male);
+                assert_eq!(person.age_share, base.age_share);
+            }
+        }
+    }
+
     #[test]
     fn census_profiles_are_historical_and_normalized() {
         assert!(StateProfile::at("06019", 2009).is_none());

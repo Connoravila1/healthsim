@@ -105,7 +105,7 @@ impl Coverage {
     pub(crate) fn exchange_fpl_ratio(&self, people: &People, person: PersonId, now: Month) -> f64 {
         let h = people.household[person.idx()];
         let size = people.living_members(h).count();
-        let cutoff = self.history.and_then(|history| history.exchange_guideline(h, now, size))
+        let cutoff = self.history.and_then(|history| history.exchange_guideline(people.households.residence(h), now, size))
             .unwrap_or_else(|| self.fpl(size));
         people.household_income(h).dollars().max(0.0) / cutoff
     }
@@ -231,7 +231,7 @@ impl Coverage {
             if disability_path { return Some(MedicaidBasis::AgedDisabledOrLongTermCare); }
         }
         let h = people.household[i];
-        let historical = self.history.filter(|_| !self.medicaid_like_only()).map(|history| history.limits(h, now));
+        let historical = self.history.filter(|_| !self.medicaid_like_only()).map(|history| history.limits(people.households.residence(h), now));
         if age < 19 {
             return (ratio <= historical.map_or(self.p.medicaid_child_fpl * cut, |(rules, _)| rules.child)).then_some(MedicaidBasis::Income);
         }
@@ -250,7 +250,7 @@ impl Coverage {
             }
             // State survey thresholds already incorporate disregard and actual budget changes.
             if expanded { categorical.max(self.p.medicaid_adult_fpl_expansion) } else { categorical }
-        } else if self.medicaid_like_only() || self.household_in_expansion_state(h) {
+        } else if self.medicaid_like_only() || self.household_in_expansion_state(people.households.residence(h)) {
             self.p.medicaid_adult_fpl_expansion * cut
         } else if parent {
             self.p.medicaid_parent_fpl_non_expansion * cut
@@ -402,11 +402,11 @@ impl Coverage {
 
     /// First scheduled renewal after enrollment, or after the continuous-enrollment mandate.
     /// The state-specific delay applies to procedural terminations of otherwise eligible members.
-    fn medicaid_review(&self, ctx: &Ctx, household: HouseholdId, enrolled: Month, eligible: bool) -> (bool, bool) {
+    fn medicaid_review(&self, ctx: &Ctx, household: HouseholdId, residence: HouseholdId, enrolled: Month, eligible: bool) -> (bool, bool) {
         let now = ctx.month;
         let unwind = self.medicaid_unwind_start.filter(|&start| enrolled < start);
         let first = if let Some(start) = unwind {
-            let delay = if eligible { self.history.map_or(0, |h| h.procedural_delay(household, start)) } else { 0 };
+            let delay = if eligible { self.history.map_or(0, |h| h.procedural_delay(residence, start)) } else { 0 };
             let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, household.raw(), start.0, salt::MEDICAID_CHURN + 2)) as u32;
             start + delay + offset
         } else if enrolled == Month::ZERO {
@@ -465,7 +465,7 @@ impl Coverage {
         if let Some(start) = enrollment_start.filter(|_| self.medicaid_on()) {
             let basis = self.medicaid_basis(people, person, now);
             let eligible_now = basis.is_some();
-            let (waiting_for_review, annual_review_due) = self.medicaid_review(ctx, people.household[i], start, eligible_now);
+            let (waiting_for_review, annual_review_due) = self.medicaid_review(ctx, people.household[i], people.households.residence(people.household[i]), start, eligible_now);
             let magi_annual = self.pol.benefits.medicaid_magi_annual_renewal && basis == Some(MedicaidBasis::Income);
             let monthly_loss = self.p.medicaid_procedural_loss_monthly;
             let procedural = start < now && (!magi_annual || annual_review_due) && {
@@ -481,7 +481,7 @@ impl Coverage {
                 self.pc.medicaid_pregnant_month[i] = Some(now);
             }
             let maternity_protected = self.pc.medicaid_pregnant_month[i].is_some_and(|last| {
-                let months = self.history.map_or(2, |h| h.limits(people.household[i], now).0.postpartum_months);
+                let months = self.history.map_or(2, |h| h.limits(people.households.residence(people.household[i]), now).0.postpartum_months);
                 now.since(last) <= months
             });
             if self.pol.benefits.medicaid_continuous_enrollment || waiting_for_review || continuous || maternity_protected

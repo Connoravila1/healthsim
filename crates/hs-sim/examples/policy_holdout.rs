@@ -367,7 +367,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 // Match the three-decimal precision of the published SIPP income ratio.
                 let ratio = (1000.0 * calendar_income.max(0.0) / annual).round() / 1000.0;
                 let sources = hs_market::extras::survey_sources(&world.market, pop, id, now);
-                interview.record(age, ratio, coverage.aca_expansion_cohort(h), &sources);
+                interview.record(age, ratio, coverage.aca_expansion_cohort(pop.households.residence(h)), &sources);
             }
             let ratio = last_year.max(0.0) / (poverty_base(size, children, head_age) * factor).round();
             let pov = (100.0 * ratio).round() as u32;

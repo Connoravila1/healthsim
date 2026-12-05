@@ -173,6 +173,7 @@ const GLOBAL_ENTITY: u64 = 0xFFFF_FFFF_FFFF;
 /// The monthly life-course engine; owns the side columns that `People` does not carry.
 #[derive(Clone, Debug)]
 pub struct LifeCourse {
+    state_economies: Option<std::sync::Arc<crate::state_profile::StateEconomies>>,
     cfg: PopParams,
     regions: Vec<RegionProfile>,
     // ---- per-person side columns (indexed by PersonId)
@@ -241,7 +242,8 @@ impl LifeCourse {
                 usual_hours.push(p.hours_per_week[i]);
             } else {
                 let region = &synth.regions[p.region[i].idx()];
-                let w = cfg.money.median_ft[edu] * age_curve(&cfg, age) * region.income_index.powf(cfg.money.region_elasticity);
+                let market = synth.state_economies.as_ref().map_or(&cfg, |s| s.for_residence(p.households.residence(p.household[i])));
+                let w = market.money.median_ft[edu] * age_curve(&cfg, age) * region.income_index.powf(cfg.money.region_elasticity);
                 full_wage.push(Money::from_dollars(w));
                 usual_hours.push(cfg.labor.ft_hours.0 as u8);
             }
@@ -270,6 +272,7 @@ impl LifeCourse {
         let active = synth.sampled.iter().map(|s| *s > 0).collect();
         let quit_rate_ema = synth.employers.iter().map(|e| e.labor_market.quit_rate).collect();
         LifeCourse {
+            state_economies: synth.state_economies.clone(),
             regions: synth.regions.clone(),
             education: synth.education.clone(),
             partner: synth.partner.clone(),
@@ -401,7 +404,7 @@ impl LifeCourse {
         if age < 18 {
             return;
         }
-        let cfg = &self.cfg;
+        let cfg = self.state_economies.as_ref().map_or(&self.cfg, |s| s.for_residence(people.households.residence(people.household[i])));
         let money = &cfg.money;
         let edu = weighted_u(u[0], &money.education[0]);
         self.education[i] = edu as u8;
@@ -692,6 +695,7 @@ impl LifeCourse {
     ) {
         let n = people.len();
         let now = ctx.month;
+        let state_economies = self.state_economies.clone();
         let cfg = self.cfg.clone();
         let cfg = &cfg;
         let l = &cfg.life;
@@ -757,7 +761,8 @@ impl LifeCourse {
                 self.partner[i] = NO_PARTNER;
             }
             let lb = labor_band(age);
-            let lfpr = if sex == Sex::Male { cfg.labor.lfpr_male[lb] } else { cfg.labor.lfpr_female[lb] };
+            let market = state_economies.as_ref().map_or(cfg, |s| s.for_residence(people.households.residence(people.household[i])));
+            let lfpr = if sex == Sex::Male { market.labor.lfpr_male[lb] } else { market.labor.lfpr_female[lb] };
             let si = (sex == Sex::Female) as usize;
             if matches!(people.employment[i], EmploymentStatus::Employed { .. } | EmploymentStatus::Unemployed) && age >= 16 {
                 lf_tally[lb][si][0] += 1;
@@ -836,7 +841,7 @@ impl LifeCourse {
                         self.stats.new_adults += 1;
                         if self.education[i] == NO_EDU {
                             let head_edu = self.education[people.household_head(people.household[i]).idx()];
-                            let base = &cfg.money.education[0];
+                            let base = &market.money.education[0];
                             let w: [f64; 5] = std::array::from_fn(|e| {
                                 let he = if head_edu == NO_EDU { 2.0 } else { head_edu as f64 };
                                 base[e] * (cfg.money.parent_tilt * (e as f64 - 2.0) * (he - 2.0)).exp()
@@ -855,7 +860,7 @@ impl LifeCourse {
                             EmploymentStatus::NotInLaborForce
                         };
                         let edu = self.education[i] as usize;
-                        let w = money.median_ft[edu] * age_curve(cfg, 18.0) * region_income.powf(money.region_elasticity) * (money.wage_sigma * u_to_z(u[2])).exp();
+                        let w = market.money.median_ft[edu] * age_curve(cfg, 18.0) * region_income.powf(money.region_elasticity) * (money.wage_sigma * u_to_z(u[2])).exp();
                         self.full_wage[i] = Money::from_dollars(w);
                         ctx.sink.life_event(pid, now, LifeEventKind::EmploymentChange, "reached adulthood", None);
                     }

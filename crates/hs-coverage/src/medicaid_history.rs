@@ -23,8 +23,7 @@ pub(crate) struct Limits {
 
 struct State {
     postal: &'static str,
-    cumulative: u32,
-    population: u32,
+    population: [u32; 3],
     counties: Vec<County>,
     expansion: Option<i32>,
     first_procedural_month: i32,
@@ -33,7 +32,7 @@ struct State {
 
 struct County {
     fips: &'static str,
-    cumulative: u32,
+    cumulative: [u32; 3],
     waivers: Vec<AdultWaiver>,
 }
 
@@ -54,21 +53,21 @@ fn month_index(date: &str) -> i32 {
 fn states() -> &'static [State] {
     static STATES: OnceLock<Vec<State>> = OnceLock::new();
     STATES.get_or_init(|| {
-        let mut cumulative = 0;
-        let mut states: Vec<_> = include_str!("../../../data/states/population_2010.csv").lines().skip(1).map(|line| {
-            let (postal, pop) = line.split_once(',').unwrap();
-            let population = pop.parse::<u32>().unwrap();
-            cumulative += population;
-            State { postal, cumulative, population, counties: vec![], expansion: None, first_procedural_month: 0, limits: vec![] }
-        }).collect();
+        let mut states: Vec<_> = hs_core::residence::states().iter().map(|s|
+            State { postal: s.postal, population: s.counts, counties: vec![], expansion: None, first_procedural_month: 0, limits: vec![] }
+        ).collect();
         let ids: BTreeMap<_, _> = states.iter().enumerate().map(|(i, s)| (s.postal, i)).collect();
         for row in include_str!("../../../data/states/county_markets.csv").lines().skip(1) {
             let mut fields = row.split(',');
             let state = &mut states[ids[fields.next().unwrap()]];
             let fips = fields.next().unwrap();
-            let population = fields.nth(1).unwrap().parse::<u32>().unwrap();
-            let cumulative = population + state.counties.last().map_or(0, |c| c.cumulative);
-            assert!(cumulative <= state.population);
+            let count_2010: u32 = fields.nth(1).unwrap().parse().unwrap();
+            let count_2008: u32 = fields.next().unwrap().parse().unwrap();
+            let count_2000: u32 = fields.next().unwrap().parse().unwrap();
+            let counts = [count_2000, count_2008, count_2010];
+            let prior = state.counties.last().map_or([0; 3], |c| c.cumulative);
+            let cumulative = std::array::from_fn(|i| counts[i] + prior[i]);
+            assert!(cumulative.iter().zip(state.population).all(|(&n, total)| n <= total));
             state.counties.push(County { fips, cumulative, waivers: vec![] });
         }
         for row in include_str!("../../../data/states/county_adult_waivers.csv").lines().skip(1) {
@@ -177,15 +176,12 @@ impl History {
     pub fn rating_markets(self) -> impl Iterator<Item = ((&'static str, i32), u32)> {
         let year = self.month(self.current) / 12;
         states().iter().filter(move |s| self.fixed_state.is_none_or(|fixed| fixed.postal == s.postal))
-            .map(move |s| ((s.postal, year), s.population))
+            .map(move |s| ((s.postal, year), s.population[hs_core::residence::vintage(self.first)]))
     }
 
     fn state(self, h: HouseholdId) -> &'static State {
         if let Some(state) = self.fixed_state { return state; }
-        let states = states();
-        let draw = u01(&self.seeds, StreamKind::Population, h.raw(), 0, salt::STATE_RESIDENCE);
-        let resident = (draw * states.last().unwrap().cumulative as f64) as u32;
-        &states[states.partition_point(|s| s.cumulative <= resident)]
+        &states()[hs_core::residence::state_index(&self.seeds, h, self.first)]
     }
 
     pub fn postal(self, household: HouseholdId) -> &'static str {
@@ -231,8 +227,9 @@ impl History {
         if !state.counties.is_empty() {
             let county = self.fixed_county.or_else(|| {
                 let draw = u01(&self.seeds, StreamKind::Population, h.raw(), 0, salt::COUNTY_RESIDENCE);
-                let resident = (draw * f64::from(state.population)) as u32;
-                state.counties.get(state.counties.partition_point(|c| c.cumulative <= resident))
+                let v = if self.first == 2011 { 1 } else { hs_core::residence::vintage(self.first) };
+                let resident = (draw * f64::from(state.population[v])) as u32;
+                state.counties.get(state.counties.partition_point(|c| c.cumulative[v] <= resident))
             });
             if let Some(rule) = county.and_then(|c| c.waivers.iter()
                 .filter(|r| r.known_by_year <= self.last && (r.start..r.end).contains(&calendar))
@@ -356,7 +353,7 @@ mod tests {
     fn dates_and_comparison_groups_do_not_anticipate_later_expansions() {
         let h = History::new(2010, 2019, RunSeeds::new(17, "aca"));
         assert_eq!(states().len(), 51);
-        assert_eq!(states().last().unwrap().cumulative, 308745538);
+        assert_eq!(states().iter().map(|s| s.population[2]).sum::<u32>(), 308745538);
         assert_eq!(h.count(Month(47)), 0);
         assert_eq!(h.count(Month(48)), 25);
         let mi = household(h, "MI");

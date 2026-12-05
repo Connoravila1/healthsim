@@ -338,7 +338,7 @@ impl YearAcc {
             un_age[ab].0 += 1;
             un_age[ab].1 += !insured as u64;
             let h = people.household[p.idx()];
-            if let Some(early) = cov.aca_expansion_cohort(h) {
+            if let Some(early) = cov.aca_expansion_cohort(people.households.residence(h)) {
                 for group in state_groups.iter_mut().take(if age < 65 { 2 } else { 1 }) {
                     let cell = &mut group[early as usize];
                     cell.0 += 1;

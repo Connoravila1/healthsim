@@ -35,6 +35,7 @@ pub mod par;
 pub mod params;
 pub mod people;
 pub mod policy;
+pub mod residence;
 pub mod rng;
 pub mod scenario;
 pub mod sink;

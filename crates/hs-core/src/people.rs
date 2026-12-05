@@ -306,9 +306,17 @@ pub struct Households {
     /// Head of each household (the policyholder by default). Reassigned to the
     /// oldest living member when the head dies; remains the last head if nobody is left.
     pub head: Vec<PersonId>,
+    /// New households formed locally inherit the geographic draw of their prior address.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    residence_origins: std::collections::BTreeMap<HouseholdId, HouseholdId>,
 }
 
 impl Households {
+    /// Key for assigning geographic attributes, independent of household composition.
+    pub fn residence(&self, home: HouseholdId) -> HouseholdId {
+        self.residence_origins.get(&home).copied().unwrap_or(home)
+    }
+
     /// Number of households ever created.
     pub fn len(&self) -> usize {
         self.members.len()
@@ -703,6 +711,8 @@ impl People {
     /// divorce). Returns the new household id.
     pub fn split_into_new_household(&mut self, head: PersonId) -> HouseholdId {
         let h = HouseholdId::from_idx(self.households.len());
+        let origin = self.households.residence(self.household[head.idx()]);
+        self.households.residence_origins.insert(h, origin);
         self.households.members.push(SmallVec::new());
         self.households.head.push(head);
         self.move_to_household(head, h);
@@ -876,6 +886,10 @@ mod tests {
         ppl.move_to_household(b, ha);
         assert_eq!(ppl.living_members(ha).count(), 2);
         let hb = ppl.split_into_new_household(b);
+        assert_eq!(ppl.households.residence(hb), ha);
+        let younger = ppl.add_person(NewPerson { household: Some(hb), ..person(-12 * 19, 1) });
+        let hc = ppl.split_into_new_household(younger);
+        assert_eq!(ppl.households.residence(hc), ha);
         assert_eq!(ppl.household_head(hb), b);
         assert_eq!(ppl.living_members(ha).count(), 1);
         assert_eq!(ppl.living_members(hb).count(), 1);
