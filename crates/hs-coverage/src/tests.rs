@@ -87,6 +87,29 @@ fn world(policy: Policy, ps: Arc<ParamSet>, people: People, ents: Enterprises, s
     World { cov, ctx, people, ents }
 }
 
+#[test]
+fn insurer_fixed_costs_use_the_same_county_population_as_delivery() {
+    let params = params_with(&[]);
+    let overhead = params.get("coverage.rating.fixed_cost_per_bearer");
+    let scenario = Scenario { historical_county: Some("06019".into()), start_year: Some(2010),
+        warmup_years: 0, ..Default::default() };
+    let mut ctx = Ctx::new(&scenario, params.clone(), 0);
+    let mut people = People::new();
+    for i in 0..120 {
+        people.add_person(NewPerson::new(-360, Sex::Female, RegionId(i % 3)));
+    }
+    let mut cov = Coverage::new(&params);
+    cov.on_start(&mut ctx, &mut people, &mut Enterprises::default());
+    let expected = overhead * (120.0 / 909_153.0);
+    assert!((cov.p.rating_fixed_cost_per_bearer - expected).abs() < 1e-8);
+    cov.reload_params(&ctx, 120.0, false);
+    assert!((cov.p.rating_fixed_cost_per_bearer - expected).abs() < 1e-8);
+    ctx.opening_county_population = None;
+    cov.reload_params(&ctx, 120.0, false);
+    let generic = overhead * (120.0 / (3.0 * params.get("delivery.scale.market_population")));
+    assert!((cov.p.rating_fixed_cost_per_bearer - generic).abs() < 1e-8);
+}
+
 impl World {
     fn month(&mut self) {
         self.cov.begin_month(&mut self.ctx, &mut self.people, &mut self.ents);

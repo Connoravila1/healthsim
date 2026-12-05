@@ -39,7 +39,7 @@ impl Coverage {
         let max_ent_region = ents.items.iter().flat_map(|e| e.regions.iter().map(|r| r.idx())).max().unwrap_or(0);
         self.n_regions = max_person_region.max(max_ent_region) + 1;
         let n = self.n_regions;
-        self.apply_sample_scale(&ctx.params, people.alive_count() as f64);
+        self.apply_sample_scale(ctx, people.alive_count() as f64);
         self.drag_level = 1.0;
         // Region attributes drawn once per run (Market streams): Medicaid expansion, price level, geographic factor.
         self.seeds = Some(ctx.seeds);
@@ -118,20 +118,23 @@ impl Coverage {
     /// Decisions already taken stay; the next pricing, eligibility and choice use the new values. The caller specifies whether enrollment reopens.
     pub fn reload_params(&mut self, ctx: &Ctx, alive: f64, reopen: bool) {
         self.p = CovParams::from_params(&ctx.params);
-        self.apply_sample_scale(&ctx.params, alive);
+        self.apply_sample_scale(ctx, alive);
         self.hsa_self_limit = ctx.params.get("us_policy.hsa_contribution_limit_self_only_2025");
         self.hsa_family_limit = ctx.params.get("us_policy.hsa_contribution_limit_family_2025");
         self.medicare_age = ctx.params.get("us_policy.medicare_eligibility_age_years");
         self.params_reloaded |= reopen;
     }
 
-    /// The simulated people are a sample of a larger represented population (the delivery crate treats each
-    /// region as `delivery.scale.market_population` people). Absolute per-enterprise dollar amounts (a
+    /// A named county represents its opening population across all its planning areas. Generic markets
+    /// use the per-region population. Absolute per-enterprise dollar amounts (a
     /// carrier's fixed overhead, capital floor, launch and licence costs, an adviser's start-up capital) are
     /// real-world figures for the whole population, so they are multiplied by `sample / represented`;
     /// without this a 3,000-person world carries the fixed costs of a 30-million-person insurer.
-    fn apply_sample_scale(&mut self, params: &hs_core::params::ParamSet, sample: f64) {
-        let represented = params.try_get("delivery.scale.market_population").unwrap_or(0.0) * self.n_regions as f64;
+    fn apply_sample_scale(&mut self, ctx: &Ctx, sample: f64) {
+        let represented = ctx.opening_county_population.map_or_else(
+            || ctx.params.try_get("delivery.scale.market_population").unwrap_or(0.0) * self.n_regions as f64,
+            f64::from,
+        );
         if represented <= 0.0 {
             return;
         }
