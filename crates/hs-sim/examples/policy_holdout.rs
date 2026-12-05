@@ -175,6 +175,7 @@ struct Administrative {
     medicaid_first_observed_entries: u64,
     medicaid_repeat_entries: u64,
     medicaid_living_exits: u64,
+    medicaid_county_waiver_only: u64,
     medicaid_deaths: u64,
     low_income_adults: u64,
     low_income_uninsured: u64,
@@ -191,7 +192,7 @@ struct MedicaidRolls {
 }
 
 impl MedicaidRolls {
-    fn record(&mut self, world: &World, now: hs_core::units::Month, row: &mut Administrative) {
+    fn record(&mut self, world: &World, now: hs_core::units::Month, county_waivers: bool, row: &mut Administrative) {
         let people = &world.people;
         self.previous.resize(people.len(), false);
         self.ever_covered.resize(people.len(), false);
@@ -200,6 +201,9 @@ impl MedicaidRolls {
             let alive = people.is_alive(id);
             let enrolled = alive && hs_market::extras::survey_sources(&world.market, people, id, now).medicaid;
             row.medicaid_lives += u64::from(enrolled);
+            if enrolled && county_waivers && world.market.coverage.eligible_only_under_county_waiver(people, id, now) {
+                row.medicaid_county_waiver_only += 1;
+            }
             if self.initialized && enrolled != self.previous[i] {
                 if enrolled {
                     if self.ever_covered[i] { row.medicaid_repeat_entries += 1; }
@@ -446,7 +450,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
         if let Some(admin) = &mut row.administrative {
-            medicaid_rolls.record(&world, now, admin);
+            medicaid_rolls.record(&world, now, sc.historical_county.is_some(), admin);
             if sc.historical_county.is_some() {
                 count_county_uninsured(&world, now, factor, &income_sum, admin);
             }

@@ -9,7 +9,7 @@ on:
       checks:
         description: Which checks
         type: choice
-        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-household-starts, policy-hospital-audit, policy-hospital-plant, policy-baseline, policy-csr-dev, policy-carriers-dev, policy-geography, policy-geography-schedule, policy-data-geography, policy-geography-prices, policy-sipp-sample, policy-county-starts, policy-local-hospitals, policy-sipp-forecast, policy-sipp-observations, policy-administrative]
+        options: [all, "2019", "2020-2023", aca, fit-aca, annual, policy-dev, policy-panel, policy-reserve, policy-data-dev, policy-data-panel, policy-data-reserve, policy-schedules, policy-starts, policy-household-starts, policy-hospital-audit, policy-hospital-plant, policy-baseline, policy-csr-dev, policy-carriers-dev, policy-geography, policy-geography-schedule, policy-data-geography, policy-geography-prices, policy-sipp-sample, policy-county-starts, policy-local-hospitals, policy-sipp-forecast, policy-sipp-observations, policy-administrative, policy-county-waiver]
         default: all
       people:
         description: People per run
@@ -301,14 +301,14 @@ jobs:
           path: '*.jsonl'
 
   policy-administrative:
-    if: inputs.checks == 'policy-administrative'
+    if: inputs.checks == 'policy-administrative' || inputs.checks == 'policy-county-waiver'
     needs: policy-binary
     runs-on: ubuntu-latest
     timeout-minutes: 175
     strategy:
       fail-fast: false
       matrix:
-        market: ${{ fromJSON(inputs.administrative_markets) }}
+        market: ${{ fromJSON(inputs.checks == 'policy-county-waiver' && '["06077","06099"]' || inputs.administrative_markets) }}
         seed: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
@@ -320,6 +320,7 @@ jobs:
           MARKET: ${{ matrix.market }}
           SEED: ${{ matrix.seed }}
           HEALTHSIM_ADMINISTRATIVE: 1
+          STUDY: ${{ inputs.checks }}
         run: |
           chmod +x bin/policy_holdout
           case "$MARKET" in
@@ -339,6 +340,10 @@ jobs:
               python3 data/macro/state_path.py data/macro/us_2010_2024.csv "$MARKET" "$RUNNER_TEMP/macro.csv" --rates data/macro/county_unemployment.csv --through 2019-12
               ;;
           esac
+          if [ "$STUDY" = policy-county-waiver ]; then
+            export HEALTHSIM_BASELINE_YEAR=2013
+            paths=history
+          fi
           for policy in $paths; do
             bin/policy_holdout "$scenario" "$state" "$policy" "$SEED" "$people" "$RUNNER_TEMP/macro.csv" > "$MARKET-$SEED-$policy.jsonl"
           done
@@ -428,7 +433,7 @@ jobs:
           path: counts.csv
 
   policy-binary:
-    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-csr-dev","policy-carriers-dev","policy-geography","policy-local-hospitals","policy-sipp-forecast","policy-administrative"]'), inputs.checks)
+    if: contains(fromJSON('["policy-dev","policy-panel","policy-reserve","policy-baseline","policy-csr-dev","policy-carriers-dev","policy-geography","policy-local-hospitals","policy-sipp-forecast","policy-administrative","policy-county-waiver"]'), inputs.checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

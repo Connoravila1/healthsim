@@ -22,6 +22,7 @@ use hs_market_api::PublicProgram;
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum MedicaidBasis {
     Income,
+    CountyDemonstration,
     AgedDisabledOrLongTermCare,
 }
 
@@ -215,6 +216,11 @@ impl Coverage {
         self.medicaid_basis(people, person, now).is_some()
     }
 
+    /// Whether the county adult demonstration is the resident's only current Medicaid eligibility route.
+    pub fn eligible_only_under_county_waiver(&self, people: &People, person: PersonId, now: Month) -> bool {
+        self.medicaid_basis(people, person, now) == Some(MedicaidBasis::CountyDemonstration)
+    }
+
     fn medicaid_basis(&self, people: &People, person: PersonId, now: Month) -> Option<MedicaidBasis> {
         if !self.medicaid_on() {
             return None;
@@ -257,12 +263,14 @@ impl Coverage {
         }
         let parent = self.has_child_in_household(people, person, now);
         let limit = if let Some((rules, expanded)) = historical {
-            let mut categorical = if parent { rules.parent } else { rules.childless };
-            if !people.flags[i].contains(PersonFlags::PREGNANT) {
-                categorical = categorical.max(if parent { rules.demonstration_parent } else { rules.demonstration_childless });
+            let categorical = if parent { rules.parent } else { rules.childless };
+            let ordinary = if expanded { categorical.max(self.p.medicaid_adult_fpl_expansion) } else { categorical };
+            let waiver = if parent { rules.demonstration_parent } else { rules.demonstration_childless };
+            if (ordinary <= 0.0 || ratio > ordinary) && !people.flags[i].contains(PersonFlags::PREGNANT)
+                && waiver > 0.0 && ratio <= waiver {
+                return Some(MedicaidBasis::CountyDemonstration);
             }
-            // State survey thresholds already incorporate disregard and actual budget changes.
-            if expanded { categorical.max(self.p.medicaid_adult_fpl_expansion) } else { categorical }
+            ordinary
         } else if self.medicaid_like_only() || self.household_in_expansion_state(people.households.residence(h)) {
             self.p.medicaid_adult_fpl_expansion * cut
         } else if parent {
@@ -572,7 +580,7 @@ impl Coverage {
             let bridge = basis.is_none() && self.bridge_eligible(people, person, now, start);
             let eligible_now = basis.is_some() || bridge;
             let review = self.medicaid_review(ctx, people, person, start, eligible_now, bridge);
-            let magi_annual = self.pol.benefits.medicaid_magi_annual_renewal && (bridge || basis == Some(MedicaidBasis::Income));
+            let magi_annual = self.pol.benefits.medicaid_magi_annual_renewal && (bridge || matches!(basis, Some(MedicaidBasis::Income | MedicaidBasis::CountyDemonstration)));
             let residence = people.households.residence(people.household[i]);
             if let Some(approved) = self.pc.oregon_spring_approval[i] {
                 let rollout = self.history.and_then(|h| h.oregon_waiver_rollout(residence));

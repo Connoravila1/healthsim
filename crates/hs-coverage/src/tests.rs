@@ -2029,6 +2029,24 @@ fn continuous_medicaid_protects_incumbents_and_staggers_reviews() {
 }
 
 #[test]
+fn county_waiver_eligibility_excludes_regular_routes_and_ends_at_statewide_expansion() {
+    let mut people = People::new();
+    let adult_id = adult(&mut people, 30, 5_000, None, 1.0, 2, 0);
+    let child = adult(&mut people, 5, 0, None, 1.0, 2, 0);
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 17);
+    let ca = crate::medicaid_history::History::new(2010, 2019, w.ctx.seeds).with_market(Some("CA"), false);
+    w.cov.history = Some(ca.with_county(Some("06077")));
+    assert!(!w.cov.eligible_only_under_county_waiver(&w.people, adult_id, Month(28)));
+    assert!(w.cov.eligible_only_under_county_waiver(&w.people, adult_id, Month(29)));
+    assert!(w.cov.medicaid_eligible(&w.people, adult_id, Month(29)));
+    assert!(!w.cov.eligible_only_under_county_waiver(&w.people, child, Month(29)));
+    assert!(w.cov.medicaid_eligible(&w.people, adult_id, Month(48)));
+    assert!(!w.cov.eligible_only_under_county_waiver(&w.people, adult_id, Month(48)));
+    w.cov.history = Some(ca.with_county(Some("06099")));
+    assert!(!w.cov.eligible_only_under_county_waiver(&w.people, adult_id, Month(29)));
+}
+
+#[test]
 fn unwinding_closures_follow_the_adverse_or_paperwork_notice() {
     for (state, adverse, paperwork) in [("OR", 3, 6), ("WA", 1, 2)] {
         for (income, loss, expected_delay) in [(150_000, 0.0, adverse), (9_000, 1.0, paperwork), (9_000, 0.0, 0)] {
