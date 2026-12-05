@@ -1,0 +1,5419 @@
+{
+  "beats_zero": null,
+  "comparisons": {
+    "2012-2013": {
+      "county_encounter_method": {
+        "history": 452.08000616692607,
+        "without-expansion": 452.08000616692607
+      },
+      "history": {
+        "direction": null,
+        "mean": null,
+        "seeds": [
+          null,
+          null,
+          null
+        ],
+        "within": null
+      },
+      "observed": 593.6892378534739,
+      "without-expansion": {
+        "direction": null,
+        "mean": null,
+        "seeds": [
+          null,
+          null,
+          null
+        ],
+        "within": null
+      }
+    },
+    "2013-2014": {
+      "county_encounter_method": {
+        "history": 496.720548017706,
+        "without-expansion": 308.6531477866138
+      },
+      "history": {
+        "direction": null,
+        "mean": null,
+        "seeds": [
+          null,
+          null,
+          null
+        ],
+        "within": null
+      },
+      "observed": 364.99372294164505,
+      "without-expansion": {
+        "direction": null,
+        "mean": null,
+        "seeds": [
+          null,
+          null,
+          null
+        ],
+        "within": null
+      }
+    },
+    "2013-2018": {
+      "county_encounter_method": {
+        "history": -1092.012336627263,
+        "without-expansion": -1071.8501733094554
+      },
+      "history": {
+        "direction": null,
+        "mean": null,
+        "seeds": [
+          null,
+          null,
+          null
+        ],
+        "within": null
+      },
+      "observed": -788.5807962053163,
+      "without-expansion": {
+        "direction": null,
+        "mean": null,
+        "seeds": [
+          null,
+          null,
+          null
+        ],
+        "within": null
+      }
+    }
+  },
+  "counties": {
+    "0": {
+      "history": {
+        "Fresno": {
+          "eligible": [
+            106100005,
+            106100697,
+            106100717,
+            106100899
+          ],
+          "levels": null,
+          "required": 5
+        },
+        "Kern": {
+          "eligible": [
+            106150706,
+            106150722,
+            106150737,
+            106150761,
+            106150775,
+            106150782
+          ],
+          "levels": null,
+          "required": 8
+        }
+      },
+      "without-expansion": {
+        "Fresno": {
+          "eligible": [
+            106100005,
+            106100697,
+            106100717,
+            106100797,
+            106100899
+          ],
+          "levels": {
+            "2012": 7206.03532062398,
+            "2013": 7227.577110098553,
+            "2014": 6648.085829122489,
+            "2018": 5156.196391622879
+          },
+          "required": 5
+        },
+        "Kern": {
+          "eligible": [
+            106150706,
+            106150722,
+            106150737,
+            106150761,
+            106150775,
+            106150782
+          ],
+          "levels": null,
+          "required": 8
+        }
+      }
+    },
+    "1": {
+      "history": {
+        "Fresno": {
+          "eligible": [
+            106100005,
+            106100717,
+            106100797
+          ],
+          "levels": null,
+          "required": 5
+        },
+        "Kern": {
+          "eligible": [
+            106150722,
+            106150736,
+            106150737,
+            106150761,
+            106150775
+          ],
+          "levels": null,
+          "required": 8
+        }
+      },
+      "without-expansion": {
+        "Fresno": {
+          "eligible": [
+            106100005,
+            106100797,
+            106100899
+          ],
+          "levels": null,
+          "required": 5
+        },
+        "Kern": {
+          "eligible": [
+            106150722,
+            106150736,
+            106150737,
+            106150761
+          ],
+          "levels": null,
+          "required": 8
+        }
+      }
+    },
+    "2": {
+      "history": {
+        "Fresno": {
+          "eligible": [
+            106100005,
+            106100697,
+            106100797
+          ],
+          "levels": null,
+          "required": 5
+        },
+        "Kern": {
+          "eligible": [
+            106150782
+          ],
+          "levels": null,
+          "required": 8
+        }
+      },
+      "without-expansion": {
+        "Fresno": {
+          "eligible": [
+            106100005,
+            106100797
+          ],
+          "levels": null,
+          "required": 5
+        },
+        "Kern": {
+          "eligible": [
+            106150722,
+            106150761,
+            106150775,
+            106150782
+          ],
+          "levels": null,
+          "required": 8
+        }
+      }
+    }
+  },
+  "filings": {
+    "06019-0-history.jsonl": {
+      "106100005": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 271,
+            "charity_cents": 303920892,
+            "debt_cents": 228272012,
+            "expense_cents": 959160693,
+            "gross_cents": 3059905732
+          },
+          "cost_per_discharge": 6155.7803409469225,
+          "missing_months": [],
+          "provider": 63,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 255,
+            "charity_cents": 257958492,
+            "debt_cents": 277956677,
+            "expense_cents": 926259663,
+            "gross_cents": 3105225767
+          },
+          "cost_per_discharge": 6268.959149631771,
+          "missing_months": [],
+          "provider": 63,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 231,
+            "charity_cents": 269165257,
+            "debt_cents": 213866230,
+            "expense_cents": 895120954,
+            "gross_cents": 2961817075
+          },
+          "cost_per_discharge": 6319.561621661996,
+          "missing_months": [],
+          "provider": 63,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 166,
+            "charity_cents": 127523213,
+            "debt_cents": 83642740,
+            "expense_cents": 750560697,
+            "gross_cents": 2599430999
+          },
+          "cost_per_discharge": 3673.0203446173405,
+          "missing_months": [],
+          "provider": 63,
+          "status": "measured"
+        }
+      },
+      "106100697": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 102,
+            "charity_cents": 142459219,
+            "debt_cents": 101273092,
+            "expense_cents": 435979092,
+            "gross_cents": 1384591889
+          },
+          "cost_per_discharge": 7524.139068225256,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 124,
+            "charity_cents": 198103882,
+            "debt_cents": 120926989,
+            "expense_cents": 472063149,
+            "gross_cents": 1615925976
+          },
+          "cost_per_discharge": 7516.050011814322,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 102,
+            "charity_cents": 149275687,
+            "debt_cents": 67249109,
+            "expense_cents": 444594933,
+            "gross_cents": 1424748980
+          },
+          "cost_per_discharge": 6624.202807418204,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 40,
+            "charity_cents": 19035142,
+            "debt_cents": 5648356,
+            "expense_cents": 345752436,
+            "gross_cents": 828396125
+          },
+          "cost_per_discharge": 2575.573238739235,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        }
+      },
+      "106100717": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 301,
+            "charity_cents": 391622864,
+            "debt_cents": 360466199,
+            "expense_cents": 1116789265,
+            "gross_cents": 3446085992
+          },
+          "cost_per_discharge": 8097.442967158303,
+          "missing_months": [],
+          "provider": 67,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 293,
+            "charity_cents": 342808694,
+            "debt_cents": 372922950,
+            "expense_cents": 1081903439,
+            "gross_cents": 3581582936
+          },
+          "cost_per_discharge": 7378.9758228598475,
+          "missing_months": [],
+          "provider": 67,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 249,
+            "charity_cents": 281903229,
+            "debt_cents": 267416564,
+            "expense_cents": 1002077176,
+            "gross_cents": 3320539825
+          },
+          "cost_per_discharge": 6657.610413597289,
+          "missing_months": [],
+          "provider": 67,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 152,
+            "charity_cents": 58120097,
+            "debt_cents": 35583262,
+            "expense_cents": 738701716,
+            "gross_cents": 2526151053
+          },
+          "cost_per_discharge": 1802.6913025310027,
+          "missing_months": [],
+          "provider": 67,
+          "status": "measured"
+        }
+      },
+      "106100797": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 197,
+            "charity_cents": 208323669,
+            "debt_cents": 186009162,
+            "expense_cents": 665619302,
+            "gross_cents": 1921274879
+          },
+          "cost_per_discharge": 6934.786795395037,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 214,
+            "charity_cents": 276311806,
+            "debt_cents": 193274127,
+            "expense_cents": 664031161,
+            "gross_cents": 1944440752
+          },
+          "cost_per_discharge": 7493.678397205934,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 133,
+            "charity_cents": 150623178,
+            "debt_cents": 57611852,
+            "expense_cents": 590756915,
+            "gross_cents": 1417900099
+          },
+          "cost_per_discharge": 6523.269630908323,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 191,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106100899": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 956,
+            "charity_cents": 1129260455,
+            "debt_cents": 961281989,
+            "expense_cents": 3672648338,
+            "gross_cents": 10974542128
+          },
+          "cost_per_discharge": 7318.027431394381,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 918,
+            "charity_cents": 1147144849,
+            "debt_cents": 1037787918,
+            "expense_cents": 3644449093,
+            "gross_cents": 11596122320
+          },
+          "cost_per_discharge": 7480.22216898089,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 774,
+            "charity_cents": 960730785,
+            "debt_cents": 650623107,
+            "expense_cents": 3399967917,
+            "gross_cents": 10609191187
+          },
+          "cost_per_discharge": 6671.792254045536,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 460,
+            "charity_cents": 216881296,
+            "debt_cents": 158592231,
+            "expense_cents": 2555531505,
+            "gross_cents": 8177365257
+          },
+          "cost_per_discharge": 2550.875914359234,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        }
+      }
+    },
+    "06019-0-without-expansion.jsonl": {
+      "106100005": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 271,
+            "charity_cents": 303920892,
+            "debt_cents": 228272012,
+            "expense_cents": 959160693,
+            "gross_cents": 3059905732
+          },
+          "cost_per_discharge": 6155.7803409469225,
+          "missing_months": [],
+          "provider": 63,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 255,
+            "charity_cents": 257958492,
+            "debt_cents": 277956677,
+            "expense_cents": 926259663,
+            "gross_cents": 3105225767
+          },
+          "cost_per_discharge": 6268.959149631771,
+          "missing_months": [],
+          "provider": 63,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 224,
+            "charity_cents": 268727073,
+            "debt_cents": 233404704,
+            "expense_cents": 898534246,
+            "gross_cents": 2963681100
+          },
+          "cost_per_discharge": 6796.3048560643165,
+          "missing_months": [],
+          "provider": 63,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 186,
+            "charity_cents": 210478288,
+            "debt_cents": 170212288,
+            "expense_cents": 809501086,
+            "gross_cents": 2868467919
+          },
+          "cost_per_discharge": 5775.992496824236,
+          "missing_months": [],
+          "provider": 63,
+          "status": "measured"
+        }
+      },
+      "106100697": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 102,
+            "charity_cents": 142459219,
+            "debt_cents": 101273092,
+            "expense_cents": 435979092,
+            "gross_cents": 1384591889
+          },
+          "cost_per_discharge": 7524.139068225256,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 124,
+            "charity_cents": 198103882,
+            "debt_cents": 120926989,
+            "expense_cents": 472063149,
+            "gross_cents": 1615925976
+          },
+          "cost_per_discharge": 7516.050011814322,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 102,
+            "charity_cents": 144808631,
+            "debt_cents": 68832468,
+            "expense_cents": 444434945,
+            "gross_cents": 1413599826
+          },
+          "cost_per_discharge": 6585.1602480072415,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 49,
+            "charity_cents": 43737557,
+            "debt_cents": 47508866,
+            "expense_cents": 320803259,
+            "gross_cents": 940156241
+          },
+          "cost_per_discharge": 6354.16527202016,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        }
+      },
+      "106100717": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 301,
+            "charity_cents": 391622864,
+            "debt_cents": 360466199,
+            "expense_cents": 1116789265,
+            "gross_cents": 3446085992
+          },
+          "cost_per_discharge": 8097.442967158303,
+          "missing_months": [],
+          "provider": 67,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 293,
+            "charity_cents": 342808694,
+            "debt_cents": 372922950,
+            "expense_cents": 1081903439,
+            "gross_cents": 3581582936
+          },
+          "cost_per_discharge": 7378.9758228598475,
+          "missing_months": [],
+          "provider": 67,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 261,
+            "charity_cents": 310797373,
+            "debt_cents": 266792011,
+            "expense_cents": 1002896768,
+            "gross_cents": 3317171007
+          },
+          "cost_per_discharge": 6690.630806676616,
+          "missing_months": [],
+          "provider": 67,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 211,
+            "charity_cents": 229861684,
+            "debt_cents": 127037564,
+            "expense_cents": 879840317,
+            "gross_cents": 3153063340
+          },
+          "cost_per_discharge": 4719.916779044771,
+          "missing_months": [],
+          "provider": 67,
+          "status": "measured"
+        }
+      },
+      "106100797": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 197,
+            "charity_cents": 208323669,
+            "debt_cents": 186009162,
+            "expense_cents": 665619302,
+            "gross_cents": 1921274879
+          },
+          "cost_per_discharge": 6934.786795395037,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 214,
+            "charity_cents": 276311806,
+            "debt_cents": 193274127,
+            "expense_cents": 664031161,
+            "gross_cents": 1944440752
+          },
+          "cost_per_discharge": 7493.678397205934,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 132,
+            "charity_cents": 137636703,
+            "debt_cents": 61702853,
+            "expense_cents": 591741704,
+            "gross_cents": 1406028545
+          },
+          "cost_per_discharge": 6355.6152088649515,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 64,
+            "charity_cents": 32550984,
+            "debt_cents": 30567015,
+            "expense_cents": 338398489,
+            "gross_cents": 926126744
+          },
+          "cost_per_discharge": 3603.555687146773,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        }
+      },
+      "106100899": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 956,
+            "charity_cents": 1129260455,
+            "debt_cents": 961281989,
+            "expense_cents": 3672648338,
+            "gross_cents": 10974542128
+          },
+          "cost_per_discharge": 7318.027431394381,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 918,
+            "charity_cents": 1147144849,
+            "debt_cents": 1037787918,
+            "expense_cents": 3644449093,
+            "gross_cents": 11596122320
+          },
+          "cost_per_discharge": 7480.22216898089,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 793,
+            "charity_cents": 983813564,
+            "debt_cents": 716073496,
+            "expense_cents": 3421233760,
+            "gross_cents": 10764880556
+          },
+          "cost_per_discharge": 6812.718025999316,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 602,
+            "charity_cents": 604821019,
+            "debt_cents": 456572236,
+            "expense_cents": 2871385015,
+            "gross_cents": 9502981657
+          },
+          "cost_per_discharge": 5327.351723078453,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        }
+      }
+    },
+    "06019-1-history.jsonl": {
+      "106100005": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 513,
+            "charity_cents": 569560062,
+            "debt_cents": 366431204,
+            "expense_cents": 1465673380,
+            "gross_cents": 4511553800
+          },
+          "cost_per_discharge": 5927.417125578699,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 535,
+            "charity_cents": 460838646,
+            "debt_cents": 398098320,
+            "expense_cents": 1462284268,
+            "gross_cents": 4606160004
+          },
+          "cost_per_discharge": 5096.831774137521,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 531,
+            "charity_cents": 384464340,
+            "debt_cents": 369990222,
+            "expense_cents": 1450993438,
+            "gross_cents": 4633934670
+          },
+          "cost_per_discharge": 4448.915012511583,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 432,
+            "charity_cents": 181240178,
+            "debt_cents": 139889906,
+            "expense_cents": 1321670745,
+            "gross_cents": 4654108303
+          },
+          "cost_per_discharge": 2110.979607067691,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        }
+      },
+      "106100697": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 112,
+            "charity_cents": 176480022,
+            "debt_cents": 88088936,
+            "expense_cents": 477191125,
+            "gross_cents": 1403537918
+          },
+          "cost_per_discharge": 8031.359607196905,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06"
+          ],
+          "provider": 212,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 212,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 212,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106100717": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 330,
+            "charity_cents": 271263362,
+            "debt_cents": 251446571,
+            "expense_cents": 1011689314,
+            "gross_cents": 3006620206
+          },
+          "cost_per_discharge": 5329.855122780588,
+          "missing_months": [],
+          "provider": 68,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 329,
+            "charity_cents": 321036657,
+            "debt_cents": 313103926,
+            "expense_cents": 970366133,
+            "gross_cents": 2934427840
+          },
+          "cost_per_discharge": 6373.850106578794,
+          "missing_months": [],
+          "provider": 68,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 289,
+            "charity_cents": 226076479,
+            "debt_cents": 165775915,
+            "expense_cents": 924588471,
+            "gross_cents": 2911846496
+          },
+          "cost_per_discharge": 4305.312290093722,
+          "missing_months": [],
+          "provider": 68,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 191,
+            "charity_cents": 74437835,
+            "debt_cents": 47985447,
+            "expense_cents": 706882693,
+            "gross_cents": 2269929640
+          },
+          "cost_per_discharge": 1996.0232874472372,
+          "missing_months": [],
+          "provider": 68,
+          "status": "measured"
+        }
+      },
+      "106100797": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 175,
+            "charity_cents": 210978480,
+            "debt_cents": 127283870,
+            "expense_cents": 732234123,
+            "gross_cents": 1831339309
+          },
+          "cost_per_discharge": 7728.527546679744,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 178,
+            "charity_cents": 223097416,
+            "debt_cents": 144854032,
+            "expense_cents": 689993060,
+            "gross_cents": 1888111920
+          },
+          "cost_per_discharge": 7554.1830209375885,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 124,
+            "charity_cents": 79295971,
+            "debt_cents": 62883362,
+            "expense_cents": 623081303,
+            "gross_cents": 1429027344
+          },
+          "cost_per_discharge": 4999.412454938442,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 65,
+            "charity_cents": 44354809,
+            "debt_cents": 29527943,
+            "expense_cents": 454386611,
+            "gross_cents": 1241700144
+          },
+          "cost_per_discharge": 4159.4748390067,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        }
+      },
+      "106100899": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 731,
+            "charity_cents": 686398906,
+            "debt_cents": 592287421,
+            "expense_cents": 2368701830,
+            "gross_cents": 6656015912
+          },
+          "cost_per_discharge": 6225.047768610684,
+          "missing_months": [],
+          "provider": 65,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 693,
+            "charity_cents": 711171324,
+            "debt_cents": 560858745,
+            "expense_cents": 2232204733,
+            "gross_cents": 6559561576
+          },
+          "cost_per_discharge": 6246.30741373682,
+          "missing_months": [],
+          "provider": 65,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 649,
+            "charity_cents": 599713811,
+            "debt_cents": 422562787,
+            "expense_cents": 2125446500,
+            "gross_cents": 6211137075
+          },
+          "cost_per_discharge": 5390.174014938246,
+          "missing_months": [],
+          "provider": 65,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        }
+      }
+    },
+    "06019-1-without-expansion.jsonl": {
+      "106100005": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 513,
+            "charity_cents": 569560062,
+            "debt_cents": 366431204,
+            "expense_cents": 1465673380,
+            "gross_cents": 4511553800
+          },
+          "cost_per_discharge": 5927.417125578699,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 535,
+            "charity_cents": 460838646,
+            "debt_cents": 398098320,
+            "expense_cents": 1462284268,
+            "gross_cents": 4606160004
+          },
+          "cost_per_discharge": 5096.831774137521,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 512,
+            "charity_cents": 478918077,
+            "debt_cents": 445798672,
+            "expense_cents": 1465556502,
+            "gross_cents": 4608341429
+          },
+          "cost_per_discharge": 5743.7652430999115,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 451,
+            "charity_cents": 287711471,
+            "debt_cents": 287433139,
+            "expense_cents": 1504222883,
+            "gross_cents": 5061256022
+          },
+          "cost_per_discharge": 3790.1325350955326,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        }
+      },
+      "106100697": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 112,
+            "charity_cents": 176480022,
+            "debt_cents": 88088936,
+            "expense_cents": 477191125,
+            "gross_cents": 1403537918
+          },
+          "cost_per_discharge": 8031.359607196905,
+          "missing_months": [],
+          "provider": 212,
+          "status": "measured"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06"
+          ],
+          "provider": 212,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 212,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 212,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106100717": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 330,
+            "charity_cents": 271263362,
+            "debt_cents": 251446571,
+            "expense_cents": 1011689314,
+            "gross_cents": 3006620206
+          },
+          "cost_per_discharge": 5329.855122780588,
+          "missing_months": [],
+          "provider": 68,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 329,
+            "charity_cents": 321036657,
+            "debt_cents": 313103926,
+            "expense_cents": 970366133,
+            "gross_cents": 2934427840
+          },
+          "cost_per_discharge": 6373.850106578794,
+          "missing_months": [],
+          "provider": 68,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 294,
+            "charity_cents": 251314432,
+            "debt_cents": 181882368,
+            "expense_cents": 926743095,
+            "gross_cents": 2908436038
+          },
+          "cost_per_discharge": 4695.023290714173,
+          "missing_months": [],
+          "provider": 68,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106100797": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 175,
+            "charity_cents": 210978480,
+            "debt_cents": 127283870,
+            "expense_cents": 732234123,
+            "gross_cents": 1831339309
+          },
+          "cost_per_discharge": 7728.527546679744,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 178,
+            "charity_cents": 223097416,
+            "debt_cents": 144854032,
+            "expense_cents": 689993060,
+            "gross_cents": 1888111920
+          },
+          "cost_per_discharge": 7554.1830209375885,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 133,
+            "charity_cents": 98598167,
+            "debt_cents": 68887785,
+            "expense_cents": 636290098,
+            "gross_cents": 1485132646
+          },
+          "cost_per_discharge": 5395.313255072037,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 80,
+            "charity_cents": 59370855,
+            "debt_cents": 22230192,
+            "expense_cents": 537476057,
+            "gross_cents": 1410344554
+          },
+          "cost_per_discharge": 3887.22465586871,
+          "missing_months": [],
+          "provider": 191,
+          "status": "measured"
+        }
+      },
+      "106100899": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 731,
+            "charity_cents": 686398906,
+            "debt_cents": 592287421,
+            "expense_cents": 2368701830,
+            "gross_cents": 6656015912
+          },
+          "cost_per_discharge": 6225.047768610684,
+          "missing_months": [],
+          "provider": 65,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 693,
+            "charity_cents": 711171324,
+            "debt_cents": 560858745,
+            "expense_cents": 2232204733,
+            "gross_cents": 6559561576
+          },
+          "cost_per_discharge": 6246.30741373682,
+          "missing_months": [],
+          "provider": 65,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 631,
+            "charity_cents": 559780344,
+            "debt_cents": 443686508,
+            "expense_cents": 2114176563,
+            "gross_cents": 6084998873
+          },
+          "cost_per_discharge": 5525.281682162533,
+          "missing_months": [],
+          "provider": 65,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 379,
+            "charity_cents": 219545103,
+            "debt_cents": 207957527,
+            "expense_cents": 1606791791,
+            "gross_cents": 4881433617
+          },
+          "cost_per_discharge": 3712.8875609302863,
+          "missing_months": [],
+          "provider": 65,
+          "status": "measured"
+        }
+      }
+    },
+    "06019-2-history.jsonl": {
+      "106100005": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 420,
+            "charity_cents": 378827200,
+            "debt_cents": 359999409,
+            "expense_cents": 1345926218,
+            "gross_cents": 3495487615
+          },
+          "cost_per_discharge": 6773.399996789144,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 352,
+            "charity_cents": 382999410,
+            "debt_cents": 266244198,
+            "expense_cents": 1236933686,
+            "gross_cents": 3216575110
+          },
+          "cost_per_discharge": 7092.800410339554,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 341,
+            "charity_cents": 269549277,
+            "debt_cents": 248103292,
+            "expense_cents": 1088075220,
+            "gross_cents": 3099120505
+          },
+          "cost_per_discharge": 5329.7207016990005,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 186,
+            "charity_cents": 96011687,
+            "debt_cents": 43493934,
+            "expense_cents": 796134741,
+            "gross_cents": 2364136477
+          },
+          "cost_per_discharge": 2525.7641472628766,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        }
+      },
+      "106100697": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 74,
+            "charity_cents": 77940532,
+            "debt_cents": 59477660,
+            "expense_cents": 424063510,
+            "gross_cents": 945859406
+          },
+          "cost_per_discharge": 8325.624647252182,
+          "missing_months": [],
+          "provider": 213,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 68,
+            "charity_cents": 67907323,
+            "debt_cents": 49899364,
+            "expense_cents": 363719087,
+            "gross_cents": 880122843
+          },
+          "cost_per_discharge": 7159.518726633356,
+          "missing_months": [],
+          "provider": 213,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 50,
+            "charity_cents": 48020432,
+            "debt_cents": 29905319,
+            "expense_cents": 265443039,
+            "gross_cents": 649572585
+          },
+          "cost_per_discharge": 6368.756514500158,
+          "missing_months": [],
+          "provider": 213,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 25,
+            "charity_cents": 15996702,
+            "debt_cents": 3145344,
+            "expense_cents": 206374017,
+            "gross_cents": 566710442
+          },
+          "cost_per_discharge": 2788.317019659773,
+          "missing_months": [],
+          "provider": 213,
+          "status": "measured"
+        }
+      },
+      "106100717": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-05",
+            "2012-06",
+            "2012-07",
+            "2012-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12",
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06",
+            "2013-07",
+            "2013-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106100797": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 266,
+            "charity_cents": 309383686,
+            "debt_cents": 270340849,
+            "expense_cents": 1110568311,
+            "gross_cents": 2824516110
+          },
+          "cost_per_discharge": 8569.219457923526,
+          "missing_months": [],
+          "provider": 192,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 345,
+            "charity_cents": 387767690,
+            "debt_cents": 323603550,
+            "expense_cents": 1102782686,
+            "gross_cents": 3331759121
+          },
+          "cost_per_discharge": 6824.856930362865,
+          "missing_months": [],
+          "provider": 192,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 172,
+            "charity_cents": 167727593,
+            "debt_cents": 104423128,
+            "expense_cents": 930648794,
+            "gross_cents": 2129419618
+          },
+          "cost_per_discharge": 6915.213775882445,
+          "missing_months": [],
+          "provider": 192,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 129,
+            "charity_cents": 74483941,
+            "debt_cents": 30809538,
+            "expense_cents": 635892852,
+            "gross_cents": 1889525596
+          },
+          "cost_per_discharge": 2746.900503337701,
+          "missing_months": [],
+          "provider": 192,
+          "status": "measured"
+        }
+      },
+      "106100899": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2011-07",
+            "2011-08",
+            "2011-09",
+            "2011-10",
+            "2011-11",
+            "2011-12",
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12",
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        }
+      }
+    },
+    "06019-2-without-expansion.jsonl": {
+      "106100005": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 420,
+            "charity_cents": 378827200,
+            "debt_cents": 359999409,
+            "expense_cents": 1345926218,
+            "gross_cents": 3495487615
+          },
+          "cost_per_discharge": 6773.399996789144,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 352,
+            "charity_cents": 382999410,
+            "debt_cents": 266244198,
+            "expense_cents": 1236933686,
+            "gross_cents": 3216575110
+          },
+          "cost_per_discharge": 7092.800410339554,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 341,
+            "charity_cents": 297498828,
+            "debt_cents": 272929836,
+            "expense_cents": 1086240058,
+            "gross_cents": 3095180319
+          },
+          "cost_per_discharge": 5870.658541168569,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 233,
+            "charity_cents": 154991357,
+            "debt_cents": 130293211,
+            "expense_cents": 887620621,
+            "gross_cents": 2686333512
+          },
+          "cost_per_discharge": 4045.6640096037513,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        }
+      },
+      "106100697": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 74,
+            "charity_cents": 77940532,
+            "debt_cents": 59477660,
+            "expense_cents": 424063510,
+            "gross_cents": 945859406
+          },
+          "cost_per_discharge": 8325.624647252182,
+          "missing_months": [],
+          "provider": 213,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 68,
+            "charity_cents": 67907323,
+            "debt_cents": 49899364,
+            "expense_cents": 363719087,
+            "gross_cents": 880122843
+          },
+          "cost_per_discharge": 7159.518726633356,
+          "missing_months": [],
+          "provider": 213,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 48,
+            "charity_cents": 48784563,
+            "debt_cents": 35235558,
+            "expense_cents": 264337070,
+            "gross_cents": 632821121
+          },
+          "cost_per_discharge": 7311.713593951467,
+          "missing_months": [],
+          "provider": 213,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 213,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106100717": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-05",
+            "2012-06",
+            "2012-07",
+            "2012-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12",
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06",
+            "2013-07",
+            "2013-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08"
+          ],
+          "provider": 68,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106100797": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 266,
+            "charity_cents": 309383686,
+            "debt_cents": 270340849,
+            "expense_cents": 1110568311,
+            "gross_cents": 2824516110
+          },
+          "cost_per_discharge": 8569.219457923526,
+          "missing_months": [],
+          "provider": 192,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 345,
+            "charity_cents": 387767690,
+            "debt_cents": 323603550,
+            "expense_cents": 1102782686,
+            "gross_cents": 3331759121
+          },
+          "cost_per_discharge": 6824.856930362865,
+          "missing_months": [],
+          "provider": 192,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 176,
+            "charity_cents": 179041484,
+            "debt_cents": 109854621,
+            "expense_cents": 932341166,
+            "gross_cents": 2117955634
+          },
+          "cost_per_discharge": 7225.818031801863,
+          "missing_months": [],
+          "provider": 192,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 142,
+            "charity_cents": 84252774,
+            "debt_cents": 44305914,
+            "expense_cents": 669671641,
+            "gross_cents": 1963505163
+          },
+          "cost_per_discharge": 3087.7558104486047,
+          "missing_months": [],
+          "provider": 192,
+          "status": "measured"
+        }
+      },
+      "106100899": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2011-07",
+            "2011-08",
+            "2011-09",
+            "2011-10",
+            "2011-11",
+            "2011-12",
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12",
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 65,
+          "status": "no_monthly_filing"
+        }
+      }
+    },
+    "06029-0-history.jsonl": {
+      "106150706": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 174,
+            "charity_cents": 169707441,
+            "debt_cents": 157022631,
+            "expense_cents": 647909188,
+            "gross_cents": 1976235812
+          },
+          "cost_per_discharge": 6156.235626861458,
+          "missing_months": [],
+          "provider": 53,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 171,
+            "charity_cents": 182333316,
+            "debt_cents": 123692630,
+            "expense_cents": 626271217,
+            "gross_cents": 1941013635
+          },
+          "cost_per_discharge": 5774.255608226906,
+          "missing_months": [],
+          "provider": 53,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 154,
+            "charity_cents": 146211720,
+            "debt_cents": 72354080,
+            "expense_cents": 617432342,
+            "gross_cents": 2039544947
+          },
+          "cost_per_discharge": 4296.52734431598,
+          "missing_months": [],
+          "provider": 53,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 144,
+            "charity_cents": 135850947,
+            "debt_cents": 56460856,
+            "expense_cents": 622018928,
+            "gross_cents": 2085167032
+          },
+          "cost_per_discharge": 3983.8795388529334,
+          "missing_months": [],
+          "provider": 53,
+          "status": "measured"
+        }
+      },
+      "106150722": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 785,
+            "charity_cents": 643948529,
+            "debt_cents": 578883388,
+            "expense_cents": 2930661733,
+            "gross_cents": 8400834422
+          },
+          "cost_per_discharge": 5434.259553356866,
+          "missing_months": [],
+          "provider": 54,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 782,
+            "charity_cents": 661013938,
+            "debt_cents": 571942343,
+            "expense_cents": 2938360029,
+            "gross_cents": 8444242980
+          },
+          "cost_per_discharge": 5486.371483153085,
+          "missing_months": [],
+          "provider": 54,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 643,
+            "charity_cents": 508710566,
+            "debt_cents": 401352590,
+            "expense_cents": 2741649024,
+            "gross_cents": 7861086938
+          },
+          "cost_per_discharge": 4936.166692736899,
+          "missing_months": [],
+          "provider": 54,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 501,
+            "charity_cents": 251360176,
+            "debt_cents": 221432462,
+            "expense_cents": 2334579916,
+            "gross_cents": 7217368966
+          },
+          "cost_per_discharge": 3052.5502137380386,
+          "missing_months": [],
+          "provider": 54,
+          "status": "measured"
+        }
+      },
+      "106150736": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 144,
+            "charity_cents": 109192642,
+            "debt_cents": 82548598,
+            "expense_cents": 597369952,
+            "gross_cents": 1889384580
+          },
+          "cost_per_discharge": 4209.94135940714,
+          "missing_months": [],
+          "provider": 58,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 138,
+            "charity_cents": 185878926,
+            "debt_cents": 85194101,
+            "expense_cents": 595158604,
+            "gross_cents": 1908344729
+          },
+          "cost_per_discharge": 6126.086232839496,
+          "missing_months": [],
+          "provider": 58,
+          "status": "measured"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150737": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 45,
+            "charity_cents": 68386024,
+            "debt_cents": 33772849,
+            "expense_cents": 169933342,
+            "gross_cents": 459853820
+          },
+          "cost_per_discharge": 8389.235375249158,
+          "missing_months": [],
+          "provider": 174,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 57,
+            "charity_cents": 78786286,
+            "debt_cents": 51361314,
+            "expense_cents": 188287111,
+            "gross_cents": 642504807
+          },
+          "cost_per_discharge": 6691.223228544272,
+          "missing_months": [],
+          "provider": 174,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 64,
+            "charity_cents": 115205644,
+            "debt_cents": 50874260,
+            "expense_cents": 199146042,
+            "gross_cents": 724036370
+          },
+          "cost_per_discharge": 7137.537583518587,
+          "missing_months": [],
+          "provider": 174,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 63,
+            "charity_cents": 145711378,
+            "debt_cents": 48502603,
+            "expense_cents": 219160351,
+            "gross_cents": 805146409
+          },
+          "cost_per_discharge": 8391.257881162192,
+          "missing_months": [],
+          "provider": 174,
+          "status": "measured"
+        }
+      },
+      "106150761": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 346,
+            "charity_cents": 349628284,
+            "debt_cents": 318567482,
+            "expense_cents": 1446904288,
+            "gross_cents": 3871504486
+          },
+          "cost_per_discharge": 7217.5143745573705,
+          "missing_months": [],
+          "provider": 55,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 315,
+            "charity_cents": 269720142,
+            "debt_cents": 264851895,
+            "expense_cents": 1369800221,
+            "gross_cents": 3865234605
+          },
+          "cost_per_discharge": 6014.188785988014,
+          "missing_months": [],
+          "provider": 55,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 261,
+            "charity_cents": 214045838,
+            "debt_cents": 165100751,
+            "expense_cents": 1255971358,
+            "gross_cents": 3489442712
+          },
+          "cost_per_discharge": 5228.6588747741735,
+          "missing_months": [],
+          "provider": 55,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 192,
+            "charity_cents": 95376108,
+            "debt_cents": 66994083,
+            "expense_cents": 1050088652,
+            "gross_cents": 3036101987
+          },
+          "cost_per_discharge": 2924.9246464270104,
+          "missing_months": [],
+          "provider": 55,
+          "status": "measured"
+        }
+      },
+      "106150775": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 569,
+            "charity_cents": 402788063,
+            "debt_cents": 502687669,
+            "expense_cents": 1769154261,
+            "gross_cents": 5657451952
+          },
+          "cost_per_discharge": 4976.33234714222,
+          "missing_months": [],
+          "provider": 56,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 542,
+            "charity_cents": 413810655,
+            "debt_cents": 438238699,
+            "expense_cents": 1781264538,
+            "gross_cents": 5687272969
+          },
+          "cost_per_discharge": 4923.679932468129,
+          "missing_months": [],
+          "provider": 56,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 540,
+            "charity_cents": 267025875,
+            "debt_cents": 275070265,
+            "expense_cents": 1748636763,
+            "gross_cents": 5860191774
+          },
+          "cost_per_discharge": 2995.506948001279,
+          "missing_months": [],
+          "provider": 56,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 546,
+            "charity_cents": 223592596,
+            "debt_cents": 284240693,
+            "expense_cents": 1938155949,
+            "gross_cents": 6841207567
+          },
+          "cost_per_discharge": 2635.023388497022,
+          "missing_months": [],
+          "provider": 56,
+          "status": "measured"
+        }
+      },
+      "106150782": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 95,
+            "charity_cents": 144847911,
+            "debt_cents": 68912123,
+            "expense_cents": 485394897,
+            "gross_cents": 1405907345
+          },
+          "cost_per_discharge": 7768.575859954435,
+          "missing_months": [],
+          "provider": 164,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 122,
+            "charity_cents": 168611463,
+            "debt_cents": 116846839,
+            "expense_cents": 493890490,
+            "gross_cents": 1660263375
+          },
+          "cost_per_discharge": 6960.437267742948,
+          "missing_months": [],
+          "provider": 164,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 109,
+            "charity_cents": 122214628,
+            "debt_cents": 111689883,
+            "expense_cents": 497882614,
+            "gross_cents": 1665555465
+          },
+          "cost_per_discharge": 6414.753329455765,
+          "missing_months": [],
+          "provider": 164,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 50,
+            "charity_cents": 32125147,
+            "debt_cents": 12953369,
+            "expense_cents": 348826002,
+            "gross_cents": 1036503617
+          },
+          "cost_per_discharge": 3034.1541031733864,
+          "missing_months": [],
+          "provider": 164,
+          "status": "measured"
+        }
+      },
+      "106150788": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 241,
+            "charity_cents": 279368819,
+            "debt_cents": 197254136,
+            "expense_cents": 940239323,
+            "gross_cents": 2543381333
+          },
+          "cost_per_discharge": 7311.1356744089035,
+          "missing_months": [],
+          "provider": 57,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 176,
+            "charity_cents": 139879017,
+            "debt_cents": 76633145,
+            "expense_cents": 841909605,
+            "gross_cents": 2004415325
+          },
+          "cost_per_discharge": 5167.106091464149,
+          "missing_months": [],
+          "provider": 57,
+          "status": "measured"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 57,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 57,
+          "status": "no_monthly_filing"
+        }
+      }
+    },
+    "06029-0-without-expansion.jsonl": {
+      "106150706": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 174,
+            "charity_cents": 169707441,
+            "debt_cents": 157022631,
+            "expense_cents": 647909188,
+            "gross_cents": 1976235812
+          },
+          "cost_per_discharge": 6156.235626861458,
+          "missing_months": [],
+          "provider": 53,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 171,
+            "charity_cents": 182333316,
+            "debt_cents": 123692630,
+            "expense_cents": 626271217,
+            "gross_cents": 1941013635
+          },
+          "cost_per_discharge": 5774.255608226906,
+          "missing_months": [],
+          "provider": 53,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 160,
+            "charity_cents": 156845495,
+            "debt_cents": 136411237,
+            "expense_cents": 620841289,
+            "gross_cents": 2020629905
+          },
+          "cost_per_discharge": 5631.470632384544,
+          "missing_months": [],
+          "provider": 53,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 75,
+            "charity_cents": 58212461,
+            "debt_cents": 27650380,
+            "expense_cents": 486705835,
+            "gross_cents": 1410382033
+          },
+          "cost_per_discharge": 3950.6974939252486,
+          "missing_months": [],
+          "provider": 53,
+          "status": "measured"
+        }
+      },
+      "106150722": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 785,
+            "charity_cents": 643948529,
+            "debt_cents": 578883388,
+            "expense_cents": 2930661733,
+            "gross_cents": 8400834422
+          },
+          "cost_per_discharge": 5434.259553356866,
+          "missing_months": [],
+          "provider": 54,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 782,
+            "charity_cents": 661013938,
+            "debt_cents": 571942343,
+            "expense_cents": 2938360029,
+            "gross_cents": 8444242980
+          },
+          "cost_per_discharge": 5486.371483153085,
+          "missing_months": [],
+          "provider": 54,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 649,
+            "charity_cents": 508946174,
+            "debt_cents": 458309748,
+            "expense_cents": 2730547864,
+            "gross_cents": 7739008887
+          },
+          "cost_per_discharge": 5258.491168911857,
+          "missing_months": [],
+          "provider": 54,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 446,
+            "charity_cents": 386080302,
+            "debt_cents": 220193796,
+            "expense_cents": 2096647588,
+            "gross_cents": 6613093078
+          },
+          "cost_per_discharge": 4309.778585820223,
+          "missing_months": [],
+          "provider": 54,
+          "status": "measured"
+        }
+      },
+      "106150736": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 144,
+            "charity_cents": 109192642,
+            "debt_cents": 82548598,
+            "expense_cents": 597369952,
+            "gross_cents": 1889384580
+          },
+          "cost_per_discharge": 4209.94135940714,
+          "missing_months": [],
+          "provider": 58,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 138,
+            "charity_cents": 185878926,
+            "debt_cents": 85194101,
+            "expense_cents": 595158604,
+            "gross_cents": 1908344729
+          },
+          "cost_per_discharge": 6126.086232839496,
+          "missing_months": [],
+          "provider": 58,
+          "status": "measured"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150737": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 45,
+            "charity_cents": 68386024,
+            "debt_cents": 33772849,
+            "expense_cents": 169933342,
+            "gross_cents": 459853820
+          },
+          "cost_per_discharge": 8389.235375249158,
+          "missing_months": [],
+          "provider": 174,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 57,
+            "charity_cents": 78786286,
+            "debt_cents": 51361314,
+            "expense_cents": 188287111,
+            "gross_cents": 642504807
+          },
+          "cost_per_discharge": 6691.223228544272,
+          "missing_months": [],
+          "provider": 174,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 64,
+            "charity_cents": 110968314,
+            "debt_cents": 47711231,
+            "expense_cents": 199920299,
+            "gross_cents": 722579175
+          },
+          "cost_per_discharge": 6859.815327846244,
+          "missing_months": [],
+          "provider": 174,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 16,
+            "charity_cents": 28901489,
+            "debt_cents": 19728748,
+            "expense_cents": 91844678,
+            "gross_cents": 285619010
+          },
+          "cost_per_discharge": 9773.57139657976,
+          "missing_months": [],
+          "provider": 174,
+          "status": "measured"
+        }
+      },
+      "106150761": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 346,
+            "charity_cents": 349628284,
+            "debt_cents": 318567482,
+            "expense_cents": 1446904288,
+            "gross_cents": 3871504486
+          },
+          "cost_per_discharge": 7217.5143745573705,
+          "missing_months": [],
+          "provider": 55,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 315,
+            "charity_cents": 269720142,
+            "debt_cents": 264851895,
+            "expense_cents": 1369800221,
+            "gross_cents": 3865234605
+          },
+          "cost_per_discharge": 6014.188785988014,
+          "missing_months": [],
+          "provider": 55,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 274,
+            "charity_cents": 235402906,
+            "debt_cents": 173004932,
+            "expense_cents": 1258600679,
+            "gross_cents": 3522763226
+          },
+          "cost_per_discharge": 5325.348243197022,
+          "missing_months": [],
+          "provider": 55,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 146,
+            "charity_cents": 167579050,
+            "debt_cents": 62698503,
+            "expense_cents": 870072280,
+            "gross_cents": 2451925156
+          },
+          "cost_per_discharge": 5596.891310980041,
+          "missing_months": [],
+          "provider": 55,
+          "status": "measured"
+        }
+      },
+      "106150775": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 569,
+            "charity_cents": 402788063,
+            "debt_cents": 502687669,
+            "expense_cents": 1769154261,
+            "gross_cents": 5657451952
+          },
+          "cost_per_discharge": 4976.33234714222,
+          "missing_months": [],
+          "provider": 56,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 542,
+            "charity_cents": 413810655,
+            "debt_cents": 438238699,
+            "expense_cents": 1781264538,
+            "gross_cents": 5687272969
+          },
+          "cost_per_discharge": 4923.679932468129,
+          "missing_months": [],
+          "provider": 56,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 548,
+            "charity_cents": 366825577,
+            "debt_cents": 359339751,
+            "expense_cents": 1773286727,
+            "gross_cents": 5931612431
+          },
+          "cost_per_discharge": 3961.5135632970296,
+          "missing_months": [],
+          "provider": 56,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 543,
+            "charity_cents": 396015874,
+            "debt_cents": 397008695,
+            "expense_cents": 1914516371,
+            "gross_cents": 6540786452
+          },
+          "cost_per_discharge": 4274.8012440079,
+          "missing_months": [],
+          "provider": 56,
+          "status": "measured"
+        }
+      },
+      "106150782": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 95,
+            "charity_cents": 144847911,
+            "debt_cents": 68912123,
+            "expense_cents": 485394897,
+            "gross_cents": 1405907345
+          },
+          "cost_per_discharge": 7768.575859954435,
+          "missing_months": [],
+          "provider": 164,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 122,
+            "charity_cents": 168611463,
+            "debt_cents": 116846839,
+            "expense_cents": 493890490,
+            "gross_cents": 1660263375
+          },
+          "cost_per_discharge": 6960.437267742948,
+          "missing_months": [],
+          "provider": 164,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 113,
+            "charity_cents": 142577450,
+            "debt_cents": 142424098,
+            "expense_cents": 500790774,
+            "gross_cents": 1686308510
+          },
+          "cost_per_discharge": 7490.10771043954,
+          "missing_months": [],
+          "provider": 164,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 117,
+            "charity_cents": 177945603,
+            "debt_cents": 104397391,
+            "expense_cents": 511413749,
+            "gross_cents": 1777131905
+          },
+          "cost_per_discharge": 6944.546490372624,
+          "missing_months": [],
+          "provider": 164,
+          "status": "measured"
+        }
+      },
+      "106150788": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 241,
+            "charity_cents": 279368819,
+            "debt_cents": 197254136,
+            "expense_cents": 940239323,
+            "gross_cents": 2543381333
+          },
+          "cost_per_discharge": 7311.1356744089035,
+          "missing_months": [],
+          "provider": 57,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 176,
+            "charity_cents": 139879017,
+            "debt_cents": 76633145,
+            "expense_cents": 841909605,
+            "gross_cents": 2004415325
+          },
+          "cost_per_discharge": 5167.106091464149,
+          "missing_months": [],
+          "provider": 57,
+          "status": "measured"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 57,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 57,
+          "status": "no_monthly_filing"
+        }
+      }
+    },
+    "06029-1-history.jsonl": {
+      "106150706": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06",
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06",
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150722": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 739,
+            "charity_cents": 664239628,
+            "debt_cents": 592139730,
+            "expense_cents": 2181369972,
+            "gross_cents": 6830390117
+          },
+          "cost_per_discharge": 5429.5042255579265,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 717,
+            "charity_cents": 708802791,
+            "debt_cents": 618516527,
+            "expense_cents": 2174603558,
+            "gross_cents": 7089589100
+          },
+          "cost_per_discharge": 5678.26018880155,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 407,
+            "charity_cents": 311937222,
+            "debt_cents": 274483380,
+            "expense_cents": 1917877134,
+            "gross_cents": 4821043478
+          },
+          "cost_per_discharge": 5731.846394114005,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 378,
+            "charity_cents": 149434958,
+            "debt_cents": 100804034,
+            "expense_cents": 1545564746,
+            "gross_cents": 4795979388
+          },
+          "cost_per_discharge": 2133.403863429006,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        }
+      },
+      "106150736": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 340,
+            "charity_cents": 238460900,
+            "debt_cents": 206262506,
+            "expense_cents": 702821458,
+            "gross_cents": 2285304285
+          },
+          "cost_per_discharge": 4022.6481598764935,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 345,
+            "charity_cents": 227648432,
+            "debt_cents": 235587276,
+            "expense_cents": 714840151,
+            "gross_cents": 2411566501
+          },
+          "cost_per_discharge": 3980.087587580658,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 187,
+            "charity_cents": 118643131,
+            "debt_cents": 121572912,
+            "expense_cents": 646931731,
+            "gross_cents": 1675950143
+          },
+          "cost_per_discharge": 4958.584978531877,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 192,
+            "charity_cents": 89378833,
+            "debt_cents": 78737113,
+            "expense_cents": 650622334,
+            "gross_cents": 2115289100
+          },
+          "cost_per_discharge": 2693.1895200011204,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        }
+      },
+      "106150737": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 61,
+            "charity_cents": 91680600,
+            "debt_cents": 61008547,
+            "expense_cents": 179699435,
+            "gross_cents": 567946517
+          },
+          "cost_per_discharge": 7919.861831029448,
+          "missing_months": [],
+          "provider": 193,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 53,
+            "charity_cents": 76397185,
+            "debt_cents": 37753435,
+            "expense_cents": 174536541,
+            "gross_cents": 543663816
+          },
+          "cost_per_discharge": 6914.461148446548,
+          "missing_months": [],
+          "provider": 193,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 46,
+            "charity_cents": 40242775,
+            "debt_cents": 14122976,
+            "expense_cents": 168593541,
+            "gross_cents": 513674586
+          },
+          "cost_per_discharge": 3879.0056550697814,
+          "missing_months": [],
+          "provider": 193,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 46,
+            "charity_cents": 30818857,
+            "debt_cents": 36640425,
+            "expense_cents": 180649852,
+            "gross_cents": 565901395
+          },
+          "cost_per_discharge": 4681.453655369345,
+          "missing_months": [],
+          "provider": 193,
+          "status": "measured"
+        }
+      },
+      "106150761": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 625,
+            "charity_cents": 501432715,
+            "debt_cents": 499904440,
+            "expense_cents": 1797160999,
+            "gross_cents": 5677390978
+          },
+          "cost_per_discharge": 5071.524124483132,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 619,
+            "charity_cents": 541948125,
+            "debt_cents": 536239655,
+            "expense_cents": 1807296761,
+            "gross_cents": 5884730068
+          },
+          "cost_per_discharge": 5349.419789036602,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 347,
+            "charity_cents": 272186344,
+            "debt_cents": 255953235,
+            "expense_cents": 1581449431,
+            "gross_cents": 4032758791
+          },
+          "cost_per_discharge": 5968.597639900743,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 326,
+            "charity_cents": 161907488,
+            "debt_cents": 112594019,
+            "expense_cents": 1215615568,
+            "gross_cents": 3898184073
+          },
+          "cost_per_discharge": 2625.796369719619,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        }
+      },
+      "106150775": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 501,
+            "charity_cents": 361934035,
+            "debt_cents": 353642959,
+            "expense_cents": 1250607049,
+            "gross_cents": 4206128831
+          },
+          "cost_per_discharge": 4246.752441000585,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 471,
+            "charity_cents": 307052542,
+            "debt_cents": 349088565,
+            "expense_cents": 1281755373,
+            "gross_cents": 4267477103
+          },
+          "cost_per_discharge": 4184.179302988184,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 176,
+            "charity_cents": 62262277,
+            "debt_cents": 51054418,
+            "expense_cents": 1091621743,
+            "gross_cents": 2387199908
+          },
+          "cost_per_discharge": 2944.1817742476574,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 324,
+            "charity_cents": 146228191,
+            "debt_cents": 170940009,
+            "expense_cents": 1152743646,
+            "gross_cents": 3765093918
+          },
+          "cost_per_discharge": 2997.102185919211,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        }
+      },
+      "106150782": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 86,
+            "charity_cents": 134517515,
+            "debt_cents": 90485399,
+            "expense_cents": 453557907,
+            "gross_cents": 1101741016
+          },
+          "cost_per_discharge": 10770.674868304754,
+          "missing_months": [],
+          "provider": 184,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 57,
+            "charity_cents": 64598548,
+            "debt_cents": 50272036,
+            "expense_cents": 346621780,
+            "gross_cents": 855570957
+          },
+          "cost_per_discharge": 8164.578853403842,
+          "missing_months": [],
+          "provider": 184,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 53,
+            "charity_cents": 31392286,
+            "debt_cents": 17335016,
+            "expense_cents": 287980293,
+            "gross_cents": 834456447
+          },
+          "cost_per_discharge": 3172.894199234227,
+          "missing_months": [],
+          "provider": 184,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 184,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150788": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06",
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06",
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        }
+      }
+    },
+    "06029-1-without-expansion.jsonl": {
+      "106150706": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06",
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06",
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150722": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 739,
+            "charity_cents": 664239628,
+            "debt_cents": 592139730,
+            "expense_cents": 2181369972,
+            "gross_cents": 6830390117
+          },
+          "cost_per_discharge": 5429.5042255579265,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 717,
+            "charity_cents": 708802791,
+            "debt_cents": 618516527,
+            "expense_cents": 2174603558,
+            "gross_cents": 7089589100
+          },
+          "cost_per_discharge": 5678.26018880155,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 410,
+            "charity_cents": 315727858,
+            "debt_cents": 292351047,
+            "expense_cents": 1922403964,
+            "gross_cents": 4836006122
+          },
+          "cost_per_discharge": 5895.679848137677,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 485,
+            "charity_cents": 338590471,
+            "debt_cents": 227476016,
+            "expense_cents": 1718762810,
+            "gross_cents": 5532147086
+          },
+          "cost_per_discharge": 3626.1681163488,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        }
+      },
+      "106150736": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 340,
+            "charity_cents": 238460900,
+            "debt_cents": 206262506,
+            "expense_cents": 702821458,
+            "gross_cents": 2285304285
+          },
+          "cost_per_discharge": 4022.6481598764935,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 345,
+            "charity_cents": 227648432,
+            "debt_cents": 235587276,
+            "expense_cents": 714840151,
+            "gross_cents": 2411566501
+          },
+          "cost_per_discharge": 3980.087587580658,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 187,
+            "charity_cents": 129560765,
+            "debt_cents": 122010872,
+            "expense_cents": 644834385,
+            "gross_cents": 1669147681
+          },
+          "cost_per_discharge": 5197.248630297571,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 218,
+            "charity_cents": 132532814,
+            "debt_cents": 80928176,
+            "expense_cents": 650983079,
+            "gross_cents": 2133870103
+          },
+          "cost_per_discharge": 2987.1961927712136,
+          "missing_months": [],
+          "provider": 64,
+          "status": "measured"
+        }
+      },
+      "106150737": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 61,
+            "charity_cents": 91680600,
+            "debt_cents": 61008547,
+            "expense_cents": 179699435,
+            "gross_cents": 567946517
+          },
+          "cost_per_discharge": 7919.861831029448,
+          "missing_months": [],
+          "provider": 193,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 53,
+            "charity_cents": 76397185,
+            "debt_cents": 37753435,
+            "expense_cents": 174536541,
+            "gross_cents": 543663816
+          },
+          "cost_per_discharge": 6914.461148446548,
+          "missing_months": [],
+          "provider": 193,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 48,
+            "charity_cents": 48080661,
+            "debt_cents": 19339862,
+            "expense_cents": 171044807,
+            "gross_cents": 522664173
+          },
+          "cost_per_discharge": 4596.614064096685,
+          "missing_months": [],
+          "provider": 193,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 17,
+            "charity_cents": 12241771,
+            "debt_cents": 6492389,
+            "expense_cents": 125100772,
+            "gross_cents": 232096219
+          },
+          "cost_per_discharge": 5939.873934914493,
+          "missing_months": [],
+          "provider": 193,
+          "status": "measured"
+        }
+      },
+      "106150761": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 625,
+            "charity_cents": 501432715,
+            "debt_cents": 499904440,
+            "expense_cents": 1797160999,
+            "gross_cents": 5677390978
+          },
+          "cost_per_discharge": 5071.524124483132,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 619,
+            "charity_cents": 541948125,
+            "debt_cents": 536239655,
+            "expense_cents": 1807296761,
+            "gross_cents": 5884730068
+          },
+          "cost_per_discharge": 5349.419789036602,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 350,
+            "charity_cents": 269211175,
+            "debt_cents": 246168479,
+            "expense_cents": 1569829098,
+            "gross_cents": 3976248460
+          },
+          "cost_per_discharge": 5813.505479601688,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 381,
+            "charity_cents": 199290518,
+            "debt_cents": 157363939,
+            "expense_cents": 1352435430,
+            "gross_cents": 4322293033
+          },
+          "cost_per_discharge": 2929.0380443894514,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        }
+      },
+      "106150775": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 501,
+            "charity_cents": 361934035,
+            "debt_cents": 353642959,
+            "expense_cents": 1250607049,
+            "gross_cents": 4206128831
+          },
+          "cost_per_discharge": 4246.752441000585,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 471,
+            "charity_cents": 307052542,
+            "debt_cents": 349088565,
+            "expense_cents": 1281755373,
+            "gross_cents": 4267477103
+          },
+          "cost_per_discharge": 4184.179302988184,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 194,
+            "charity_cents": 107387614,
+            "debt_cents": 60639308,
+            "expense_cents": 1089401214,
+            "gross_cents": 2409593121
+          },
+          "cost_per_discharge": 3915.8070335948532,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 62,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150782": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 86,
+            "charity_cents": 134517515,
+            "debt_cents": 90485399,
+            "expense_cents": 453557907,
+            "gross_cents": 1101741016
+          },
+          "cost_per_discharge": 10770.674868304754,
+          "missing_months": [],
+          "provider": 184,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 57,
+            "charity_cents": 64598548,
+            "debt_cents": 50272036,
+            "expense_cents": 346621780,
+            "gross_cents": 855570957
+          },
+          "cost_per_discharge": 8164.578853403842,
+          "missing_months": [],
+          "provider": 184,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 53,
+            "charity_cents": 57417711,
+            "debt_cents": 22672739,
+            "expense_cents": 289032303,
+            "gross_cents": 810063089
+          },
+          "cost_per_discharge": 5391.782984431356,
+          "missing_months": [],
+          "provider": 184,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 184,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150788": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06",
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06",
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        }
+      }
+    },
+    "06029-2-history.jsonl": {
+      "106150706": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06",
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06",
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150722": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 534,
+            "charity_cents": 440411032,
+            "debt_cents": 426652560,
+            "expense_cents": 2033810374,
+            "gross_cents": 5176494458
+          },
+          "cost_per_discharge": 6379.4670465331965,
+          "missing_months": [],
+          "provider": 59,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 437,
+            "charity_cents": 363718187,
+            "debt_cents": 288828793,
+            "expense_cents": 1756959481,
+            "gross_cents": 4350147034
+          },
+          "cost_per_discharge": 6030.983728723569,
+          "missing_months": [],
+          "provider": 59,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 335,
+            "charity_cents": 219269757,
+            "debt_cents": 226363391,
+            "expense_cents": 1435631505,
+            "gross_cents": 3819770333
+          },
+          "cost_per_discharge": 4999.636269165737,
+          "missing_months": [],
+          "provider": 59,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 59,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150736": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2011-07",
+            "2011-08",
+            "2011-09",
+            "2011-10",
+            "2011-11",
+            "2011-12",
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12",
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150737": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2011-07",
+            "2011-08",
+            "2011-09",
+            "2011-10",
+            "2011-11",
+            "2011-12",
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06"
+          ],
+          "provider": 193,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12",
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06"
+          ],
+          "provider": 193,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 193,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 193,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150761": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 343,
+            "charity_cents": 360749670,
+            "debt_cents": 301471400,
+            "expense_cents": 1391518300,
+            "gross_cents": 3605902932
+          },
+          "cost_per_discharge": 7450.471625620779,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 288,
+            "charity_cents": 260876971,
+            "debt_cents": 184647903,
+            "expense_cents": 1208079110,
+            "gross_cents": 3213475524
+          },
+          "cost_per_discharge": 5815.671221913243,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 247,
+            "charity_cents": 188749086,
+            "debt_cents": 112125343,
+            "expense_cents": 1076316325,
+            "gross_cents": 2980370802
+          },
+          "cost_per_discharge": 4399.040427885383,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 60,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150775": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 325,
+            "charity_cents": 323992074,
+            "debt_cents": 239395066,
+            "expense_cents": 1199972388,
+            "gross_cents": 3297564253
+          },
+          "cost_per_discharge": 6308.143362196425,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 267,
+            "charity_cents": 193744769,
+            "debt_cents": 178505363,
+            "expense_cents": 1059416895,
+            "gross_cents": 2956381928
+          },
+          "cost_per_discharge": 4996.086567103085,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 271,
+            "charity_cents": 113708249,
+            "debt_cents": 119735059,
+            "expense_cents": 1006161352,
+            "gross_cents": 3115529610
+          },
+          "cost_per_discharge": 2781.9408146398414,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 61,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150782": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 109,
+            "charity_cents": 130674254,
+            "debt_cents": 67568028,
+            "expense_cents": 481707686,
+            "gross_cents": 1096905215
+          },
+          "cost_per_discharge": 7987.010676455003,
+          "missing_months": [],
+          "provider": 185,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 61,
+            "charity_cents": 57867479,
+            "debt_cents": 68715228,
+            "expense_cents": 322758051,
+            "gross_cents": 850124456
+          },
+          "cost_per_discharge": 7878.419797546129,
+          "missing_months": [],
+          "provider": 185,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 61,
+            "charity_cents": 52046733,
+            "debt_cents": 34359240,
+            "expense_cents": 307468440,
+            "gross_cents": 873803180
+          },
+          "cost_per_discharge": 4984.261889894897,
+          "missing_months": [],
+          "provider": 185,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 26,
+            "charity_cents": 20754074,
+            "debt_cents": 8131393,
+            "expense_cents": 209176169,
+            "gross_cents": 588275019
+          },
+          "cost_per_discharge": 3950.3706283937154,
+          "missing_months": [],
+          "provider": 185,
+          "status": "measured"
+        }
+      },
+      "106150788": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 320,
+            "charity_cents": 252240991,
+            "debt_cents": 237438122,
+            "expense_cents": 1254443581,
+            "gross_cents": 3302006265
+          },
+          "cost_per_discharge": 5813.462054907545,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 276,
+            "charity_cents": 233321682,
+            "debt_cents": 200067791,
+            "expense_cents": 1120250012,
+            "gross_cents": 2983928431
+          },
+          "cost_per_discharge": 5895.16317789913,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 62,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 62,
+          "status": "no_monthly_filing"
+        }
+      }
+    },
+    "06029-2-without-expansion.jsonl": {
+      "106150706": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06",
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06",
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06",
+            "2014-07",
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 58,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150722": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 534,
+            "charity_cents": 440411032,
+            "debt_cents": 426652560,
+            "expense_cents": 2033810374,
+            "gross_cents": 5176494458
+          },
+          "cost_per_discharge": 6379.4670465331965,
+          "missing_months": [],
+          "provider": 59,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 437,
+            "charity_cents": 363718187,
+            "debt_cents": 288828793,
+            "expense_cents": 1756959481,
+            "gross_cents": 4350147034
+          },
+          "cost_per_discharge": 6030.983728723569,
+          "missing_months": [],
+          "provider": 59,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 341,
+            "charity_cents": 253241485,
+            "debt_cents": 223484296,
+            "expense_cents": 1450812750,
+            "gross_cents": 3895131703
+          },
+          "cost_per_discharge": 5207.190626820029,
+          "missing_months": [],
+          "provider": 59,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 212,
+            "charity_cents": 180481893,
+            "debt_cents": 99659032,
+            "expense_cents": 1068643204,
+            "gross_cents": 3049070864
+          },
+          "cost_per_discharge": 4631.3319234851,
+          "missing_months": [],
+          "provider": 59,
+          "status": "measured"
+        }
+      },
+      "106150736": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2011-07",
+            "2011-08",
+            "2011-09",
+            "2011-10",
+            "2011-11",
+            "2011-12",
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12",
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 63,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150737": {
+        "2012": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2011-07",
+            "2011-08",
+            "2011-09",
+            "2011-10",
+            "2011-11",
+            "2011-12",
+            "2012-01",
+            "2012-02",
+            "2012-03",
+            "2012-04",
+            "2012-05",
+            "2012-06"
+          ],
+          "provider": 193,
+          "status": "no_monthly_filing"
+        },
+        "2013": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2012-07",
+            "2012-08",
+            "2012-09",
+            "2012-10",
+            "2012-11",
+            "2012-12",
+            "2013-01",
+            "2013-02",
+            "2013-03",
+            "2013-04",
+            "2013-05",
+            "2013-06"
+          ],
+          "provider": 193,
+          "status": "no_monthly_filing"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2013-07",
+            "2013-08",
+            "2013-09",
+            "2013-10",
+            "2013-11",
+            "2013-12",
+            "2014-01",
+            "2014-02",
+            "2014-03",
+            "2014-04",
+            "2014-05",
+            "2014-06"
+          ],
+          "provider": 193,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2017-07",
+            "2017-08",
+            "2017-09",
+            "2017-10",
+            "2017-11",
+            "2017-12",
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06"
+          ],
+          "provider": 193,
+          "status": "no_monthly_filing"
+        }
+      },
+      "106150761": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 343,
+            "charity_cents": 360749670,
+            "debt_cents": 301471400,
+            "expense_cents": 1391518300,
+            "gross_cents": 3605902932
+          },
+          "cost_per_discharge": 7450.471625620779,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 288,
+            "charity_cents": 260876971,
+            "debt_cents": 184647903,
+            "expense_cents": 1208079110,
+            "gross_cents": 3213475524
+          },
+          "cost_per_discharge": 5815.671221913243,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 251,
+            "charity_cents": 211096382,
+            "debt_cents": 133611227,
+            "expense_cents": 1073813326,
+            "gross_cents": 2951391313
+          },
+          "cost_per_discharge": 4996.652457816454,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 155,
+            "charity_cents": 134972282,
+            "debt_cents": 100613105,
+            "expense_cents": 855795943,
+            "gross_cents": 2572618024
+          },
+          "cost_per_discharge": 5056.052390959225,
+          "missing_months": [],
+          "provider": 60,
+          "status": "measured"
+        }
+      },
+      "106150775": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 325,
+            "charity_cents": 323992074,
+            "debt_cents": 239395066,
+            "expense_cents": 1199972388,
+            "gross_cents": 3297564253
+          },
+          "cost_per_discharge": 6308.143362196425,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 267,
+            "charity_cents": 193744769,
+            "debt_cents": 178505363,
+            "expense_cents": 1059416895,
+            "gross_cents": 2956381928
+          },
+          "cost_per_discharge": 4996.086567103085,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 268,
+            "charity_cents": 191292680,
+            "debt_cents": 145718218,
+            "expense_cents": 1003758599,
+            "gross_cents": 3050672232
+          },
+          "cost_per_discharge": 4137.546434332511,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 173,
+            "charity_cents": 108716033,
+            "debt_cents": 97821542,
+            "expense_cents": 816425135,
+            "gross_cents": 2387038634
+          },
+          "cost_per_discharge": 4083.2868406390066,
+          "missing_months": [],
+          "provider": 61,
+          "status": "measured"
+        }
+      },
+      "106150782": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 109,
+            "charity_cents": 130674254,
+            "debt_cents": 67568028,
+            "expense_cents": 481707686,
+            "gross_cents": 1096905215
+          },
+          "cost_per_discharge": 7987.010676455003,
+          "missing_months": [],
+          "provider": 185,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 61,
+            "charity_cents": 57867479,
+            "debt_cents": 68715228,
+            "expense_cents": 322758051,
+            "gross_cents": 850124456
+          },
+          "cost_per_discharge": 7878.419797546129,
+          "missing_months": [],
+          "provider": 185,
+          "status": "measured"
+        },
+        "2014": {
+          "annual_totals": {
+            "admissions": 65,
+            "charity_cents": 47174009,
+            "debt_cents": 34504764,
+            "expense_cents": 312108100,
+            "gross_cents": 882117432
+          },
+          "cost_per_discharge": 4446.05144683822,
+          "missing_months": [],
+          "provider": 185,
+          "status": "measured"
+        },
+        "2018": {
+          "annual_totals": {
+            "admissions": 31,
+            "charity_cents": 41567831,
+            "debt_cents": 13836741,
+            "expense_cents": 224980663,
+            "gross_cents": 603419389
+          },
+          "cost_per_discharge": 6663.614153808669,
+          "missing_months": [],
+          "provider": 185,
+          "status": "measured"
+        }
+      },
+      "106150788": {
+        "2012": {
+          "annual_totals": {
+            "admissions": 320,
+            "charity_cents": 252240991,
+            "debt_cents": 237438122,
+            "expense_cents": 1254443581,
+            "gross_cents": 3302006265
+          },
+          "cost_per_discharge": 5813.462054907545,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2013": {
+          "annual_totals": {
+            "admissions": 276,
+            "charity_cents": 233321682,
+            "debt_cents": 200067791,
+            "expense_cents": 1120250012,
+            "gross_cents": 2983928431
+          },
+          "cost_per_discharge": 5895.16317789913,
+          "missing_months": [],
+          "provider": 62,
+          "status": "measured"
+        },
+        "2014": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2014-08",
+            "2014-09",
+            "2014-10",
+            "2014-11",
+            "2014-12"
+          ],
+          "provider": 62,
+          "status": "no_monthly_filing"
+        },
+        "2018": {
+          "cost_per_discharge": null,
+          "missing_months": [
+            "2018-01",
+            "2018-02",
+            "2018-03",
+            "2018-04",
+            "2018-05",
+            "2018-06",
+            "2018-07",
+            "2018-08",
+            "2018-09",
+            "2018-10",
+            "2018-11",
+            "2018-12"
+          ],
+          "provider": 62,
+          "status": "no_monthly_filing"
+        }
+      }
+    }
+  },
+  "histories_sha256": {
+    "06019-0-history.jsonl": "d8f3e617a6e60bf6f2917e6002bb37f0f77073ca759e91246622a5346e4e2e0c",
+    "06019-0-without-expansion.jsonl": "d98a742718c6fc8d5d551de0264a7b1c09942f0d561a97f732b2f2d27fc1c5d5",
+    "06019-1-history.jsonl": "ef8127c595aa8112e923e8815273cb8f84a18ddcc95fafb0544c526ef181bcdf",
+    "06019-1-without-expansion.jsonl": "d432f6ab247dd5e8c2bb2487bac37d57171f143788f61b6fd1c769c7a682fd65",
+    "06019-2-history.jsonl": "442c48397fec911ea3548398c27a97703c18cd0e249efe8715e2b56230aa145d",
+    "06019-2-without-expansion.jsonl": "7be0d343a772aec281ab7ab33ea646720f6fe52a4a43f6200cd8aec9b3180fb8",
+    "06029-0-history.jsonl": "228f371838378306d577b02df5bcd31f050b5ab68845dc189f8ae79445f3b531",
+    "06029-0-without-expansion.jsonl": "226cc0a48d1ab24cce7f26ccddbaf23b8ff106366f0a777ba98b59d943a59c65",
+    "06029-1-history.jsonl": "5cb3bc56ba272f439f5f3079f588b8be169c0569f003e46584663907b3590a2a",
+    "06029-1-without-expansion.jsonl": "eb7fea00044e23cbd6bb89e594802eb2cde3cca89275a503eefe1b65c952f55d",
+    "06029-2-history.jsonl": "34bc3ecb400ecef50875af5389e86ff57276c4f512d430c5b5146a46515f8470",
+    "06029-2-without-expansion.jsonl": "cd442d0408730b9fe66eaa8645daad362e90b0b8cc2b58588ac515e9646b9899"
+  },
+  "inventory_sha256": "65b2e5c97cccdbfddb306623fbf963cc6dec6e8355efb781be66dd76d1f558d9",
+  "observed_pretrend_within": false,
+  "opening_2010_admissions_by_area": {
+    "06019-0-history.jsonl": {
+      "605": 2202,
+      "607": 421,
+      "609": 134
+    },
+    "06019-0-without-expansion.jsonl": {
+      "605": 2202,
+      "607": 421,
+      "609": 134
+    },
+    "06019-1-history.jsonl": {
+      "605": 2198,
+      "607": 450,
+      "609": 127
+    },
+    "06019-1-without-expansion.jsonl": {
+      "605": 2198,
+      "607": 450,
+      "609": 127
+    },
+    "06019-2-history.jsonl": {
+      "605": 2127,
+      "607": 433,
+      "609": 135
+    },
+    "06019-2-without-expansion.jsonl": {
+      "605": 2127,
+      "607": 433,
+      "609": 135
+    },
+    "06029-0-history.jsonl": {
+      "617": 2078,
+      "619": 58,
+      "621": 122,
+      "623": 236
+    },
+    "06029-0-without-expansion.jsonl": {
+      "617": 2078,
+      "619": 58,
+      "621": 122,
+      "623": 236
+    },
+    "06029-1-history.jsonl": {
+      "617": 2073,
+      "619": 53,
+      "621": 119,
+      "623": 266
+    },
+    "06029-1-without-expansion.jsonl": {
+      "617": 2073,
+      "619": 53,
+      "621": 119,
+      "623": 266
+    },
+    "06029-2-history.jsonl": {
+      "617": 2168,
+      "619": 59,
+      "621": 147,
+      "623": 253
+    },
+    "06029-2-without-expansion.jsonl": {
+      "617": 2168,
+      "619": 59,
+      "621": 147,
+      "623": 253
+    }
+  },
+  "opening_facility_first_last_month": {
+    "06019-0-history.jsonl": {
+      "106100005": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100697": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100717": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100745": [
+        "2010-01",
+        "2010-08"
+      ],
+      "106100797": [
+        "2010-01",
+        "2017-09"
+      ],
+      "106100899": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106104062": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106105029": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06019-0-without-expansion.jsonl": {
+      "106100005": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100697": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100717": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100745": [
+        "2010-01",
+        "2010-08"
+      ],
+      "106100797": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100899": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106104062": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106105029": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06019-1-history.jsonl": {
+      "106100005": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100697": [
+        "2010-01",
+        "2013-02"
+      ],
+      "106100717": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100745": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100797": [
+        "2010-01",
+        "2019-02"
+      ],
+      "106100899": [
+        "2010-01",
+        "2016-09"
+      ],
+      "106104062": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106105029": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06019-1-without-expansion.jsonl": {
+      "106100005": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100697": [
+        "2010-01",
+        "2013-02"
+      ],
+      "106100717": [
+        "2010-01",
+        "2016-07"
+      ],
+      "106100745": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100797": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100899": [
+        "2010-01",
+        "2018-08"
+      ],
+      "106104062": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106105029": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06019-2-history.jsonl": {
+      "106100005": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100697": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100717": [
+        "2010-01",
+        "2012-04"
+      ],
+      "106100745": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100797": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100899": [
+        "2010-01",
+        "2010-05"
+      ],
+      "106104062": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106105029": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06019-2-without-expansion.jsonl": {
+      "106100005": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100697": [
+        "2010-01",
+        "2017-07"
+      ],
+      "106100717": [
+        "2010-01",
+        "2012-04"
+      ],
+      "106100745": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100797": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106100899": [
+        "2010-01",
+        "2010-05"
+      ],
+      "106104062": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106105029": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06029-0-history.jsonl": {
+      "106150706": [
+        "2010-01",
+        "2019-03"
+      ],
+      "106150722": [
+        "2010-01",
+        "2018-09"
+      ],
+      "106150736": [
+        "2010-01",
+        "2013-08"
+      ],
+      "106150737": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150761": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150775": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150782": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150788": [
+        "2010-01",
+        "2013-12"
+      ],
+      "106150808": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06029-0-without-expansion.jsonl": {
+      "106150706": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150722": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150736": [
+        "2010-01",
+        "2013-08"
+      ],
+      "106150737": [
+        "2010-01",
+        "2019-01"
+      ],
+      "106150761": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150775": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150782": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150788": [
+        "2010-01",
+        "2013-12"
+      ],
+      "106150808": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06029-1-history.jsonl": {
+      "106150706": [
+        "2010-01",
+        "2010-06"
+      ],
+      "106150722": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150736": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150737": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150761": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150775": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150782": [
+        "2010-01",
+        "2016-05"
+      ],
+      "106150788": [
+        "2010-01",
+        "2010-05"
+      ],
+      "106150808": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06029-1-without-expansion.jsonl": {
+      "106150706": [
+        "2010-01",
+        "2010-06"
+      ],
+      "106150722": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150736": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150737": [
+        "2010-01",
+        "2018-11"
+      ],
+      "106150761": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150775": [
+        "2010-01",
+        "2016-02"
+      ],
+      "106150782": [
+        "2010-01",
+        "2018-05"
+      ],
+      "106150788": [
+        "2010-01",
+        "2010-05"
+      ],
+      "106150808": [
+        "2010-01",
+        "2019-12"
+      ]
+    },
+    "06029-2-history.jsonl": {
+      "106150706": [
+        "2010-01",
+        "2011-12"
+      ],
+      "106150722": [
+        "2010-01",
+        "2018-02"
+      ],
+      "106150736": [
+        "2010-01",
+        "2010-05"
+      ],
+      "106150737": [
+        "2010-01",
+        "2011-05"
+      ],
+      "106150761": [
+        "2010-01",
+        "2018-03"
+      ],
+      "106150775": [
+        "2010-01",
+        "2017-04"
+      ],
+      "106150782": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150788": [
+        "2010-01",
+        "2014-07"
+      ],
+      "106150808": [
+        "2010-01",
+        "2014-06"
+      ]
+    },
+    "06029-2-without-expansion.jsonl": {
+      "106150706": [
+        "2010-01",
+        "2011-12"
+      ],
+      "106150722": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150736": [
+        "2010-01",
+        "2010-05"
+      ],
+      "106150737": [
+        "2010-01",
+        "2011-05"
+      ],
+      "106150761": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150775": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150782": [
+        "2010-01",
+        "2019-12"
+      ],
+      "106150788": [
+        "2010-01",
+        "2014-07"
+      ],
+      "106150808": [
+        "2010-01",
+        "2014-06"
+      ]
+    }
+  },
+  "point_gate": null,
+  "revision": "44ce528c6d30d453a2b189112c8096f916111714",
+  "run": 47551690533
+}
