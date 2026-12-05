@@ -7,7 +7,7 @@
 
 use crate::Coverage;
 use crate::actuarial::Terms;
-use crate::state::Source;
+use crate::state::{RenewalNotice, Source, UnwindCase};
 use crate::util::{interp, money, salt, u01};
 use hs_core::care::ServiceLine;
 use hs_core::ctx::Ctx;
@@ -23,6 +23,14 @@ use hs_market_api::PublicProgram;
 enum MedicaidBasis {
     Income,
     AgedDisabledOrLongTermCare,
+}
+
+#[derive(Default)]
+struct MedicaidReview {
+    waiting: bool,
+    due: bool,
+    // Effective loss lags for adverse eligibility and unresolved paperwork on the initial review.
+    notice_months: Option<(u32, u32)>,
 }
 
 impl Coverage {
@@ -406,15 +414,48 @@ impl Coverage {
 
     // ------------------------------------------------------------------ monthly program maintenance
 
-    /// First scheduled renewal after enrollment, or after the continuous-enrollment mandate.
-    /// The state-specific delay applies to procedural terminations of otherwise eligible members.
-    fn medicaid_review(&self, ctx: &Ctx, household: HouseholdId, residence: HouseholdId, enrolled: Month, eligible: bool) -> (bool, bool) {
+    /// Assign Oregon's published review phases using facts available when the case is scheduled.
+    /// The household draw is shared. Adult caretakers and their children usually share a phase.
+    fn oregon_unwind_wave(&self, people: &People, id: PersonId, now: Month, bridge: bool) -> (u32, u32) {
+        let age = people.age_years(id, now);
+        let nineteenth_birthday = people.birth_month[id.idx()] + 19 * 12;
+        let aged_out = (now.0 as i32 - 37..=now.0 as i32).contains(&nineteenth_birthday);
+        if age == 0 || aged_out || bridge || people.flags[id.idx()].contains(PersonFlags::PREGNANT) {
+            (5, 5)
+        } else if self.medicaid_ltc_eligible(people, id, now) || self.medicare_eligible(people, id, now) {
+            (0, 10)
+        } else if age < 19 || self.pc.ssi[id.idx()] || people.living_members(people.household[id.idx()])
+            .any(|m| people.age_years(m, now) < 19 && crate::family::parent_of(people, id, m)) {
+            (0, 5)
+        } else {
+            (0, 10)
+        }
+    }
+
+    fn medicaid_review(&mut self, ctx: &Ctx, people: &People, id: PersonId, enrolled: Month, eligible: bool, bridge: bool) -> MedicaidReview {
         let now = ctx.month;
-        let unwind = self.medicaid_unwind_start.filter(|&start| enrolled < start);
+        let household = people.household[id.idx()];
+        let residence = people.households.residence(household);
+        let unwind = self.medicaid_unwind_start.filter(|&start| enrolled < start && start <= now);
+        let mut notice_months = None;
         let first = if let Some(start) = unwind {
-            let delay = if eligible { self.history.map_or(0, |h| h.procedural_delay(residence, start)) } else { 0 };
-            let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, household.raw(), start.0, salt::MEDICAID_CHURN + 2)) as u32;
-            start + delay + offset
+            let draw = u01(&ctx.seeds, StreamKind::Decision, household.raw(), start.0, salt::MEDICAID_CHURN + 2);
+            let paperwork = self.history.map_or(0, |h| h.procedural_delay(residence, start));
+            if let Some((state, adverse)) = self.history.and_then(|h|
+                h.unwind_notice_months(residence, start).map(|months| (h.postal(residence), months))) {
+                let case = self.pc.unwind_case[id.idx()].filter(|c| c.state == state).unwrap_or_else(|| {
+                    let (offset, span) = if state == "OR" { self.oregon_unwind_wave(people, id, now, bridge) } else { (0, 12) };
+                    let review = start + offset + (f64::from(span) * draw) as u32;
+                    UnwindCase { state, review: review.max(now), notice: None }
+                });
+                self.pc.unwind_case[id.idx()] = Some(case);
+                if now == case.review { notice_months = Some((adverse, paperwork)); }
+                case.review
+            } else {
+                self.pc.unwind_case[id.idx()] = None;
+                let delay = if eligible { paperwork } else { 0 };
+                start + delay + (12.0 * draw) as u32
+            }
         } else if enrolled == Month::ZERO {
             // Dates before the simulation are unknown. Spread the opening stock's first reviews over a year.
             let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, household.raw(), 0, salt::MEDICAID_INITIAL_REVIEW)) as u32;
@@ -422,7 +463,7 @@ impl Coverage {
         } else {
             enrolled + 12
         };
-        (unwind.is_some() && now < first, now >= first && now.since(first).is_multiple_of(12))
+        MedicaidReview { waiting: unwind.is_some() && now < first, due: now >= first && now.since(first).is_multiple_of(12), notice_months }
     }
 
     fn waiver_income_ratio(&self, people: &People, id: PersonId, now: Month) -> f64 {
@@ -517,13 +558,13 @@ impl Coverage {
             let basis = self.medicaid_basis(people, person, now);
             let bridge = basis.is_none() && self.bridge_eligible(people, person, now, start);
             let eligible_now = basis.is_some() || bridge;
-            let (waiting_for_review, annual_review_due) = self.medicaid_review(ctx, people.household[i], people.households.residence(people.household[i]), start, eligible_now);
+            let review = self.medicaid_review(ctx, people, person, start, eligible_now, bridge);
             let magi_annual = self.pol.benefits.medicaid_magi_annual_renewal && (bridge || basis == Some(MedicaidBasis::Income));
             let residence = people.households.residence(people.household[i]);
             let protection = self.pc.waiver_protection[i].filter(|(_, postal)|
                 self.history.is_some_and(|h| h.postal(residence) == *postal));
             let waiver_protected = protection.is_some_and(|(end, _)| now < end);
-            let annual_review_due = protection.map_or(annual_review_due, |(end, _)| now >= end);
+            let annual_review_due = protection.map_or(review.due, |(end, _)| now >= end);
             if protection.is_some_and(|(end, _)| now >= end) { self.pc.waiver_protection[i] = None; }
             let monthly_loss = self.p.medicaid_procedural_loss_monthly;
             let procedural = start < now && (!magi_annual || annual_review_due) && {
@@ -550,9 +591,32 @@ impl Coverage {
             }
             let protected = self.pc.waiver_protection[i].is_some_and(|(end, state)| now < end
                 && self.history.is_some_and(|h| h.postal(residence) == state));
-            if self.pol.benefits.medicaid_continuous_enrollment || waiting_for_review || continuous || maternity_protected || protected
-                || eligible_now && !procedural {
-                if !protected && eligible_now && annual_review_due && !procedural && !waiting_for_review {
+            let exempt = self.pol.benefits.medicaid_continuous_enrollment || maternity_protected || protected;
+            let mut renewed = eligible_now && !procedural;
+            let mut retain = review.waiting || continuous || renewed;
+            if let Some(case) = &mut self.pc.unwind_case[i] {
+                if exempt {
+                    case.notice = None;
+                } else if let Some((adverse, paperwork)) = review.notice_months {
+                    case.notice = if !eligible_now { Some(RenewalNotice::Ineligible(now + adverse)) }
+                        else if procedural { Some(RenewalNotice::Paperwork(now + paperwork)) } else { None };
+                }
+                match case.notice {
+                    Some(RenewalNotice::Ineligible(_)) if eligible_now => {
+                        case.notice = None;
+                        renewed = true;
+                        retain = true;
+                        self.set_waiver_protection(people, person, now, true);
+                    }
+                    Some(RenewalNotice::Ineligible(end) | RenewalNotice::Paperwork(end)) => {
+                        retain = now < end;
+                        renewed = false;
+                    }
+                    None => {}
+                }
+            }
+            if exempt || retain {
+                if !protected && renewed && annual_review_due && !review.waiting {
                     self.set_waiver_protection(people, person, now, true);
                 }
                 self.grant(people, person, mdp, HolderRole::Primary, now, next);
@@ -597,6 +661,7 @@ impl Coverage {
             self.revoke(people, person, mdp, now);
         }
         if enrollment_start.is_none() {
+            self.pc.unwind_case[i] = None;
             self.pc.waiver_protection[i] = None;
             if people.active_holdings(person, now).any(|h| h.product == mdp) {
                 self.set_waiver_protection(people, person, now, true);

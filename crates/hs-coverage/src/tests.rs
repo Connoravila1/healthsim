@@ -2017,6 +2017,70 @@ fn continuous_medicaid_protects_incumbents_and_staggers_reviews() {
 }
 
 #[test]
+fn unwinding_closures_follow_the_adverse_or_paperwork_notice() {
+    for (state, adverse, paperwork) in [("OR", 3, 6), ("WA", 1, 2)] {
+        for (income, loss, expected_delay) in [(150_000, 0.0, adverse), (9_000, 1.0, paperwork), (9_000, 0.0, 0)] {
+            let mut people = People::new();
+            let ids: Vec<_> = (0..48).map(|_| adult(&mut people, 34, income, None, 1.0, 2, 0)).collect();
+            let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 35);
+            w.cov.history = Some(crate::medicaid_history::History::new(2023, 2024, w.ctx.seeds).with_market(Some(state), false));
+            w.cov.p.medicaid_procedural_loss_monthly = loss;
+            w.cov.p.medicaid_reenroll_monthly = 0.0;
+            w.cov.medicaid_unwind_start = Some(Month(3));
+            let mdp = w.cov.program_product(PublicProgram::Medicaid);
+            for &id in &ids { w.cov.grant(&mut w.people, id, mdp, HolderRole::Primary, Month(2), Month(3)); }
+            let mut reviews = vec![Month::ZERO; ids.len()];
+            for month in 3..=19 {
+                w.ctx.month = Month(month);
+                for &id in &ids {
+                    for annual in [true, false] {
+                        w.cov.program_step(&w.ctx, &mut w.people, id, annual);
+                        if month == 3 { reviews[id.idx()] = w.cov.pc.unwind_case[id.idx()].unwrap().review; }
+                        let review = reviews[id.idx()];
+                        let covered = w.people.active_holdings(id, Month(month)).any(|h| h.product == mdp);
+                        assert_eq!(covered, expected_delay == 0 || Month(month) < review + expected_delay,
+                            "{state} income {income} loss {loss} review {review:?} month {month}");
+                        if expected_delay == 0 && state == "OR" && review >= Month(6) && Month(month) == review {
+                            assert_eq!(w.cov.pc.waiver_protection[id.idx()], Some((review + 24, "OR")));
+                        }
+                    }
+                }
+            }
+            assert!(reviews.contains(&Month(3)) && reviews.iter().any(|r| *r >= Month(8)));
+            assert!(reviews.iter().all(|r| *r <= Month(if state == "OR" { 12 } else { 14 })));
+        }
+    }
+}
+
+#[test]
+fn oregon_schedules_aging_out_cases_late_and_rescinds_an_income_notice_when_eligibility_returns() {
+    let mut people = People::new();
+    let ids: Vec<_> = (0..20).map(|_| adult(&mut people, 20, 150_000, None, 1.0, 2, 0)).collect();
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 35);
+    w.cov.history = Some(crate::medicaid_history::History::new(2023, 2024, w.ctx.seeds).with_market(Some("OR"), false));
+    w.cov.p.medicaid_procedural_loss_monthly = 0.0;
+    w.cov.medicaid_unwind_start = Some(Month(3));
+    let mdp = w.cov.program_product(PublicProgram::Medicaid);
+    for &id in &ids { w.cov.grant(&mut w.people, id, mdp, HolderRole::Primary, Month(2), Month(3)); }
+    for month in 3..=16 {
+        w.ctx.month = Month(month);
+        for &id in &ids {
+            if w.cov.pc.unwind_case[id.idx()].is_some_and(|c| c.review + 1 == Month(month)) {
+                w.people.income[id.idx()] = Money::from_whole_dollars(9_000);
+            }
+            w.cov.program_step(&w.ctx, &mut w.people, id, false);
+            let case = w.cov.pc.unwind_case[id.idx()].unwrap();
+            assert!((Month(8)..=Month(12)).contains(&case.review));
+            assert!(w.people.active_holdings(id, Month(month)).any(|h| h.product == mdp));
+            if Month(month) > case.review {
+                assert!(case.notice.is_none());
+                assert_eq!(w.cov.pc.waiver_protection[id.idx()], Some((case.review + 25, "OR")));
+            }
+        }
+    }
+}
+
+#[test]
 fn temporary_marketplace_window_preserves_the_employer_calendar() {
     use hs_core::decide::OptionSource;
     use hs_core::policy::MarketplaceWindow;

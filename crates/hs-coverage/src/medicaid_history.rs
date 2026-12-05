@@ -273,6 +273,17 @@ impl History {
         (limits, expanded && !self.without_expansion)
     }
 
+    /// Announced timing for the first adverse eligibility decision, in months
+    /// from cohort initiation to the first month without benefits.
+    pub fn unwind_notice_months(self, residence: HouseholdId, start: Month) -> Option<u32> {
+        if self.month(start) != 2023 * 12 + 3 { return None; }
+        match self.postal(residence) {
+            "OR" => Some(3),
+            "WA" => Some(1),
+            _ => None,
+        }
+    }
+
     /// The February 2023 state plans delayed paperwork-based closures beyond the
     /// federal floor. Other eligibility determinations could take effect in April.
     pub fn procedural_delay(self, h: HouseholdId, start: Month) -> u32 {
