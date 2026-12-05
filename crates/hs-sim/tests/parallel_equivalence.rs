@@ -9,7 +9,7 @@ use hs_core::scenario::Scenario;
 use hs_sim::{SimOptions, default_params_dir, load_params, run_one, run_scenario};
 
 /// Hash of the JSON of both runs of [`scenario`], captured with rayon on.
-const GOLDEN: u64 = 14824721013875804661;
+const GOLDEN: u64 = 747040768198089371;
 
 fn scenario() -> Scenario {
     Scenario {
