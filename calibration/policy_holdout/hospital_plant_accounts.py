@@ -1,5 +1,6 @@
 """Extract plant expenses from California's complete fiscal-year hospital reports."""
 import argparse
+import time
 import csv
 import json
 import re
@@ -103,7 +104,12 @@ def extract(cache):
     published = {(int(f), r["end"]):r["observed"] for f, reports in audit["facilities"].items() for r in reports}
     result, hashes = {}, {}
     for batch, suffix in FILES.items():
-        file = fetch(BASE + suffix, cache)
+        file = cache / Path(suffix).name
+        if not file.exists():
+            # The catalog redirects to a short-lived signed download. An old cached
+            # redirect can outlive that URL; keep the canonical URL in provenance.
+            fetched = fetch(f"{BASE}{suffix}?download={time.time_ns()}", cache)
+            fetched.replace(file)
         hashes[BASE + suffix] = source_digest(file)
         rows = []
         with ZipFile(file) as archive:
