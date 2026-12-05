@@ -1,0 +1,898 @@
+{
+  "months": {
+    "OR": {
+      "0": {
+        "history": {
+          "202303": {
+            "medicaid_deaths": 58,
+            "medicaid_first_observed_entries": 284,
+            "medicaid_lives": 41745,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 86
+          },
+          "202304": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 286,
+            "medicaid_lives": 42061,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 83
+          },
+          "202305": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 239,
+            "medicaid_lives": 42260,
+            "medicaid_living_exits": 81,
+            "medicaid_repeat_entries": 90
+          },
+          "202306": {
+            "medicaid_deaths": 59,
+            "medicaid_first_observed_entries": 203,
+            "medicaid_lives": 42317,
+            "medicaid_living_exits": 163,
+            "medicaid_repeat_entries": 76
+          },
+          "202307": {
+            "medicaid_deaths": 37,
+            "medicaid_first_observed_entries": 230,
+            "medicaid_lives": 41440,
+            "medicaid_living_exits": 1142,
+            "medicaid_repeat_entries": 72
+          },
+          "202308": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 230,
+            "medicaid_lives": 40520,
+            "medicaid_living_exits": 1181,
+            "medicaid_repeat_entries": 84
+          },
+          "202309": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 241,
+            "medicaid_lives": 39614,
+            "medicaid_living_exits": 1198,
+            "medicaid_repeat_entries": 104
+          },
+          "202310": {
+            "medicaid_deaths": 52,
+            "medicaid_first_observed_entries": 216,
+            "medicaid_lives": 38563,
+            "medicaid_living_exits": 1336,
+            "medicaid_repeat_entries": 121
+          },
+          "202311": {
+            "medicaid_deaths": 43,
+            "medicaid_first_observed_entries": 223,
+            "medicaid_lives": 37410,
+            "medicaid_living_exits": 1468,
+            "medicaid_repeat_entries": 135
+          },
+          "202312": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 202,
+            "medicaid_lives": 36702,
+            "medicaid_living_exits": 1036,
+            "medicaid_repeat_entries": 175
+          }
+        },
+        "without-unwinding": {
+          "202303": {
+            "medicaid_deaths": 58,
+            "medicaid_first_observed_entries": 284,
+            "medicaid_lives": 41745,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 86
+          },
+          "202304": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 286,
+            "medicaid_lives": 42061,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 83
+          },
+          "202305": {
+            "medicaid_deaths": 48,
+            "medicaid_first_observed_entries": 240,
+            "medicaid_lives": 42343,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 90
+          },
+          "202306": {
+            "medicaid_deaths": 59,
+            "medicaid_first_observed_entries": 203,
+            "medicaid_lives": 42561,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 74
+          },
+          "202307": {
+            "medicaid_deaths": 38,
+            "medicaid_first_observed_entries": 231,
+            "medicaid_lives": 42821,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 67
+          },
+          "202308": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 234,
+            "medicaid_lives": 43073,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 71
+          },
+          "202309": {
+            "medicaid_deaths": 56,
+            "medicaid_first_observed_entries": 242,
+            "medicaid_lives": 43334,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 75
+          },
+          "202310": {
+            "medicaid_deaths": 57,
+            "medicaid_first_observed_entries": 219,
+            "medicaid_lives": 43579,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 83
+          },
+          "202311": {
+            "medicaid_deaths": 51,
+            "medicaid_first_observed_entries": 225,
+            "medicaid_lives": 43814,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 61
+          },
+          "202312": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 209,
+            "medicaid_lives": 44042,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 68
+          }
+        }
+      },
+      "1": {
+        "history": {
+          "202303": {
+            "medicaid_deaths": 42,
+            "medicaid_first_observed_entries": 312,
+            "medicaid_lives": 42061,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 124
+          },
+          "202304": {
+            "medicaid_deaths": 52,
+            "medicaid_first_observed_entries": 302,
+            "medicaid_lives": 42414,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 103
+          },
+          "202305": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 283,
+            "medicaid_lives": 42655,
+            "medicaid_living_exits": 77,
+            "medicaid_repeat_entries": 85
+          },
+          "202306": {
+            "medicaid_deaths": 58,
+            "medicaid_first_observed_entries": 240,
+            "medicaid_lives": 42792,
+            "medicaid_living_exits": 143,
+            "medicaid_repeat_entries": 98
+          },
+          "202307": {
+            "medicaid_deaths": 59,
+            "medicaid_first_observed_entries": 256,
+            "medicaid_lives": 41867,
+            "medicaid_living_exits": 1201,
+            "medicaid_repeat_entries": 79
+          },
+          "202308": {
+            "medicaid_deaths": 48,
+            "medicaid_first_observed_entries": 243,
+            "medicaid_lives": 41076,
+            "medicaid_living_exits": 1096,
+            "medicaid_repeat_entries": 110
+          },
+          "202309": {
+            "medicaid_deaths": 68,
+            "medicaid_first_observed_entries": 231,
+            "medicaid_lives": 40139,
+            "medicaid_living_exits": 1204,
+            "medicaid_repeat_entries": 104
+          },
+          "202310": {
+            "medicaid_deaths": 55,
+            "medicaid_first_observed_entries": 246,
+            "medicaid_lives": 38940,
+            "medicaid_living_exits": 1508,
+            "medicaid_repeat_entries": 118
+          },
+          "202311": {
+            "medicaid_deaths": 65,
+            "medicaid_first_observed_entries": 270,
+            "medicaid_lives": 37807,
+            "medicaid_living_exits": 1501,
+            "medicaid_repeat_entries": 163
+          },
+          "202312": {
+            "medicaid_deaths": 51,
+            "medicaid_first_observed_entries": 257,
+            "medicaid_lives": 37117,
+            "medicaid_living_exits": 1057,
+            "medicaid_repeat_entries": 161
+          }
+        },
+        "without-unwinding": {
+          "202303": {
+            "medicaid_deaths": 42,
+            "medicaid_first_observed_entries": 312,
+            "medicaid_lives": 42061,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 124
+          },
+          "202304": {
+            "medicaid_deaths": 52,
+            "medicaid_first_observed_entries": 302,
+            "medicaid_lives": 42414,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 103
+          },
+          "202305": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 284,
+            "medicaid_lives": 42733,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 85
+          },
+          "202306": {
+            "medicaid_deaths": 58,
+            "medicaid_first_observed_entries": 241,
+            "medicaid_lives": 43011,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 95
+          },
+          "202307": {
+            "medicaid_deaths": 59,
+            "medicaid_first_observed_entries": 257,
+            "medicaid_lives": 43279,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 70
+          },
+          "202308": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 243,
+            "medicaid_lives": 43562,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 89
+          },
+          "202309": {
+            "medicaid_deaths": 68,
+            "medicaid_first_observed_entries": 234,
+            "medicaid_lives": 43806,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 78
+          },
+          "202310": {
+            "medicaid_deaths": 62,
+            "medicaid_first_observed_entries": 245,
+            "medicaid_lives": 44063,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 74
+          },
+          "202311": {
+            "medicaid_deaths": 68,
+            "medicaid_first_observed_entries": 257,
+            "medicaid_lives": 44318,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 66
+          },
+          "202312": {
+            "medicaid_deaths": 60,
+            "medicaid_first_observed_entries": 251,
+            "medicaid_lives": 44566,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 57
+          }
+        }
+      },
+      "2": {
+        "history": {
+          "202303": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 328,
+            "medicaid_lives": 41619,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 125
+          },
+          "202304": {
+            "medicaid_deaths": 67,
+            "medicaid_first_observed_entries": 302,
+            "medicaid_lives": 41941,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 87
+          },
+          "202305": {
+            "medicaid_deaths": 58,
+            "medicaid_first_observed_entries": 265,
+            "medicaid_lives": 42155,
+            "medicaid_living_exits": 70,
+            "medicaid_repeat_entries": 77
+          },
+          "202306": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 261,
+            "medicaid_lives": 42273,
+            "medicaid_living_exits": 170,
+            "medicaid_repeat_entries": 80
+          },
+          "202307": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 271,
+            "medicaid_lives": 41476,
+            "medicaid_living_exits": 1118,
+            "medicaid_repeat_entries": 99
+          },
+          "202308": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 244,
+            "medicaid_lives": 40603,
+            "medicaid_living_exits": 1168,
+            "medicaid_repeat_entries": 101
+          },
+          "202309": {
+            "medicaid_deaths": 54,
+            "medicaid_first_observed_entries": 234,
+            "medicaid_lives": 39797,
+            "medicaid_living_exits": 1099,
+            "medicaid_repeat_entries": 113
+          },
+          "202310": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 217,
+            "medicaid_lives": 38686,
+            "medicaid_living_exits": 1373,
+            "medicaid_repeat_entries": 94
+          },
+          "202311": {
+            "medicaid_deaths": 52,
+            "medicaid_first_observed_entries": 237,
+            "medicaid_lives": 37671,
+            "medicaid_living_exits": 1361,
+            "medicaid_repeat_entries": 161
+          },
+          "202312": {
+            "medicaid_deaths": 62,
+            "medicaid_first_observed_entries": 205,
+            "medicaid_lives": 36846,
+            "medicaid_living_exits": 1139,
+            "medicaid_repeat_entries": 171
+          }
+        },
+        "without-unwinding": {
+          "202303": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 328,
+            "medicaid_lives": 41619,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 125
+          },
+          "202304": {
+            "medicaid_deaths": 67,
+            "medicaid_first_observed_entries": 302,
+            "medicaid_lives": 41941,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 87
+          },
+          "202305": {
+            "medicaid_deaths": 58,
+            "medicaid_first_observed_entries": 266,
+            "medicaid_lives": 42226,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 77
+          },
+          "202306": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 262,
+            "medicaid_lives": 42511,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 76
+          },
+          "202307": {
+            "medicaid_deaths": 51,
+            "medicaid_first_observed_entries": 271,
+            "medicaid_lives": 42817,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 86
+          },
+          "202308": {
+            "medicaid_deaths": 52,
+            "medicaid_first_observed_entries": 248,
+            "medicaid_lives": 43094,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 81
+          },
+          "202309": {
+            "medicaid_deaths": 56,
+            "medicaid_first_observed_entries": 234,
+            "medicaid_lives": 43351,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 79
+          },
+          "202310": {
+            "medicaid_deaths": 55,
+            "medicaid_first_observed_entries": 224,
+            "medicaid_lives": 43579,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 59
+          },
+          "202311": {
+            "medicaid_deaths": 56,
+            "medicaid_first_observed_entries": 242,
+            "medicaid_lives": 43852,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 87
+          },
+          "202312": {
+            "medicaid_deaths": 70,
+            "medicaid_first_observed_entries": 208,
+            "medicaid_lives": 44048,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 58
+          }
+        }
+      }
+    },
+    "WA": {
+      "0": {
+        "history": {
+          "202303": {
+            "medicaid_deaths": 47,
+            "medicaid_first_observed_entries": 305,
+            "medicaid_lives": 41064,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 75
+          },
+          "202304": {
+            "medicaid_deaths": 54,
+            "medicaid_first_observed_entries": 254,
+            "medicaid_lives": 41359,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 95
+          },
+          "202305": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 256,
+            "medicaid_lives": 40703,
+            "medicaid_living_exits": 940,
+            "medicaid_repeat_entries": 81
+          },
+          "202306": {
+            "medicaid_deaths": 48,
+            "medicaid_first_observed_entries": 274,
+            "medicaid_lives": 39820,
+            "medicaid_living_exits": 1214,
+            "medicaid_repeat_entries": 105
+          },
+          "202307": {
+            "medicaid_deaths": 38,
+            "medicaid_first_observed_entries": 285,
+            "medicaid_lives": 38903,
+            "medicaid_living_exits": 1282,
+            "medicaid_repeat_entries": 118
+          },
+          "202308": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 260,
+            "medicaid_lives": 38041,
+            "medicaid_living_exits": 1211,
+            "medicaid_repeat_entries": 138
+          },
+          "202309": {
+            "medicaid_deaths": 39,
+            "medicaid_first_observed_entries": 260,
+            "medicaid_lives": 37009,
+            "medicaid_living_exits": 1385,
+            "medicaid_repeat_entries": 132
+          },
+          "202310": {
+            "medicaid_deaths": 38,
+            "medicaid_first_observed_entries": 224,
+            "medicaid_lives": 35993,
+            "medicaid_living_exits": 1370,
+            "medicaid_repeat_entries": 168
+          },
+          "202311": {
+            "medicaid_deaths": 42,
+            "medicaid_first_observed_entries": 246,
+            "medicaid_lives": 34958,
+            "medicaid_living_exits": 1445,
+            "medicaid_repeat_entries": 206
+          },
+          "202312": {
+            "medicaid_deaths": 40,
+            "medicaid_first_observed_entries": 227,
+            "medicaid_lives": 33771,
+            "medicaid_living_exits": 1560,
+            "medicaid_repeat_entries": 186
+          }
+        },
+        "without-unwinding": {
+          "202303": {
+            "medicaid_deaths": 47,
+            "medicaid_first_observed_entries": 305,
+            "medicaid_lives": 41064,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 75
+          },
+          "202304": {
+            "medicaid_deaths": 54,
+            "medicaid_first_observed_entries": 254,
+            "medicaid_lives": 41359,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 95
+          },
+          "202305": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 260,
+            "medicaid_lives": 41647,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 81
+          },
+          "202306": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 276,
+            "medicaid_lives": 41969,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 95
+          },
+          "202307": {
+            "medicaid_deaths": 38,
+            "medicaid_first_observed_entries": 283,
+            "medicaid_lives": 42296,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 82
+          },
+          "202308": {
+            "medicaid_deaths": 55,
+            "medicaid_first_observed_entries": 264,
+            "medicaid_lives": 42586,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 81
+          },
+          "202309": {
+            "medicaid_deaths": 37,
+            "medicaid_first_observed_entries": 266,
+            "medicaid_lives": 42888,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 73
+          },
+          "202310": {
+            "medicaid_deaths": 41,
+            "medicaid_first_observed_entries": 224,
+            "medicaid_lives": 43156,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 85
+          },
+          "202311": {
+            "medicaid_deaths": 48,
+            "medicaid_first_observed_entries": 246,
+            "medicaid_lives": 43444,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 90
+          },
+          "202312": {
+            "medicaid_deaths": 48,
+            "medicaid_first_observed_entries": 229,
+            "medicaid_lives": 43691,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 66
+          }
+        }
+      },
+      "1": {
+        "history": {
+          "202303": {
+            "medicaid_deaths": 40,
+            "medicaid_first_observed_entries": 316,
+            "medicaid_lives": 41046,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 89
+          },
+          "202304": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 313,
+            "medicaid_lives": 41399,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 90
+          },
+          "202305": {
+            "medicaid_deaths": 54,
+            "medicaid_first_observed_entries": 283,
+            "medicaid_lives": 40722,
+            "medicaid_living_exits": 1000,
+            "medicaid_repeat_entries": 94
+          },
+          "202306": {
+            "medicaid_deaths": 52,
+            "medicaid_first_observed_entries": 283,
+            "medicaid_lives": 39868,
+            "medicaid_living_exits": 1172,
+            "medicaid_repeat_entries": 87
+          },
+          "202307": {
+            "medicaid_deaths": 45,
+            "medicaid_first_observed_entries": 252,
+            "medicaid_lives": 38964,
+            "medicaid_living_exits": 1223,
+            "medicaid_repeat_entries": 112
+          },
+          "202308": {
+            "medicaid_deaths": 52,
+            "medicaid_first_observed_entries": 244,
+            "medicaid_lives": 37975,
+            "medicaid_living_exits": 1333,
+            "medicaid_repeat_entries": 152
+          },
+          "202309": {
+            "medicaid_deaths": 46,
+            "medicaid_first_observed_entries": 255,
+            "medicaid_lives": 36920,
+            "medicaid_living_exits": 1386,
+            "medicaid_repeat_entries": 122
+          },
+          "202310": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 239,
+            "medicaid_lives": 35853,
+            "medicaid_living_exits": 1429,
+            "medicaid_repeat_entries": 172
+          },
+          "202311": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 255,
+            "medicaid_lives": 34838,
+            "medicaid_living_exits": 1399,
+            "medicaid_repeat_entries": 178
+          },
+          "202312": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 225,
+            "medicaid_lives": 33740,
+            "medicaid_living_exits": 1457,
+            "medicaid_repeat_entries": 184
+          }
+        },
+        "without-unwinding": {
+          "202303": {
+            "medicaid_deaths": 40,
+            "medicaid_first_observed_entries": 316,
+            "medicaid_lives": 41046,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 89
+          },
+          "202304": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 313,
+            "medicaid_lives": 41399,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 90
+          },
+          "202305": {
+            "medicaid_deaths": 54,
+            "medicaid_first_observed_entries": 285,
+            "medicaid_lives": 41724,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 94
+          },
+          "202306": {
+            "medicaid_deaths": 52,
+            "medicaid_first_observed_entries": 285,
+            "medicaid_lives": 42031,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 74
+          },
+          "202307": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 254,
+            "medicaid_lives": 42313,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 77
+          },
+          "202308": {
+            "medicaid_deaths": 54,
+            "medicaid_first_observed_entries": 245,
+            "medicaid_lives": 42592,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 88
+          },
+          "202309": {
+            "medicaid_deaths": 48,
+            "medicaid_first_observed_entries": 257,
+            "medicaid_lives": 42873,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 72
+          },
+          "202310": {
+            "medicaid_deaths": 51,
+            "medicaid_first_observed_entries": 251,
+            "medicaid_lives": 43153,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 80
+          },
+          "202311": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 257,
+            "medicaid_lives": 43439,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 82
+          },
+          "202312": {
+            "medicaid_deaths": 53,
+            "medicaid_first_observed_entries": 224,
+            "medicaid_lives": 43679,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 69
+          }
+        }
+      },
+      "2": {
+        "history": {
+          "202303": {
+            "medicaid_deaths": 36,
+            "medicaid_first_observed_entries": 311,
+            "medicaid_lives": 40905,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 104
+          },
+          "202304": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 278,
+            "medicaid_lives": 41231,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 98
+          },
+          "202305": {
+            "medicaid_deaths": 54,
+            "medicaid_first_observed_entries": 262,
+            "medicaid_lives": 40473,
+            "medicaid_living_exits": 1069,
+            "medicaid_repeat_entries": 103
+          },
+          "202306": {
+            "medicaid_deaths": 46,
+            "medicaid_first_observed_entries": 253,
+            "medicaid_lives": 39566,
+            "medicaid_living_exits": 1222,
+            "medicaid_repeat_entries": 108
+          },
+          "202307": {
+            "medicaid_deaths": 45,
+            "medicaid_first_observed_entries": 246,
+            "medicaid_lives": 38615,
+            "medicaid_living_exits": 1270,
+            "medicaid_repeat_entries": 118
+          },
+          "202308": {
+            "medicaid_deaths": 45,
+            "medicaid_first_observed_entries": 251,
+            "medicaid_lives": 37591,
+            "medicaid_living_exits": 1370,
+            "medicaid_repeat_entries": 140
+          },
+          "202309": {
+            "medicaid_deaths": 41,
+            "medicaid_first_observed_entries": 274,
+            "medicaid_lives": 36643,
+            "medicaid_living_exits": 1345,
+            "medicaid_repeat_entries": 164
+          },
+          "202310": {
+            "medicaid_deaths": 38,
+            "medicaid_first_observed_entries": 303,
+            "medicaid_lives": 35676,
+            "medicaid_living_exits": 1409,
+            "medicaid_repeat_entries": 177
+          },
+          "202311": {
+            "medicaid_deaths": 41,
+            "medicaid_first_observed_entries": 245,
+            "medicaid_lives": 34638,
+            "medicaid_living_exits": 1445,
+            "medicaid_repeat_entries": 203
+          },
+          "202312": {
+            "medicaid_deaths": 49,
+            "medicaid_first_observed_entries": 256,
+            "medicaid_lives": 33566,
+            "medicaid_living_exits": 1471,
+            "medicaid_repeat_entries": 192
+          }
+        },
+        "without-unwinding": {
+          "202303": {
+            "medicaid_deaths": 36,
+            "medicaid_first_observed_entries": 311,
+            "medicaid_lives": 40905,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 104
+          },
+          "202304": {
+            "medicaid_deaths": 50,
+            "medicaid_first_observed_entries": 278,
+            "medicaid_lives": 41231,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 98
+          },
+          "202305": {
+            "medicaid_deaths": 54,
+            "medicaid_first_observed_entries": 262,
+            "medicaid_lives": 41542,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 103
+          },
+          "202306": {
+            "medicaid_deaths": 47,
+            "medicaid_first_observed_entries": 254,
+            "medicaid_lives": 41851,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 102
+          },
+          "202307": {
+            "medicaid_deaths": 51,
+            "medicaid_first_observed_entries": 246,
+            "medicaid_lives": 42126,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 80
+          },
+          "202308": {
+            "medicaid_deaths": 47,
+            "medicaid_first_observed_entries": 252,
+            "medicaid_lives": 42404,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 73
+          },
+          "202309": {
+            "medicaid_deaths": 44,
+            "medicaid_first_observed_entries": 277,
+            "medicaid_lives": 42713,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 76
+          },
+          "202310": {
+            "medicaid_deaths": 43,
+            "medicaid_first_observed_entries": 303,
+            "medicaid_lives": 43056,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 83
+          },
+          "202311": {
+            "medicaid_deaths": 48,
+            "medicaid_first_observed_entries": 249,
+            "medicaid_lives": 43338,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 81
+          },
+          "202312": {
+            "medicaid_deaths": 60,
+            "medicaid_first_observed_entries": 264,
+            "medicaid_lives": 43608,
+            "medicaid_living_exits": 0,
+            "medicaid_repeat_entries": 66
+          }
+        }
+      }
+    }
+  },
+  "trajectory_sha256": {
+    "OR-0-history.jsonl": "9b01bbdb4c824cbcee22313b61ddc78d934f2a40c3f2c1e48553828850342ce7",
+    "OR-0-without-unwinding.jsonl": "2699e308c2764be9b49d0a33e74a2c9a11556c582d12ea13aec9879cb17d5467",
+    "OR-1-history.jsonl": "d388dfd44b9f7ef0822b55fd1f74d33495c729b0d4407892bc52cd54276408ba",
+    "OR-1-without-unwinding.jsonl": "3d10678a345c303108b97092038ffffed8af8f70528ffc88b9b34272805ecd68",
+    "OR-2-history.jsonl": "0dd722393f1fb7e25d97e1a4a9670a7fab4d2ccbe121faeca3c5b8fef6ade379",
+    "OR-2-without-unwinding.jsonl": "fcda56a1b56e24604887db9963c9cd7fa71f9ae4e890fac3168b76f16a86cab7",
+    "WA-0-history.jsonl": "43b31fd8f5797b1865d3e78efedf399f6baee5be46436d5a0eeb558862fbc003",
+    "WA-0-without-unwinding.jsonl": "7a649825dda61d6e296d9211ba779984d3c903dece4cd807fab644f2a94fec37",
+    "WA-1-history.jsonl": "9c051975f925461f37581e77c78d8f3c68a655ae43977f3944b000c5054607c8",
+    "WA-1-without-unwinding.jsonl": "cfee8bcdf99fffa3ef16e8fce4b3ce9ca66e242e09295e69b928c64be766bdfc",
+    "WA-2-history.jsonl": "d437231bb9f8a45b97eec296a8054b6f2bf189bfc5083fd63f1413522f25ac83",
+    "WA-2-without-unwinding.jsonl": "850089b3dd082923ea6686f41114f87d3aa063fac3d8324a5f3af4c5a4f80a23"
+  }
+}
