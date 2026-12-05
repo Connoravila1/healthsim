@@ -1,0 +1,1159 @@
+{
+  "source": "https://www2.census.gov/programs-surveys/acs/data/pums/2008/1-Year/csv_pca.zip",
+  "source_sha256": "dda996df4f8a1135ea0050a997860e73cf85599f6a599887f402be388f229ba3",
+  "year": 2008,
+  "cells": [
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "direct_purchase",
+      "estimate": 4223,
+      "margin90": 1654
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "employer_union",
+      "estimate": 7936,
+      "margin90": 2211
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "medicaid_means_tested",
+      "estimate": 32103,
+      "margin90": 4470
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "medicare",
+      "estimate": 2994,
+      "margin90": 1300
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "residents",
+      "estimate": 72731,
+      "margin90": 8344
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "uninsured",
+      "estimate": 29097,
+      "margin90": 7337
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "direct_purchase",
+      "estimate": 3260,
+      "margin90": 1423
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "employer_union",
+      "estimate": 6518,
+      "margin90": 1918
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 20867,
+      "margin90": 3110
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "medicare",
+      "estimate": 2879,
+      "margin90": 1292
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "residents",
+      "estimate": 44775,
+      "margin90": 4902
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "uninsured",
+      "estimate": 14748,
+      "margin90": 3293
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "direct_purchase",
+      "estimate": 963,
+      "margin90": 805
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "employer_union",
+      "estimate": 1418,
+      "margin90": 843
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 11236,
+      "margin90": 2837
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "medicare",
+      "estimate": 115,
+      "margin90": 140
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "residents",
+      "estimate": 27956,
+      "margin90": 7159
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "uninsured",
+      "estimate": 14349,
+      "margin90": 6581
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "direct_purchase",
+      "estimate": 2677,
+      "margin90": 1210
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "employer_union",
+      "estimate": 15788,
+      "margin90": 3230
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "medicaid_means_tested",
+      "estimate": 28739,
+      "margin90": 4268
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "medicare",
+      "estimate": 4565,
+      "margin90": 1209
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "residents",
+      "estimate": 81270,
+      "margin90": 7381
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "uninsured",
+      "estimate": 33501,
+      "margin90": 5008
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "direct_purchase",
+      "estimate": 2412,
+      "margin90": 1118
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "employer_union",
+      "estimate": 11928,
+      "margin90": 2621
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 21578,
+      "margin90": 4048
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "medicare",
+      "estimate": 3961,
+      "margin90": 1160
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "residents",
+      "estimate": 51806,
+      "margin90": 5604
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "uninsured",
+      "estimate": 15336,
+      "margin90": 2489
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "direct_purchase",
+      "estimate": 265,
+      "margin90": 423
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "employer_union",
+      "estimate": 3860,
+      "margin90": 1505
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 7161,
+      "margin90": 1834
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "medicare",
+      "estimate": 604,
+      "margin90": 481
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "residents",
+      "estimate": 29464,
+      "margin90": 5053
+    },
+    {
+      "county": "06019",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "uninsured",
+      "estimate": 18165,
+      "margin90": 4464
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "direct_purchase",
+      "estimate": 2975,
+      "margin90": 1689
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "employer_union",
+      "estimate": 6652,
+      "margin90": 2000
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "medicaid_means_tested",
+      "estimate": 19886,
+      "margin90": 3149
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "medicare",
+      "estimate": 2394,
+      "margin90": 982
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "residents",
+      "estimate": 57707,
+      "margin90": 6806
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "uninsured",
+      "estimate": 29114,
+      "margin90": 5060
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "direct_purchase",
+      "estimate": 2566,
+      "margin90": 1612
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "employer_union",
+      "estimate": 5704,
+      "margin90": 1799
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 15543,
+      "margin90": 2919
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "medicare",
+      "estimate": 2003,
+      "margin90": 917
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "residents",
+      "estimate": 38687,
+      "margin90": 5124
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "uninsured",
+      "estimate": 15039,
+      "margin90": 3090
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "direct_purchase",
+      "estimate": 409,
+      "margin90": 403
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "employer_union",
+      "estimate": 948,
+      "margin90": 653
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 4343,
+      "margin90": 1994
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "medicare",
+      "estimate": 391,
+      "margin90": 413
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "residents",
+      "estimate": 19020,
+      "margin90": 4067
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "uninsured",
+      "estimate": 14075,
+      "margin90": 3571
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "direct_purchase",
+      "estimate": 3087,
+      "margin90": 1065
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "employer_union",
+      "estimate": 12406,
+      "margin90": 2684
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "medicaid_means_tested",
+      "estimate": 20644,
+      "margin90": 4446
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "medicare",
+      "estimate": 4262,
+      "margin90": 1252
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "residents",
+      "estimate": 63424,
+      "margin90": 6453
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "uninsured",
+      "estimate": 28730,
+      "margin90": 4359
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "direct_purchase",
+      "estimate": 2629,
+      "margin90": 911
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "employer_union",
+      "estimate": 9809,
+      "margin90": 2451
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 15987,
+      "margin90": 4131
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "medicare",
+      "estimate": 3961,
+      "margin90": 1208
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "residents",
+      "estimate": 40020,
+      "margin90": 5388
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "uninsured",
+      "estimate": 12703,
+      "margin90": 2383
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "direct_purchase",
+      "estimate": 458,
+      "margin90": 419
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "employer_union",
+      "estimate": 2597,
+      "margin90": 1129
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 4657,
+      "margin90": 1928
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "medicare",
+      "estimate": 301,
+      "margin90": 356
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "residents",
+      "estimate": 23404,
+      "margin90": 4625
+    },
+    {
+      "county": "06029",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "uninsured",
+      "estimate": 16027,
+      "margin90": 3622
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "direct_purchase",
+      "estimate": 1715,
+      "margin90": 813
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "employer_union",
+      "estimate": 3969,
+      "margin90": 1271
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "medicaid_means_tested",
+      "estimate": 16026,
+      "margin90": 2992
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "medicare",
+      "estimate": 2228,
+      "margin90": 1172
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "residents",
+      "estimate": 41518,
+      "margin90": 5674
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "uninsured",
+      "estimate": 18934,
+      "margin90": 4152
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "direct_purchase",
+      "estimate": 1637,
+      "margin90": 801
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "employer_union",
+      "estimate": 3184,
+      "margin90": 1101
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 11911,
+      "margin90": 2224
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "medicare",
+      "estimate": 1529,
+      "margin90": 881
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "residents",
+      "estimate": 30348,
+      "margin90": 4488
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "uninsured",
+      "estimate": 13168,
+      "margin90": 3339
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "direct_purchase",
+      "estimate": 78,
+      "margin90": 126
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "employer_union",
+      "estimate": 785,
+      "margin90": 525
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 4115,
+      "margin90": 1523
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "medicare",
+      "estimate": 699,
+      "margin90": 562
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "residents",
+      "estimate": 11170,
+      "margin90": 2673
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "uninsured",
+      "estimate": 5766,
+      "margin90": 1853
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "direct_purchase",
+      "estimate": 2063,
+      "margin90": 979
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "employer_union",
+      "estimate": 7416,
+      "margin90": 2284
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "medicaid_means_tested",
+      "estimate": 16665,
+      "margin90": 3143
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "medicare",
+      "estimate": 4894,
+      "margin90": 1412
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "residents",
+      "estimate": 45426,
+      "margin90": 5912
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "uninsured",
+      "estimate": 18001,
+      "margin90": 4034
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "direct_purchase",
+      "estimate": 1527,
+      "margin90": 805
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "employer_union",
+      "estimate": 6019,
+      "margin90": 1979
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 12752,
+      "margin90": 3028
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "medicare",
+      "estimate": 4311,
+      "margin90": 1523
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "residents",
+      "estimate": 29304,
+      "margin90": 4214
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "uninsured",
+      "estimate": 8205,
+      "margin90": 2626
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "direct_purchase",
+      "estimate": 536,
+      "margin90": 525
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "employer_union",
+      "estimate": 1397,
+      "margin90": 902
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 3913,
+      "margin90": 1282
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "medicare",
+      "estimate": 583,
+      "margin90": 482
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "residents",
+      "estimate": 16122,
+      "margin90": 3766
+    },
+    {
+      "county": "06077",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "uninsured",
+      "estimate": 9796,
+      "margin90": 3114
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "direct_purchase",
+      "estimate": 2274,
+      "margin90": 1103
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "employer_union",
+      "estimate": 3278,
+      "margin90": 1260
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "medicaid_means_tested",
+      "estimate": 10490,
+      "margin90": 2587
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "medicare",
+      "estimate": 1623,
+      "margin90": 958
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "residents",
+      "estimate": 29662,
+      "margin90": 4829
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "all",
+      "coverage": "uninsured",
+      "estimate": 12202,
+      "margin90": 3095
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "direct_purchase",
+      "estimate": 2060,
+      "margin90": 1064
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "employer_union",
+      "estimate": 2672,
+      "margin90": 1083
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 7306,
+      "margin90": 1992
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "medicare",
+      "estimate": 1412,
+      "margin90": 935
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "residents",
+      "estimate": 22144,
+      "margin90": 3854
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "citizen",
+      "coverage": "uninsured",
+      "estimate": 8899,
+      "margin90": 2490
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "direct_purchase",
+      "estimate": 214,
+      "margin90": 323
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "employer_union",
+      "estimate": 606,
+      "margin90": 500
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 3184,
+      "margin90": 1318
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "medicare",
+      "estimate": 211,
+      "margin90": 240
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "residents",
+      "estimate": 7518,
+      "margin90": 2524
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "0_to_80",
+      "citizenship": "noncitizen",
+      "coverage": "uninsured",
+      "estimate": 3303,
+      "margin90": 1837
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "direct_purchase",
+      "estimate": 2010,
+      "margin90": 1048
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "employer_union",
+      "estimate": 7300,
+      "margin90": 1981
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "medicaid_means_tested",
+      "estimate": 10380,
+      "margin90": 2677
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "medicare",
+      "estimate": 2998,
+      "margin90": 1386
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "residents",
+      "estimate": 35993,
+      "margin90": 5841
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "all",
+      "coverage": "uninsured",
+      "estimate": 15078,
+      "margin90": 3617
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "direct_purchase",
+      "estimate": 1842,
+      "margin90": 1053
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "employer_union",
+      "estimate": 4609,
+      "margin90": 1375
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 7436,
+      "margin90": 1983
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "medicare",
+      "estimate": 2873,
+      "margin90": 1318
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "residents",
+      "estimate": 26062,
+      "margin90": 4635
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "citizen",
+      "coverage": "uninsured",
+      "estimate": 10921,
+      "margin90": 3193
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "direct_purchase",
+      "estimate": 168,
+      "margin90": 272
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "employer_union",
+      "estimate": 2691,
+      "margin90": 1160
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "medicaid_means_tested",
+      "estimate": 2944,
+      "margin90": 1250
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "medicare",
+      "estimate": 125,
+      "margin90": 160
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "residents",
+      "estimate": 9931,
+      "margin90": 2851
+    },
+    {
+      "county": "06099",
+      "poverty_percent": "81_to_138",
+      "citizenship": "noncitizen",
+      "coverage": "uninsured",
+      "estimate": 4157,
+      "margin90": 1731
+    }
+  ]
+}
