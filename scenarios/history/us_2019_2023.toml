@@ -224,6 +224,8 @@ label = "2021-04: ARPA enhanced premium tax credits"
 # and then moves with the simulated price level (coverage scales it by cpi_level), which tracks the published
 # 2020 to 2023 guidelines within a point or two (12,760, 12,880, 13,590, 14,580 against the indexed path).
 [param_overrides]
+# BLS hospital wage ECI for September 2016 (127.1) divided by June 2023 (160.0).
+"delivery.workforce.initial_wage_index" = 0.79437500
 # Nominal FT wage levels at the start of warm-up. BLS Q4 2016 / Q4 2023
 # median weekly earnings by education applied to the model's 2023 base levels.
 "population.wage.median_ft.lt_hs" = 26933

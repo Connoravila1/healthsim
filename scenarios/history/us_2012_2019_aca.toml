@@ -282,6 +282,8 @@ key = "coverage.aca.mandate_penalty"
 # credits use the guideline of the year before the coverage year). UNVERIFIED: the 2010 guideline is from memory of the
 # HHS notice; the model's indexed path was not compared to the later guidelines.
 [param_overrides]
+# BLS hospital wage ECI for September 2009 (113.2) divided by June 2023 (160.0).
+"delivery.workforce.initial_wage_index" = 0.70750000
 # Nominal FT wage levels at the start of warm-up. BLS Q4 2009 / Q4 2023
 # median weekly earnings by education applied to the model's 2023 base levels.
 "population.wage.median_ft.lt_hs" = 23300

@@ -55,7 +55,7 @@ impl Workforce {
         let pipeline = std::array::from_fn(|c| {
             let cp = &p.cat[c];
             stock[c] = demand[c] * (1.0 + cp.initial_slack);
-            wage[c] = cp.wage;
+            wage[c] = cp.wage * p.initial_wage_index;
             let cohort = (cp.retire_rate * demand[c]).max(0.0);
             VecDeque::from(vec![cohort; cp.training_years])
         });

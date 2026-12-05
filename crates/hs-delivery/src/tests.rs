@@ -447,6 +447,20 @@ fn emtala_on_treats_emergent_uninsured_and_off_may_refuse() {
 }
 
 #[test]
+fn historical_payroll_sets_opening_clinician_and_support_pay() {
+    let base = params();
+    let ratio = 113.2 / 160.0;
+    let historical = base.with_overrides(&BTreeMap::from([("delivery.workforce.initial_wage_index".into(), ratio)])).unwrap();
+    let d = Delivery::new(&historical);
+    let workforce = Workforce::new(&d.p, [1.0; 5]);
+    for (i, c) in Clinician::ALL.iter().enumerate() {
+        assert_eq!(workforce.wage[i], base.get(&format!("delivery.workforce.{}.wage", c.slug())) * ratio);
+        assert_eq!(workforce.wage0[i], workforce.wage[i]);
+    }
+    assert_eq!(d.wage_index, ratio * base.get("delivery.workforce.support_wage_index"));
+}
+
+#[test]
 fn monthly_payer_shares_count_each_payer_once() {
     let mut w = world(Policy::default());
     let id = w.first_of(ProviderType::CommunityHospital).unwrap();

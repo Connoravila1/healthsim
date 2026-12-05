@@ -195,6 +195,7 @@ impl Delivery {
     /// If a `delivery.*` parameter is missing.
     pub fn new(params: &ParamSet) -> Delivery {
         let p = DeliveryParams::from_params(params);
+        let wage_index = p.initial_wage_index * params.get("delivery.workforce.support_wage_index");
         Delivery {
             p,
             supplies: vec![],
@@ -206,7 +207,7 @@ impl Delivery {
             virtual_index: vec![SmallVec::new(); N],
             standing_home: BTreeMap::new(),
             cost_index: 1.0,
-            wage_index: params.get("delivery.workforce.support_wage_index"),
+            wage_index,
             surge: 0.0,
             surge_until: 0,
             suspend_until: 0,

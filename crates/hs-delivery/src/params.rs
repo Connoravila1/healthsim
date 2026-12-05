@@ -175,6 +175,8 @@ pub struct DeliveryParams {
     pub scale: ScaleP,
     /// Region profile.
     pub region: RegionP,
+    /// Nominal payroll level at the origin relative to the base compensation year.
+    pub initial_wage_index: f64,
     /// Workforce (global).
     pub work: WorkP,
     /// Queues and quality under load.
@@ -300,6 +302,7 @@ impl DeliveryParams {
         DeliveryParams {
             scale: ScaleP::load(p),
             region: RegionP::load(p),
+            initial_wage_index: p.try_get("delivery.workforce.initial_wage_index").unwrap_or(1.0),
             work: WorkP::load(p),
             queue: QueueP::load(p),
             price: PriceP::load(p),

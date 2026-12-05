@@ -489,6 +489,16 @@ source = "Laurant et al. (Cochrane 2018); guess"
 evidence = "assumption"
 
 [[param]]
+key = "delivery.workforce.initial_wage_index"
+value = 1.0
+low = 0.25
+high = 3.0
+unit = "initial clinician and support wages relative to the compensation reference year"
+source = "U.S. Bureau of Labor Statistics hospital wages and salaries ECI, CIU1026220000000I. Historical scenarios divide the last available hospital wage index by its June 2023 value."
+evidence = "estimated"
+note = "One preserves the registered base wages. At a historical origin multiply base payroll by the origin-to-reference index ratio before local labor markets evolve."
+
+[[param]]
 key = "delivery.workforce.support_wage_index"
 value = 1.0
 low = 0.8

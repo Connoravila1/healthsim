@@ -72,6 +72,8 @@ label = "January 2011 medical loss ratio minimum"
 mlr_min = 0.80
 
 [param_overrides]
+# BLS hospital wage ECI for September 2005 (99.2) divided by June 2023 (160.0).
+"delivery.workforce.initial_wage_index" = 0.62000000
 # Nominal FT wage levels at the start of warm-up. BLS Q4 2005 / Q4 2023
 # median weekly earnings by education applied to the model's 2023 base levels.
 "population.wage.median_ft.lt_hs" = 21121
