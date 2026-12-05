@@ -24,7 +24,7 @@ use hs_core::enterprise::ExitReason;
 use hs_core::macroecon::ShockKind;
 use hs_core::sink::keys;
 use hs_core::units::Money;
-use hs_market_api::{Enterprises, PayerKey, Settlement};
+use hs_market_api::{Enterprises, Settlement};
 
 fn flush(pv: &mut Provider, ents: &mut Enterprises) {
     if pv.pending != Money::ZERO {
@@ -227,12 +227,12 @@ pub(crate) fn end_month(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises)
         // payer mix
         let total_units: f32 = pv.month_mix.iter().map(|(_, u)| *u).sum();
         if total_units > 0.0 {
-            let month_mix = std::mem::take(&mut pv.month_mix);
-            let keys: Vec<PayerKey> = pv.mix.keys().copied().chain(month_mix.iter().map(|(k, _)| *k)).collect();
-            for k in keys {
-                let new = month_mix.iter().find(|(q, _)| *q == k).map_or(0.0, |(_, u)| *u / total_units);
-                let old = pv.mix.get(&k).copied().unwrap_or(new);
-                pv.mix.insert(k, (1.0 - mix_a as f32) * old + mix_a as f32 * new);
+            let weight = if pv.mix.is_empty() { 1.0 } else { mix_a as f32 };
+            for share in pv.mix.values_mut() {
+                *share *= 1.0 - weight;
+            }
+            for &(payer, units) in &pv.month_mix {
+                *pv.mix.entry(payer).or_default() += weight * units / total_units;
             }
         }
         pv.month_mix.clear();
@@ -323,9 +323,16 @@ fn distressed_sale(d: &mut Delivery, ctx: &mut Ctx, pv: &mut Provider, ents: &mu
     ctx.sink.add_money(crate::metrics::ACQUISITION_PAYMENTS, need);
     ctx.sink.incr(crate::metrics::DISTRESSED_SALES);
     ctx.sink.incr(crate::metrics::MERGERS);
-    if let Some(sys) = d.systems.iter_mut().find(|s| !s.private_equity && s.region == pv.home && !s.members.is_empty()) {
-        pv.system = Some(sys.id);
-        sys.members.push(pv.id);
+    // The old owner already declined an internal rescue. A sale transfers the site
+    // to another owner, including an outside buyer when no local system is available.
+    let buyer = d.systems.iter().find(|s| Some(s.id) != pv.system && !s.private_equity
+        && s.region == pv.home && !s.members.is_empty()).map(|s| s.id);
+    if let Some(seller) = pv.system.take() {
+        d.systems[seller.0 as usize].members.retain(|id| *id != pv.id);
+    }
+    if let Some(buyer) = buyer {
+        pv.system = Some(buyer);
+        d.systems[buyer.0 as usize].members.push(pv.id);
         pv.cost_factor *= 1.0 - d.p.merger.synergy as f32;
     }
     true

@@ -408,7 +408,7 @@ pub(crate) fn apply_price_rules(d: &mut Delivery, ctx: &Ctx) {
                 let mut den = 0.0;
                 for (k, c) in &pv.contracts {
                     if c.in_network {
-                        let w = pv.mix.get(k).copied().unwrap_or(1.0).max(0.05) as f64;
+                        let w = pv.mix.get(k).copied().unwrap_or(0.0).max(0.05) as f64;
                         num += w * c.raw[si].dollars();
                         den += w;
                     }

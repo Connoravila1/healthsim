@@ -440,6 +440,55 @@ fn emtala_on_treats_emergent_uninsured_and_off_may_refuse() {
 }
 
 #[test]
+fn monthly_payer_shares_count_each_payer_once() {
+    let mut w = world(Policy::default());
+    let id = w.first_of(ProviderType::CommunityHospital).unwrap();
+    let public = PayerKey::Public(PublicProgram::Medicaid);
+    let private = PayerKey::Product(ProductId(1));
+    let weight = w.d.p.admin.mix_ewma as f32;
+    w.d.provider_mut(id).unwrap().note_mix(private, 12.0);
+    w.month();
+    let pv = w.d.provider_mut(id).unwrap();
+    pv.note_mix(private, 3.0);
+    pv.note_mix(public, 9.0);
+    w.month();
+    let pv = w.d.provider(id).unwrap();
+    assert!((pv.mix[&public] - 0.75 * weight).abs() < 1e-6);
+    assert!((pv.mix[&private] - (1.0 - 0.75 * weight)).abs() < 1e-6);
+    w.d.provider_mut(id).unwrap().note_mix(public, 1.0);
+    w.month();
+    let mix = &w.d.provider(id).unwrap().mix;
+    assert!((mix.values().sum::<f32>() - 1.0).abs() < 1e-6);
+    assert!((mix[&private] - (1.0 - 0.75 * weight) * (1.0 - weight)).abs() < 1e-6);
+}
+
+#[test]
+fn distressed_sale_transfers_hospital_membership_once() {
+    let mut w = world(Policy::default());
+    let id = w.first_of(ProviderType::CommunityHospital).unwrap();
+    let home = w.d.provider(id).unwrap().home;
+    // Start with a distressed system-owned site and an unrelated local buyer.
+    for sys in &mut w.d.systems {
+        sys.members.retain(|member| *member != id);
+    }
+    let seller = SystemId(w.d.systems.len() as u32);
+    w.d.systems.push(System { id: seller, region: home, members: vec![id], reserve: Money::ZERO, private_equity: false });
+    let buyer = SystemId(w.d.systems.len() as u32);
+    let other = w.d.providers_iter().find(|p| p.id != id && p.home == home && p.system.is_none()).unwrap().id;
+    w.d.systems.push(System { id: buyer, region: home, members: vec![other], reserve: Money::ZERO, private_equity: false });
+    w.d.provider_mut(other).unwrap().system = Some(buyer);
+    w.d.provider_mut(id).unwrap().system = Some(seller);
+    w.d.p.finance.distressed_sale_hospital = 1.0;
+    w.d.p.finance.insolvency_grace_months = 1.0;
+    w.ents.get_mut(id).capital = Money::from_whole_dollars(-50_000_000);
+    w.month();
+    let new_owner = w.d.provider(id).unwrap().system.unwrap();
+    assert_ne!(new_owner, seller);
+    assert!(w.d.systems[new_owner.0 as usize].members.contains(&id));
+    assert_eq!(w.d.systems.iter().flat_map(|s| &s.members).filter(|&&m| m == id).count(), 1);
+}
+
+#[test]
 fn insolvent_provider_exits() {
     let mut w = world(Policy::default());
     w.annual();
