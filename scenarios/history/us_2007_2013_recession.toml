@@ -25,6 +25,7 @@ emtala = true
 kind = "charity_only"
 
 [policy.initial.benefits]
+medicaid_magi_annual_renewal = false
 medicare_dental = false
 medicaid_adult_dental = true
 universal_dental = false

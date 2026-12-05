@@ -88,6 +88,7 @@ pub mod salt {
     pub const MEDICAID_TAKEUP: u32 = 0x110;
     pub const MEDICAID_CHURN: u32 = 0x111;
     pub const MEDICAID_REENROLL: u32 = 0x112;
+    pub const MEDICAID_INITIAL_REVIEW: u32 = 0x11b;
     pub const MEDICAID_DUAL: u32 = 0x115;
     pub const EXPANSION: u32 = 0x113;
     pub const STATE_RESIDENCE: u32 = 0x119;

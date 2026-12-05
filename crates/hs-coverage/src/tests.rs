@@ -1929,6 +1929,42 @@ fn exchange_participants_file_silver_and_gold_only_where_they_sell() {
 }
 
 #[test]
+fn income_based_medicaid_only_applies_procedural_loss_at_scheduled_renewal() {
+    let mut people = People::new();
+    let id = adult(&mut people, 34, 9_000, None, 1.0, 2, 0);
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 28);
+    let history = crate::medicaid_history::History::new(2018, 2020, w.ctx.seeds);
+    w.cov.history = Some(history.with_market(Some("CA"), false));
+    w.cov.p.medicaid_procedural_loss_monthly = 1.0;
+    let mdp = w.cov.program_product(PublicProgram::Medicaid);
+    let start = Month(4);
+    w.cov.grant(&mut w.people, id, mdp, HolderRole::Primary, start, start + 1);
+    for m in 4..=16 {
+        w.ctx.month = Month(m);
+        w.cov.program_step(&w.ctx, &mut w.people, id, true);
+        w.cov.program_step(&w.ctx, &mut w.people, id, false);
+        let covered = w.people.active_holdings(id, w.ctx.month).any(|h| h.product == mdp);
+        assert_eq!(covered, m < 16, "month {m}");
+    }
+    for (annual, income, m) in [(false, 9_000, 20), (true, 150_000, 24)] {
+        w.cov.pol.benefits.medicaid_magi_annual_renewal = annual;
+        w.people.income[id.idx()] = Money::from_whole_dollars(income);
+        w.cov.grant(&mut w.people, id, mdp, HolderRole::Primary, Month(m), Month(m + 1));
+        w.ctx.month = Month(m + 1);
+        w.cov.program_step(&w.ctx, &mut w.people, id, false);
+        assert!(!w.people.active_holdings(id, w.ctx.month).any(|h| h.product == mdp));
+    }
+    // Eligibility through SSI keeps the distinct disability review pathway.
+    w.people.income[id.idx()] = Money::from_whole_dollars(9_000);
+    w.people.flags[id.idx()].insert(hs_core::people::PersonFlags::WORK_LIMITED);
+    w.cov.pc.ssi[id.idx()] = true;
+    w.cov.grant(&mut w.people, id, mdp, HolderRole::Primary, Month(30), Month(31));
+    w.ctx.month = Month(31);
+    w.cov.program_step(&w.ctx, &mut w.people, id, false);
+    assert!(!w.people.active_holdings(id, w.ctx.month).any(|h| h.product == mdp));
+}
+
+#[test]
 fn continuous_medicaid_protects_incumbents_and_staggers_reviews() {
     let mut people = People::new();
     for _ in 0..60 { adult(&mut people, 35, 150_000, None, 1.0, 4, 25_000); }

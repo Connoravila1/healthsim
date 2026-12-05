@@ -26,10 +26,13 @@ impl Coverage {
             let continuous = ctx.policy().benefits.medicaid_continuous_enrollment;
             if self.pol.benefits.medicaid_continuous_enrollment && !continuous {
                 self.medicaid_unwind_start = Some(ctx.month);
+            } else if continuous {
+                self.medicaid_unwind_start = None;
             }
             // A renewal rule changes incumbent Medicaid reviews. Its effective date
             // does not reopen employer and individual plans for the entire country.
             self.pol.benefits.medicaid_continuous_enrollment = continuous;
+            self.pol.benefits.medicaid_magi_annual_renewal = ctx.policy().benefits.medicaid_magi_annual_renewal;
             // Changing who funds CSR affects the issuer's books, not the member's
             // current benefits or right to enroll outside open enrollment.
             self.pol.benefits.reimburse_exchange_cost_sharing = ctx.policy().benefits.reimburse_exchange_cost_sharing;

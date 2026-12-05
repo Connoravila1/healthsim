@@ -53,6 +53,7 @@ emtala = true
 kind = "charity_only"
 
 [policy.initial.benefits]
+medicaid_magi_annual_renewal = false
 medicare_dental = false
 medicaid_adult_dental = true
 universal_dental = false
@@ -139,6 +140,7 @@ head_filing_threshold = 13050
 monthly_bronze_cap = 204
 affordability_share = 0.08
 [policy.changes.patch.benefits]
+medicaid_magi_annual_renewal = true
 reimburse_exchange_cost_sharing = true
 [policy.changes.patch.coverage]
 kind = "current_us"

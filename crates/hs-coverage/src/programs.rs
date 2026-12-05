@@ -11,13 +11,19 @@ use crate::state::Source;
 use crate::util::{interp, money, salt, u01};
 use hs_core::care::ServiceLine;
 use hs_core::ctx::Ctx;
-use hs_core::ids::{PersonId, ProductId};
+use hs_core::ids::{HouseholdId, PersonId, ProductId};
 use hs_core::macroecon::Regime;
 use hs_core::people::{HolderRole, Holding, People, PersonFlags};
 use hs_core::policy::{PublicCoverage, RateSetting, SafetyNet};
 use hs_core::rng::StreamKind;
 use hs_core::units::{Money, Month};
 use hs_market_api::PublicProgram;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MedicaidBasis {
+    Income,
+    AgedDisabledOrLongTermCare,
+}
 
 impl Coverage {
     /// Is a public program running under the policy in force?
@@ -196,41 +202,45 @@ impl Coverage {
 
     /// Medicaid or CHIP by age group, household income, region expansion and (for the aged and disabled) assets.
     pub(crate) fn medicaid_eligible(&self, people: &People, person: PersonId, now: Month) -> bool {
+        self.medicaid_basis(people, person, now).is_some()
+    }
+
+    fn medicaid_basis(&self, people: &People, person: PersonId, now: Month) -> Option<MedicaidBasis> {
         if !self.medicaid_on() {
-            return false;
+            return None;
         }
         let i = person.idx();
         let age = people.age_years(person, now);
         let ratio = self.fpl_ratio(people, person);
         let cut = 1.0 - self.squeeze;
         if age >= 18 && self.medicaid_ltc_eligible(people, person, now) {
-            return true;
+            return Some(MedicaidBasis::AgedDisabledOrLongTermCare);
         }
         // People in the disability state: SSI recipients categorically, others by the disability pathways (children
         // regardless of parental income up to the home-care option's limit, adults by income and assets).
         let limited = people.flags[i].contains(PersonFlags::WORK_LIMITED);
         if limited && age < 65 {
             if self.pc.ssi.get(i).copied().unwrap_or(false) {
-                return true;
+                return Some(MedicaidBasis::AgedDisabledOrLongTermCare);
             }
             let disability_path = if age < 19 {
                 ratio <= self.p.medicaid_disabled_child_fpl * cut
             } else {
                 ratio <= self.p.medicaid_aged_disabled_fpl * cut && people.assets[i].dollars() <= self.p.medicaid_disabled_asset_limit
             };
-            if disability_path { return true; }
+            if disability_path { return Some(MedicaidBasis::AgedDisabledOrLongTermCare); }
         }
         let h = people.household[i];
         let historical = self.history.filter(|_| !self.medicaid_like_only()).map(|history| history.limits(h, now));
         if age < 19 {
-            return ratio <= historical.map_or(self.p.medicaid_child_fpl * cut, |(rules, _)| rules.child);
+            return (ratio <= historical.map_or(self.p.medicaid_child_fpl * cut, |(rules, _)| rules.child)).then_some(MedicaidBasis::Income);
         }
         let asset_path = age >= 65 || people.disability[i] as f64 >= self.p.medicare_disability_threshold;
         if asset_path && ratio <= self.p.medicaid_aged_disabled_fpl && people.assets[i].dollars() <= self.p.medicaid_aged_disabled_asset_limit {
-            return true;
+            return Some(MedicaidBasis::AgedDisabledOrLongTermCare);
         }
         if age >= 65 || self.medicare_eligible(people, person, now) {
-            return false;
+            return None;
         }
         let parent = self.has_child_in_household(people, person, now);
         let limit = if let Some((rules, expanded)) = historical {
@@ -248,7 +258,7 @@ impl Coverage {
             0.0
         };
         // Zero in the eligibility tables means the pathway is closed.
-        limit > 0.0 && ratio <= limit
+        (limit > 0.0 && ratio <= limit).then_some(MedicaidBasis::Income)
     }
 
     pub(crate) fn has_child_in_household(&self, people: &People, person: PersonId, now: Month) -> bool {
@@ -390,6 +400,25 @@ impl Coverage {
 
     // ------------------------------------------------------------------ monthly program maintenance
 
+    /// First scheduled renewal after enrollment, or after the continuous-enrollment mandate.
+    /// The state-specific delay applies to procedural terminations of otherwise eligible members.
+    fn medicaid_review(&self, ctx: &Ctx, household: HouseholdId, enrolled: Month, eligible: bool) -> (bool, bool) {
+        let now = ctx.month;
+        let unwind = self.medicaid_unwind_start.filter(|&start| enrolled < start);
+        let first = if let Some(start) = unwind {
+            let delay = if eligible { self.history.map_or(0, |h| h.procedural_delay(household, start)) } else { 0 };
+            let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, household.raw(), start.0, salt::MEDICAID_CHURN + 2)) as u32;
+            start + delay + offset
+        } else if enrolled == Month::ZERO {
+            // Dates before the simulation are unknown. Spread the opening stock's first reviews over a year.
+            let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, household.raw(), 0, salt::MEDICAID_INITIAL_REVIEW)) as u32;
+            Month(1 + offset)
+        } else {
+            enrolled + 12
+        };
+        (unwind.is_some() && now < first, now >= first && now.since(first).is_multiple_of(12))
+    }
+
     /// Enroll, renew or drop one person's public coverage for this month. Returns `true` if the person ends
     /// the step with public coverage that pays as primary or secondary.
     pub(crate) fn program_step(&mut self, ctx: &Ctx, people: &mut People, person: PersonId, annual: bool) -> bool {
@@ -431,24 +460,23 @@ impl Coverage {
         let mdp = self.program_product(PublicProgram::Medicaid);
         // The disability pathways of Medicaid apply on top of other coverage (Medicaid wraps Medicare and private plans).
         let limited_u65 = people.flags[i].contains(PersonFlags::WORK_LIMITED) && people.age_years(person, now) < 65;
-        let enrolled = self.renewable(people, person, mdp, now);
-        if enrolled && self.medicaid_on() {
-            let procedural = u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_CHURN) < self.p.medicaid_procedural_loss_monthly;
-            // Twelve-month continuous eligibility for children (a state option taken by about half the states before
-            // 2024, required from 2024): between annual renewals a child stays enrolled whatever the month's income.
-            let continuous = people.age_years(person, now) < 19
-                && people.coverage[i].iter().any(|h| h.product == mdp && h.paid_through >= now && h.start <= now
-                    && (now.0 - h.start.0) % 12 != 0)
-                && u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw() as u64, 0, salt::MEDICAID_CHURN + 1) < self.p.medicaid_child_continuous_share;
-            // Stagger reviews of the cohort enrolled at the end of the mandate over twelve
-            // months. Later applicants qualify through the ordinary entry rules below.
-            let eligible_now = self.medicaid_eligible(people, person, now);
-            let waiting_for_review = self.medicaid_unwind_start.is_some_and(|start| {
-                let delay = if eligible_now { self.history.map_or(0, |h| h.procedural_delay(people.household[i], start)) } else { 0 };
-                if now >= start + delay + 12 { return false; }
-                let offset = (12.0 * u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw(), start.0, salt::MEDICAID_CHURN + 2)) as u32;
-                now < start + delay + offset && people.coverage[i].iter().any(|h| h.product == mdp && h.start < start && h.paid_through >= now)
-            });
+        let enrollment_start = people.coverage[i].iter().filter(|h| h.product == mdp && h.start <= now
+            && h.paid_through >= now && h.paid_through > h.start).map(|h| h.start).max();
+        if let Some(start) = enrollment_start.filter(|_| self.medicaid_on()) {
+            let basis = self.medicaid_basis(people, person, now);
+            let eligible_now = basis.is_some();
+            let (waiting_for_review, annual_review_due) = self.medicaid_review(ctx, people.household[i], start, eligible_now);
+            let magi_annual = self.pol.benefits.medicaid_magi_annual_renewal && basis == Some(MedicaidBasis::Income);
+            let monthly_loss = self.p.medicaid_procedural_loss_monthly;
+            let procedural = start < now && (!magi_annual || annual_review_due) && {
+                let probability = if magi_annual { 1.0 - (1.0 - monthly_loss).powi(12) } else { monthly_loss };
+                u01(&ctx.seeds, StreamKind::Decision, person.raw(), now.0, salt::MEDICAID_CHURN) < probability
+            };
+            // Continuous eligibility for children also protects against changes in income between reviews.
+            let child_review_due = if self.pol.benefits.medicaid_magi_annual_renewal { annual_review_due }
+                else { now.since(start).is_multiple_of(12) };
+            let continuous = people.age_years(person, now) < 19 && !child_review_due
+                && u01(&ctx.seeds, StreamKind::Decision, people.household[i].raw(), 0, salt::MEDICAID_CHURN + 1) < self.p.medicaid_child_continuous_share;
             if people.flags[i].contains(PersonFlags::PREGNANT) {
                 self.pc.medicaid_pregnant_month[i] = Some(now);
             }
@@ -501,7 +529,7 @@ impl Coverage {
         }
         // Involuntary loss of Medicaid or CHIP opens an individual enrollment window.
         // People keeping full coverage do not need to shop. A window never guarantees enrollment.
-        if enrolled && self.aca_on() && !people.active_holdings(person, now).any(|h| h.product == mdp) {
+        if enrollment_start.is_some() && self.aca_on() && !people.active_holdings(person, now).any(|h| h.product == mdp) {
             self.pc.sep_until[i] = self.pc.sep_until[i].max(now + 2);
         }
         // Direct-care programs.

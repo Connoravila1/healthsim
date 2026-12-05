@@ -130,6 +130,8 @@ pub struct BenefitRules {
     pub medicare_dental: bool,
     /// Keep Medicaid beneficiaries enrolled between eligibility reviews during a retention mandate.
     pub medicaid_continuous_enrollment: bool,
+    /// Review income-based Medicaid enrollment for procedural loss on an annual schedule.
+    pub medicaid_magi_annual_renewal: bool,
     /// Medicaid covers adult dental care (preventive and basic tiers); children's dental is always covered.
     pub medicaid_adult_dental: bool,
     /// The universal public plan (single payer, universal basic or catastrophic cover) covers dental care.
@@ -142,14 +144,14 @@ impl Default for BenefitRules {
     /// The US as it is: Medicare has no dental benefit, most state Medicaid programs cover some adult dental care,
     /// and the proposals for universal coverage are not in force.
     fn default() -> Self {
-        BenefitRules { reimburse_exchange_cost_sharing: false, medicaid_continuous_enrollment: false, medicare_dental: false, medicaid_adult_dental: true, universal_dental: false, universal_long_term_care: false }
+        BenefitRules { reimburse_exchange_cost_sharing: false, medicaid_continuous_enrollment: false, medicaid_magi_annual_renewal: true, medicare_dental: false, medicaid_adult_dental: true, universal_dental: false, universal_long_term_care: false }
     }
 }
 
 impl BenefitRules {
     /// A universal plan that covers everything, including dental and long-term care (the usual single-payer proposal).
     pub fn comprehensive() -> BenefitRules {
-        BenefitRules { reimburse_exchange_cost_sharing: false, medicaid_continuous_enrollment: false, medicare_dental: true, medicaid_adult_dental: true, universal_dental: true, universal_long_term_care: true }
+        BenefitRules { reimburse_exchange_cost_sharing: false, medicaid_continuous_enrollment: false, medicaid_magi_annual_renewal: true, medicare_dental: true, medicaid_adult_dental: true, universal_dental: true, universal_long_term_care: true }
     }
 }
 
