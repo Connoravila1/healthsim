@@ -47,6 +47,7 @@ use hs_core::employer::Employer;
 use hs_core::ids::{HouseholdId, RegionId};
 use hs_core::macroecon::{MacroMode, MacroState, PathMacro, Regime};
 use hs_core::params::ParamSet;
+use hs_core::household_inventory::OpeningHouseholds;
 use hs_core::people::{EmploymentStatus, JobInfo, NewPerson, People, PersonFlags, Sex, Traits};
 use hs_core::rng::{RunSeeds, StreamRng, sample};
 use hs_core::scenario::Scenario;
@@ -142,28 +143,32 @@ impl Tables {
                 acc
             })
             .collect();
-        // Labour-force-weighted mean of the unemployment multipliers.
-        let (mut lf, mut ue) = (0.0, 0.0);
-        for age in 16..95u32 {
-            let b5 = ((age / 5) as usize).min(AGE_BANDS - 1);
-            let share = cfg.age_share[b5] / if b5 == AGE_BANDS - 1 { 10.0 } else { 5.0 };
-            let lb = labor_band(age);
-            let lfpr = 0.5 * (cfg.labor.lfpr_male[lb] + cfg.labor.lfpr_female[lb]);
-            lf += share * lfpr;
-            ue += share * lfpr * cfg.labor.unemp_mult[lb];
-        }
         let mut ew = [0.0; 5];
         for (i, w) in ew.iter_mut().enumerate() {
             *w = cfg.age_share[13 + i] * (1.0 + cfg.household.elderly_alone_age_tilt * i as f64);
         }
         Tables {
             region_cum,
-            unemp_norm: if lf > 0.0 { ue / lf } else { 1.0 },
+            unemp_norm: unemployment_norm(cfg),
             head_w_max: cfg.household.head_age_weight.iter().cloned().fold(f64::MIN, f64::max).max(1e-9),
             elderly_weights: ew,
             cell_target: control_targets(cfg),
         }
     }
+}
+
+/// Normalize age-specific jobless rates against the opening labor force.
+pub(crate) fn unemployment_norm(cfg: &PopParams) -> f64 {
+    let (mut lf, mut ue) = (0.0, 0.0);
+    for age in 16..95u32 {
+        let b5 = ((age / 5) as usize).min(AGE_BANDS - 1);
+        let share = cfg.age_share[b5] / if b5 == AGE_BANDS - 1 { 10.0 } else { 5.0 };
+        let lb = labor_band(age);
+        let lfpr = 0.5 * (cfg.labor.lfpr_male[lb] + cfg.labor.lfpr_female[lb]);
+        lf += share * lfpr;
+        ue += share * lfpr * cfg.labor.unemp_mult[lb];
+    }
+    if lf > 0.0 { ue / lf } else { 1.0 }
 }
 
 /// Control cells of the age-sex feedback: 18 five-year bands by sex, then the 65+, 75+ and 85+ totals.
@@ -213,6 +218,47 @@ struct Member {
     sex: Sex,
     partner: Option<usize>,
     child_of_head: bool,
+}
+
+/// Decode observed relationships to the reference person and within identifiable subfamilies.
+fn reported_members(record: &[u8]) -> Vec<Member> {
+    let mut members: Vec<_> = record.chunks_exact(3).map(|r| Member {
+        age_years: u32::from(r[0]), sex: if r[1] < 32 { Sex::Male } else { Sex::Female },
+        partner: None, child_of_head: matches!(r[1] % 32, 2..=4),
+    }).collect();
+    let pair = |members: &mut [Member], a: usize, b: usize| {
+        members[a].partner = Some(b);
+        members[b].partner = Some(a);
+    };
+    if let Some(i) = record.chunks_exact(3).position(|r| matches!(r[1] % 32, 1 | 13)) {
+        pair(&mut members, 0, i);
+    }
+    for subfamily in 1..=4 {
+        let mut couple = record.chunks_exact(3).enumerate()
+            .filter(|(_, r)| r[2] / 8 == subfamily && matches!(r[2] % 8, 1 | 2)).map(|(i, _)| i);
+        if let (Some(a), Some(b), None) = (couple.next(), couple.next(), couple.next()) {
+            pair(&mut members, a, b);
+        }
+    }
+    members
+}
+
+fn link_reported_relatives(people: &mut People, base: u32, record: &[u8], members: &[Member]) {
+    let id = |i: usize| hs_core::ids::PersonId(base + i as u32);
+    for (i, r) in record.chunks_exact(3).enumerate() {
+        match r[1] % 32 {
+            6 => people.link_parent(id(i), id(0)),
+            8 => if let Some(partner) = members[0].partner { people.link_parent(id(i), id(partner)); },
+            _ => {}
+        }
+        if r[2] / 8 > 0 && matches!(r[2] % 8, 4..=6) {
+            for (j, other) in record.chunks_exact(3).enumerate() {
+                if other[2] / 8 == r[2] / 8 && matches!(other[2] % 8, 2 | 3) {
+                    people.link_parent(id(j), id(i));
+                }
+            }
+        }
+    }
 }
 
 fn draw_sex(rng: &mut StreamRng, cfg: &PopParams, age: u32) -> Sex {
@@ -450,7 +496,7 @@ pub(crate) fn draw_ft_wage(rng: &mut StreamRng, cfg: &PopParams, age: f64, edu: 
 }
 
 #[allow(clippy::too_many_arguments)]
-fn draw_econ(rng: &mut StreamRng, cfg: &PopParams, t: &Tables, u0: f64, region: &RegionProfile, age: u32, sex: Sex, edu: u8) -> Econ {
+fn draw_econ(rng: &mut StreamRng, cfg: &PopParams, unemp_norm: f64, u0: f64, region: &RegionProfile, age: u32, sex: Sex, edu: u8) -> Econ {
     let l = &cfg.labor;
     let m = &cfg.money;
     let mut e = Econ {
@@ -488,7 +534,7 @@ fn draw_econ(rng: &mut StreamRng, cfg: &PopParams, t: &Tables, u0: f64, region: 
             return e;
         }
         if u_lf < lfpr {
-            let up = (u0 * l.unemp_mult[lb] / t.unemp_norm).clamp(0.0, 0.6);
+            let up = (u0 * l.unemp_mult[lb] / unemp_norm).clamp(0.0, 0.6);
             if sample::bernoulli(rng, up) {
                 e.status = Status::Unemployed;
                 if sample::bernoulli(rng, m.ui.0) {
@@ -585,14 +631,9 @@ impl Builder {
         }
     }
 
-    /// Pass 1: add household `k`.
-    fn add_household(&mut self, k: u64, cfg: &PopParams, t: &Tables, regions: &[RegionProfile], seeds: &RunSeeds, u0: f64,
-                     economies: Option<&crate::state_profile::StateEconomies>) {
-        let mut rng = seeds.stream(hs_core::rng::StreamKind::Population, k, PERIOD_HH, 1);
-        let ri = pick_region(&mut rng, t);
-        let region = &regions[ri];
-        let ty = HouseholdType::ALL[pick(&mut rng, &cfg.household.type_share)];
-        let members = build_members(&mut rng, cfg, t, ty, region.age_skew_years);
+    fn synthetic_members(&mut self, rng: &mut StreamRng, cfg: &PopParams, t: &Tables, skew: f64) -> Option<Vec<Member>> {
+        let ty = HouseholdType::ALL[pick(rng, &cfg.household.type_share)];
+        let members = build_members(rng, cfg, t, ty, skew);
         // Calibration of the age-sex pyramid: a household is kept with a probability that is a product of
         // factors over its members (an exponential tilt, fitted to the Census single-year age-by-sex counts).
         // On top of that, a feedback on the running deficit of each age-sex cell keeps the realised sample
@@ -608,8 +649,8 @@ impl Builder {
             }
         }
         log_keep += (cfg.age_feedback * fb).clamp(-2.0, 2.0);
-        if sample::uniform(&mut rng) >= log_keep.exp().min(1.0) {
-            return;
+        if sample::uniform(rng) >= log_keep.exp().min(1.0) {
+            return None;
         }
         for m in &members {
             let (cells, n) = control_cells(m.age_years, m.sex);
@@ -619,9 +660,25 @@ impl Builder {
         }
         self.kept += members.len() as f64;
 
-        // Rejected draws never create an address. The next accepted household is
-        // assigned the same state key that coverage will later see on its people.
-        let cfg = economies.map_or(cfg, |e| e.for_residence(HouseholdId::from_idx(self.people.households.len())));
+        Some(members)
+    }
+
+    /// Draw a whole address, then draw its members' economic attributes from their market.
+    fn add_household(&mut self, k: u64, cfg: &PopParams, t: &Tables, regions: &[RegionProfile], seeds: &RunSeeds, u0: f64,
+                     economies: Option<&crate::state_profile::StateEconomies>, fixed_roster: Option<&OpeningHouseholds>) {
+        let mut rng = seeds.stream(hs_core::rng::StreamKind::Population, k, PERIOD_HH, 1);
+        let ri = pick_region(&mut rng, t);
+        let region = &regions[ri];
+        let market = economies.map(|e| e.opening_market(HouseholdId::from_idx(self.people.households.len())));
+        let roster = fixed_roster.or_else(|| market.map(|m| m.1));
+        let record = roster.map(|r| r.sample(sample::uniform(&mut rng), sample::uniform(&mut rng)));
+        let members = if let Some(record) = record {
+            reported_members(record)
+        } else {
+            let Some(members) = self.synthetic_members(&mut rng, cfg, t, region.age_skew_years) else { return; };
+            members
+        };
+        let (cfg, unemp_norm) = market.map_or((cfg, t.unemp_norm), |(cfg, _, norm)| (cfg, norm));
         // Education: adults first, then children conditioned on the head's level.
         let mut edu = vec![0u8; members.len()];
         for (i, m) in members.iter().enumerate() {
@@ -639,7 +696,7 @@ impl Builder {
         let base = self.people.len() as u32;
         let mut hh: Option<HouseholdId> = None;
         for (i, m) in members.iter().enumerate() {
-            let econ = draw_econ(&mut rng, cfg, t, u0, region, m.age_years, m.sex, edu[i]);
+            let econ = draw_econ(&mut rng, cfg, unemp_norm, u0, region, m.age_years, m.sex, edu[i]);
             let extra = below(&mut rng, 12) as u32;
             let age_months = m.age_years * 12 + extra;
             let mut np = NewPerson::new(-(age_months as i32), m.sex, RegionId(ri as u8));
@@ -663,12 +720,6 @@ impl Builder {
                 marginal_tax_rate: 0.0,
             };
             let id = self.people.add_person(np);
-            if m.child_of_head {
-                self.people.link_parent(hs_core::ids::PersonId(base), id);
-                if let Some(partner) = members[0].partner {
-                    self.people.link_parent(hs_core::ids::PersonId(base + partner as u32), id);
-                }
-            }
             if hh.is_none() {
                 hh = Some(self.people.household[id.idx()]);
             }
@@ -678,6 +729,15 @@ impl Builder {
             self.sector.push(econ.sector);
             self.selfemp.push(econ.selfemp);
         }
+        let id = |i: usize| hs_core::ids::PersonId(base + i as u32);
+        for (i, _) in members.iter().enumerate().filter(|(_, m)| m.child_of_head) {
+            self.people.link_parent(id(0), id(i));
+            if let Some(partner) = members[0].partner
+                && record.is_none_or(|r| r[3*partner + 1] % 32 == 1) {
+                self.people.link_parent(id(partner), id(i));
+            }
+        }
+        if let Some(record) = record { link_reported_relatives(&mut self.people, base, record, &members); }
     }
 }
 
@@ -700,23 +760,27 @@ pub fn synthesize(scenario: &Scenario, params: &ParamSet, seeds: &RunSeeds) -> S
     let regions = crate::regions::build_regions_for_market(scenario.regions as usize, &cfg, seeds, opening);
     let state_economies = scenario.month0_year().filter(|_| scenario.state_medicaid_through.is_some() && scenario.historical_state.is_none())
         .and_then(|year| crate::state_profile::StateEconomies::at(year, *seeds, &cfg)).map(std::sync::Arc::new);
-    let mut sample = synthesize_in_regions(&cfg, scenario.population_size as usize, regions, start_unemployment(scenario), seeds, state_economies);
+    let fixed_roster = scenario.historical_state.as_deref().zip(scenario.month0_year()).and_then(|(state, year)| {
+        scenario.historical_county.as_deref().and_then(|county| hs_core::household_inventory::at_origin(county, year))
+            .or_else(|| hs_core::household_inventory::at_origin(state, year))
+    });
+    let mut sample = synthesize_in_regions(&cfg, scenario.population_size as usize, regions, start_unemployment(scenario), seeds, state_economies, fixed_roster);
     sample.starting_profile = starting_profile;
     sample
 }
 
 /// As [`synthesize`] with resolved parameters and explicit counts (used by tests and calibration).
 pub fn synthesize_with(cfg: &PopParams, population: usize, n_regions: usize, u0: f64, seeds: &RunSeeds) -> Synthesized {
-    synthesize_in_regions(cfg, population, build_regions(n_regions, cfg, seeds), u0, seeds, None)
+    synthesize_in_regions(cfg, population, build_regions(n_regions, cfg, seeds), u0, seeds, None, None)
 }
 
 fn synthesize_in_regions(cfg: &PopParams, population: usize, regions: Vec<RegionProfile>, u0: f64, seeds: &RunSeeds,
-                         state_economies: Option<std::sync::Arc<crate::state_profile::StateEconomies>>) -> Synthesized {
+                         state_economies: Option<std::sync::Arc<crate::state_profile::StateEconomies>>, fixed_roster: Option<&OpeningHouseholds>) -> Synthesized {
     let tables = Tables::new(cfg, &regions);
     let mut b = Builder::with_capacity(population + 8);
     let mut k = 0u64;
     while b.people.len() < population {
-        b.add_household(k, cfg, &tables, &regions, seeds, u0, state_economies.as_deref());
+        b.add_household(k, cfg, &tables, &regions, seeds, u0, state_economies.as_deref(), fixed_roster);
         k += 1;
     }
     let (mut employers, sole) = crate::employers::assign_employers(&mut b, cfg, &regions, seeds);
@@ -741,4 +805,26 @@ pub fn raw_household_cells(cfg: &PopParams, regions: &[RegionProfile], seeds: &R
             build_members(&mut rng, cfg, &t, ty, regions[ri].age_skew_years).iter().map(|m| 2 * (m.age_years.min(100) as usize) + (m.sex == Sex::Female) as usize).collect()
         })
         .collect()
+}
+
+#[cfg(test)]
+mod reported_family_tests {
+    use super::*;
+    use hs_core::ids::PersonId;
+
+    #[test]
+    fn rosters_preserve_couples_and_link_children_in_a_secondary_family() {
+        // Householder, spouse, adult daughter, son-in-law, grandchild, and unrelated housemate.
+        let record = [66, 0, 0, 63, 33, 0, 34, 34, 10, 35, 9, 10, 5, 7, 12, 41, 12, 0];
+        let members = reported_members(&record);
+        assert_eq!(members.iter().map(|m| m.partner).collect::<Vec<_>>(),
+                   [Some(1), Some(0), Some(3), Some(2), None, None]);
+        assert!(members[2].child_of_head);
+        let mut people = People::new();
+        for m in &members { people.add_person(NewPerson::new(-(m.age_years as i32 * 12), m.sex, RegionId(0))); }
+        link_reported_relatives(&mut people, 0, &record, &members);
+        assert_eq!(people.children_of(PersonId(2)), &[PersonId(4)]);
+        assert_eq!(people.children_of(PersonId(3)), &[PersonId(4)]);
+        assert!(people.children_of(PersonId(5)).is_empty());
+    }
 }

@@ -28,6 +28,7 @@ pub mod enterprise;
 pub mod error;
 pub mod explore;
 pub mod hospital_inventory;
+pub mod household_inventory;
 pub mod ids;
 pub mod macroecon;
 pub mod metrics;

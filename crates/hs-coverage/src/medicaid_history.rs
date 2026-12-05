@@ -1,5 +1,5 @@
 //! Historical Medicaid eligibility. State-specific markets share residence across households
-//! and providers. National scenarios sample residence using 2010 Census weights. The policy
+//! and providers. National scenarios use address weights from the available opening ACS or earlier Census counts. The policy
 //! clock changes eligibility; the household keeps its assignment as the law changes.
 
 use crate::util::{salt, u01};

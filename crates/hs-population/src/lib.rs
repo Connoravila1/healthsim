@@ -3,8 +3,7 @@
 //! * [`synth::synthesize`] builds people, households, employers and regions from published
 //!   aggregate distributions (Census, BLS, SUSB, SCF, IRS). It uses only scenario-invariant
 //!   `Population` random streams, so the same seed gives the same people in every scenario.
-//!   A future `from_microdata` path can replace it without changing callers, because callers only see
-//!   [`synth::Synthesized`].
+//!   Dated markets with a published ACS vintage draw complete opening households from the survey.
 //! * [`life::LifeCourse`] evolves work, households, wealth and firms month by month.
 //!
 //! All numbers are in `params/population/*.toml` with sources and evidence grades.

@@ -76,7 +76,7 @@ impl StateProfile {
 pub(crate) struct StateEconomies {
     first_year: i32,
     seeds: hs_core::rng::RunSeeds,
-    parameters: Vec<PopParams>,
+    parameters: Vec<(PopParams, &'static hs_core::household_inventory::OpeningHouseholds, f64)>,
 }
 
 impl StateEconomies {
@@ -86,13 +86,22 @@ impl StateEconomies {
             let profile = StateProfile::at(state.postal, first_year)?;
             let mut cfg = base.clone();
             profile.apply_economy(&mut cfg, first_year);
-            parameters.push(cfg);
+            cfg.age_share = profile.age_share;
+            cfg.male_share = profile.male_share;
+            let norm = crate::synth::unemployment_norm(&cfg);
+            let roster = hs_core::household_inventory::at_origin(state.postal, first_year)?;
+            parameters.push((cfg, roster, norm));
         }
         Some(Self { first_year, seeds, parameters })
     }
 
     pub fn for_residence(&self, home: hs_core::ids::HouseholdId) -> &PopParams {
-        &self.parameters[hs_core::residence::state_index(&self.seeds, home, self.first_year)]
+        self.opening_market(home).0
+    }
+
+    pub fn opening_market(&self, home: hs_core::ids::HouseholdId) -> (&PopParams, &'static hs_core::household_inventory::OpeningHouseholds, f64) {
+        let (cfg, roster, norm) = &self.parameters[hs_core::residence::state_index(&self.seeds, home, self.first_year)];
+        (cfg, *roster, *norm)
     }
 }
 
@@ -117,7 +126,7 @@ mod tests {
                 assert_eq!(person.money.median_ft, fixed.money.median_ft);
                 assert_eq!(person.labor.lfpr_female, fixed.labor.lfpr_female);
                 assert_eq!(person.labor.lfpr_male, fixed.labor.lfpr_male);
-                assert_eq!(person.age_share, base.age_share);
+                assert_eq!(person.age_share, fixed.age_share);
             }
         }
     }
