@@ -74,12 +74,13 @@ impl Coverage {
         if self.medicaid_on() && self.medicaid_eligible(people, person, now) {
             return 1.0;
         }
-        let income = people.household_income(people.household[person.idx()]).dollars();
+        let family = crate::family::resources(people, person, now, false);
+        let income = family.income.dollars();
         if income <= 1.0 {
             return 0.0;
         }
         let bench = self.benchmark.get(self.region_of(people, person)).copied().unwrap_or(0.0);
-        let net = match self.ptc_contribution(self.exchange_fpl_ratio(people, person, now)) {
+        let net = match self.ptc_contribution(income / self.exchange_cutoff(people, person, now, family.size)) {
             Some(share) => (share * income).min(bench),
             None => bench,
         };
@@ -102,12 +103,10 @@ impl Coverage {
         people.household_income(h).dollars().max(0.0) / self.fpl(size)
     }
 
-    pub(crate) fn exchange_fpl_ratio(&self, people: &People, person: PersonId, now: Month) -> f64 {
+    pub(crate) fn exchange_cutoff(&self, people: &People, person: PersonId, now: Month, size: usize) -> f64 {
         let h = people.household[person.idx()];
-        let size = people.living_members(h).count();
-        let cutoff = self.history.and_then(|history| history.exchange_guideline(people.households.residence(h), now, size))
-            .unwrap_or_else(|| self.fpl(size));
-        people.household_income(h).dollars().max(0.0) / cutoff
+        self.history.and_then(|history| history.exchange_guideline(people.households.residence(h), now, size))
+            .unwrap_or_else(|| self.fpl(size))
     }
 
     /// The Medicare price of one resource unit (dollars) in a region.
@@ -232,11 +231,17 @@ impl Coverage {
         }
         let h = people.household[i];
         let historical = self.history.filter(|_| !self.medicaid_like_only()).map(|history| history.limits(people.households.residence(h), now));
+        let non_magi_ratio = ratio;
+        let use_magi = self.history.is_none_or(|history| history.magi_in_force(now));
+        let ratio = if use_magi && people.has_family_roster() {
+            let family = crate::family::resources(people, person, now, true);
+            family.income.dollars().max(0.0) / self.fpl(family.size)
+        } else { ratio };
         if age < 19 {
             return (ratio <= historical.map_or(self.p.medicaid_child_fpl * cut, |(rules, _)| rules.child)).then_some(MedicaidBasis::Income);
         }
         let asset_path = age >= 65 || people.disability[i] as f64 >= self.p.medicare_disability_threshold;
-        if asset_path && ratio <= self.p.medicaid_aged_disabled_fpl && people.assets[i].dollars() <= self.p.medicaid_aged_disabled_asset_limit {
+        if asset_path && non_magi_ratio <= self.p.medicaid_aged_disabled_fpl && people.assets[i].dollars() <= self.p.medicaid_aged_disabled_asset_limit {
             return Some(MedicaidBasis::AgedDisabledOrLongTermCare);
         }
         if age >= 65 || self.medicare_eligible(people, person, now) {
@@ -262,7 +267,8 @@ impl Coverage {
     }
 
     pub(crate) fn has_child_in_household(&self, people: &People, person: PersonId, now: Month) -> bool {
-        people.living_members(people.household[person.idx()]).any(|m| m != person && people.age_years(m, now) < 19)
+        people.living_members(people.household[person.idx()]).any(|m| m != person && people.age_years(m, now) < 19
+            && (!people.has_family_roster() || crate::family::parent_of(people, person, m)))
     }
 
     /// Medicaid take-up draw for a person in a given period: eligible people enroll with the group's participation rate.

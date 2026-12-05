@@ -348,6 +348,10 @@ pub struct People {
     /// Known parent-child relationships persist when addresses change.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     children: std::collections::BTreeMap<PersonId, SmallVec<[PersonId; 3]>>,
+    /// Resident partnership is distinct from marriage. A missing column denotes an older
+    /// population without filing-family information. Values are spouse IDs or u32::MAX.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    spouses: Option<Vec<u32>>,
     /// Alive flag. Write only through [`People::mark_dead`].
     pub alive: Vec<bool>,
     /// Month of death, if dead. Write only through [`People::mark_dead`].
@@ -454,6 +458,45 @@ impl People {
         self.children.get(&parent).map_or(&[], SmallVec::as_slice)
     }
 
+    /// Enable explicit family composition for a population with recorded relationships.
+    pub fn enable_family_roster(&mut self) {
+        let n = self.len();
+        self.spouses.get_or_insert_with(|| vec![u32::MAX; n]);
+    }
+
+    /// Whether the population distinguishes unrelated residents from members of a family.
+    pub fn has_family_roster(&self) -> bool { self.spouses.is_some() }
+
+    /// Spouse at this address. Adult cohabitants with unknown marriage status are separate filers.
+    pub fn resident_spouse(&self, person: PersonId) -> Option<PersonId> {
+        let spouse = *self.spouses.as_ref()?.get(person.idx())?;
+        if spouse == u32::MAX { return None; }
+        let spouse = PersonId(spouse);
+        (self.is_alive(spouse) && self.household[person.idx()] == self.household[spouse.idx()]).then_some(spouse)
+    }
+
+    /// Update reciprocal marriage links in a population with an explicit roster.
+    pub fn marry(&mut self, a: PersonId, b: PersonId) {
+        assert_ne!(a, b);
+        if let Some(spouses) = &mut self.spouses {
+            assert_eq!(spouses[a.idx()], u32::MAX);
+            assert_eq!(spouses[b.idx()], u32::MAX);
+            spouses[a.idx()] = b.0;
+            spouses[b.idx()] = a.0;
+        }
+    }
+
+    /// Dissolve a recorded marriage, including one ending in widowhood.
+    pub fn end_marriage(&mut self, person: PersonId) {
+        if let Some(spouses) = &mut self.spouses {
+            let other = spouses[person.idx()];
+            if other != u32::MAX {
+                spouses[other as usize] = u32::MAX;
+                spouses[person.idx()] = u32::MAX;
+            }
+        }
+    }
+
     /// An empty store.
     pub fn new() -> Self {
         Self::default()
@@ -533,6 +576,7 @@ impl People {
         self.sex.push(np.sex);
         self.region.push(np.region);
         self.household.push(hh);
+        if let Some(spouses) = &mut self.spouses { spouses.push(u32::MAX); }
         self.alive.push(true);
         self.death_month.push(None);
         self.income.push(np.income);
@@ -576,6 +620,7 @@ impl People {
         if !self.alive[i] {
             return;
         }
+        self.end_marriage(id);
         self.alive[i] = false;
         self.death_month[i] = Some(month);
         self.coverage[i].clear();

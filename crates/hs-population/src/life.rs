@@ -1294,6 +1294,7 @@ impl LifeCourse {
         let eq_half = Money::from_cents(eq.cents() / 2);
         self.home_equity[stay] = eq - eq_half;
         self.home_equity[leave] = eq_half;
+        people.end_marriage(PersonId(a as u32));
         self.partner[a] = NO_PARTNER;
         self.partner[b] = NO_PARTNER;
         let mother = if people.sex[stay] == Sex::Female { stay } else if people.sex[leave] == Sex::Female { leave } else { stay };
@@ -1304,7 +1305,8 @@ impl LifeCourse {
             let kids: Vec<PersonId> = people.households.members[hh.idx()]
                 .iter()
                 .copied()
-                .filter(|p| people.alive[p.idx()] && people.age_years(*p, now) < 18)
+                .filter(|p| people.alive[p.idx()] && people.age_years(*p, now) < 18
+                    && (!people.has_family_roster() || people.children_of(PersonId(leave as u32)).contains(p)))
                 .collect();
             for k in kids {
                 people.move_to_household(k, new_h);
@@ -1383,6 +1385,7 @@ impl LifeCourse {
                 people.move_to_household(PersonId(mover as u32), host_h);
             }
         }
+        people.marry(PersonId(a as u32), PersonId(b as u32));
         self.partner[a] = b as u32;
         self.partner[b] = a as u32;
         self.stats.partnerships += 1;

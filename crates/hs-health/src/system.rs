@@ -352,6 +352,7 @@ impl HealthSystem {
             }
             let id = people.add_person(np);
             people.link_parent(req.mother, id);
+            if let Some(spouse) = people.resident_spouse(req.mother) { people.link_parent(spouse, id); }
             people.health_slot[id.idx()] = id.idx() as u32;
             let who = who_of(people, id.idx(), ctx.month);
             let mut ph = PersonHealth::default();

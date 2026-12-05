@@ -618,8 +618,10 @@ fn pick_region(rng: &mut StreamRng, t: &Tables) -> usize {
 
 impl Builder {
     fn with_capacity(n: usize) -> Builder {
+        let mut people = People::with_capacity(n);
+        people.enable_family_roster();
         Builder {
-            people: People::with_capacity(n),
+            people,
             education: Vec::with_capacity(n),
             partner: Vec::with_capacity(n),
             industry: Vec::with_capacity(n),
@@ -730,6 +732,12 @@ impl Builder {
             self.selfemp.push(econ.selfemp);
         }
         let id = |i: usize| hs_core::ids::PersonId(base + i as u32);
+        for (i, member) in members.iter().enumerate() {
+            if let Some(j) = member.partner && j > i
+                && record.is_none_or(|r| r[3*j + 1] % 32 != 13 && r[3*i + 1] % 32 != 13) {
+                self.people.marry(id(i), id(j));
+            }
+        }
         for (i, _) in members.iter().enumerate().filter(|(_, m)| m.child_of_head) {
             self.people.link_parent(id(0), id(i));
             if let Some(partner) = members[0].partner

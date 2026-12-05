@@ -71,14 +71,16 @@ impl Coverage {
     /// Pay a monthly premium: the part within the household's premium budget (a share of its income) comes out of
     /// current consumption, which the population model does not track; only the rest touches savings and credit.
     pub(crate) fn pay_premium(&mut self, people: &mut People, person: PersonId, amount: Money, now: Month) -> bool {
-        let hh = people.household[person.idx()];
-        let budget = people.household_income(hh).non_negative().mul_f64(self.p.fin_premium_income_share / 12.0);
-        let available = (budget - self.income_used_for_premiums[hh.idx()]).non_negative();
+        let family = crate::family::resources(people, person, now, false);
+        let budget_key = if people.has_family_roster() { crate::family::filer(people, person, now).idx() }
+            else { people.household[person.idx()].idx() };
+        let budget = family.income.non_negative().mul_f64(self.p.fin_premium_income_share / 12.0);
+        let available = (budget - self.income_used_for_premiums[budget_key]).non_negative();
         let from_income = (amount - self.pc.status_acct[person.idx()].non_negative()).non_negative().min(available);
         if !self.pay_from_household(people, person, amount - from_income, now) {
             return false;
         }
-        self.income_used_for_premiums[hh.idx()] += from_income;
+        self.income_used_for_premiums[budget_key] += from_income;
         true
     }
 
@@ -92,7 +94,8 @@ impl Coverage {
     pub(crate) fn grow_tables(&mut self, people: &People) {
         let n = people.len();
         self.pc.ensure(n);
-        self.income_used_for_premiums.resize(people.households.len(), Money::ZERO);
+        let budgets = if people.has_family_roster() { n } else { people.households.len() };
+        self.income_used_for_premiums.resize(budgets, Money::ZERO);
         if self.backstop_funded.len() < n {
             self.backstop_funded.resize(n, false);
         }
@@ -278,8 +281,7 @@ impl Coverage {
             if !people.alive[k] {
                 continue;
             }
-            let h = people.household[k];
-            let head = self.family_head(people, h);
+            let head = self.policyholder(people, id, now);
             if head == id {
                 continue;
             }

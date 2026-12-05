@@ -2400,3 +2400,62 @@ fn full_credibility_removes_the_manual_prior_and_new_filings_obey_the_rate_limit
     assert!(rate(false, 1.0) < upper);
     assert_eq!(rate(false, 8.0), upper);
 }
+
+#[test]
+fn unrelated_families_keep_distinct_coverage_choices_and_premium_budgets() {
+    let mut people = People::new();
+    people.enable_family_roster();
+    let parent = adult(&mut people, 38, 28_000, None, 1.0, 3, 0);
+    let roommate = adult(&mut people, 35, 95_000, None, 1.0, 3, 0);
+    let h = people.household[parent.idx()];
+    people.move_to_household(roommate, h);
+    let mut child = NewPerson::new(-8 * 12, Sex::Male, RegionId(0));
+    child.household = Some(h);
+    let child = people.add_person(child);
+    people.link_parent(parent, child);
+    let mut w = world(Policy::default(), params_with(&[]), people, Enterprises::default(), 3);
+    let now = w.ctx.month;
+    assert_eq!(w.cov.policyholder(&w.people, child, now), parent);
+    assert!(!w.cov.can_be_dependent(&w.people, roommate, child, now));
+    assert!(!w.cov.has_child_in_household(&w.people, roommate, now));
+    assert!(!w.cov.unit_of(&w.people, roommate, now).lives.contains(&parent));
+    let before = w.cov.unit_of(&w.people, parent, now);
+    let credit = |w: &World, unit: &crate::choice::Unit| w.cov.options_for(&w.ctx, &w.people, unit, Occasion::Open)
+        .iter().map(|o| o.subsidy).fold(0.0, f64::max);
+    let previous_credit = credit(&w, &before);
+    w.people.income[roommate.idx()] += Money::from_whole_dollars(150_000);
+    let after = w.cov.unit_of(&w.people, parent, now);
+    assert_eq!(after.income, before.income);
+    assert_eq!(after.exchange_ratio, before.exchange_ratio);
+    assert_eq!(credit(&w, &after), previous_credit);
+    // These personal premium budgets share a meter only after they marry.
+    w.cov.income_used_for_premiums.fill(Money::ZERO);
+    assert!(w.cov.pay_premium(&mut w.people, roommate, Money::from_whole_dollars(50), now));
+    assert_eq!(w.cov.income_used_for_premiums[parent.idx()], Money::ZERO);
+    w.people.marry(parent, roommate);
+    assert_eq!(crate::family::resources(&w.people, child, now, false).size, 3);
+    w.people.end_marriage(parent);
+    assert_eq!(crate::family::resources(&w.people, child, now, false).size, 2);
+}
+
+#[test]
+fn child_of_two_unmarried_resident_parents_has_one_tax_unit_and_two_medicaid_parents() {
+    let mut people = People::new();
+    people.enable_family_roster();
+    let a = adult(&mut people, 28, 15_000, None, 1.0, 3, 0);
+    let b = adult(&mut people, 29, 25_000, None, 1.0, 3, 0);
+    let home = people.household[a.idx()];
+    people.move_to_household(b, home);
+    let mut np = NewPerson::new(-3 * 12, Sex::Female, RegionId(0));
+    np.household = Some(home);
+    let child = people.add_person(np);
+    people.link_parent(a, child);
+    people.link_parent(b, child);
+    let now = Month(0);
+    let tax = crate::family::resources(&people, child, now, false);
+    let medicaid = crate::family::resources(&people, child, now, true);
+    assert_eq!((tax.size, tax.income), (2, people.income[a.idx()]));
+    assert_eq!((medicaid.size, medicaid.income), (3, people.income[a.idx()] + people.income[b.idx()]));
+    people.split_into_new_household(b);
+    assert_eq!(crate::family::resources(&people, child, now, true).size, 2);
+}

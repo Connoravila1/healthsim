@@ -136,7 +136,8 @@ impl Immigration {
             np.household = Some(people.household[parent.idx()]);
             np.traits.care_seeking = people.care_seeking[parent.idx()];
             np.traits.health_literacy = people.health_literacy[parent.idx()];
-            people.add_person(np);
+            let child = people.add_person(np);
+            people.link_parent(parent, child);
             added += 1;
         }
         self.arrived += added as u64;

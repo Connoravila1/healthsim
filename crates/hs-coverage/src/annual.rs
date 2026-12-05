@@ -286,7 +286,7 @@ impl Coverage {
             if people.age_years(id, now) < 18 {
                 continue;
             }
-            if self.family_head(people, people.household[id.idx()]) == id { heads.push(id) } else { others.push(id) }
+            if self.policyholder(people, id, now) == id { heads.push(id) } else { others.push(id) }
         }
         for id in heads.into_iter().chain(others) {
             let i = id.idx();
@@ -324,6 +324,7 @@ impl Coverage {
             let h = people.household[id.idx()];
             let parent = people.living_members(h).find(|m| {
                 *m != id
+                    && (!people.has_family_roster() || crate::family::parent_of(people, *m, id))
                     && people.age_years(*m, now) >= 19
                     && matches!(self.pc.source[m.idx()], Source::Employer(_) | Source::Individual)
                     && self.pc.prem[m.idx()].product.is_some_and(|p| self.products[p.idx()].active)

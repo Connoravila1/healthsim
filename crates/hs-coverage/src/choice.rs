@@ -54,7 +54,7 @@ pub enum Occasion {
 pub struct Opt {
     pub product: Option<ProductId>,
     pub source: Source,
-    /// Children at other addresses included in this group quote.
+    /// Additional children outside the primary filing family included in this group quote.
     pub nonresident: SmallVec<[PersonId; 2]>,
     /// Gross annual premium of all covered lives (dollars).
     pub gross: f64,
@@ -118,15 +118,30 @@ impl Coverage {
         best.map_or(head, |(m, _)| m)
     }
 
+    /// Preferred policyholder within this person's filing family. Sharing an address
+    /// alone cannot make an unrelated earner responsible for a spouse or child.
+    pub(crate) fn policyholder(&self, people: &People, person: PersonId, now: Month) -> PersonId {
+        if !people.has_family_roster() { return self.family_head(people, people.household[person.idx()]); }
+        let first = crate::family::filer(people, person, now);
+        let Some(second) = people.resident_spouse(first) else { return first };
+        let rank = |p: PersonId| {
+            let offer = people.offered_esi[p.idx()] && people.employment[p.idx()].is_employed();
+            (offer, if offer { people.wage_annual[p.idx()].0 } else { 0 },
+             p == people.household_head(people.household[p.idx()]), std::cmp::Reverse(p))
+        };
+        if rank(second) > rank(first) { second } else { first }
+    }
+
     /// Dependents a household head can put on a policy (see [`Coverage::can_be_dependent`]).
     pub(crate) fn dependents_of(&self, people: &People, head: PersonId, now: Month) -> SmallVec<[PersonId; 5]> {
         let h = people.household[head.idx()];
         let mut v = SmallVec::new();
-        if self.family_head(people, h) != head {
+        if self.policyholder(people, head, now) != head {
             return v;
         }
         for m in people.living_members(h).filter(|m| *m != head) {
-            if self.can_be_dependent(people, head, m, now) {
+            if (!people.has_family_roster() || self.policyholder(people, m, now) == head)
+                && self.can_be_dependent(people, head, m, now) {
                 v.push(m);
             }
         }
@@ -143,6 +158,14 @@ impl Coverage {
         if people.household[head.idx()] != people.household[m.idx()] {
             return age < u32::from(self.pol.insurance.nonresident_child_age_limit) && people.children_of(head).contains(&m);
         }
+        let spouse = people.resident_spouse(head) == Some(m);
+        if people.has_family_roster() && !spouse {
+            if !crate::family::parent_of(people, head, m) { return false; }
+            if age >= 19 {
+                return age < u32::from(self.pol.insurance.nonresident_child_age_limit)
+                    || age < 24 && people.employment[m.idx()] == hs_core::people::EmploymentStatus::Student;
+            }
+        }
         if age < 19 {
             return !self.medicaid_only_child(people, m, now);
         }
@@ -154,7 +177,7 @@ impl Coverage {
         if people.employment[m.idx()] == Retired || age >= 65 {
             return false;
         }
-        let spouse_like = (age as i64 - people.age_years(head, now) as i64).abs() <= 15;
+        let spouse_like = spouse || (age as i64 - people.age_years(head, now) as i64).abs() <= 15;
         if !spouse_like {
             return !employed;
         }
@@ -185,7 +208,7 @@ impl Coverage {
     /// Whose traits (risk aversion, literacy, present bias, inertia) drive a decision for this person: a parent (the
     /// family head) for a child, the person otherwise.
     pub(crate) fn decider(&self, people: &People, person: PersonId, now: Month) -> PersonId {
-        if people.age_years(person, now) < 18 { self.family_head(people, people.household[person.idx()]) } else { person }
+        if people.age_years(person, now) < 18 { self.policyholder(people, person, now) } else { person }
     }
 
     /// Build the decision unit of an adult (or of the household head with the dependents).
@@ -193,26 +216,22 @@ impl Coverage {
         let i = adult.idx();
         let mut lives: SmallVec<[PersonId; 6]> = SmallVec::new();
         lives.push(adult);
-        for d in self.dependents_of(people, adult, now) {
-            if lives.len() < 6 {
-                lives.push(d);
-            }
-        }
+        lives.extend(self.dependents_of(people, adult, now));
         let ratings: SmallVec<[Rating; 6]> = lives.iter().map(|l| self.rating_of(people, *l, now)).collect();
         let public_mec: SmallVec<[bool; 6]> = lives.iter().map(|l| {
             self.medicaid_eligible(people, *l, now) || people.active_holdings(*l, now)
                 .any(|h| matches!(self.products[h.product.idx()].program(),
                     Some(hs_market_api::PublicProgram::Medicaid | hs_market_api::PublicProgram::Medicare)))
         }).collect();
-        let hh = people.household[i];
-        let income = people.household_income(hh).dollars().max(0.0);
-        let assets = people.household_assets(hh).dollars().max(0.0);
+        let family = crate::family::resources(people, adult, now, false);
+        let income = family.income.dollars().max(0.0);
+        let assets = family.assets.dollars().max(0.0);
         let wealth = (income + 0.25 * assets).clamp(self.p.choice_risk_scale_wealth * 0.25, self.p.choice_risk_scale_wealth * 6.0).max(1000.0);
         let ti = self.decider(people, adult, now).idx();
         let lambda = (people.risk_aversion[ti] as f64).max(0.0) / wealth;
         let cap_total = self.p.choice_bankruptcy_income_share * income + (assets - self.p.bk_asset_exemption).max(0.0);
-        let ratio = self.fpl_ratio(people, adult);
-        let exchange_ratio = if self.aca_on() && self.history.is_some() { self.exchange_fpl_ratio(people, adult, now) } else { ratio };
+        let ratio = income / self.fpl(family.size);
+        let exchange_ratio = if self.aca_on() { income / self.exchange_cutoff(people, adult, now, family.size) } else { ratio };
         Unit {
             head: adult,
             public_mec,
@@ -424,9 +443,8 @@ impl Coverage {
     #[allow(clippy::too_many_arguments)]
     fn nonresident_group_offer(&self, people: &People, unit: &Unit, prod: &Product, rec: &EmployerRec, now: Month,
                                resident: &Opt, beta: f64, scratch: &mut Vec<f64>) -> Option<Opt> {
-        let home = people.household[unit.head.idx()];
         let extra: SmallVec<[PersonId; 2]> = people.children_of(unit.head).iter().copied().filter(|&child| {
-            people.is_alive(child) && people.household[child.idx()] != home
+            people.is_alive(child) && !unit.lives.contains(&child)
                 && self.can_be_dependent(people, unit.head, child, now)
                 && (self.pc.source[child.idx()] == Source::Dependent(unit.head)
                     || self.pc.source[child.idx()] == Source::None && !people.is_insured(child, now))
@@ -450,7 +468,7 @@ impl Coverage {
         } else { 0.0 };
         Some(Opt { gross, person, employer, nonresident: extra,
             cost: resident.cost + after_tax * (person - resident.person) + beta * risk_delta - extra_hsa,
-            name: format!("{} including children living elsewhere", resident.name), ..resident.clone() })
+            name: format!("{} including additional dependent children", resident.name), ..resident.clone() })
     }
 
     fn dependent_risk_delta(&self, people: &People, child: PersonId, now: Month, prod: &Product, individual: &Unit, scratch: &mut Vec<f64>) -> f64 {
@@ -461,9 +479,10 @@ impl Coverage {
         self.risk_cost(individual, Some(insured), base, scratch) - self.risk_cost(individual, None, base, scratch)
     }
 
-    fn current_nonresident(&self, people: &People, head: PersonId, product: ProductId, now: Month) -> SmallVec<[PersonId; 2]> {
+    fn current_nonresident(&self, people: &People, unit: &Unit, product: ProductId, now: Month) -> SmallVec<[PersonId; 2]> {
+        let head = unit.head;
         people.children_of(head).iter().copied().filter(|&child|
-            people.is_alive(child) && people.household[child.idx()] != people.household[head.idx()]
+            people.is_alive(child) && !unit.lives.contains(&child)
                 && self.pc.source[child.idx()] == Source::Dependent(head)
                 && self.can_be_dependent(people, head, child, now) && self.renewable(people, child, product, now)).collect()
     }
@@ -732,8 +751,13 @@ impl Coverage {
         let mut dependent = false;
         for m in people.living_members(people.household[unit.head.idx()]).filter(|m| *m != unit.head) {
             let age = people.age_years(m, now);
-            joint |= head_age >= 18 && age >= 18 && head_age.abs_diff(age) <= 15;
-            dependent |= age < 18;
+            if people.has_family_roster() {
+                joint |= people.resident_spouse(unit.head) == Some(m);
+                dependent |= age < 18 && crate::family::filer(people, m, now) == crate::family::filer(people, unit.head, now);
+            } else {
+                joint |= head_age >= 18 && age >= 18 && head_age.abs_diff(age) <= 15;
+                dependent |= age < 18;
+            }
         }
         let threshold = if joint { 2.0 * f64::from(rule.single_filing_threshold) }
             else if dependent { f64::from(rule.head_filing_threshold) } else { f64::from(rule.single_filing_threshold) };
@@ -871,7 +895,7 @@ impl Coverage {
         let gross = self.pc.prem[unit.head.idx()].gross.dollars() * 12.0 * (1.0 + rules.admin_fee_pct as f64);
         let terms = self.unit_terms(prod, unit);
         let rc = self.risk_cost(unit, Some((prod, terms, prod.spec.cost_sharing.copay_primary.dollars())), base.map(|t| (t, 1.0)), scratch);
-        let nonresident = self.current_nonresident(people, unit.head, held, now);
+        let nonresident = self.current_nonresident(people, unit, held, now);
         let mut risk = rc;
         for &child in &nonresident {
             let individual = self.single(&self.unit_of(people, child, now));
@@ -1011,7 +1035,7 @@ impl Coverage {
         match held {
             Some(h) => {
                 let in_force = |o: &Opt| o.product == Some(h) && o.source == src;
-                let previous = self.current_nonresident(people, unit.head, h, now);
+                let previous = self.current_nonresident(people, unit, h, now);
                 opts.iter().position(|o| in_force(o) && o.nonresident == previous).or_else(|| opts.iter().position(in_force))
             }
             None => opts.iter().position(|o| o.product.is_none()).filter(|_| matches!(src, Source::None)),
@@ -1113,7 +1137,7 @@ impl Coverage {
         let old_product = self.pc.prem[head.idx()].product;
         let old_source = self.pc.source[head.idx()];
         let outside: SmallVec<[PersonId; 2]> = people.children_of(head).iter().copied().filter(|&child|
-            people.is_alive(child) && people.household[child.idx()] != people.household[head.idx()]
+            people.is_alive(child) && !unit.lives.contains(&child)
                 && self.pc.source[child.idx()] == Source::Dependent(head)).collect();
         for child in outside {
             if let Some(old) = old_product && (opt.product != Some(old) || !opt.nonresident.contains(&child)) {

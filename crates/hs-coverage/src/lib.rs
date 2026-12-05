@@ -62,6 +62,7 @@ pub mod bearer;
 pub mod choice;
 pub mod employer;
 pub mod expected;
+mod family;
 pub mod finance;
 mod medicaid_history;
 pub mod monthly;

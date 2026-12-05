@@ -168,6 +168,8 @@ impl History {
         (self.first * 12 + now.0 as i32).min(self.last * 12 + 11)
     }
 
+    pub fn magi_in_force(self, now: Month) -> bool { self.month(now) >= 2014 * 12 }
+
     pub fn resident_market(self, household: HouseholdId) -> (&'static str, i32) {
         (self.postal(household), self.month(self.current) / 12)
     }
