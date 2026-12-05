@@ -243,11 +243,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 calibration/policy_holdout/county_starts.py --cache "$RUNNER_TEMP/acs" > acs_county_starts.jsonl
+      - name: Extract the opening markets and the outcome-blind reporting dates
+        run: |
+          mkdir -p county-starts/households
+          python3 calibration/policy_holdout/county_starts.py --cache "$RUNNER_TEMP/acs" > county-starts/acs_county_starts.jsonl
+          PYTHONPATH=calibration/policy_holdout python3 -c 'import sys; from pathlib import Path; from opening_households import extract; extract("CA", 2008, Path(sys.argv[1]), Path("county-starts/households"))' "$RUNNER_TEMP/acs"
+          python3 calibration/policy_holdout/hcai_inventory.py --cache "$RUNNER_TEMP/hcai" --counties Stanislaus "San Joaquin" > county-starts/reporting_periods.csv
+          python3 calibration/policy_holdout/county_hospital_starts.py --cache "$RUNNER_TEMP/hcai" > county-starts/county_hospital_openings_2009.csv
+          python3 calibration/policy_holdout/county_catchments.py --cache "$RUNNER_TEMP/hcai" > county-starts/county_hospital_catchments_2000.csv
       - uses: actions/upload-artifact@v4
         with:
           name: county-starts
-          path: acs_county_starts.jsonl
+          path: county-starts/
 
   policy-local-hospitals:
     if: inputs.checks == 'policy-local-hospitals'

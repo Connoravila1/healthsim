@@ -13,7 +13,8 @@ from start_population import STATES
 
 DRAWS = 2048
 # California Department of Finance's 2000-PUMA concordance (the 2008 county origin).
-COUNTY_PUMAS = {"06019": range(3301, 3403), "06029": range(3800, 3904)}
+COUNTY_PUMAS = {"06019": range(3301, 3403), "06029": range(3800, 3904),
+                "06077": range(1901, 2003), "06099": range(2500, 2603)}
 
 
 def records(path, fields):

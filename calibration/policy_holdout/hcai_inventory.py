@@ -21,10 +21,10 @@ COUNTIES = ("Fresno", "Kern")
 FIELDS = ("FAC_NO", "COUNTY", "BEG_DATE", "END_DATE", "DAY_PER", "TYPE_CARE", "TYPE_HOSP", "DATA_IND")
 
 
-def periods(year, rows):
+def periods(year, rows, counties=COUNTIES):
     eligible = {}
     for row in rows:
-        if (row["COUNTY"] not in COUNTIES or row["TYPE_CARE"] != "General"
+        if (row["COUNTY"] not in counties or row["TYPE_CARE"] != "General"
                 or row["TYPE_HOSP"] != "Comparable" or row["DATA_IND"] != "Audited"):
             continue
         start, end = (date.fromisoformat(row[k][:10]) for k in ("BEG_DATE", "END_DATE"))
@@ -42,7 +42,7 @@ def periods(year, rows):
     return eligible
 
 
-def inventory(cache):
+def inventory(cache, counties=COUNTIES):
     reports, digests = {}, {}
     for year, resource in RESOURCES.items():
         query = urllib.parse.urlencode({"resource_id": resource, "fields": ",".join(FIELDS),
@@ -54,10 +54,10 @@ def inventory(cache):
         data = response["result"]
         if len(data["records"]) != data["total"] or any(set(r) != set(FIELDS) for r in data["records"]):
             raise ValueError(f"Incomplete or unexpected inventory in {year}")
-        reports[year] = periods(year, data["records"])
+        reports[year] = periods(year, data["records"], counties)
         digests[year] = source_digest(path)
     common = set.intersection(*(set(v) for v in reports.values()))
-    if {county for county, _ in common} != set(COUNTIES):
+    if {county for county, _ in common} != set(counties):
         raise ValueError("Missing a comparison county in the balanced hospital panel")
     for county, facility in sorted(common):
         for year, table in reports.items():
@@ -67,8 +67,9 @@ def inventory(cache):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, required=True)
+    parser.add_argument("--counties", nargs=2, default=COUNTIES)
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(("county", "facility", "year", "start", "end", "resource_id", "inventory_sha256"))
-    writer.writerows(inventory(args.cache))
+    writer.writerows(inventory(args.cache, args.counties))

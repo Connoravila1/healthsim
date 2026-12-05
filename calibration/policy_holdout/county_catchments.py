@@ -14,7 +14,7 @@ from observations import fetch, source_digest
 
 GAZETTEER = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/"
 # Both counts are the 2000 Census enumerations, before the market origin.
-TOTALS = {"06019": 799407, "06029": 661645}
+TOTALS = {"06019": 799407, "06029": 661645, "06077": 563598, "06099": 446997}
 
 
 def angle(lat1, lon1, lat2, lon2):

@@ -9,7 +9,7 @@ from pathlib import Path
 from observations import fetch, source_digest
 
 RESOURCE = "43d9e2f2-a283-425d-8954-6f9cfc6d694b"
-COUNTIES = {"FRESNO": "06019", "KERN": "06029"}
+COUNTIES = {"FRESNO": "06019", "KERN": "06029", "SAN JOAQUIN": "06077", "STANISLAUS": "06099"}
 FIELDS = ("FAC_NO", "COUNTY", "END_DATE", "TYPE_CNTRL", "TYPE_CARE", "TEACH_RURL", "MCAR_PRO#", "HFPA", "BED_ACUTE",
           "OWNER", "CASH", "TOT_OP_EXP")
 

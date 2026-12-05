@@ -5,6 +5,7 @@ from pathlib import Path
 
 from observations import fetch, source_digest
 from start_population import extract
+from opening_households import COUNTY_PUMAS
 
 
 if __name__ == "__main__":
@@ -16,6 +17,6 @@ if __name__ == "__main__":
     path = fetch(url, args.cache)
     digest = source_digest(path)
     # California Department of Finance's 2000-vintage county to PUMA concordance.
-    for county, pumas in [("06019", range(3301, 3403)), ("06029", range(3800, 3904))]:
+    for county, pumas in COUNTY_PUMAS.items():
         profile = extract(path, pumas)
         print(json.dumps(dict(state=county, year=2008, source_sha256=digest, **profile), separators=(",", ":")))
