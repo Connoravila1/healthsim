@@ -2,6 +2,7 @@
 import argparse
 import csv
 import math
+from collections import Counter
 from pathlib import Path
 
 from score import METRICS
@@ -17,6 +18,7 @@ def evaluate(path):
             cell[r["case"]] = r
     for metric, label in METRICS.items():
         counts = dict(changed=0, model=0, trend=0, improved=0, worsened=0, tied=0)
+        against_trend, policy_switch = Counter(), Counter()
         for (key, _), cell in cases.items():
             if key != metric:
                 continue
@@ -29,8 +31,15 @@ def evaluate(path):
             observed, base = float(supplied["observed"]), float(supplied["carry_forward"])
             if observed != base:
                 counts["changed"] += 1
-                for method, col in (("model", "prediction"), ("trend", "trend")):
-                    counts[method] += (float(supplied[col]) - base) * (observed - base) > 0
+                def direction(value):
+                    agreement = (float(value) - base) * (observed - base)
+                    return (agreement > 0) - (agreement < 0)
+
+                model, trend = direction(supplied["prediction"]), direction(supplied["trend"])
+                counts["model"] += model == 1
+                counts["trend"] += trend == 1
+                against_trend[trend, model] += 1
+                policy_switch[direction(cell["unchanged"]["prediction"]), direction(cell["policy"]["prediction"])] += 1
             policy, unchanged = (abs(float(cell[c]["prediction"]) - observed) for c in ("policy", "unchanged"))
             if math.isclose(policy, unchanged, rel_tol=1e-10, abs_tol=1e-10):
                 counts["tied"] += 1
@@ -38,7 +47,7 @@ def evaluate(path):
                 counts["improved"] += 1
             else:
                 counts["worsened"] += 1
-        yield label, counts
+        yield label, counts, against_trend, policy_switch
 
 
 def render(path):
@@ -47,11 +56,28 @@ def render(path):
     print("| Outcome | Changed years | Direction correct, combined model | Direction correct, prior trend | Policy closer | Policy farther | Tied |")
     print("|---|---:|---:|---:|---:|---:|---:|")
     totals = {}
-    for name, values in evaluate(path):
+    against_trend, policy_switch = Counter(), Counter()
+    for name, values, trend_cases, policy_cases in evaluate(path):
+        against_trend.update(trend_cases)
+        policy_switch.update(policy_cases)
         for k, count in values.items():
             totals[k] = totals.get(k, 0) + count
         print("|", name, "|", " | ".join(map(str, values.values())), "|")
     print("| Total |", " | ".join(map(str, totals.values())), "|")
+    labels = {1: "Correct", -1: "Opposite", 0: "Flat"}
+    for comparison, first, second, matrix in (
+        ("When the trend misses a change", "Prior trend", "Combined model", against_trend),
+        ("When supplying policy changes the forecast direction", "Existing policy", "Supplied policy", policy_switch),
+    ):
+        if sum(matrix.values()) != totals["changed"]:
+            raise ValueError("Direction counts must include every changing outcome-year exactly once")
+        print(f"\n## {comparison}\n")
+        print(f"Rows show {first.lower()} and columns show {second.lower()} relative to the observed direction. "
+              "A flat forecast predicts the last observed level. Each cell counts changing outcome-years.\n")
+        print(f"| {first} | {second} correct | {second} opposite | {second} flat |")
+        print("|---|---:|---:|---:|")
+        for a, name in labels.items():
+            print("|", name, "|", " | ".join(str(matrix[a, b]) for b in labels), "|")
     print(f"\n[All source forecasts]({path.name})")
 
 

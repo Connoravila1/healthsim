@@ -21,4 +21,24 @@ Each direction is measured from the latest observed level. A flat observation is
 | Home health spending per person | 17 | 17 | 17 | 3 | 4 | 10 |
 | Total | 227 | 163 | 172 | 53 | 70 | 106 |
 
+## When the trend misses a change
+
+Rows show prior trend and columns show combined model relative to the observed direction. A flat forecast predicts the last observed level. Each cell counts changing outcome-years.
+
+| Prior trend | Combined model correct | Combined model opposite | Combined model flat |
+|---|---:|---:|---:|
+| Correct | 144 | 19 | 9 |
+| Opposite | 17 | 23 | 9 |
+| Flat | 2 | 2 | 2 |
+
+## When supplying policy changes the forecast direction
+
+Rows show existing policy and columns show supplied policy relative to the observed direction. A flat forecast predicts the last observed level. Each cell counts changing outcome-years.
+
+| Existing policy | Supplied policy correct | Supplied policy opposite | Supplied policy flat |
+|---|---:|---:|---:|
+| Correct | 150 | 6 | 0 |
+| Opposite | 9 | 23 | 0 |
+| Flat | 13 | 13 | 13 |
+
 [All source forecasts](predictions-lagged.csv)
