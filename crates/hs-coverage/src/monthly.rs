@@ -108,6 +108,7 @@ impl Coverage {
         self.sync_policy(ctx);
         self.grow_tables(people);
         self.income_used_for_premiums.fill(Money::ZERO);
+        self.paid_exchange = Default::default();
         for p in &mut self.products {
             p.opening_claims = p.exp.claims;
             p.risk_pool_lives = 0;
@@ -470,6 +471,16 @@ impl Coverage {
                 lives += 1;
                 risk += people.risk_score[m.idx()] as f64;
             }
+        }
+        let product = &self.products[pid.idx()];
+        if self.exchange_open() && product.on_exchange && product.segment == Segment::Individual
+            && (crate::product::exchange_medical(product.kind) || product.kind == crate::product::ProductKind::Catastrophic)
+            && self.pc.source[i] == Source::Individual {
+            let count = u64::from(lives);
+            self.paid_exchange.lives += count;
+            if pf.subsidy > Money::ZERO { self.paid_exchange.assisted_lives += count; }
+            self.paid_exchange.gross += pf.person + pf.employer + pf.subsidy;
+            self.paid_exchange.credits += pf.subsidy;
         }
         self.products[pid.idx()].risk_pool_lives += lives;
         self.products[pid.idx()].risk_pool_score += risk;

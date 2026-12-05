@@ -1,4 +1,6 @@
 county_fips,start,end_exclusive,known_by_year,max_fpl,childless_only
 06029,2011-07,2014-01,2011,1.00,false
 06029,2013-03,2014-01,2013,1.33,false
+06077,2012-06,2014-01,2012,0.80,false
+06077,2013-08,2014-01,2013,1.33,false
 17031,2013-02,2014-01,2012,1.33,true

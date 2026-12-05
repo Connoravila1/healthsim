@@ -466,6 +466,19 @@ impl Gov {
     }
 }
 
+/// Medical Marketplace policies that completed premium collection in the current month.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PaidExchange {
+    /// Covered people, including zero-credit policies and catastrophic medical plans.
+    pub lives: u64,
+    /// Covered people on a policy receiving a positive advance credit.
+    pub assisted_lives: u64,
+    /// Gross premiums received, inclusive of credits.
+    pub gross: Money,
+    /// Government premium credits received by the insurers.
+    pub credits: Money,
+}
+
 /// Cumulative money flows, for conservation checks and diagnostics. All in cents.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Ledger {

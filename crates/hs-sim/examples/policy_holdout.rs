@@ -157,8 +157,23 @@ fn hospital_filings(world: &World) -> Vec<HospitalFiling> {
     }).collect()
 }
 
+#[derive(Default, Serialize)]
+struct Administrative {
+    exchange_lives: u64,
+    exchange_assisted_lives: u64,
+    exchange_gross_cents: i64,
+    exchange_credit_cents: i64,
+    medicaid_lives: u64,
+    low_income_adults: u64,
+    low_income_uninsured: u64,
+    low_income_noninstitutional_group: u64,
+    uninsured_noninstitutional_group: u64,
+}
+
 #[derive(Serialize)]
 struct Observation<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    administrative: Option<Administrative>,
     #[serde(skip_serializing_if = "Option::is_none")]
     december_survey: Option<DecemberSurvey>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -252,6 +267,44 @@ fn poverty_base(size: usize, children: usize, head_age: u32) -> f64 {
     f64::from(row[children.min(row.len()-1)])
 }
 
+/// Related residents share Census poverty status. Unrelated residents and secondary
+/// families at the same address have their own twelve-month income history.
+fn count_county_uninsured(world: &World, now: hs_core::units::Month, factor: f64, incomes: &[f64], row: &mut Administrative) {
+    use hs_core::people::PersonFlags;
+    let people = &world.people;
+    for h in people.households.ids() {
+        let mut pending: Vec<_> = people.living_members(h).collect();
+        while let Some(first) = pending.pop() {
+            let mut family = vec![first];
+            let mut next = 0;
+            while next < family.len() {
+                let relative = family[next];
+                pending.retain(|&p| {
+                    if people.related(relative, p) { family.push(p); false } else { true }
+                });
+                next += 1;
+            }
+            let head = if family.contains(&people.household_head(h)) { people.household_head(h) }
+                else { *family.iter().min_by_key(|id| (people.birth_month[id.idx()], id.0)).unwrap() };
+            let children = family.iter().filter(|&&p| people.age_years(p, now) < 18).count();
+            let threshold = (poverty_base(family.len(), children, people.age_years(head, now)) * factor).round();
+            let income = family.iter().map(|p| incomes[p.idx()] / 12.0).sum::<f64>();
+            if income.max(0.0) > 1.38 * threshold { continue; }
+            for id in family {
+                let flags = people.flags[id.idx()];
+                if !(18..=64).contains(&people.age_years(id, now)) || flags.contains(PersonFlags::OPENING_INSTITUTION) { continue; }
+                let uninsured = !hs_market::extras::survey_sources(&world.market, people, id, now).insured();
+                row.low_income_adults += 1;
+                row.low_income_uninsured += u64::from(uninsured);
+                if flags.contains(PersonFlags::OPENING_OTHER_GROUP_QUARTERS) {
+                    row.low_income_noninstitutional_group += 1;
+                    row.uninsured_noninstitutional_group += u64::from(uninsured);
+                }
+            }
+        }
+    }
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let [scenario, state, path, seed, people, macro_path @ ..] = args.as_slice() else {
@@ -271,6 +324,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     sc.validate()?;
     let first = sc.month0_year().ok_or("expected calendar years")?;
     let baseline = std::env::var("HEALTHSIM_BASELINE_YEAR").ok().map(|s| s.parse::<i32>()).transpose()?;
+    let administrative = std::env::var_os("HEALTHSIM_ADMINISTRATIVE").is_some();
     let audit_carriers = std::env::var_os("HEALTHSIM_CARRIER_BOOKS").is_some();
     let thresholds = std::env::var_os("HEALTHSIM_DECEMBER_SURVEY").map(|_| year_end_thresholds());
     let regions = usize::from(hs_sim::world::effective_regions(&sc));
@@ -301,6 +355,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         let hospital_books_reset = sc.historical_county.as_ref().map(|_| world.ctx.is_annual_month() && now.0 >= 12);
         world.step_month();
         let mut row = Observation {
+            administrative: administrative.then(|| {
+                let paid = world.market.coverage.paid_exchange();
+                Administrative { exchange_lives: paid.lives, exchange_assisted_lives: paid.assisted_lives,
+                    exchange_gross_cents: paid.gross.cents(), exchange_credit_cents: paid.credits.cents(), ..Default::default() }
+            }),
             december_survey: (now.month_of_year() == 11 && thresholds.as_ref().is_some_and(|t| t.contains_key(&(year, 1, false))))
                 .then(DecemberSurvey::default),
             carrier_books: audit_carriers.then(|| carrier_books(&world, now)),
@@ -336,6 +395,14 @@ fn main() -> Result<(), Box<dyn Error>> {
                 && world.market.ents.get(carrier).is_active()
             {
                 carrier_regions.extend(p.sold_in.iter().enumerate().filter_map(|(region, &sold)| sold.then_some(region)));
+            }
+        }
+        if let Some(admin) = &mut row.administrative {
+            for id in pop.alive_ids() {
+                admin.medicaid_lives += u64::from(hs_market::extras::survey_sources(&world.market, pop, id, now).medicaid);
+            }
+            if sc.historical_county.is_some() {
+                count_county_uninsured(&world, now, factor, &income_sum, admin);
             }
         }
         for id in pop.alive_ids() {

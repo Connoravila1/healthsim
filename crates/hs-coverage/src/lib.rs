@@ -145,6 +145,7 @@ pub struct Coverage {
     pub(crate) checked_births: usize,
     /// Income already used for private premiums by household during this billing month.
     pub(crate) income_used_for_premiums: Vec<Money>,
+    paid_exchange: PaidExchange,
     pub(crate) backstop_funded: Vec<bool>,
     // regions
     pub(crate) expansion: Vec<bool>,
@@ -292,6 +293,7 @@ impl Coverage {
             debtors: Vec::new(),
             checked_births: 0,
             income_used_for_premiums: Vec::new(),
+            paid_exchange: PaidExchange::default(),
             backstop_funded: Vec::new(),
             expansion: Vec::new(),
             history: None,
@@ -348,6 +350,9 @@ impl Coverage {
 }
 
 impl Coverage {
+    /// Medical Marketplace enrollment and premiums collected in this billing month.
+    pub fn paid_exchange(&self) -> PaidExchange { self.paid_exchange }
+
     /// Use a different expected-cost model for underwriting and choice (for example one that reads the health model).
     pub fn with_expected_cost(mut self, model: Arc<dyn ExpectedCostModel>) -> Coverage {
         self.expected = Some(model);

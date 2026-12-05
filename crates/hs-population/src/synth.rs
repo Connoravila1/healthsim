@@ -247,6 +247,7 @@ fn link_reported_relatives(people: &mut People, base: u32, record: &[u8], member
     let id = |i: usize| hs_core::ids::PersonId(base + i as u32);
     for (i, r) in record.chunks_exact(3).enumerate() {
         match r[1] % 32 {
+            5 | 7 | 9 | 10 => people.link_relative(id(0), id(i)),
             6 => people.link_parent(id(i), id(0)),
             8 => if let Some(partner) = members[0].partner { people.link_parent(id(i), id(partner)); },
             _ => {}
@@ -712,6 +713,13 @@ impl Builder {
                 Status::Retired => EmploymentStatus::Retired,
             };
             np.flags = if econ.limited { PersonFlags::WORK_LIMITED } else { PersonFlags::NONE };
+            if let Some(record) = record {
+                match record[3*i+1] % 32 {
+                    16 => np.flags.insert(PersonFlags::OPENING_INSTITUTION),
+                    17 => np.flags.insert(PersonFlags::OPENING_OTHER_GROUP_QUARTERS),
+                    _ => {}
+                }
+            }
             np.traits = Traits::default();
             np.job = JobInfo {
                 wage_annual: dollars(econ.wage),

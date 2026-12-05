@@ -122,6 +122,11 @@ impl PersonFlags {
     /// No flags.
     pub const NONE: PersonFlags = PersonFlags(0);
 
+    /// Occupied institutional group quarters in the pre-origin Census roster.
+    pub const OPENING_INSTITUTION: PersonFlags = PersonFlags(64);
+    /// Occupied noninstitutional group quarters in the pre-origin Census roster.
+    pub const OPENING_OTHER_GROUP_QUARTERS: PersonFlags = PersonFlags(128);
+
     /// `true` if every bit of `other` is set.
     #[inline]
     pub const fn contains(self, other: PersonFlags) -> bool {
@@ -348,6 +353,9 @@ pub struct People {
     /// Known parent-child relationships persist when addresses change.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     children: std::collections::BTreeMap<PersonId, SmallVec<[PersonId; 3]>>,
+    /// Other reported relatives of the address reference person, used for Census family income.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    other_relatives: std::collections::BTreeMap<PersonId, SmallVec<[PersonId; 2]>>,
     /// Resident partnership is distinct from marriage. A missing column denotes an older
     /// population without filing-family information. Values are spouse IDs or u32::MAX.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -456,6 +464,20 @@ impl People {
     /// Known children at any address. The caller determines the relevant age and vital status.
     pub fn children_of(&self, parent: PersonId) -> &[PersonId] {
         self.children.get(&parent).map_or(&[], SmallVec::as_slice)
+    }
+
+    /// Record a reported kinship with no identified parent-child or spousal role.
+    pub fn link_relative(&mut self, reference: PersonId, relative: PersonId) {
+        let relatives = self.other_relatives.entry(reference).or_default();
+        if !relatives.contains(&relative) { relatives.push(relative); }
+    }
+
+    /// Whether two people have a directly recorded family tie. Survey-specific definitions
+    /// can follow chains of these ties at the same address.
+    pub fn related(&self, a: PersonId, b: PersonId) -> bool {
+        let other = |p, q| self.other_relatives.get(&p).is_some_and(|relatives| relatives.contains(&q));
+        self.resident_spouse(a) == Some(b) || self.children_of(a).contains(&b)
+            || self.children_of(b).contains(&a) || other(a, b) || other(b, a)
     }
 
     /// Enable explicit family composition for a population with recorded relationships.
