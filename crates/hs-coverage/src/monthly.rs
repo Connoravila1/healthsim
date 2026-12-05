@@ -364,11 +364,12 @@ impl Coverage {
         if matches!(self.pc.source[i], Source::Employer(_)) {
             self.refresh_group_tier(head, pid, members.len());
         }
+        // Exposure follows the members being renewed, even on contracts whose billed tier stays fixed.
+        let lives = members.len() as u32;
+        self.pc.prem[i].lives = lives.min(u32::from(u8::MAX)) as u8;
         let pf = self.pc.prem[i];
         let person_pay = pf.person;
         // Restricted account pays first, inside pay_from_household.
-        let rebate = self.products[pid.idx()].rebate_rate;
-        let _ = rebate;
         if !self.pay_premium(people, head, person_pay, now) {
             ctx.sink.incr("coverage.lapses_nonpayment");
             ctx.sink.life_event_with(head, now, LifeEventKind::CoverageChange, None, || "coverage lapsed for non-payment".into());
@@ -387,13 +388,13 @@ impl Coverage {
                     self.workforce_quote(&self.products[pid.idx()], rec, &rec.e.funding));
                 let e = &mut self.employers[eid.idx()];
                 e.e.finances.cash += person_pay;
-                let tpa = money(self.p.esi_tpa_fee_pmpm * self.cpi_level * pf.lives as f64);
+                let tpa = money(self.p.esi_tpa_fee_pmpm * self.cpi_level * f64::from(lives));
                 let (tpa_to, sl_to) = match e.e.funding {
                     hs_core::employer::Funding::SelfFunded { tpa, stop_loss, .. } => (tpa, stop_loss),
                     _ => (None, None),
                 };
-                let sl = if sl_to.is_some() { money(rate.stop_loss * pf.lives as f64 / 12.0) } else { Money::ZERO };
-                e.funded_member_months += u64::from(pf.lives);
+                let sl = if sl_to.is_some() { money(rate.stop_loss * f64::from(lives) / 12.0) } else { Money::ZERO };
+                e.funded_member_months += u64::from(lives);
                 e.retained_budget_ytd += (pf.gross - tpa - sl).non_negative();
                 e.e.finances.health_cost_ytd += tpa + sl;
                 self.pending_employer_cost += tpa + sl;
@@ -430,13 +431,13 @@ impl Coverage {
                         bear.premium_ytd += gross;
                         bear.overhead_target_m += ov;
                     }
-                    *bearer_lives.entry(b).or_insert(0.0) += pf.lives as f64;
+                    *bearer_lives.entry(b).or_insert(0.0) += f64::from(lives);
                     // Reinsurance premium for the bearer's share above the attachment point.
                     if let Some(r) = self.bearers.get(&b).and_then(|x| x.reinsurer)
                         && self.products[pid.idx()].segment != Segment::Public
                     {
                         let mean = self.p.cost_mean_annual_dollars * self.price_level;
-                        let prem = money(self.p.rating_reinsurance_load * crate::actuarial::lognormal_excess(mean, self.p.cost_sigma_lognormal, self.p.rating_reinsurance_attachment * self.price_level) / 12.0 * pf.lives as f64);
+                        let prem = money(self.p.rating_reinsurance_load * crate::actuarial::lognormal_excess(mean, self.p.cost_sigma_lognormal, self.p.rating_reinsurance_attachment * self.price_level) / 12.0 * f64::from(lives));
                         self.credit_ent(b, -prem);
                         self.credit_ent(r, prem);
                         if let Some(bear) = self.bearers.get_mut(&b) {
@@ -457,20 +458,13 @@ impl Coverage {
         // Experience and risk equalization bookkeeping.
         let prod = &mut self.products[pid.idx()];
         prod.exp.premium += (pf.person + pf.employer + pf.subsidy).dollars();
-        prod.exp.member_months += pf.lives as f64;
+        prod.exp.member_months += f64::from(lives);
         // Renew every covered life's holding.
         let mut risk = 0.0;
-        let mut lives = 0;
         for m in members {
-            if m == head {
-                self.grant(people, m, pid, HolderRole::Primary, now, now + 1);
-                lives += 1;
-                risk += people.risk_score[m.idx()] as f64;
-            } else if matches!(self.pc.source[m.idx()], Source::Dependent(x) if x == head) {
-                self.grant(people, m, pid, HolderRole::Dependent, now, now + 1);
-                lives += 1;
-                risk += people.risk_score[m.idx()] as f64;
-            }
+            let role = if m == head { HolderRole::Primary } else { HolderRole::Dependent };
+            self.grant(people, m, pid, role, now, now + 1);
+            risk += people.risk_score[m.idx()] as f64;
         }
         let product = &self.products[pid.idx()];
         if self.exchange_open() && product.on_exchange && product.segment == Segment::Individual

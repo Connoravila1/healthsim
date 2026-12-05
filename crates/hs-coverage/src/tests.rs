@@ -2343,6 +2343,36 @@ fn dated_individual_age_rating_uses_the_filed_state_and_year() {
 }
 
 #[test]
+fn a_departed_dependent_leaves_both_carrier_experience_and_paid_exchange_enrollment() {
+    let mut people = People::new();
+    people.enable_family_roster();
+    let parent = adult(&mut people, 42, 160_000, None, 1.0, 2, 80_000);
+    let mut dependent = NewPerson::new(-10 * 12, Sex::Male, RegionId(0));
+    dependent.household = Some(people.household[parent.idx()]);
+    let child = people.add_person(dependent);
+    people.link_parent(parent, child);
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 17);
+    let unit = w.cov.unit_of(&w.people, parent, w.ctx.month);
+    assert_eq!(unit.lives.as_slice(), &[parent, child]);
+    let offer = w.cov.options_for(&w.ctx, &w.people, &unit, Occasion::Open).into_iter()
+        .find(|o| o.product.is_some_and(|id| w.cov.is_exchange_silver(&w.cov.products[id.idx()]))).unwrap();
+    let plan = offer.product.unwrap();
+    w.cov.apply_choice(&mut w.ctx, &mut w.people, &mut w.ents, &unit, offer, None, Occasion::Open);
+    assert_eq!(w.cov.pc.prem[parent.idx()].lives, 2);
+
+    for (month, renewing) in [(1, 2), (2, 1)] {
+        w.ctx.month = Month(month);
+        if month == 2 { w.people.mark_dead(child, w.ctx.month); }
+        let before = w.cov.products[plan.idx()].exp.member_months;
+        w.refresh();
+        assert_eq!(w.cov.pc.prem[parent.idx()].lives, renewing);
+        assert_eq!(w.cov.products[plan.idx()].exp.member_months - before, f64::from(renewing));
+        assert_eq!(w.cov.products[plan.idx()].risk_pool_lives, u32::from(renewing));
+        assert_eq!(w.cov.paid_exchange().lives, u64::from(renewing));
+    }
+}
+
+#[test]
 fn national_household_receives_its_state_quote_and_credit_benchmark() {
     let mut w = employer_world(0, 0, 1, 1, 2);
     let national = crate::medicaid_history::History::new(2018, 2018, w.ctx.seeds);
