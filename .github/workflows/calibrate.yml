@@ -264,7 +264,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 calibration/policy_holdout/hospital_plant_accounts.py --cache "$RUNNER_TEMP/hcai" > plant-accounts.json
+      - run: python3 calibration/policy_holdout/hospital_plant_accounts.py --compare calibration/policy_holdout/development/hospital_components_eca1d67.json > plant-accounts.json
       - uses: actions/upload-artifact@v4
         with:
           name: hospital-plant-accounts

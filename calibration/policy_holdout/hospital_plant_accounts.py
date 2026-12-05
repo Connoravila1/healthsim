@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
+from statistics import median
 from zipfile import ZipFile
 
 from observations import fetch, source_digest
@@ -130,9 +131,57 @@ def extract(cache):
     return {"resources_sha256": hashes, "archive_metadata": vintage, "filings": result}
 
 
+def compare(filings_file, model_file):
+    filings = json.loads(filings_file.read_text())
+    model = json.loads(model_file.read_text())
+    later = {(r["facility"], r["end"]): r["accounts"] for b in ("2010-11", "2011-12") for r in filings["filings"][b]}
+    matched = [[], [], []]
+    for facility, periods in model["facilities"].items():
+        for r in periods:
+            obs = r["observed"]
+            if not r["twelve_complete_months"] or not obs["TOT_OP_EXP"] or not obs["DIS_TOT"]:
+                continue
+            a = later[int(facility), r["end"]]
+            if a["operating_expense"] != obs["TOT_OP_EXP"]:
+                raise ValueError(f"Changed observed expense at {facility}, {r['end']}")
+            rent = (a["depreciation"] or 0) + (a["leases"] or 0)
+            payroll, nonpayroll = 0, 0
+            for center in ("plant_operation_", "plant_maintenance_"):
+                wages = sum(a[center + key] or 0 for key in ("wages", "benefits", "reclassified_compensation"))
+                operating = sum(a[center + key] or 0 for key in ("fees", "supplies", "purchased", "other"))
+                capital = (a[center + "depreciation"] or 0) + (a[center + "leases"] or 0)
+                if wages + operating + capital != (a[center + "total"] or 0):
+                    raise ValueError(f"Unreconciled plant expenses at {facility}, {center}")
+                payroll += wages
+                nonpayroll += operating
+            if len(r["simulated"]) != len(matched):
+                raise ValueError("Expected three registered seeds")
+            for group, sim in zip(matched, r["simulated"], strict=True):
+                if not sim.get("admissions") or sim.get("missing_months"):
+                    continue
+                price = sim["expense_components"]["capital"] / sim["admissions"]
+                comparable = (rent + nonpayroll) / obs["DIS_TOT"]
+                group.append({"facility": facility, "end": r["end"], "modeled": price,
+                              "depreciation_and_leases": rent / obs["DIS_TOT"],
+                              "plus_nonpayroll_plant": comparable,
+                              "including_plant_payroll": comparable + payroll / obs["DIS_TOT"]})
+    return {"engine": model["engine"], "run": model["run"], "model_sha256": source_digest(model_file),
+            "filings_sha256": source_digest(filings_file), "matched": matched,
+            "medians_per_discharge": [{k: median(r[k] for r in g) for k in
+                ("modeled", "depreciation_and_leases", "plus_nonpayroll_plant", "including_plant_payroll")} if g else None
+                for g in matched]}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", required=True, type=Path)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--cache", type=Path, help="Extract expense accounts from the complete official workbooks")
+    modes.add_argument("--compare", type=Path, metavar="MODEL", help="Match model and recorded expenses per discharge")
+    parser.add_argument("--filings", type=Path, default=ROOT / "development/hospital_plant_filings.json")
     args = parser.parse_args()
-    args.cache.mkdir(parents=True, exist_ok=True)
-    print(json.dumps(extract(args.cache), indent=2, sort_keys=True, allow_nan=False))
+    if args.cache:
+        args.cache.mkdir(parents=True, exist_ok=True)
+        result = extract(args.cache)
+    else:
+        result = compare(args.filings, args.compare)
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
