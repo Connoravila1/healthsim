@@ -368,6 +368,20 @@ fn county_provider_regions_share_one_origin_vintage_population() {
     d.on_start(&mut ctx, &people, &mut ents);
     assert!((d.market_population() - 909_153.0).abs() < 1e-6);
     assert!((d.regions[0].market_pop / d.regions[1].market_pop - 2.0).abs() < 1e-10);
+    let hospitals: BTreeMap<_, _> = d.providers_iter().filter(|pv| pv.ptype.is_hospital())
+        .map(|pv| (pv.opening_facility.expect("all opening general hospitals have IDs"), pv)).collect();
+    assert_eq!(hospitals.len(), 8);
+    let fresno = hospitals[&106100717];
+    let clovis = hospitals[&106100005];
+    assert_eq!(fresno.ptype, ProviderType::AcademicHospital);
+    assert_eq!(clovis.ptype, ProviderType::CommunityHospital);
+    assert_eq!(fresno.home, clovis.home);
+    assert_eq!(hospitals[&106100697].ownership, Ownership::Public);
+    assert_eq!(fresno.represents, 1.0);
+    assert!((fresno.size / clovis.size - 500.0 / 109.0).abs() < 1e-5);
+    let service = ServiceLine::InpatientMedical.index();
+    let st_agnes = hospitals[&106100899];
+    assert!((st_agnes.services[service].phys_cap / clovis.services[service].phys_cap - 4.0).abs() < 1e-5);
 }
 
 #[test]

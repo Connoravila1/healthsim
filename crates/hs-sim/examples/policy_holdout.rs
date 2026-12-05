@@ -132,6 +132,8 @@ fn individual_market(world: &World, regions: usize) -> IndividualMarket {
 #[derive(Serialize)]
 struct HospitalFiling {
     id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    opening_facility: Option<u32>,
     gross_charges: i64,
     operating_expense: i64,
     charity: i64,
@@ -142,7 +144,7 @@ struct HospitalFiling {
 fn hospital_filings(world: &World) -> Vec<HospitalFiling> {
     world.market.delivery.providers_iter().filter(|p| p.ptype.is_hospital()).map(|p| {
         let b = &p.books;
-        HospitalFiling { id: p.id.0, gross_charges: b.gross_charges.cents(), operating_expense: b.costs().cents(),
+        HospitalFiling { id: p.id.0, opening_facility: p.opening_facility, gross_charges: b.gross_charges.cents(), operating_expense: b.costs().cents(),
             charity: b.charity.cents(), bad_debt: b.bad_debt.cents(), admissions: b.admissions }
     }).collect()
 }

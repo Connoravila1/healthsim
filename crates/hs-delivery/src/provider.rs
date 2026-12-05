@@ -129,6 +129,8 @@ impl Books {
 pub struct Provider {
     /// The enterprise.
     pub id: EnterpriseId,
+    /// State facility number for an operator present in a historical opening roster.
+    pub opening_facility: Option<u32>,
     /// Still operating.
     pub active: bool,
     /// Kind of provider.
@@ -223,6 +225,7 @@ impl Provider {
     /// Fresh provider with empty books.
     pub fn new(id: EnterpriseId, ptype: ProviderType, ownership: Ownership, home: RegionId, started: Month) -> Provider {
         Provider {
+            opening_facility: None,
             id,
             active: true,
             ptype,

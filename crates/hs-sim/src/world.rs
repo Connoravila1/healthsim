@@ -149,7 +149,11 @@ pub const MIN_PEOPLE_PER_REGION: u32 = 5_000;
 /// population crate builds any count with the class mix of the full set). A 3,000-person sample gets 3 regions,
 /// 20,000 people get 4, 100,000 people get all 20.
 pub fn effective_regions(scenario: &Scenario) -> u8 {
-    ((scenario.population_size / MIN_PEOPLE_PER_REGION).clamp(3, 255) as u8).min(scenario.regions).max(1)
+    let regions = ((scenario.population_size / MIN_PEOPLE_PER_REGION).clamp(3, 255) as u8).min(scenario.regions).max(1);
+    let hospitals = hs_core::hospital_inventory::at_origin(scenario.historical_county.as_deref(), scenario.month0_year());
+    if hospitals.is_empty() { return regions; }
+    let areas = hospitals.iter().map(|h| h.area).collect::<std::collections::BTreeSet<_>>();
+    regions.min(areas.len() as u8)
 }
 
 impl World {

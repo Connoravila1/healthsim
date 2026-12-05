@@ -338,7 +338,8 @@ pub(crate) fn negotiate(d: &mut Delivery, ctx: &mut Ctx, ents: &Enterprises, cov
                 if ok { n_ok += 1 } else { n_fail += 1 }
             }
             // Contracting overhead (real-scale amount x abs_scale), once per year.
-            let overhead = Money::from_dollars(d.p.ty[pv.ptype.index()].contract_cost * d.regions[r].abs_scale * products.len() as f64);
+            let scale = if pv.opening_facility.is_some() { d.regions[r].ratio } else { d.regions[r].abs_scale };
+            let overhead = Money::from_dollars(d.p.ty[pv.ptype.index()].contract_cost * scale * products.len() as f64);
             pv.pay(overhead);
             pv.books.contracting += overhead;
             ctx.sink.add_money(hs_core::sink::keys::ADMIN_PROVIDER, overhead);

@@ -38,6 +38,8 @@ pub struct Ctx {
     pub historical_county: Option<String>,
     /// Residents represented across all delivery regions of a dated county market.
     pub opening_county_population: Option<u32>,
+    /// Known general hospitals at this county origin.
+    pub opening_hospitals: &'static [crate::hospital_inventory::OpeningHospital],
     /// Suppress the historical ACA adult eligibility expansion.
     pub without_medicaid_expansion: bool,
     /// Current simulation month (month 0 = start of warm-up).
@@ -97,6 +99,7 @@ impl Ctx {
             historical_state: scenario.historical_state.clone(),
             historical_county: scenario.historical_county.clone(),
             opening_county_population: scenario.opening_county_population(),
+            opening_hospitals: crate::hospital_inventory::at_origin(scenario.historical_county.as_deref(), scenario.month0_year()),
             without_medicaid_expansion: scenario.without_medicaid_expansion,
             month: Month::ZERO,
             warmup_months: scenario.warmup_months().0,

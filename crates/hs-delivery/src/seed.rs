@@ -27,6 +27,7 @@ use crate::provider::Provider;
 use crate::types::*;
 use crate::{Delivery, RegionState, System, N};
 use hs_core::care::ServiceLine;
+use hs_core::hospital_inventory::OpeningHospital;
 use hs_core::ctx::Ctx;
 use hs_core::enterprise::{BusinessModel, Capability, Conduct, LegalForm, NewEnterprise, RevenueBasis, SegmentSpec};
 use hs_core::ids::{EnterpriseId, RegionId};
@@ -343,8 +344,9 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
     }
 
     let mut pool = [[0.0f64; N]; ProviderType::COUNT];
-    for r in 0..nreg {
-        let p = seed_region(d, ctx, ents, r);
+    let roster = county_hospitals_by_region(ctx.opening_hospitals, &d.regions);
+    for (r, hospitals) in roster.iter().enumerate() {
+        let p = seed_region(d, ctx, ents, r, hospitals);
         for (a, b) in pool.iter_mut().zip(p.iter()) {
             for s in 0..N {
                 a[s] += b[s];
@@ -397,10 +399,39 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
     d.started = true;
 }
 
+/// Match observed planning areas to synthetic catchments by size. Smaller samples
+/// combine whole areas, so a facility is always seeded exactly once.
+fn county_hospitals_by_region<'a>(opening: &'a [OpeningHospital], regions: &[RegionState]) -> Vec<Vec<&'a OpeningHospital>> {
+    let mut matched = vec![Vec::new(); regions.len()];
+    if opening.is_empty() { return matched; }
+    let mut areas = BTreeMap::<u16, Vec<_>>::new();
+    for h in opening { areas.entry(h.area).or_default().push(h); }
+    let mut areas: Vec<_> = areas.into_values().collect();
+    let beds = |area: &[&OpeningHospital]| area.iter().map(|h| h.beds).sum::<u32>();
+    areas.sort_by_key(|a| std::cmp::Reverse(beds(a)));
+    let mut inhabited: Vec<_> = (0..regions.len()).filter(|&r| regions[r].sim_pop > 0).collect();
+    inhabited.sort_by_key(|&r| std::cmp::Reverse(regions[r].sim_pop));
+    if inhabited.is_empty() { return matched; }
+    for (i, area) in areas.into_iter().enumerate() {
+        let r = inhabited.get(i).copied().unwrap_or_else(|| *inhabited.iter().min_by_key(|&&r| beds(&matched[r])).unwrap());
+        matched[r].extend(area);
+    }
+    matched
+}
+
+fn hospital_kind(h: &OpeningHospital) -> ProviderType {
+    match h.kind {
+        "community" => ProviderType::CommunityHospital,
+        "academic" => ProviderType::AcademicHospital,
+        "critical_access" => ProviderType::CriticalAccessHospital,
+        _ => unreachable!("validated hospital roster"),
+    }
+}
+
 /// Create the providers of one region and assign systems.
 /// Returns the capacity (per virtual type and line) that the region's share of virtual care adds to the pooled
 /// virtual providers elsewhere, when it has none of its own.
-fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize) -> [[f64; N]; ProviderType::COUNT] {
+fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize, roster: &[&OpeningHospital]) -> [[f64; N]; ProviderType::COUNT] {
     let mut pool = [[0.0f64; N]; ProviderType::COUNT];
     let rid = RegionId::from_idx(r);
     let (urb, dom, sim_pop, market_pop, ratio) = {
@@ -422,7 +453,9 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
         if t == ProviderType::AcademicHospital && urb < d.p.region.academic_urbanicity_above {
             x = 0.0;
         }
-        n_exp[t.index()] = x;
+        n_exp[t.index()] = if !roster.is_empty() && t.is_hospital() {
+            roster.iter().filter(|h| hospital_kind(h) == t).count() as f64
+        } else { x };
     }
     let total_exp: f64 = n_exp.iter().sum();
     let thin = (sim_pop as f64 / (d.p.scale.min_people_per_agent * total_exp.max(1.0))).clamp(0.02, 1.0);
@@ -434,7 +467,8 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
     let mut counts = [0usize; ProviderType::COUNT];
     for t in ProviderType::ALL {
         let u = sample::uniform(&mut rng);
-        counts[t.index()] = stoch_round(n_exp[t.index()] * thin, u);
+        counts[t.index()] = if !roster.is_empty() && t.is_hospital() { n_exp[t.index()] as usize }
+            else { stoch_round(n_exp[t.index()] * thin, u) };
     }
     let has_hospital = counts[ProviderType::CommunityHospital.index()] + counts[ProviderType::CriticalAccessHospital.index()] + counts[ProviderType::AcademicHospital.index()] > 0;
     if !has_hospital {
@@ -470,22 +504,29 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
         aggr: f32,
         vol_u: f64,
         home_system: Option<usize>,
+        opening_facility: Option<u32>,
     }
     let mut drafts: Vec<Draft> = vec![];
+    let mean_beds = roster.iter().map(|h| f64::from(h.beds)).sum::<f64>() / roster.len().max(1) as f64;
     for t in ProviderType::ALL {
         let tp = &d.p.ty[t.index()];
         for k in 0..counts[t.index()] {
             let mut g = ctx.rng_at(StreamKind::Population, hash_combine(0x5052_4f56, ((r as u64) << 24) | ((t.index() as u64) << 16) | k as u64), 0, 3);
             let oi = sample::weighted_index(&mut g, &d.p.own[t.index()]).unwrap_or(1);
-            let own = Ownership::ALL[oi];
+            let historical = if t.is_hospital() { roster.iter().copied().filter(|h| hospital_kind(h) == t).nth(k) } else { None };
+            let own = historical.map_or(Ownership::ALL[oi], |h| match h.ownership {
+                "public" => Ownership::Public, "for_profit" => Ownership::ForProfit, "nonprofit" => Ownership::Nonprofit,
+                _ => unreachable!("validated hospital ownership"),
+            });
             let sg = tp.size_sigma;
             let size = sample::lognormal(&mut g, -0.5 * sg * sg, sg);
+            let size = historical.map_or(size, |h| f64::from(h.beds) / mean_beds);
             let quality = sample::normal(&mut g, tp.quality_mean, tp.quality_sd).clamp(0.05, 0.98) as f32;
             let taste = [sample::uniform(&mut g) as f32, sample::uniform(&mut g) as f32];
             let km = ((d.p.region.urban_km * urb + d.p.region.rural_km * (1.0 - urb)) * (0.7 + 0.6 * sample::uniform(&mut g))) as f32;
             let aggr = (0.2 + 0.6 * sample::uniform(&mut g) + if own.distributes() { 0.1 } else { 0.0 }).min(1.0) as f32;
             let vol_u = sample::uniform(&mut g);
-            drafts.push(Draft { t, own, size, quality, taste, km, aggr, vol_u, home_system: None });
+            drafts.push(Draft { t, own, size, quality, taste, km, aggr, vol_u, home_system: None, opening_facility: historical.map(|h| h.facility) });
         }
     }
     // Systems: dominant system takes the largest hospitals, others group at random.
@@ -565,6 +606,18 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
     for dr in &drafts {
         size_sum[dr.t.index()] += dr.size;
     }
+    // Retain the overall hospital share of each service. In a reported market,
+    // allocate it among hospitals using acute beds and the type's service mix.
+    let mut hospital_share = [0.0; N];
+    let mut hospital_size_share = [0.0; N];
+    if !roster.is_empty() {
+        for t in ProviderType::ALL.into_iter().filter(|t| t.is_hospital() && present[t.index()]) {
+            for s in 0..N {
+                hospital_share[s] += d.p.share[t.index()][s];
+                hospital_size_share[s] += size_sum[t.index()] * d.p.share[t.index()][s];
+            }
+        }
+    }
     let supply = d.regions[r].supply;
     for t in ProviderType::ALL.iter().copied().filter(|t| t.is_virtual() && !present[t.index()]) {
         for s in 0..N {
@@ -578,7 +631,11 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
         for s in 0..N {
             let w = d.p.share[dr.t.index()][s];
             if w > 0.0 && wsum[s] > 0.0 && supply[s] > 0.0 {
-                caps[s] = (supply[s] * (w / wsum[s]) * dr.size / size_sum[dr.t.index()]) as f32;
+                caps[s] = if dr.opening_facility.is_some() {
+                    (supply[s] * (hospital_share[s] / wsum[s]) * (w * dr.size / hospital_size_share[s])) as f32
+                } else {
+                    (supply[s] * (w / wsum[s]) * dr.size / size_sum[dr.t.index()]) as f32
+                };
             }
         }
         let np = NewProvider {
@@ -596,7 +653,8 @@ fn seed_region(d: &mut Delivery, ctx: &mut Ctx, ents: &mut Enterprises, r: usize
             system: dr.home_system.map(|i| SystemId(i as u32)),
             extra: vec![],
         };
-        found_provider(d, ctx, ents, np, false);
+        let id = found_provider(d, ctx, ents, np, false);
+        d.provider_mut(id).expect("new provider").opening_facility = dr.opening_facility;
     }
     pool
 }
