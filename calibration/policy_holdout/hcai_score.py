@@ -24,9 +24,7 @@ def facility_rate(amounts):
     return (amounts["CHAR_HB"] + amounts["CHAR_OTH"] + amounts["BAD_DEBT"]) * ratio / amounts["DIS_TOT"]
 
 
-def score(forecast, cache, inventory):
-    if forecast["inventory_sha256"] != hashlib.sha256(inventory.read_bytes()).hexdigest():
-        raise ValueError("The hospital inventory differs from the frozen forecast")
+def registered_reports(cache, inventory):
     with inventory.open() as stream:
         periods = list(csv.DictReader(stream))
     reports, annual, hashes = [], defaultdict(lambda: defaultdict(list)), {}
@@ -75,6 +73,15 @@ def score(forecast, cache, inventory):
     incomplete_years = {r["year"] for r in unavailable}
     levels = {year: {county: mean(values) for county, values in counties.items()}
               for year, counties in annual.items() if year not in incomplete_years}
+    return {**result, "levels": levels}
+
+
+def score(forecast, cache, inventory):
+    if forecast["inventory_sha256"] != hashlib.sha256(inventory.read_bytes()).hexdigest():
+        raise ValueError("The hospital inventory differs from the frozen forecast")
+    result = registered_reports(cache, inventory)
+    levels = result["levels"]
+    unavailable = result["unavailable"]
     rows = {}
     for before, after in [(2012, 2013), (2013, 2014), (2013, 2018)]:
         period = f"{before}-{after}"
