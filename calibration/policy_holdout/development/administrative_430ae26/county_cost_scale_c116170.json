@@ -1,0 +1,791 @@
+{
+  "comparisons": {
+    "2014-hospital": {
+      "history": [
+        null,
+        344.34636209700875,
+        null
+      ],
+      "without-expansion": [
+        null,
+        null,
+        null
+      ]
+    },
+    "2014-uninsured": {
+      "history": [
+        -10.325446531899317,
+        -8.980725785601344,
+        -5.896886414715382
+      ],
+      "without-expansion": [
+        -14.646662145866664,
+        -15.195554081688456,
+        -9.220350755461702
+      ]
+    },
+    "2018-hospital": {
+      "history": [
+        null,
+        -904.1889608231259,
+        null
+      ],
+      "without-expansion": [
+        null,
+        null,
+        null
+      ]
+    },
+    "2018-uninsured": {
+      "history": [
+        -15.831785931269355,
+        -12.61276647780571,
+        -10.813802523452381
+      ],
+      "without-expansion": [
+        -18.150439754258464,
+        -12.517791985963953,
+        -11.831584022449661
+      ]
+    }
+  },
+  "early_program": {
+    "0": {
+      "10": 544,
+      "12": 613
+    },
+    "1": {
+      "10": 549,
+      "12": 624
+    },
+    "2": {
+      "10": 536,
+      "12": 594
+    }
+  },
+  "engine": "c116170207d852b32e1fa4426365223c4e5862d5",
+  "hashes": {
+    "06077-0-history.jsonl": "4ef82c403582fa8a2b0e164e90a5f341de5ead0998b485d07bfe04790a5b2f5f",
+    "06077-0-without-expansion.jsonl": "5f39155c2955174a18da107f35184795fd3d8184d239687765b4db1d6fc5e589",
+    "06077-1-history.jsonl": "0798c68f18f93fb932355d39192229df1121948a82641d7de338b8e847f459bc",
+    "06077-1-without-expansion.jsonl": "07cab456a1897e9f913a88ffd99dd7339772b07d6d771f41c02ad4e2a911ad81",
+    "06077-2-history.jsonl": "a987fc542d624464460ceba9eaf48122b44d30d7c4e1a8cc7b75f52f4ba8e650",
+    "06077-2-without-expansion.jsonl": "bd118d41b8db6cae386db2e9f53743f1d95fc6937441430e3c4f2c00446453c9",
+    "06099-0-history.jsonl": "66c377014e23232eead0b88ec65cdd6d5fa57c1fba6a5dd95cdebdded66429c0",
+    "06099-0-without-expansion.jsonl": "a9dc97192601556a01331b30d63436d2d7e0c12c857b433521b27a312752a091",
+    "06099-1-history.jsonl": "d2e3d742f286ee64a20e788e335bd3c4e247e46d46449579be6a2b0273757404",
+    "06099-1-without-expansion.jsonl": "48a3c2f3971127622fde64c87c4ad75d318b04044b797ee7ea27c1ac15074e7e",
+    "06099-2-history.jsonl": "667cdcd2b809cb341cac6e017e43e26cc68566e4e0bf29433a64db2975a1fcb3",
+    "06099-2-without-expansion.jsonl": "c395c96cd1eac2f8531d269da824ee8d4a04d6dd43c46eb289e9c8c5a9be756d"
+  },
+  "paths": {
+    "0": {
+      "history": {
+        "06077": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 48293,
+              "low_income_noninstitutional_group": 1453,
+              "low_income_uninsured": 28642,
+              "uninsured": 59.308802517963265,
+              "uninsured_noninstitutional_group": 1079
+            },
+            "2012": {
+              "hospital": null,
+              "low_income_adults": 49547,
+              "low_income_noninstitutional_group": 1317,
+              "low_income_uninsured": 23977,
+              "uninsured": 48.392435465315764,
+              "uninsured_noninstitutional_group": 690
+            },
+            "2013": {
+              "hospital": null,
+              "low_income_adults": 49604,
+              "low_income_noninstitutional_group": 1222,
+              "low_income_uninsured": 17552,
+              "uninsured": 35.38424320619305,
+              "uninsured_noninstitutional_group": 383
+            },
+            "2014": {
+              "hospital": null,
+              "low_income_adults": 49619,
+              "low_income_noninstitutional_group": 1167,
+              "low_income_uninsured": 11050,
+              "uninsured": 22.269695076482797,
+              "uninsured_noninstitutional_group": 212
+            },
+            "2018": {
+              "hospital": null,
+              "low_income_adults": 55704,
+              "low_income_noninstitutional_group": 935,
+              "low_income_uninsured": 9086,
+              "uninsured": 16.311216429699844,
+              "uninsured_noninstitutional_group": 134
+            }
+          },
+          "matched": {
+            "eligible": [
+              106390923,
+              106391010,
+              106391042,
+              106391056,
+              106392287
+            ],
+            "levels": null,
+            "required": 6
+          }
+        },
+        "06099": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 54120,
+              "low_income_noninstitutional_group": 332,
+              "low_income_uninsured": 31893,
+              "uninsured": 58.930155210643015,
+              "uninsured_noninstitutional_group": 265
+            },
+            "2012": {
+              "hospital": 5049.980380444769,
+              "low_income_adults": 57593,
+              "low_income_noninstitutional_group": 332,
+              "low_income_uninsured": 29519,
+              "uninsured": 51.254492733491915,
+              "uninsured_noninstitutional_group": 225
+            },
+            "2013": {
+              "hospital": 5123.876495240372,
+              "low_income_adults": 57899,
+              "low_income_noninstitutional_group": 302,
+              "low_income_uninsured": 30643,
+              "uninsured": 52.92492098309125,
+              "uninsured_noninstitutional_group": 194
+            },
+            "2014": {
+              "hospital": 4036.7289900306546,
+              "low_income_adults": 59176,
+              "low_income_noninstitutional_group": 296,
+              "low_income_uninsured": 17448,
+              "uninsured": 29.48492632148168,
+              "uninsured_noninstitutional_group": 84
+            },
+            "2018": {
+              "hospital": 2185.580360952866,
+              "low_income_adults": 65943,
+              "low_income_noninstitutional_group": 163,
+              "low_income_uninsured": 11883,
+              "uninsured": 18.020108275328692,
+              "uninsured_noninstitutional_group": 38
+            }
+          },
+          "matched": {
+            "eligible": [
+              106500852,
+              106500867,
+              106500939,
+              106500967
+            ],
+            "levels": {
+              "2012": 5049.980380444769,
+              "2013": 5123.876495240372,
+              "2014": 4036.7289900306546,
+              "2018": 2185.580360952866
+            },
+            "required": 4
+          }
+        }
+      },
+      "without-expansion": {
+        "06077": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 48293,
+              "low_income_noninstitutional_group": 1453,
+              "low_income_uninsured": 28642,
+              "uninsured": 59.308802517963265,
+              "uninsured_noninstitutional_group": 1079
+            },
+            "2012": {
+              "hospital": null,
+              "low_income_adults": 49547,
+              "low_income_noninstitutional_group": 1317,
+              "low_income_uninsured": 23977,
+              "uninsured": 48.392435465315764,
+              "uninsured_noninstitutional_group": 690
+            },
+            "2013": {
+              "hospital": null,
+              "low_income_adults": 49604,
+              "low_income_noninstitutional_group": 1222,
+              "low_income_uninsured": 17552,
+              "uninsured": 35.38424320619305,
+              "uninsured_noninstitutional_group": 383
+            },
+            "2014": {
+              "hospital": null,
+              "low_income_adults": 49903,
+              "low_income_noninstitutional_group": 1173,
+              "low_income_uninsured": 20433,
+              "uninsured": 40.94543414223594,
+              "uninsured_noninstitutional_group": 554
+            },
+            "2018": {
+              "hospital": null,
+              "low_income_adults": 56190,
+              "low_income_noninstitutional_group": 933,
+              "low_income_uninsured": 19695,
+              "uninsured": 35.05072076882008,
+              "uninsured_noninstitutional_group": 239
+            }
+          },
+          "matched": {
+            "eligible": [
+              106390923,
+              106391010,
+              106391042,
+              106391056,
+              106392287
+            ],
+            "levels": null,
+            "required": 6
+          }
+        },
+        "06099": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 54120,
+              "low_income_noninstitutional_group": 332,
+              "low_income_uninsured": 31893,
+              "uninsured": 58.930155210643015,
+              "uninsured_noninstitutional_group": 265
+            },
+            "2012": {
+              "hospital": 5049.980380444769,
+              "low_income_adults": 57593,
+              "low_income_noninstitutional_group": 332,
+              "low_income_uninsured": 29519,
+              "uninsured": 51.254492733491915,
+              "uninsured_noninstitutional_group": 225
+            },
+            "2013": {
+              "hospital": 5123.876495240372,
+              "low_income_adults": 57899,
+              "low_income_noninstitutional_group": 302,
+              "low_income_uninsured": 30643,
+              "uninsured": 52.92492098309125,
+              "uninsured_noninstitutional_group": 194
+            },
+            "2014": {
+              "hospital": 4291.705098528538,
+              "low_income_adults": 59321,
+              "low_income_noninstitutional_group": 296,
+              "low_income_uninsured": 26006,
+              "uninsured": 43.839449773267475,
+              "uninsured_noninstitutional_group": 181
+            },
+            "2018": {
+              "hospital": 3074.138591494938,
+              "low_income_adults": 65666,
+              "low_income_noninstitutional_group": 136,
+              "low_income_uninsured": 22616,
+              "uninsured": 34.44095879145981,
+              "uninsured_noninstitutional_group": 69
+            }
+          },
+          "matched": {
+            "eligible": [
+              106500852,
+              106500867,
+              106500939,
+              106500967
+            ],
+            "levels": {
+              "2012": 5049.980380444769,
+              "2013": 5123.876495240372,
+              "2014": 4291.705098528538,
+              "2018": 3074.138591494938
+            },
+            "required": 4
+          }
+        }
+      }
+    },
+    "1": {
+      "history": {
+        "06077": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 50562,
+              "low_income_noninstitutional_group": 1370,
+              "low_income_uninsured": 30505,
+              "uninsured": 60.33186978363198,
+              "uninsured_noninstitutional_group": 1006
+            },
+            "2012": {
+              "hospital": 4186.234459970406,
+              "low_income_adults": 50904,
+              "low_income_noninstitutional_group": 1037,
+              "low_income_uninsured": 24595,
+              "uninsured": 48.316438786735816,
+              "uninsured_noninstitutional_group": 638
+            },
+            "2013": {
+              "hospital": 4185.847353202227,
+              "low_income_adults": 51758,
+              "low_income_noninstitutional_group": 1044,
+              "low_income_uninsured": 19639,
+              "uninsured": 37.94389273155841,
+              "uninsured_noninstitutional_group": 419
+            },
+            "2014": {
+              "hospital": 2977.4384235831394,
+              "low_income_adults": 52551,
+              "low_income_noninstitutional_group": 920,
+              "low_income_uninsured": 12254,
+              "uninsured": 23.31830031778653,
+              "uninsured_noninstitutional_group": 256
+            },
+            "2018": {
+              "hospital": 2321.092321290406,
+              "low_income_adults": 59188,
+              "low_income_noninstitutional_group": 752,
+              "low_income_uninsured": 10090,
+              "uninsured": 17.04737446779753,
+              "uninsured_noninstitutional_group": 179
+            }
+          },
+          "matched": {
+            "eligible": [
+              106390846,
+              106390923,
+              106391010,
+              106391042,
+              106391056,
+              106392287
+            ],
+            "levels": {
+              "2012": 4186.234459970406,
+              "2013": 4185.847353202227,
+              "2014": 2977.4384235831394,
+              "2018": 2321.092321290406
+            },
+            "required": 6
+          }
+        },
+        "06099": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 53712,
+              "low_income_noninstitutional_group": 352,
+              "low_income_uninsured": 30650,
+              "uninsured": 57.063598450997915,
+              "uninsured_noninstitutional_group": 255
+            },
+            "2012": {
+              "hospital": 4831.5399716562015,
+              "low_income_adults": 57249,
+              "low_income_noninstitutional_group": 324,
+              "low_income_uninsured": 29264,
+              "uninsured": 51.11705007947737,
+              "uninsured_noninstitutional_group": 227
+            },
+            "2013": {
+              "hospital": 4924.933953511459,
+              "low_income_adults": 56763,
+              "low_income_noninstitutional_group": 307,
+              "low_income_uninsured": 28061,
+              "uninsured": 49.4353716329299,
+              "uninsured_noninstitutional_group": 182
+            },
+            "2014": {
+              "hospital": 4060.8713859893796,
+              "low_income_adults": 58802,
+              "low_income_noninstitutional_group": 246,
+              "low_income_uninsured": 15188,
+              "uninsured": 25.82905343355668,
+              "uninsured_noninstitutional_group": 79
+            },
+            "2018": {
+              "hospital": 2155.9899607765115,
+              "low_income_adults": 66727,
+              "low_income_noninstitutional_group": 104,
+              "low_income_uninsured": 10627,
+              "uninsured": 15.926086891363315,
+              "uninsured_noninstitutional_group": 21
+            }
+          },
+          "matched": {
+            "eligible": [
+              106500852,
+              106500867,
+              106500939,
+              106500967
+            ],
+            "levels": {
+              "2012": 4831.5399716562015,
+              "2013": 4924.933953511459,
+              "2014": 4060.8713859893796,
+              "2018": 2155.9899607765115
+            },
+            "required": 4
+          }
+        }
+      },
+      "without-expansion": {
+        "06077": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 50562,
+              "low_income_noninstitutional_group": 1370,
+              "low_income_uninsured": 30505,
+              "uninsured": 60.33186978363198,
+              "uninsured_noninstitutional_group": 1006
+            },
+            "2012": {
+              "hospital": null,
+              "low_income_adults": 50904,
+              "low_income_noninstitutional_group": 1037,
+              "low_income_uninsured": 24595,
+              "uninsured": 48.316438786735816,
+              "uninsured_noninstitutional_group": 638
+            },
+            "2013": {
+              "hospital": null,
+              "low_income_adults": 51758,
+              "low_income_noninstitutional_group": 1044,
+              "low_income_uninsured": 19639,
+              "uninsured": 37.94389273155841,
+              "uninsured_noninstitutional_group": 419
+            },
+            "2014": {
+              "hospital": null,
+              "low_income_adults": 52286,
+              "low_income_noninstitutional_group": 914,
+              "low_income_uninsured": 22686,
+              "uninsured": 43.388287495696744,
+              "uninsured_noninstitutional_group": 518
+            },
+            "2018": {
+              "hospital": null,
+              "low_income_adults": 58788,
+              "low_income_noninstitutional_group": 752,
+              "low_income_uninsured": 21232,
+              "uninsured": 36.1162141933728,
+              "uninsured_noninstitutional_group": 275
+            }
+          },
+          "matched": {
+            "eligible": [
+              106390846,
+              106390923,
+              106391042,
+              106391056,
+              106392287
+            ],
+            "levels": null,
+            "required": 6
+          }
+        },
+        "06099": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 53712,
+              "low_income_noninstitutional_group": 352,
+              "low_income_uninsured": 30650,
+              "uninsured": 57.063598450997915,
+              "uninsured_noninstitutional_group": 255
+            },
+            "2012": {
+              "hospital": 4831.5399716562015,
+              "low_income_adults": 57249,
+              "low_income_noninstitutional_group": 324,
+              "low_income_uninsured": 29264,
+              "uninsured": 51.11705007947737,
+              "uninsured_noninstitutional_group": 227
+            },
+            "2013": {
+              "hospital": 4924.933953511459,
+              "low_income_adults": 56763,
+              "low_income_noninstitutional_group": 307,
+              "low_income_uninsured": 28061,
+              "uninsured": 49.4353716329299,
+              "uninsured_noninstitutional_group": 182
+            },
+            "2014": {
+              "hospital": 4315.582427219252,
+              "low_income_adults": 58837,
+              "low_income_noninstitutional_group": 243,
+              "low_income_uninsured": 23349,
+              "uninsured": 39.68421231537978,
+              "uninsured_noninstitutional_group": 134
+            },
+            "2018": {
+              "hospital": 2993.233617196214,
+              "low_income_adults": 66740,
+              "low_income_noninstitutional_group": 83,
+              "low_income_uninsured": 23419,
+              "uninsured": 35.08990110878034,
+              "uninsured_noninstitutional_group": 25
+            }
+          },
+          "matched": {
+            "eligible": [
+              106500852,
+              106500867,
+              106500939,
+              106500967
+            ],
+            "levels": {
+              "2012": 4831.5399716562015,
+              "2013": 4924.933953511459,
+              "2014": 4315.582427219252,
+              "2018": 2993.233617196214
+            },
+            "required": 4
+          }
+        }
+      }
+    },
+    "2": {
+      "history": {
+        "06077": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 46774,
+              "low_income_noninstitutional_group": 1508,
+              "low_income_uninsured": 27861,
+              "uninsured": 59.56514302817805,
+              "uninsured_noninstitutional_group": 1076
+            },
+            "2012": {
+              "hospital": null,
+              "low_income_adults": 50125,
+              "low_income_noninstitutional_group": 1329,
+              "low_income_uninsured": 24664,
+              "uninsured": 49.20498753117207,
+              "uninsured_noninstitutional_group": 747
+            },
+            "2013": {
+              "hospital": null,
+              "low_income_adults": 49574,
+              "low_income_noninstitutional_group": 1126,
+              "low_income_uninsured": 19073,
+              "uninsured": 38.47379674829548,
+              "uninsured_noninstitutional_group": 392
+            },
+            "2014": {
+              "hospital": null,
+              "low_income_adults": 49323,
+              "low_income_noninstitutional_group": 1025,
+              "low_income_uninsured": 10988,
+              "uninsured": 22.27763923524522,
+              "uninsured_noninstitutional_group": 197
+            },
+            "2018": {
+              "hospital": null,
+              "low_income_adults": 54115,
+              "low_income_noninstitutional_group": 820,
+              "low_income_uninsured": 8456,
+              "uninsured": 15.625981705626906,
+              "uninsured_noninstitutional_group": 118
+            }
+          },
+          "matched": {
+            "eligible": [
+              106390846,
+              106390923,
+              106391042,
+              106391056,
+              106392287
+            ],
+            "levels": null,
+            "required": 6
+          }
+        },
+        "06099": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 53973,
+              "low_income_noninstitutional_group": 300,
+              "low_income_uninsured": 31208,
+              "uninsured": 57.82150334426473,
+              "uninsured_noninstitutional_group": 236
+            },
+            "2012": {
+              "hospital": 4989.1081729509,
+              "low_income_adults": 56953,
+              "low_income_noninstitutional_group": 254,
+              "low_income_uninsured": 28614,
+              "uninsured": 50.24142714167822,
+              "uninsured_noninstitutional_group": 135
+            },
+            "2013": {
+              "hospital": 5598.096635959018,
+              "low_income_adults": 56585,
+              "low_income_noninstitutional_group": 227,
+              "low_income_uninsured": 27965,
+              "uninsured": 49.421224706194224,
+              "uninsured_noninstitutional_group": 111
+            },
+            "2014": {
+              "hospital": 3643.899773761124,
+              "low_income_adults": 57706,
+              "low_income_noninstitutional_group": 242,
+              "low_income_uninsured": 15770,
+              "uninsured": 27.328180778428585,
+              "uninsured_noninstitutional_group": 45
+            },
+            "2018": {
+              "hospital": 1533.2108312055825,
+              "low_income_adults": 64145,
+              "low_income_noninstitutional_group": 125,
+              "low_income_uninsured": 10109,
+              "uninsured": 15.759607140073271,
+              "uninsured_noninstitutional_group": 7
+            }
+          },
+          "matched": {
+            "eligible": [
+              106500852,
+              106500867,
+              106500939,
+              106500967
+            ],
+            "levels": {
+              "2012": 4989.1081729509,
+              "2013": 5598.096635959018,
+              "2014": 3643.899773761124,
+              "2018": 1533.2108312055825
+            },
+            "required": 4
+          }
+        }
+      },
+      "without-expansion": {
+        "06077": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 46774,
+              "low_income_noninstitutional_group": 1508,
+              "low_income_uninsured": 27861,
+              "uninsured": 59.56514302817805,
+              "uninsured_noninstitutional_group": 1076
+            },
+            "2012": {
+              "hospital": null,
+              "low_income_adults": 50125,
+              "low_income_noninstitutional_group": 1329,
+              "low_income_uninsured": 24664,
+              "uninsured": 49.20498753117207,
+              "uninsured_noninstitutional_group": 747
+            },
+            "2013": {
+              "hospital": null,
+              "low_income_adults": 49574,
+              "low_income_noninstitutional_group": 1126,
+              "low_income_uninsured": 19073,
+              "uninsured": 38.47379674829548,
+              "uninsured_noninstitutional_group": 392
+            },
+            "2014": {
+              "hospital": null,
+              "low_income_adults": 49298,
+              "low_income_noninstitutional_group": 1025,
+              "low_income_uninsured": 19365,
+              "uninsured": 39.28151243458152,
+              "uninsured_noninstitutional_group": 466
+            },
+            "2018": {
+              "hospital": null,
+              "low_income_adults": 54045,
+              "low_income_noninstitutional_group": 892,
+              "low_income_uninsured": 18210,
+              "uninsured": 33.69414376908132,
+              "uninsured_noninstitutional_group": 295
+            }
+          },
+          "matched": {
+            "eligible": [
+              106390846,
+              106391042,
+              106391056,
+              106392287
+            ],
+            "levels": null,
+            "required": 6
+          }
+        },
+        "06099": {
+          "annual": {
+            "2010": {
+              "hospital": null,
+              "low_income_adults": 53973,
+              "low_income_noninstitutional_group": 300,
+              "low_income_uninsured": 31208,
+              "uninsured": 57.82150334426473,
+              "uninsured_noninstitutional_group": 236
+            },
+            "2012": {
+              "hospital": 4989.1081729509,
+              "low_income_adults": 56953,
+              "low_income_noninstitutional_group": 254,
+              "low_income_uninsured": 28614,
+              "uninsured": 50.24142714167822,
+              "uninsured_noninstitutional_group": 135
+            },
+            "2013": {
+              "hospital": 5598.096635959018,
+              "low_income_adults": 56585,
+              "low_income_noninstitutional_group": 227,
+              "low_income_uninsured": 27965,
+              "uninsured": 49.421224706194224,
+              "uninsured_noninstitutional_group": 111
+            },
+            "2014": {
+              "hospital": 4046.2947214821443,
+              "low_income_adults": 57744,
+              "low_income_noninstitutional_group": 241,
+              "low_income_uninsured": 23680,
+              "uninsured": 41.00858963701857,
+              "uninsured_noninstitutional_group": 119
+            },
+            "2018": {
+              "hospital": 2468.522580285996,
+              "low_income_adults": 63438,
+              "low_income_noninstitutional_group": 149,
+              "low_income_uninsured": 20814,
+              "uninsured": 32.80998770453041,
+              "uninsured_noninstitutional_group": 43
+            }
+          },
+          "matched": {
+            "eligible": [
+              106500852,
+              106500867,
+              106500939,
+              106500967
+            ],
+            "levels": {
+              "2012": 4989.1081729509,
+              "2013": 5598.096635959018,
+              "2014": 4046.2947214821443,
+              "2018": 2468.522580285996
+            },
+            "required": 4
+          }
+        }
+      }
+    }
+  },
+  "run": 47561355326
+}
