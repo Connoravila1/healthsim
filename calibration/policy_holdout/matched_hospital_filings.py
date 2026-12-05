@@ -60,7 +60,7 @@ def replay(raw, revision, run):
     with (LOCAL.parents[2] / "data/states/county_hospital_openings_2009.csv").open() as stream:
         roster = list(csv.DictReader(stream))
     observed = json.loads((LOCAL / "hospital_results.json").read_text())["rows"]
-    reports, inventory, levels = {}, {}, {}
+    reports, inventory, levels, opening = {}, {}, {}, {}
     for seed in range(3):
         levels[seed] = {path: {} for path in PATHS}
         for county, fips in COUNTIES.items():
@@ -77,6 +77,11 @@ def replay(raw, revision, run):
                 inventory[filename] = {
                     f: [month_label(min(accounts[named[f]])), month_label(max(accounts[named[f]]))]
                     if f in named else None for f in sorted(expected)}
+                areas = {int(r["facility"]): int(r["planning_area"]) for r in roster if r["county"] == fips}
+                admissions = dict.fromkeys(areas.values(), 0)
+                for f, provider in named.items():
+                    admissions[areas[f]] += sum(values[-1] for month, values in accounts[provider].items() if month//12 == 2010)
+                opening[filename] = admissions
                 pre = {f: {m: v for m, v in accounts[named[f]].items() if m < 2014*12}
                        for f in named}
                 if before is not None and pre != before:
@@ -110,7 +115,7 @@ def replay(raw, revision, run):
                                      r["history"]["direction"]) for r in post)
     return {"revision": revision, "run": run, "histories_sha256": validated["histories_sha256"],
             "inventory_sha256": validated["inventory_sha256"], "opening_facility_first_last_month": inventory,
-            "filings": reports, "counties": levels, "comparisons": comparisons, "beats_zero": beats_zero,
+            "opening_2010_admissions_by_area": opening, "filings": reports, "counties": levels, "comparisons": comparisons, "beats_zero": beats_zero,
             "point_gate": passes, "observed_pretrend_within": abs(observed["2012-2013"]["observed"]) <= 250}
 
 
