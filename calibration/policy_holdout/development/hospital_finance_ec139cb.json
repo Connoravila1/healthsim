@@ -1,0 +1,978 @@
+{
+  "engine": "ec139cbf8825fab70656838df90de94e6f1cc8e3",
+  "facilities": {
+    "106100005": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-08-31",
+        "name": "CLOVIS COMMUNITY MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 9586,
+          "NET_FRM_OP": 23352337,
+          "NET_PT_REV": 166166263,
+          "OTH_OP_REV": 1359236,
+          "TOT_OP_EXP": 144173162,
+          "measures": {
+            "expense_per_discharge": 15039.970999374087,
+            "net_patient_revenue_less_cost_pct_of_cost": 15.254642885615555,
+            "net_patient_revenue_per_discharge": 17334.26486542875
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 297,
+            "expenses": 10835761.27,
+            "measures": {
+              "expense_per_discharge": 36484.04468013468,
+              "net_patient_revenue_less_cost_pct_of_cost": -22.399136429110346,
+              "net_patient_revenue_per_discharge": 28311.93373737374
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 8408644.32
+          },
+          {
+            "admissions": 578,
+            "expenses": 16254312.84,
+            "measures": {
+              "expense_per_discharge": 28121.648512110725,
+              "net_patient_revenue_less_cost_pct_of_cost": -11.72247629755846,
+              "net_patient_revenue_per_discharge": 24825.094930795847
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 14348904.87
+          },
+          {
+            "admissions": 489,
+            "expenses": 14937404.46,
+            "measures": {
+              "expense_per_discharge": 30546.83938650307,
+              "net_patient_revenue_less_cost_pct_of_cost": -13.321490258422052,
+              "net_patient_revenue_per_discharge": 26477.545153374234
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12947519.58
+          }
+        ],
+        "start": "2010-09-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106100697": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "COALINGA REGIONAL MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 966,
+          "NET_FRM_OP": -3416829,
+          "NET_PT_REV": 20852665,
+          "OTH_OP_REV": 63629,
+          "TOT_OP_EXP": 24333123,
+          "measures": {
+            "expense_per_discharge": 25189.568322981366,
+            "net_patient_revenue_less_cost_pct_of_cost": -14.303375690822751,
+            "net_patient_revenue_per_discharge": 21586.60973084886
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 107,
+            "expenses": 5260138.84,
+            "measures": {
+              "expense_per_discharge": 49160.17607476635,
+              "net_patient_revenue_less_cost_pct_of_cost": -28.79817427024416,
+              "net_patient_revenue_per_discharge": 35002.94289719626
+            },
+            "operating_support": 108981.24,
+            "patient_revenue": 3745314.89
+          },
+          {
+            "admissions": 125,
+            "expenses": 5076806.55,
+            "measures": {
+              "expense_per_discharge": 40614.4524,
+              "net_patient_revenue_less_cost_pct_of_cost": -13.03048192765981,
+              "net_patient_revenue_per_discharge": 35322.19352
+            },
+            "operating_support": 101713.42,
+            "patient_revenue": 4415274.19
+          },
+          {
+            "admissions": 108,
+            "expenses": 4845409.78,
+            "measures": {
+              "expense_per_discharge": 44864.905370370376,
+              "net_patient_revenue_less_cost_pct_of_cost": -23.816113236969617,
+              "net_patient_revenue_per_discharge": 34179.8287037037
+            },
+            "operating_support": 94015.76,
+            "patient_revenue": 3691421.5
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106100717": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-08-31",
+        "name": "COMMUNITY REGIONAL MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 37453,
+          "NET_FRM_OP": 78258099,
+          "NET_PT_REV": 828174472,
+          "OTH_OP_REV": 13028158,
+          "TOT_OP_EXP": 762944531,
+          "measures": {
+            "expense_per_discharge": 20370.71879422209,
+            "net_patient_revenue_less_cost_pct_of_cost": 8.549761922338227,
+            "net_patient_revenue_per_discharge": 22112.366752997088
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 396,
+            "expenses": 16786890.9,
+            "measures": {
+              "expense_per_discharge": 42391.138636363634,
+              "net_patient_revenue_less_cost_pct_of_cost": -31.25631500946967,
+              "net_patient_revenue_per_discharge": 29141.23080808081
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 11539927.4
+          },
+          {
+            "admissions": 330,
+            "expenses": 15715386.48,
+            "measures": {
+              "expense_per_discharge": 47622.383272727275,
+              "net_patient_revenue_less_cost_pct_of_cost": -36.24906379012577,
+              "net_patient_revenue_per_discharge": 30359.71518181818
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 10018706.01
+          },
+          {
+            "admissions": 759,
+            "expenses": 24144690.74,
+            "measures": {
+              "expense_per_discharge": 31811.18674571805,
+              "net_patient_revenue_less_cost_pct_of_cost": -8.445860093878332,
+              "net_patient_revenue_per_discharge": 29124.458418972335
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 22105463.94
+          }
+        ],
+        "start": "2010-09-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106100745": [],
+    "106100797": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "SIERRA KINGS DISTRICT HOSPITAL",
+        "observed": {
+          "DIS_TOT": 2057,
+          "NET_FRM_OP": 121818,
+          "NET_PT_REV": 27810945,
+          "OTH_OP_REV": 111310,
+          "TOT_OP_EXP": 27800437,
+          "measures": {
+            "expense_per_discharge": 13515.039863879436,
+            "net_patient_revenue_less_cost_pct_of_cost": 0.03779796698879512,
+            "net_patient_revenue_per_discharge": 13520.148274185707
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 177,
+            "expenses": 8842411.65,
+            "measures": {
+              "expense_per_discharge": 49957.127966101696,
+              "net_patient_revenue_less_cost_pct_of_cost": -45.982688444503715,
+              "net_patient_revenue_per_discharge": 26985.497457627116
+            },
+            "operating_support": 187763.94,
+            "patient_revenue": 4776433.05
+          },
+          {
+            "admissions": 261,
+            "expenses": 10634891.72,
+            "measures": {
+              "expense_per_discharge": 40746.71157088123,
+              "net_patient_revenue_less_cost_pct_of_cost": -12.579781395273116,
+              "net_patient_revenue_per_discharge": 35620.864329501914
+            },
+            "operating_support": 211621.2,
+            "patient_revenue": 9297045.59
+          },
+          {
+            "admissions": 376,
+            "expenses": 13675509.51,
+            "measures": {
+              "expense_per_discharge": 36371.03593085106,
+              "net_patient_revenue_less_cost_pct_of_cost": -9.932353372331493,
+              "net_patient_revenue_per_discharge": 32758.53611702128
+            },
+            "operating_support": 265356.38,
+            "patient_revenue": 12317209.58
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      },
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "SIERRA KINGS DISTRICT HOSPITAL",
+        "observed": {
+          "DIS_TOT": 996,
+          "NET_FRM_OP": -3115753,
+          "NET_PT_REV": 11995612,
+          "OTH_OP_REV": 302171,
+          "TOT_OP_EXP": 15413536
+        },
+        "simulated": [
+          {
+            "measures": null,
+            "missing_months": []
+          },
+          {
+            "measures": null,
+            "missing_months": []
+          },
+          {
+            "measures": null,
+            "missing_months": []
+          }
+        ],
+        "start": "2011-07-01",
+        "twelve_complete_months": false
+      }
+    ],
+    "106100899": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "ST. AGNES MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 25454,
+          "NET_FRM_OP": -10365429,
+          "NET_PT_REV": 446525872,
+          "OTH_OP_REV": 7350058,
+          "TOT_OP_EXP": 464241359,
+          "measures": {
+            "expense_per_discharge": 18238.44421309028,
+            "net_patient_revenue_less_cost_pct_of_cost": -3.8160079141074554,
+            "net_patient_revenue_per_discharge": 17542.463738508683
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 893,
+            "expenses": 35973735.62,
+            "measures": {
+              "expense_per_discharge": 40284.13843225084,
+              "net_patient_revenue_less_cost_pct_of_cost": -18.19316100261037,
+              "net_patient_revenue_per_discharge": 32955.180268757
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 29428975.98
+          },
+          {
+            "admissions": 664,
+            "expenses": 24403022.8,
+            "measures": {
+              "expense_per_discharge": 36751.54036144578,
+              "net_patient_revenue_less_cost_pct_of_cost": -30.88624110944158,
+              "net_patient_revenue_per_discharge": 25400.370993975903
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 16865846.34
+          },
+          {
+            "measures": null,
+            "missing_months": [
+              "2010-07",
+              "2010-08",
+              "2010-09",
+              "2010-10",
+              "2010-11",
+              "2010-12",
+              "2011-01",
+              "2011-02",
+              "2011-03",
+              "2011-04",
+              "2011-05",
+              "2011-06"
+            ]
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106104062": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "KAISER FOUNDATION HOSPITAL - FRESNO",
+        "observed": {
+          "DIS_TOT": 7586,
+          "NET_FRM_OP": 0,
+          "NET_PT_REV": 0,
+          "OTH_OP_REV": 0,
+          "TOT_OP_EXP": 0,
+          "measures": null
+        },
+        "simulated": [
+          {
+            "admissions": 438,
+            "expenses": 14876762.94,
+            "measures": {
+              "expense_per_discharge": 33965.21219178082,
+              "net_patient_revenue_less_cost_pct_of_cost": -13.646369026567273,
+              "net_patient_revenue_per_discharge": 29330.19399543379
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12846624.97
+          },
+          {
+            "admissions": 518,
+            "expenses": 15416859.69,
+            "measures": {
+              "expense_per_discharge": 29762.277393822395,
+              "net_patient_revenue_less_cost_pct_of_cost": -18.39743454265037,
+              "net_patient_revenue_per_discharge": 24286.78189189189
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12580553.02
+          },
+          {
+            "admissions": 620,
+            "expenses": 16497164.52,
+            "measures": {
+              "expense_per_discharge": 26608.32987096774,
+              "net_patient_revenue_less_cost_pct_of_cost": -14.98914481335365,
+              "net_patient_revenue_per_discharge": 22619.96877419355
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 14024380.64
+          }
+        ],
+        "start": "2011-01-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106105029": [
+      {
+        "county": "06019",
+        "data_indicator": "Audited",
+        "end": "2011-08-31",
+        "name": "FRESNO HEART & SURGICAL HOSPITAL",
+        "observed": {
+          "DIS_TOT": 3423,
+          "NET_FRM_OP": 3924167,
+          "NET_PT_REV": 75987599,
+          "OTH_OP_REV": 1086495,
+          "TOT_OP_EXP": 73149927,
+          "measures": {
+            "expense_per_discharge": 21370.121822962315,
+            "net_patient_revenue_less_cost_pct_of_cost": 3.8792547257087584,
+            "net_patient_revenue_per_discharge": 22199.123283669294
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 297,
+            "expenses": 8992069.79,
+            "measures": {
+              "expense_per_discharge": 30276.329259259255,
+              "net_patient_revenue_less_cost_pct_of_cost": 22.782258899705464,
+              "net_patient_revenue_per_discharge": 37173.96097643098
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 11040666.41
+          },
+          {
+            "admissions": 228,
+            "expenses": 6478491.77,
+            "measures": {
+              "expense_per_discharge": 28414.437587719298,
+              "net_patient_revenue_less_cost_pct_of_cost": -12.987302444315674,
+              "net_patient_revenue_per_discharge": 24724.16864035088
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 5637110.45
+          },
+          {
+            "admissions": 272,
+            "expenses": 7581018.02,
+            "measures": {
+              "expense_per_discharge": 27871.389779411762,
+              "net_patient_revenue_less_cost_pct_of_cost": 2.2570915878129094,
+              "net_patient_revenue_per_discharge": 28500.472573529412
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 7752128.54
+          }
+        ],
+        "start": "2010-09-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150706": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "DELANO REGIONAL MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 3157,
+          "NET_FRM_OP": 3646683,
+          "NET_PT_REV": 66523032,
+          "OTH_OP_REV": 864140,
+          "TOT_OP_EXP": 63740489,
+          "measures": {
+            "expense_per_discharge": 20190.208742477036,
+            "net_patient_revenue_less_cost_pct_of_cost": 4.365424620448088,
+            "net_patient_revenue_per_discharge": 21071.59708584099
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 223,
+            "expenses": 9713887.89,
+            "measures": {
+              "expense_per_discharge": 43560.03538116592,
+              "net_patient_revenue_less_cost_pct_of_cost": -21.68628919599359,
+              "net_patient_revenue_per_discharge": 34113.48013452915
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 7607306.07
+          },
+          {
+            "admissions": 539,
+            "expenses": 17119110.4,
+            "measures": {
+              "expense_per_discharge": 31760.872727272723,
+              "net_patient_revenue_less_cost_pct_of_cost": -9.171262836181015,
+              "net_patient_revenue_per_discharge": 28847.99961038961
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 15549071.79
+          },
+          {
+            "admissions": 461,
+            "expenses": 14974700.17,
+            "measures": {
+              "expense_per_discharge": 32483.080629067244,
+              "net_patient_revenue_less_cost_pct_of_cost": -14.22093114269012,
+              "net_patient_revenue_per_discharge": 27863.684099783077
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12845158.37
+          }
+        ],
+        "start": "2011-01-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150722": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "BAKERSFIELD MEMORIAL HOSPITAL",
+        "observed": {
+          "DIS_TOT": 17894,
+          "NET_FRM_OP": 30049241,
+          "NET_PT_REV": 294031980,
+          "OTH_OP_REV": 2018235,
+          "TOT_OP_EXP": 266000974,
+          "measures": {
+            "expense_per_discharge": 14865.372415334748,
+            "net_patient_revenue_less_cost_pct_of_cost": 10.537933594183002,
+            "net_patient_revenue_per_discharge": 16431.87548899072
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 759,
+            "expenses": 30087271.39,
+            "measures": {
+              "expense_per_discharge": 39640.67376811594,
+              "net_patient_revenue_less_cost_pct_of_cost": -17.325506332663153,
+              "net_patient_revenue_per_discharge": 32772.72632411067
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 24874499.28
+          },
+          {
+            "admissions": 581,
+            "expenses": 20720057.54,
+            "measures": {
+              "expense_per_discharge": 35662.74963855422,
+              "net_patient_revenue_less_cost_pct_of_cost": -26.405887046585875,
+              "net_patient_revenue_per_discharge": 26245.68425129088
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 15248742.55
+          },
+          {
+            "admissions": 788,
+            "expenses": 26213727.1,
+            "measures": {
+              "expense_per_discharge": 33266.15114213198,
+              "net_patient_revenue_less_cost_pct_of_cost": -17.699884729478242,
+              "net_patient_revenue_per_discharge": 27378.08073604061
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 21573927.62
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150736": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "KERN MEDICAL CENTER",
+        "observed": {
+          "DIS_TOT": 11350,
+          "NET_FRM_OP": -33214171,
+          "NET_PT_REV": 227627920,
+          "OTH_OP_REV": 2043347,
+          "TOT_OP_EXP": 262885438,
+          "measures": {
+            "expense_per_discharge": 23161.712599118942,
+            "net_patient_revenue_less_cost_pct_of_cost": -13.411742494462553,
+            "net_patient_revenue_per_discharge": 20055.32334801762
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 200,
+            "expenses": 8845369.1,
+            "measures": {
+              "expense_per_discharge": 44226.845499999996,
+              "net_patient_revenue_less_cost_pct_of_cost": -19.72930185581514,
+              "net_patient_revenue_per_discharge": 35501.19765
+            },
+            "operating_support": 168657.9,
+            "patient_revenue": 7100239.53
+          },
+          {
+            "admissions": 255,
+            "expenses": 9001775.17,
+            "measures": {
+              "expense_per_discharge": 35301.07909803921,
+              "net_patient_revenue_less_cost_pct_of_cost": -18.55127381502909,
+              "net_patient_revenue_per_discharge": 28752.27925490196
+            },
+            "operating_support": 170452.26,
+            "patient_revenue": 7331831.21
+          },
+          {
+            "measures": null,
+            "missing_months": [
+              "2010-07",
+              "2010-08",
+              "2010-09",
+              "2010-10",
+              "2010-11",
+              "2010-12",
+              "2011-01",
+              "2011-02",
+              "2011-03",
+              "2011-04",
+              "2011-05",
+              "2011-06"
+            ]
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150737": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "KERN VALLEY HEALTHCARE DISTRICT",
+        "observed": {
+          "DIS_TOT": 963,
+          "NET_FRM_OP": -191908,
+          "NET_PT_REV": 19092440,
+          "OTH_OP_REV": 149827,
+          "TOT_OP_EXP": 19434175,
+          "measures": {
+            "expense_per_discharge": 20180.867082035307,
+            "net_patient_revenue_less_cost_pct_of_cost": -1.7584229842532495,
+            "net_patient_revenue_per_discharge": 19826.002076843197
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 64,
+            "expenses": 1879214.08,
+            "measures": {
+              "expense_per_discharge": 29362.72,
+              "net_patient_revenue_less_cost_pct_of_cost": -11.74443893055549,
+              "net_patient_revenue_per_discharge": 25914.23328125
+            },
+            "operating_support": 40057.12,
+            "patient_revenue": 1658510.93
+          },
+          {
+            "admissions": 48,
+            "expenses": 1753492.76,
+            "measures": {
+              "expense_per_discharge": 36531.09916666667,
+              "net_patient_revenue_less_cost_pct_of_cost": -4.370954460057197,
+              "net_patient_revenue_per_discharge": 34934.34145833333
+            },
+            "operating_support": 35427.11,
+            "patient_revenue": 1676848.39
+          },
+          {
+            "admissions": 69,
+            "expenses": 2502367.66,
+            "measures": {
+              "expense_per_discharge": 36266.197971014495,
+              "net_patient_revenue_less_cost_pct_of_cost": -8.87847231849216,
+              "net_patient_revenue_per_discharge": 33046.313623188405
+            },
+            "operating_support": 56509.8,
+            "patient_revenue": 2280195.64
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150761": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "MERCY HOSPITAL - BAKERSFIELD",
+        "observed": {
+          "DIS_TOT": 12669,
+          "NET_FRM_OP": 16571096,
+          "NET_PT_REV": 255850751,
+          "OTH_OP_REV": 2831280,
+          "TOT_OP_EXP": 242110935,
+          "measures": {
+            "expense_per_discharge": 19110.500828794695,
+            "net_patient_revenue_less_cost_pct_of_cost": 5.675008441894613,
+            "net_patient_revenue_per_discharge": 20195.023364117136
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 317,
+            "expenses": 15952606.37,
+            "measures": {
+              "expense_per_discharge": 50323.679400630914,
+              "net_patient_revenue_less_cost_pct_of_cost": -31.037616895702293,
+              "net_patient_revenue_per_discharge": 34704.40858044164
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 11001297.52
+          },
+          {
+            "admissions": 417,
+            "expenses": 15408411.06,
+            "measures": {
+              "expense_per_discharge": 36950.62604316547,
+              "net_patient_revenue_less_cost_pct_of_cost": -21.214083251488745,
+              "net_patient_revenue_per_discharge": 29111.889472422063
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12139657.91
+          },
+          {
+            "admissions": 466,
+            "expenses": 15880307.56,
+            "measures": {
+              "expense_per_discharge": 34077.91321888412,
+              "net_patient_revenue_less_cost_pct_of_cost": -19.47171897217337,
+              "net_patient_revenue_per_discharge": 27442.357725321886
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 12788138.7
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150775": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "GOOD SAMARITAN HOSPITAL",
+        "observed": {
+          "DIS_TOT": 3147,
+          "NET_FRM_OP": -2618253,
+          "NET_PT_REV": 33120678,
+          "OTH_OP_REV": 96807,
+          "TOT_OP_EXP": 35835738,
+          "measures": {
+            "expense_per_discharge": 11387.269780743565,
+            "net_patient_revenue_less_cost_pct_of_cost": -7.5764031983937326,
+            "net_patient_revenue_per_discharge": 10524.524308865586
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 348,
+            "expenses": 10697773.41,
+            "measures": {
+              "expense_per_discharge": 30740.728189655172,
+              "net_patient_revenue_less_cost_pct_of_cost": 7.450750819370744,
+              "net_patient_revenue_per_discharge": 33031.143247126434
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 11494837.85
+          },
+          {
+            "admissions": 283,
+            "expenses": 7798253.22,
+            "measures": {
+              "expense_per_discharge": 27555.66508833922,
+              "net_patient_revenue_less_cost_pct_of_cost": 3.2991261343011447,
+              "net_patient_revenue_per_discharge": 28464.761236749117
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 8055527.43
+          },
+          {
+            "measures": null,
+            "missing_months": [
+              "2011-01",
+              "2011-02",
+              "2011-03",
+              "2011-04",
+              "2011-05",
+              "2011-06",
+              "2011-07",
+              "2011-08",
+              "2011-09",
+              "2011-10",
+              "2011-11",
+              "2011-12"
+            ]
+          }
+        ],
+        "start": "2011-01-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150782": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-01-31",
+        "name": "RIDGECREST REGIONAL HOSPITAL",
+        "observed": {
+          "DIS_TOT": 2881,
+          "NET_FRM_OP": 1954537,
+          "NET_PT_REV": 61191727,
+          "OTH_OP_REV": 272377,
+          "TOT_OP_EXP": 59509567,
+          "measures": {
+            "expense_per_discharge": 20655.871919472407,
+            "net_patient_revenue_less_cost_pct_of_cost": 2.826705158180709,
+            "net_patient_revenue_per_discharge": 21239.75251648733
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 112,
+            "expenses": 6309478.47,
+            "measures": {
+              "expense_per_discharge": 56334.62919642857,
+              "net_patient_revenue_less_cost_pct_of_cost": -21.22126062187831,
+              "net_patient_revenue_per_discharge": 44379.71071428571
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 4970527.6
+          },
+          {
+            "admissions": 118,
+            "expenses": 6236583.37,
+            "measures": {
+              "expense_per_discharge": 52852.40144067797,
+              "net_patient_revenue_less_cost_pct_of_cost": -13.372787639011385,
+              "net_patient_revenue_per_discharge": 45784.562033898306
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 5402578.32
+          },
+          {
+            "admissions": 143,
+            "expenses": 6516773.46,
+            "measures": {
+              "expense_per_discharge": 45571.84237762238,
+              "net_patient_revenue_less_cost_pct_of_cost": -21.22803928188106,
+              "net_patient_revenue_per_discharge": 35897.83377622378
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 5133390.23
+          }
+        ],
+        "start": "2010-02-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150788": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-12-31",
+        "name": "SAN JOAQUIN COMMUNITY HOSPITAL",
+        "observed": {
+          "DIS_TOT": 20597,
+          "NET_FRM_OP": 27275501,
+          "NET_PT_REV": 308706982,
+          "OTH_OP_REV": 4100960,
+          "TOT_OP_EXP": 285532441,
+          "measures": {
+            "expense_per_discharge": 13862.816963635481,
+            "net_patient_revenue_less_cost_pct_of_cost": 8.116254993246109,
+            "net_patient_revenue_per_discharge": 14987.958537651115
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 241,
+            "expenses": 9349928.53,
+            "measures": {
+              "expense_per_discharge": 38796.38394190871,
+              "net_patient_revenue_less_cost_pct_of_cost": -27.332188816206916,
+              "net_patient_revenue_per_discharge": 28192.483029045645
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 6794388.41
+          },
+          {
+            "measures": null,
+            "missing_months": [
+              "2011-01",
+              "2011-02",
+              "2011-03",
+              "2011-04",
+              "2011-05",
+              "2011-06",
+              "2011-07",
+              "2011-08",
+              "2011-09",
+              "2011-10",
+              "2011-11",
+              "2011-12"
+            ]
+          },
+          {
+            "admissions": 421,
+            "expenses": 13683986.62,
+            "measures": {
+              "expense_per_discharge": 32503.531163895484,
+              "net_patient_revenue_less_cost_pct_of_cost": -18.49990532948942,
+              "net_patient_revenue_per_discharge": 26490.40866983373
+            },
+            "operating_support": 0.0,
+            "patient_revenue": 11152462.05
+          }
+        ],
+        "start": "2011-01-01",
+        "twelve_complete_months": true
+      }
+    ],
+    "106150808": [
+      {
+        "county": "06029",
+        "data_indicator": "Audited",
+        "end": "2011-06-30",
+        "name": "TEHACHAPI HOSPITAL",
+        "observed": {
+          "DIS_TOT": 216,
+          "NET_FRM_OP": 2251104,
+          "NET_PT_REV": 19755801,
+          "OTH_OP_REV": 65353,
+          "TOT_OP_EXP": 17570050,
+          "measures": {
+            "expense_per_discharge": 81342.82407407407,
+            "net_patient_revenue_less_cost_pct_of_cost": 12.4402093334965,
+            "net_patient_revenue_per_discharge": 91462.04166666667
+          }
+        },
+        "simulated": [
+          {
+            "admissions": 203,
+            "expenses": 9431570.02,
+            "measures": {
+              "expense_per_discharge": 46460.9360591133,
+              "net_patient_revenue_less_cost_pct_of_cost": -23.892558240266336,
+              "net_patient_revenue_per_discharge": 35360.22985221675
+            },
+            "operating_support": 183683.4,
+            "patient_revenue": 7178126.66
+          },
+          {
+            "admissions": 233,
+            "expenses": 10770244.49,
+            "measures": {
+              "expense_per_discharge": 46224.225278969956,
+              "net_patient_revenue_less_cost_pct_of_cost": -12.097770493601868,
+              "net_patient_revenue_per_discharge": 40632.124592274675
+            },
+            "operating_support": 210098.73,
+            "patient_revenue": 9467285.03
+          },
+          {
+            "admissions": 244,
+            "expenses": 9160520.71,
+            "measures": {
+              "expense_per_discharge": 37543.11766393443,
+              "net_patient_revenue_less_cost_pct_of_cost": -12.378306822254881,
+              "net_patient_revenue_per_discharge": 32895.91536885246
+            },
+            "operating_support": 179236.24,
+            "patient_revenue": 8026603.35
+          }
+        ],
+        "start": "2010-07-01",
+        "twelve_complete_months": true
+      }
+    ]
+  },
+  "run": 47552396325,
+  "source_sha256": "bec192c348692ad6fb2e3c999e7345016534967239cb1dc2c1bc37d9e77f1bdb",
+  "source_url": "https://data.chhs.ca.gov/api/3/action/datastore_search?resource_id=f71cccc9-5927-4b1c-b9b5-ed4057014299&fields=FAC_NO%2CFAC_NAME%2CBEG_DATE%2CEND_DATE%2CDAY_PER%2CDATA_IND%2CDIS_TOT%2CNET_PT_REV%2CTOT_OP_EXP%2COTH_OP_REV%2CNET_FRM_OP&filters=%7B%22FAC_NO%22%3A+%5B106100005%2C+106100697%2C+106100717%2C+106100745%2C+106100797%2C+106100899%2C+106104062%2C+106105029%2C+106150706%2C+106150722%2C+106150736%2C+106150737%2C+106150761%2C+106150775%2C+106150782%2C+106150788%2C+106150808%5D%7D&sort=_id&limit=1000",
+  "trajectory_sha256": {
+    "06019-0-history.jsonl": "9f22fe8e2c5f7642d0111da4d387ef5506b32dd5f833300f794fa1673a018ad6",
+    "06019-1-history.jsonl": "c82ebf3a66759ad7de271cdac4ec4a485d775d8ed1e79f7c2e0f07259dedb96d",
+    "06019-2-history.jsonl": "0105aadd48b28a67ff3ab2fb131fe2a6237380b8e732d3d3ab5ad162da6563b7",
+    "06029-0-history.jsonl": "97f7e9940144f911ffacfce0a55fc5f8d11e3e0bb8d6da84c3682aed774d721b",
+    "06029-1-history.jsonl": "3c84cd311c8d4949851dcb1526046b32e1e4a8737f4df21b3f884a28d6e6ef36",
+    "06029-2-history.jsonl": "484a1ad1a1b160bbb98172ab3ae4ffb16be03b673f89cbd0284dbaa2ada6a3bd"
+  }
+}

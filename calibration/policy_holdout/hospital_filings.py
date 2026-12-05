@@ -13,7 +13,7 @@ FIELDS = ("gross_charges", "operating_expense", "charity", "bad_debt", "admissio
 YEARS = (2012, 2013, 2014, 2018)
 
 
-def monthly_accounts(path, facility_ids=None):
+def monthly_accounts(path, facility_ids=None, fields=FIELDS):
     provider_facilities = {}
     history = defaultdict(dict)
     previous = {}
@@ -31,7 +31,7 @@ def monthly_accounts(path, facility_ids=None):
                         raise ValueError(f"Provider {provider} changed its opening facility")
                     if facility is not None and facility_ids.setdefault(facility, provider) != provider:
                         raise ValueError(f"Duplicate opening facility {facility}")
-                current[provider] = tuple(b[k] for k in FIELDS)
+                current[provider] = tuple(b[k] for k in fields)
                 prior = None if row["hospital_books_reset"] else previous.get(provider)
                 delta = current[provider] if prior is None else tuple(x-y for x,y in zip(current[provider], prior, strict=True))
                 if any(x < 0 for x in delta):
