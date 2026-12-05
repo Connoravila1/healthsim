@@ -2052,6 +2052,10 @@ fn unwinding_closures_follow_the_adverse_or_paperwork_notice() {
                         let covered = w.people.active_holdings(id, Month(month)).any(|h| h.product == mdp);
                         assert_eq!(covered, expected_delay == 0 || Month(month) < review + expected_delay,
                             "{state} income {income} loss {loss} review {review:?} month {month}");
+                        if state == "OR" && month == 6 && review < Month(6) {
+                            let expected = (expected_delay == 0).then_some((review + 24, "OR"));
+                            assert_eq!(w.cov.pc.waiver_protection[id.idx()], expected);
+                        }
                         if expected_delay == 0 && state == "OR" && review >= Month(6) && Month(month) == review {
                             assert_eq!(w.cov.pc.waiver_protection[id.idx()], Some((review + 24, "OR")));
                         }
@@ -2062,6 +2066,36 @@ fn unwinding_closures_follow_the_adverse_or_paperwork_notice() {
             assert!(reviews.iter().all(|r| *r <= Month(if state == "OR" { 12 } else { 14 })));
         }
     }
+}
+
+#[test]
+fn july_oregon_protection_recognizes_eligible_spring_applicants_from_their_approval_month() {
+    let mut people = People::new();
+    let ids: Vec<_> = (0..2).map(|_| adult(&mut people, 35, 9_000, None, 1.0, 2, 0)).collect();
+    let mut w = world(Policy::current_us(), params_with(&[]), people, Enterprises::default(), 35);
+    w.cov.history = Some(crate::medicaid_history::History::new(2023, 2024, w.ctx.seeds).with_market(Some("OR"), false));
+    w.cov.p.medicaid_procedural_loss_monthly = 0.0;
+    w.cov.p.medicaid_takeup_adult = 1.0;
+    w.cov.p.medicaid_reenroll_monthly = 1.0;
+    let mdp = w.cov.program_product(PublicProgram::Medicaid);
+    for &id in &ids {
+        w.people.coverage[id.idx()].clear();
+        w.cov.pc.prem[id.idx()] = Default::default();
+    }
+    for month in 4..=7 {
+        w.ctx.month = Month(month);
+        if month == 6 { w.people.income[ids[1].idx()] = Money::from_whole_dollars(180_000); }
+        if month == 7 { w.people.income[ids[0].idx()] = Money::from_whole_dollars(180_000); }
+        for &id in &ids { w.cov.program_step(&w.ctx, &mut w.people, id, true); }
+        if month < 6 {
+            assert!(ids.iter().all(|id| w.cov.pc.waiver_protection[id.idx()].is_none()));
+            assert!(ids.iter().all(|id| w.cov.pc.oregon_spring_approval[id.idx()] == Some(Month(4))));
+        }
+    }
+    assert_eq!(w.cov.pc.waiver_protection[ids[0].idx()], Some((Month(28), "OR")));
+    assert!(w.people.active_holdings(ids[0], Month(7)).any(|h| h.product == mdp));
+    assert!(w.cov.pc.waiver_protection[ids[1].idx()].is_none());
+    assert!(ids.iter().all(|id| w.cov.pc.oregon_spring_approval[id.idx()].is_none()));
 }
 
 #[test]

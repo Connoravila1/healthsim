@@ -204,6 +204,13 @@ impl History {
         }
     }
 
+    /// July implementation recognized April–June approvals. Use the calendar date,
+    /// including in forecasts which hold the last known policy vintage constant.
+    pub fn oregon_waiver_rollout(self, residence: HouseholdId) -> Option<Month> {
+        if self.first > 2023 || self.last < 2023 || self.postal(residence) != "OR" { return None; }
+        Some(Month(((2023 - self.first) * 12 + 6) as u32))
+    }
+
     /// Temporary coverage for incumbents spans April 2023 through June 2024.
     pub fn bridge_incumbent(self, residence: HouseholdId, enrolled: Month, now: Month) -> bool {
         let first = 2023 * 12 + 3;

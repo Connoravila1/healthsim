@@ -25,6 +25,9 @@ enum MedicaidBasis {
     AgedDisabledOrLongTermCare,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MedicaidDecision { Enrollment, Renewal, NoDetermination }
+
 #[derive(Default)]
 struct MedicaidReview {
     waiting: bool,
@@ -491,21 +494,34 @@ impl Coverage {
 
     /// Start a protection only after an eligible determination. Washington also
     /// moved already enrolled young children in its free program onto continuous coverage.
-    fn set_waiver_protection(&mut self, people: &People, id: PersonId, now: Month, determination: bool) {
+    fn set_waiver_protection(&mut self, people: &People, id: PersonId, now: Month, decision: MedicaidDecision) {
         use crate::medicaid_history::RenewalWaiver;
         let residence = people.households.residence(people.household[id.idx()]);
         let Some(history) = self.history else { return };
-        let Some(waiver) = history.renewal_waiver(residence, now) else { return };
+        let Some(waiver) = history.renewal_waiver(residence, now) else {
+            if decision != MedicaidDecision::NoDetermination
+                && history.oregon_waiver_rollout(residence).is_some_and(|july| now < july && now + 3 >= july)
+                && (decision == MedicaidDecision::Enrollment || self.medicaid_unwind_start.is_some_and(|start| start <= now))
+                && !self.medicaid_ltc_eligible(people, id, now) {
+                self.pc.oregon_spring_approval[id.idx()] = Some(now);
+            }
+            return;
+        };
         let age = people.age_years(id, now);
         let through = match waiver {
-            RenewalWaiver::Oregon if determination && !self.medicaid_ltc_eligible(people, id, now) => {
-                if age < 6 { Month((people.birth_month[id.idx()] + 73) as u32) } else { now + 24 }
+            RenewalWaiver::Oregon if decision != MedicaidDecision::NoDetermination && !self.medicaid_ltc_eligible(people, id, now) => {
+                Self::oregon_waiver_end(people, id, now)
             }
             RenewalWaiver::Washington if age < 6 && self.magi_income_ratio(people, id, now) <= 2.15 =>
                 Month((people.birth_month[id.idx()] + 73) as u32),
             _ => return,
         };
         self.pc.waiver_protection[id.idx()] = Some((through, history.postal(residence)));
+    }
+
+    fn oregon_waiver_end(people: &People, id: PersonId, approved: Month) -> Month {
+        if people.age_years(id, approved) < 6 { Month((people.birth_month[id.idx()] + 73) as u32) }
+        else { approved + 24 }
     }
 
     /// Enroll, renew or drop one person's public coverage for this month. Returns `true` if the person ends
@@ -558,6 +574,13 @@ impl Coverage {
             let review = self.medicaid_review(ctx, people, person, start, eligible_now, bridge);
             let magi_annual = self.pol.benefits.medicaid_magi_annual_renewal && (bridge || basis == Some(MedicaidBasis::Income));
             let residence = people.households.residence(people.household[i]);
+            if let Some(approved) = self.pc.oregon_spring_approval[i] {
+                let rollout = self.history.and_then(|h| h.oregon_waiver_rollout(residence));
+                if rollout == Some(now) && eligible_now && !self.medicaid_ltc_eligible(people, person, now) {
+                    self.pc.waiver_protection[i] = Some((Self::oregon_waiver_end(people, person, approved), "OR"));
+                }
+                if rollout.is_none_or(|july| now >= july) { self.pc.oregon_spring_approval[i] = None; }
+            }
             let protection = self.pc.waiver_protection[i].filter(|(_, postal)|
                 self.history.is_some_and(|h| h.postal(residence) == *postal));
             let waiver_protected = protection.is_some_and(|(end, _)| now < end);
@@ -584,7 +607,7 @@ impl Coverage {
             // period during implementation even when the annual review falls later.
             if self.history.and_then(|h| h.renewal_waiver(residence, now)) == Some(crate::medicaid_history::RenewalWaiver::Washington)
                 && !waiver_protected && eligible_now {
-                self.set_waiver_protection(people, person, now, false);
+                self.set_waiver_protection(people, person, now, MedicaidDecision::NoDetermination);
             }
             let protected = self.pc.waiver_protection[i].is_some_and(|(end, state)| now < end
                 && self.history.is_some_and(|h| h.postal(residence) == state));
@@ -603,7 +626,7 @@ impl Coverage {
                         case.notice = None;
                         renewed = true;
                         retain = true;
-                        self.set_waiver_protection(people, person, now, true);
+                        self.set_waiver_protection(people, person, now, MedicaidDecision::Renewal);
                     }
                     Some(RenewalNotice::Ineligible(end) | RenewalNotice::Paperwork(end)) => {
                         retain = now < end;
@@ -614,7 +637,7 @@ impl Coverage {
             }
             if exempt || retain {
                 if !protected && renewed && annual_review_due && !review.waiting {
-                    self.set_waiver_protection(people, person, now, true);
+                    self.set_waiver_protection(people, person, now, MedicaidDecision::Renewal);
                 }
                 self.grant(people, person, mdp, HolderRole::Primary, now, next);
                 covered = true;
@@ -659,9 +682,10 @@ impl Coverage {
         }
         if enrollment_start.is_none() {
             self.pc.unwind_case[i] = None;
+            self.pc.oregon_spring_approval[i] = None;
             self.pc.waiver_protection[i] = None;
             if people.active_holdings(person, now).any(|h| h.product == mdp) {
-                self.set_waiver_protection(people, person, now, true);
+                self.set_waiver_protection(people, person, now, MedicaidDecision::Enrollment);
             }
         }
         // Involuntary loss of Medicaid or CHIP opens an individual enrollment window.

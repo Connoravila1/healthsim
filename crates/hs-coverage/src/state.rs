@@ -126,6 +126,8 @@ pub struct PersonCols {
     /// Most recent month in which the person was pregnant and held Medicaid.
     pub medicaid_pregnant_month: Vec<Option<Month>>,
     pub unwind_case: Vec<Option<UnwindCase>>,
+    /// Spring 2023 Oregon approval awaiting the July continuous-eligibility rollout.
+    pub oregon_spring_approval: Vec<Option<Month>>,
     /// End-exclusive month and issuing state of a state continuous-eligibility period.
     pub waiver_protection: Vec<Option<(Month, &'static str)>>,
     /// Dental benefit paid so far in a plan year by a private dental benefit: `(year, dollars)`.
@@ -182,7 +184,7 @@ impl PersonCols {
         }
         grow!(
             prev_employer, source, prem, csr, accum, status_acct, class_seen, joined_class, advisor, disability_since,
-            esrd_since, disability_long, ssi, medicaid_pregnant_month, unwind_case, waiver_protection, dental_paid, debt_age, uninsured_months, cf_year, cash_pending, time_pending, trigger_policy,
+            esrd_since, disability_long, ssi, medicaid_pregnant_month, unwind_case, oregon_spring_approval, waiver_protection, dental_paid, debt_age, uninsured_months, cf_year, cash_pending, time_pending, trigger_policy,
             trigger_paid, claims_py, claims_py_year, in_debt_list, short_term_months, backstop_acct, indem_episode, addons, cons_used,
             ltc_last, ltc_liab, ltc_month, senior_decided
         );
