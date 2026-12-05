@@ -1,0 +1,539 @@
+{
+  "engine": "b7897f30b9e245973146fb3e30e65e76ba10a620",
+  "forecast_sha256": "84e41b50e5de0b16be888cea88f810604bafa0ecc990dd18c04ba439ac16d151",
+  "observations_sha256": "9555c315bdcb352fb3295943d753961b6db5adf288168a58b5579b715504ae3e",
+  "passed": false,
+  "reforms": {
+    "credits": {
+      "beats": {
+        "policy_off": true,
+        "zero": true
+      },
+      "mean_normalized_error": {
+        "history": 2.0566450892574326,
+        "policy_off": 2.243210798046749,
+        "trend": 3.240097841072166,
+        "zero": 2.8277695341636253
+      },
+      "passed": false,
+      "points_passing": 0,
+      "registered_points": 4,
+      "unavailable": 0
+    },
+    "expansion": {
+      "beats": {
+        "policy_off": null,
+        "zero": null
+      },
+      "mean_normalized_error": {
+        "history": null,
+        "policy_off": null,
+        "trend": 7.642266803076492,
+        "zero": 1.994314948615349
+      },
+      "passed": false,
+      "points_passing": 0,
+      "registered_points": 4,
+      "unavailable": 2
+    },
+    "unwinding": {
+      "beats": {
+        "policy_off": true,
+        "zero": true
+      },
+      "mean_normalized_error": {
+        "history": 2.587949699453354,
+        "policy_off": 3.3170228590868676,
+        "trend": 2.9513166432569875,
+        "zero": 2.597072826826846
+      },
+      "passed": false,
+      "points_passing": 2,
+      "registered_points": 4,
+      "unavailable": 0
+    }
+  },
+  "rows": [
+    {
+      "after": "2014",
+      "direction_when_required": true,
+      "earlier_pretrend": -1.2999999999999972,
+      "error": -6.568758266549105,
+      "history": {
+        "mean": -10.768758266549108,
+        "seeds": [
+          -14.217845759806245,
+          -11.20071254234476,
+          -6.887716497496317
+        ]
+      },
+      "market": "06099-06077",
+      "metric": "uninsured",
+      "modeled_pretrend": 10.170559290725542,
+      "normalized_absolute_errors": {
+        "history": 3.2843791332745527,
+        "policy_off": 5.922113899854015,
+        "trend": 3.950000000000003,
+        "zero": 2.1000000000000014
+      },
+      "observed": -4.200000000000003,
+      "observed_pretrend": 3.700000000000003,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": true,
+      "pretrend_prediction": 3.700000000000003,
+      "reform": "expansion",
+      "sum_cell_margins": 9.5,
+      "tolerance": 2,
+      "uncertainty_interval": "intersects",
+      "without-expansion": {
+        "mean": -16.044227799708032,
+        "seeds": [
+          -20.702197549160132,
+          -17.119248340842688,
+          -10.311237509121277
+        ]
+      }
+    },
+    {
+      "after": "2014",
+      "direction_when_required": null,
+      "earlier_pretrend": null,
+      "error": null,
+      "history": {
+        "mean": null,
+        "seeds": [
+          null,
+          -264.3352660904393,
+          null
+        ]
+      },
+      "market": "06099-06077",
+      "metric": "hospital",
+      "modeled_pretrend": null,
+      "normalized_absolute_errors": {
+        "history": null,
+        "policy_off": null,
+        "trend": 0.5056388079850299,
+        "zero": 3.37859066244617
+      },
+      "observed": 844.6476656115425,
+      "observed_pretrend": 718.237963615285,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": true,
+      "pretrend_prediction": 718.237963615285,
+      "reform": "expansion",
+      "sum_cell_margins": null,
+      "tolerance": 250,
+      "uncertainty_interval": null,
+      "without-expansion": {
+        "mean": null,
+        "seeds": [
+          null,
+          -396.5620085309961,
+          null
+        ]
+      }
+    },
+    {
+      "after": "2018",
+      "direction_when_required": true,
+      "earlier_pretrend": -1.2999999999999972,
+      "error": -10.222485782931733,
+      "history": {
+        "mean": -14.622485782931735,
+        "seeds": [
+          -18.595676123211092,
+          -13.831603680354274,
+          -11.44017754522984
+        ]
+      },
+      "market": "06099-06077",
+      "metric": "uninsured",
+      "modeled_pretrend": 10.170559290725542,
+      "normalized_absolute_errors": {
+        "history": 5.111242891465866,
+        "policy_off": 5.28773605260932,
+        "trend": 11.450000000000008,
+        "zero": 2.200000000000001
+      },
+      "observed": -4.400000000000002,
+      "observed_pretrend": 3.700000000000003,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": true,
+      "pretrend_prediction": 18.500000000000014,
+      "reform": "expansion",
+      "sum_cell_margins": 8.5,
+      "tolerance": 2,
+      "uncertainty_interval": "intersects",
+      "without-expansion": {
+        "mean": -14.975472105218643,
+        "seeds": [
+          -16.562256253863254,
+          -15.433788623408049,
+          -12.930371438384626
+        ]
+      }
+    },
+    {
+      "after": "2018",
+      "direction_when_required": null,
+      "earlier_pretrend": null,
+      "error": null,
+      "history": {
+        "mean": null,
+        "seeds": [
+          null,
+          -773.1753481177834,
+          null
+        ]
+      },
+      "market": "06099-06077",
+      "metric": "hospital",
+      "modeled_pretrend": null,
+      "normalized_absolute_errors": {
+        "history": null,
+        "policy_off": null,
+        "trend": 14.663428404320925,
+        "zero": 0.29866913201522405
+      },
+      "observed": -74.667283003806,
+      "observed_pretrend": 718.237963615285,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": true,
+      "pretrend_prediction": 3591.189818076425,
+      "reform": "expansion",
+      "sum_cell_margins": null,
+      "tolerance": 250,
+      "uncertainty_interval": null,
+      "without-expansion": {
+        "mean": null,
+        "seeds": [
+          null,
+          -646.1946820036314,
+          null
+        ]
+      }
+    },
+    {
+      "after": "2022-02",
+      "direction_when_required": true,
+      "earlier_pretrend": null,
+      "error": 60.86371075692553,
+      "history": {
+        "mean": 115.84437741772412,
+        "seeds": [
+          125.83244149250095,
+          93.59622568353853,
+          128.1044650771329
+        ]
+      },
+      "market": "OR",
+      "metric": "credits_per_life",
+      "modeled_pretrend": 149.6806870322073,
+      "normalized_absolute_errors": {
+        "history": 2.434548430277021,
+        "policy_off": 0.253568210668117,
+        "trend": 1.6753966505632139,
+        "zero": 2.1992266664319438
+      },
+      "observed": 54.98066666079859,
+      "observed_pretrend": 13.095750396718245,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": false,
+      "pretrend_prediction": 13.095750396718245,
+      "reform": "credits",
+      "sum_cell_margins": null,
+      "tolerance": 25,
+      "uncertainty_interval": null,
+      "without-credits": {
+        "mean": 61.31987192750152,
+        "seeds": [
+          66.01817193564506,
+          43.125382584067495,
+          74.816061262792
+        ]
+      }
+    },
+    {
+      "after": "2022-02",
+      "direction_when_required": true,
+      "earlier_pretrend": null,
+      "error": 6.587833927959622,
+      "history": {
+        "mean": 11.925005169511849,
+        "seeds": [
+          12.403021473124156,
+          11.238237167879603,
+          12.133756867531787
+        ]
+      },
+      "market": "OR",
+      "metric": "assisted_share",
+      "modeled_pretrend": 12.792223208050649,
+      "normalized_absolute_errors": {
+        "history": 3.293916963979811,
+        "policy_off": 2.1141528404635843,
+        "trend": 3.993303641996526,
+        "zero": 2.6685856207761134
+      },
+      "observed": 5.337171241552227,
+      "observed_pretrend": -2.6494360424408256,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": true,
+      "pretrend_prediction": -2.6494360424408256,
+      "reform": "credits",
+      "sum_cell_margins": null,
+      "tolerance": 2,
+      "uncertainty_interval": null,
+      "without-credits": {
+        "mean": 1.108865560625058,
+        "seeds": [
+          0.9371595074925807,
+          0.3314204482598342,
+          2.0580167261227587
+        ]
+      }
+    },
+    {
+      "after": "2023-06",
+      "direction_when_required": null,
+      "earlier_pretrend": null,
+      "error": 0.18237113029628094,
+      "history": {
+        "mean": 1.5598578933091838,
+        "seeds": [
+          1.370223978919638,
+          1.7379520220631939,
+          1.5713976789447193
+        ]
+      },
+      "market": "OR",
+      "metric": "enrollment",
+      "modeled_pretrend": 2.6242993846551155,
+      "normalized_absolute_errors": {
+        "history": 0.09118556514814047,
+        "policy_off": 0.3706901811284895,
+        "trend": 0.11939435395459386,
+        "zero": 0.6887433815064514
+      },
+      "observed": 1.3774867630129028,
+      "observed_pretrend": 1.1386980551037151,
+      "point_pass": true,
+      "pretrend_exceeds_tolerance": false,
+      "pretrend_prediction": 1.1386980551037151,
+      "reform": "unwinding",
+      "sum_cell_margins": null,
+      "tolerance": 2,
+      "uncertainty_interval": null,
+      "without-unwinding": {
+        "mean": 2.118867125269882,
+        "seeds": [
+          1.9547251167804536,
+          2.2586243788782934,
+          2.143251880150898
+        ]
+      }
+    },
+    {
+      "after": "2023-12",
+      "direction_when_required": false,
+      "earlier_pretrend": null,
+      "error": -14.500635832713938,
+      "history": {
+        "mean": -10.426698084464803,
+        "seeds": [
+          -10.73901065995928,
+          -10.408692137609666,
+          -10.132391455825463
+        ]
+      },
+      "market": "OR",
+      "metric": "enrollment",
+      "modeled_pretrend": 7.26170785872482,
+      "normalized_absolute_errors": {
+        "history": 7.250317916356969,
+        "policy_off": 0.8454257836460775,
+        "trend": 1.2420183253652906,
+        "zero": 2.0369688741245673
+      },
+      "observed": 4.073937748249135,
+      "observed_pretrend": 6.557974398979716,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": true,
+      "pretrend_prediction": 6.557974398979716,
+      "reform": "unwinding",
+      "sum_cell_margins": null,
+      "tolerance": 2,
+      "uncertainty_interval": null,
+      "without-unwinding": {
+        "mean": 5.7647893155412895,
+        "seeds": [
+          5.502455383878302,
+          5.955635862200137,
+          5.836276700545429
+        ]
+      }
+    },
+    {
+      "after": "2022-02",
+      "direction_when_required": true,
+      "earlier_pretrend": null,
+      "error": 31.240761891747013,
+      "history": {
+        "mean": 83.75752395024836,
+        "seeds": [
+          47.00327874809807,
+          99.27570665434934,
+          104.99358644829766
+        ]
+      },
+      "market": "WA",
+      "metric": "credits_per_life",
+      "modeled_pretrend": 158.6098183869202,
+      "normalized_absolute_errors": {
+        "history": 1.2496304756698806,
+        "policy_off": 1.0196375659274752,
+        "trend": 1.9399523972380144,
+        "zero": 2.1006704823400537
+      },
+      "observed": 52.51676205850134,
+      "observed_pretrend": 4.017952127550984,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": false,
+      "pretrend_prediction": 4.017952127550984,
+      "reform": "credits",
+      "sum_cell_margins": null,
+      "tolerance": 25,
+      "uncertainty_interval": null,
+      "without-credits": {
+        "mean": 27.025822910314464,
+        "seeds": [
+          14.107826634967523,
+          45.33128719471409,
+          21.638354901261778
+        ]
+      }
+    },
+    {
+      "after": "2022-02",
+      "direction_when_required": true,
+      "earlier_pretrend": null,
+      "error": 2.4969689742060357,
+      "history": {
+        "mean": 11.182159708418817,
+        "seeds": [
+          10.288309600119632,
+          11.850409291195845,
+          11.407760233940976
+        ]
+      },
+      "market": "WA",
+      "metric": "assisted_share",
+      "modeled_pretrend": 13.88070573974769,
+      "normalized_absolute_errors": {
+        "history": 1.2484844871030178,
+        "policy_off": 5.585484575127819,
+        "trend": 5.35173867449091,
+        "zero": 4.342595367106391
+      },
+      "observed": 8.685190734212782,
+      "observed_pretrend": -2.018286614769039,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": true,
+      "pretrend_prediction": -2.018286614769039,
+      "reform": "credits",
+      "sum_cell_margins": null,
+      "tolerance": 2,
+      "uncertainty_interval": null,
+      "without-credits": {
+        "mean": -2.4857784160428573,
+        "seeds": [
+          -3.259608056769707,
+          -0.9752745435972656,
+          -3.2224526477615996
+        ]
+      }
+    },
+    {
+      "after": "2023-06",
+      "direction_when_required": true,
+      "earlier_pretrend": null,
+      "error": 0.22720728927113987,
+      "history": {
+        "mean": -3.057602245507037,
+        "seeds": [
+          -3.0294174946425056,
+          -2.869950786921993,
+          -3.273438454956612
+        ]
+      },
+      "market": "WA",
+      "metric": "enrollment",
+      "modeled_pretrend": 2.942352073684303,
+      "normalized_absolute_errors": {
+        "history": 0.11360364463556993,
+        "policy_off": 2.795121302868155,
+        "trend": 2.3444060594749407,
+        "zero": 1.6424047673890885
+      },
+      "observed": -3.284809534778177,
+      "observed_pretrend": 1.404002584171704,
+      "point_pass": true,
+      "pretrend_exceeds_tolerance": false,
+      "pretrend_prediction": 1.404002584171704,
+      "reform": "unwinding",
+      "sum_cell_margins": null,
+      "tolerance": 2,
+      "uncertainty_interval": null,
+      "without-unwinding": {
+        "mean": 2.305433070958133,
+        "seeds": [
+          2.2038768751217575,
+          2.399746625736987,
+          2.312675712015655
+        ]
+      }
+    },
+    {
+      "after": "2023-12",
+      "direction_when_required": true,
+      "earlier_pretrend": null,
+      "error": -5.793383343345472,
+      "history": {
+        "mean": -17.833731911920026,
+        "seeds": [
+          -17.76008182349503,
+          -17.799541977293764,
+          -17.94157193497128
+        ]
+      },
+      "market": "WA",
+      "metric": "enrollment",
+      "modeled_pretrend": 7.911689254119677,
+      "normalized_absolute_errors": {
+        "history": 2.896691671672736,
+        "policy_off": 9.256854168704749,
+        "trend": 8.099447834233125,
+        "zero": 6.020174284287277
+      },
+      "observed": -12.040348568574554,
+      "observed_pretrend": 4.158547099891696,
+      "point_pass": false,
+      "pretrend_exceeds_tolerance": true,
+      "pretrend_prediction": 4.158547099891696,
+      "reform": "unwinding",
+      "sum_cell_margins": null,
+      "tolerance": 2,
+      "uncertainty_interval": null,
+      "without-unwinding": {
+        "mean": 6.473359768834941,
+        "seeds": [
+          6.397330995519179,
+          6.414754178239046,
+          6.607994132746597
+        ]
+      }
+    }
+  ],
+  "run": 47560085600
+}
