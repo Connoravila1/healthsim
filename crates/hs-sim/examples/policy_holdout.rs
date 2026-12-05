@@ -172,10 +172,49 @@ struct Administrative {
     exchange_gross_cents: i64,
     exchange_credit_cents: i64,
     medicaid_lives: u64,
+    medicaid_first_observed_entries: u64,
+    medicaid_repeat_entries: u64,
+    medicaid_living_exits: u64,
+    medicaid_deaths: u64,
     low_income_adults: u64,
     low_income_uninsured: u64,
     low_income_noninstitutional_group: u64,
     uninsured_noninstitutional_group: u64,
+}
+
+/// Compare consecutive observed month-end rolls, including deaths and births.
+#[derive(Default)]
+struct MedicaidRolls {
+    previous: Vec<bool>,
+    ever_covered: Vec<bool>,
+    initialized: bool,
+}
+
+impl MedicaidRolls {
+    fn record(&mut self, world: &World, now: hs_core::units::Month, row: &mut Administrative) {
+        let people = &world.people;
+        self.previous.resize(people.len(), false);
+        self.ever_covered.resize(people.len(), false);
+        for id in people.ids() {
+            let i = id.idx();
+            let alive = people.is_alive(id);
+            let enrolled = alive && hs_market::extras::survey_sources(&world.market, people, id, now).medicaid;
+            row.medicaid_lives += u64::from(enrolled);
+            if self.initialized && enrolled != self.previous[i] {
+                if enrolled {
+                    if self.ever_covered[i] { row.medicaid_repeat_entries += 1; }
+                    else { row.medicaid_first_observed_entries += 1; }
+                } else if alive {
+                    row.medicaid_living_exits += 1;
+                } else {
+                    row.medicaid_deaths += 1;
+                }
+            }
+            self.ever_covered[i] |= enrolled;
+            self.previous[i] = enrolled;
+        }
+        self.initialized = true;
+    }
 }
 
 #[derive(Serialize)]
@@ -352,6 +391,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     // with the person. Use current income only for unobserved pre-start months.
     let mut income_history: Vec<[f64; 12]> = Vec::new();
     let mut income_sum: Vec<f64> = Vec::new();
+    let mut medicaid_rolls = MedicaidRolls::default();
     while !world.finished() {
         let now = world.month();
         let year = first + (now.0 / 12) as i32;
@@ -406,9 +446,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
         if let Some(admin) = &mut row.administrative {
-            for id in pop.alive_ids() {
-                admin.medicaid_lives += u64::from(hs_market::extras::survey_sources(&world.market, pop, id, now).medicaid);
-            }
+            medicaid_rolls.record(&world, now, admin);
             if sc.historical_county.is_some() {
                 count_county_uninsured(&world, now, factor, &income_sum, admin);
             }

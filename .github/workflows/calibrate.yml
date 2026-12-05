@@ -14,6 +14,9 @@ on:
       people:
         description: People per run
         default: "30000"
+      administrative_markets:
+        description: Historical markets to replay for the administrative study (JSON list)
+        default: '["06077","06099","OR","WA"]'
       survey_years:
         description: SIPP observation years as a JSON list
         default: "[2013,2014,2017,2018,2019,2021,2022,2023]"
@@ -305,7 +308,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        market: ['06077', '06099', OR, WA]
+        market: ${{ fromJSON(inputs.administrative_markets) }}
         seed: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4

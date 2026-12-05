@@ -21,6 +21,7 @@ def read(raw, market, seed, path):
     county = market in COUNTIES
     years = range(2010, 2020) if county else range(2017, 2024)
     rows = {}
+    previous_roll = None
     for line in file.open():
         r = json.loads(line)
         if (r["state"], r.get("county"), r["initial_people"], r["seed"], r["path"]) != (
@@ -33,6 +34,15 @@ def read(raw, market, seed, path):
         if (a["exchange_lives"] < a["exchange_assisted_lives"] or a["exchange_gross_cents"] < a["exchange_credit_cents"]
                 or a["low_income_uninsured"] > a["low_income_adults"]):
             raise ValueError(f"Inconsistent accounts at {stamp} in {file}")
+        flows = ("medicaid_first_observed_entries", "medicaid_repeat_entries", "medicaid_living_exits", "medicaid_deaths")
+        if any(k in a for k in flows):
+            entries, returns, exits, deaths = (a[k] for k in flows)
+            if previous_roll is None:
+                if any((entries, returns, exits, deaths)):
+                    raise ValueError(f"Opening roll counted as transitions in {file}")
+            elif a["medicaid_lives"] != previous_roll + entries + returns - exits - deaths:
+                raise ValueError(f"Monthly enrollment does not reconcile at {stamp} in {file}")
+        previous_roll = a["medicaid_lives"]
         rows[stamp] = r
     if list(rows) != [(y, m) for y in years for m in range(1, 13)]:
         raise ValueError(f"Incomplete or unordered monthly history in {file}")
