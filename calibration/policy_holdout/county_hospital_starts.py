@@ -11,7 +11,7 @@ from observations import fetch, source_digest
 RESOURCE = "43d9e2f2-a283-425d-8954-6f9cfc6d694b"
 COUNTIES = {"FRESNO": "06019", "KERN": "06029", "SAN JOAQUIN": "06077", "STANISLAUS": "06099"}
 FIELDS = ("FAC_NO", "COUNTY", "END_DATE", "TYPE_CNTRL", "TYPE_CARE", "TEACH_RURL", "MCAR_PRO#", "HFPA", "BED_ACUTE",
-          "OWNER", "CASH", "TOT_OP_EXP", "DAY_PER", "VIS_ER", "SURG_IP", "SURG_OP", "NAT_BIRTHS", "C_SECTIONS")
+          "OWNER", "CASH", "TOT_OP_EXP", "DAY_PER", "VIS_ER", "SURG_IP", "SURG_OP", "NAT_BIRTHS", "C_SECTIONS", "TOT_LTDEBT")
 
 
 def inventory(cache):
@@ -38,6 +38,10 @@ def inventory(cache):
         # Zero expenses indicate the hospital did not file facility-level financials.
         # A reported zero cash balance at a hospital with expenses is meaningful.
         cash = int(row["CASH"]) if row["TOT_OP_EXP"] and row["TOT_OP_EXP"] > 0 else None
+        raw_debt = row["TOT_LTDEBT"]
+        debt = int(raw_debt) if cash is not None and raw_debt is not None else None
+        if debt is not None and (raw_debt != debt or debt < 0):
+            raise ValueError(f"Invalid reported long-term debt at {row['FAC_NO']}")
         if not owner or "," in owner or cash is not None and cash < 0:
             raise ValueError(f"Invalid licensee or cash at {row['FAC_NO']}")
         days = int(row["DAY_PER"])
@@ -48,7 +52,7 @@ def inventory(cache):
             raise ValueError(f"Invalid opening service tally at {row['FAC_NO']}")
         births = None if None in volumes[-2:] else sum(volumes[-2:])
         records.append((COUNTIES[row["COUNTY"]], int(row["HFPA"]), int(row["FAC_NO"]), kind, ownership, int(row["BED_ACUTE"]), owner, cash,
-                        days, *volumes[:3], births))
+                        days, *volumes[:3], births, debt))
     if len({r[2] for r in records}) != len(records) or {r[0] for r in records} != set(COUNTIES.values()):
         raise ValueError("Duplicate or missing county inventory")
     print(f"Source SHA-256 {source_digest(path)}", file=sys.stderr)
@@ -62,5 +66,5 @@ if __name__ == "__main__":
     a.cache.mkdir(parents=True, exist_ok=True)
     out = csv.writer(sys.stdout, lineterminator="\n")
     out.writerow(("county", "planning_area", "facility", "type", "ownership", "acute_beds", "licensee", "cash_usd",
-                  "report_days", "emergency_visits", "inpatient_surgeries", "outpatient_surgeries", "births"))
+                  "report_days", "emergency_visits", "inpatient_surgeries", "outpatient_surgeries", "births", "long_term_debt_usd"))
     out.writerows(inventory(a.cache))

@@ -81,6 +81,16 @@ pub(crate) fn staff(p: &DeliveryParams, reg: &RegionState, cost_index: f64, wage
     let dep = p.finance.depreciation_rate;
     let dta = p.ty[pv.ptype.index()].debt_to_assets;
     let facility_scale = pv.facility_scale(reg);
+    // Allocate a reporting hospital's interest on its outstanding principal across the
+    // services that use its capital. Other providers start with the type's financing mix.
+    let level = pv.cost_factor as f64 * pv.cost_anchor as f64 * p.ty[pv.ptype.index()].cost_level;
+    let financing = if pv.filed_debt {
+        let monthly_capital: f64 = pv.services.iter().zip(&p.svc).filter(|(st, _)| st.offered)
+            .map(|(st, sp)| f64::from(st.phys_cap) * sp.capital * cost_index * level).sum();
+        if monthly_capital > 0.0 { pv.debt.dollars() * interest_rate.max(0.0) / (12.0 * monthly_capital) } else { 0.0 }
+    } else {
+        dta * interest_rate / dep
+    };
     let ed_floor = pv.ptype.is_hospital() && pv.services[ServiceLine::Emergency.index()].offered;
     let (mut fte, mut labor, mut capital, mut assets) = ([0.0f64; 5], 0.0, 0.0, 0.0);
     for s in ServiceLine::ALL.iter().copied() {
@@ -112,13 +122,11 @@ pub(crate) fn staff(p: &DeliveryParams, reg: &RegionState, cost_index: f64, wage
         labor += labor_s;
         capital += cap_s;
         assets += 12.0 * cap_s / dep;
-        let fixed_per_unit = if c > 1e-9 { (labor_s + cap_s * (1.0 + dta * interest_rate / dep)) / c } else { 0.0 };
-        let cf = pv.cost_factor as f64 * pv.cost_anchor as f64 * p.ty[pv.ptype.index()].cost_level;
-        st.ac = fixed_per_unit * cf / p.ty[pv.ptype.index()].target_util + sp.nonlabor * cost_index * cf;
-        st.mc = sp.nonlabor * cost_index * cf;
+        let fixed_per_unit = if c > 1e-9 { (labor_s + cap_s * (1.0 + financing)) / c } else { 0.0 };
+        st.ac = fixed_per_unit * level / p.ty[pv.ptype.index()].target_util + sp.nonlabor * cost_index * level;
+        st.mc = sp.nonlabor * cost_index * level;
     }
     pv.fte_demand = fte;
-    let level = pv.cost_factor as f64 * pv.cost_anchor as f64 * p.ty[pv.ptype.index()].cost_level;
     pv.labor_month = labor * level;
     pv.capital_month = capital * level;
     pv.assets = assets;
@@ -245,12 +253,20 @@ pub(crate) fn finalize_provider(d: &mut Delivery, ctx: &Ctx, ents: &mut Enterpri
     let m = ctx.macro_state();
     let mut pv = d.providers[id.idx()].take().expect("provider");
     let rate = m.policy_rate + m.credit_spread + risk_premium(&d.p, pv.ownership);
+    let filing = pv.opening_facility.and_then(|id| ctx.opening_hospitals.iter().find(|h| h.facility == id));
+    let scaled = |usd| Money::from_whole_dollars(usd).mul_f64(d.regions[r].ratio);
+    if let Some(debt) = filing.and_then(|h| h.long_term_debt_usd) {
+        pv.debt = scaled(debt);
+        pv.filed_debt = true;
+    }
     staff(&d.p, &d.regions[r], d.cost_index, d.wage_index, rate, &mut pv);
-    let dta = d.p.ty[pv.ptype.index()].debt_to_assets;
-    let lbo = if pv.ownership == Ownership::PrivateEquity { 0.15 } else { 0.0 };
-    pv.debt = Money::from_dollars(pv.assets * (dta + lbo).min(0.9));
+    if !pv.filed_debt {
+        let dta = d.p.ty[pv.ptype.index()].debt_to_assets;
+        let lbo = if pv.ownership == Ownership::PrivateEquity { 0.15 } else { 0.0 };
+        pv.debt = Money::from_dollars(pv.assets * (dta + lbo).min(0.9));
+    }
     let monthly = pv.labor_month + pv.capital_month + pv.debt.dollars() * rate / 12.0;
-    let cash = capital.unwrap_or_else(|| Money::from_dollars(monthly * d.p.finance.initial_cash_months));
+    let cash = filing.and_then(|h| h.cash_usd).map(scaled).or(capital).unwrap_or_else(|| Money::from_dollars(monthly * d.p.finance.initial_cash_months));
     ents.get_mut(id).capital = cash;
     d.providers[id.idx()] = Some(pv);
 }
@@ -382,12 +398,7 @@ pub(crate) fn on_start(d: &mut Delivery, ctx: &mut Ctx, people: &People, ents: &
     }
     let ids: Vec<EnterpriseId> = d.active.clone();
     for id in ids {
-        let provider = d.provider(id).expect("active opening provider");
-        let cash = provider.opening_facility
-            .and_then(|facility| ctx.opening_hospitals.iter().find(|h| h.facility == facility))
-            .and_then(|h| h.cash_usd)
-            .map(|usd| Money::from_whole_dollars(usd).mul_f64(d.regions[provider.home.idx()].ratio));
-        finalize_provider(d, ctx, ents, id, cash);
+        finalize_provider(d, ctx, ents, id, None);
     }
     for r in 0..nreg {
         crate::pricing::update_list_prices_region(d, ctx, r, false);

@@ -390,6 +390,17 @@ fn county_provider_regions_share_one_origin_vintage_population() {
     assert_eq!(hospitals[&106100899].system, None);
     assert_eq!(fresno.represents, 1.0);
     let region = &d.regions[fresno.home.idx()];
+    assert_eq!(fresno.debt, Money::from_whole_dollars(259_652_995).mul_f64(region.ratio));
+    assert_eq!(clovis.debt, Money::from_whole_dollars(58_792_625).mul_f64(region.ratio));
+    assert!(fresno.filed_debt && clovis.filed_debt);
+    let mut without_debt = (*fresno).clone();
+    without_debt.debt = Money::ZERO;
+    let m = ctx.macro_state();
+    let rate = m.policy_rate + m.credit_spread + crate::seed::risk_premium(&d.p, fresno.ownership);
+    crate::seed::staff(&d.p, region, d.cost_index, d.wage_index, rate, &mut without_debt);
+    let interest: f64 = fresno.services.iter().zip(&without_debt.services).filter(|(s, _)| s.offered)
+        .map(|(s, z)| (s.ac - z.ac) * f64::from(s.phys_cap) * d.p.ty[fresno.ptype.index()].target_util).sum();
+    assert!((interest - fresno.debt.dollars() * rate / 12.0).abs() < 1e-6);
     assert!(region.abs_scale > region.ratio);
     assert_eq!(fresno.facility_scale(region), region.ratio);
     for (hospital, deposit) in [(fresno, 20_551_921), (clovis, 3_930), (hospitals[&106100797], 0)] {

@@ -169,6 +169,8 @@ pub struct Provider {
     pub taste: [f32; 2],
     /// Treats uninsured emergencies without a legal duty.
     pub treats_emergent_voluntarily: bool,
+    /// The starting principal was observed in a hospital financial return.
+    pub(crate) filed_debt: bool,
     /// Debt outstanding.
     pub debt: Money,
     /// Cash flows not yet applied to the enterprise's capital.
@@ -253,6 +255,7 @@ impl Provider {
             posts_prices: false,
             taste: [0.5; 2],
             treats_emergent_voluntarily: false,
+            filed_debt: false,
             debt: Money::ZERO,
             pending: Money::ZERO,
             ledger_in: Money::ZERO,

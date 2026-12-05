@@ -22,6 +22,8 @@ pub struct OpeningHospital {
     pub licensee: &'static str,
     /// Unrestricted dollars on deposit, if this facility filed operating financials.
     pub cash_usd: Option<i64>,
+    /// Gross long-term debt including current maturities on the opening balance sheet.
+    pub long_term_debt_usd: Option<i64>,
     report_days: u32,
     emergency_visits: Option<u32>,
     inpatient_surgeries: Option<u32>,
@@ -77,9 +79,11 @@ pub fn at_origin(county: Option<&str>, first_year: Option<i32>) -> &'static [Ope
                 (!field.is_empty()).then(|| field.parse::<u32>().unwrap())
             };
             let (emergency_visits, inpatient_surgeries, outpatient_surgeries, births) = (volume(), volume(), volume(), volume());
+            let debt = f.next().expect("opening long-term debt column");
+            let long_term_debt_usd = (!debt.is_empty()).then(|| debt.parse::<i64>().expect("opening long-term debt"));
             assert!(f.next().is_none());
             let area_residents = residents[&(county, area)];
-            counties.entry(county).or_default().push(OpeningHospital { facility, area, area_residents, kind, ownership, beds, licensee, cash_usd,
+            counties.entry(county).or_default().push(OpeningHospital { facility, area, area_residents, kind, ownership, beds, licensee, cash_usd, long_term_debt_usd,
                 report_days, emergency_visits, inpatient_surgeries, outpatient_surgeries, births });
         }
         counties
